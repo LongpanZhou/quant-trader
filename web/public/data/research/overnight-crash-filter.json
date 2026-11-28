@@ -36,7 +36,56 @@
   "The day decision needs the 09:30 open, which is only known when the 09:30 bar",
   "Exits are at the 09:30 / 15:59 opens, so the strategy never holds the closing"
  ],
- "papers": [],
+ "papers": [
+  {
+   "label": "Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1004081"
+  },
+  {
+   "label": "Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns, JFE 134(1)",
+   "url": "http://www.econ.yale.edu/~shiller/behfin/2015-04-11/lou_polk_skouras.pdf"
+  },
+  {
+   "label": "Haghani, Ragulin & Dewey (2022), Night Moves (JOIM 2024)",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4139328"
+  },
+  {
+   "label": "Bondarenko & Muravyev (2021), Market Return Around the Clock: A Puzzle, NY Fed Staff Report 917",
+   "url": "https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr917.pdf"
+  },
+  {
+   "label": "Give me a break: What does the equity premium compensate for? (2025), International Review of Financial Analysis 99",
+   "url": "https://ideas.repec.org/a/eee/intfin/v99y2025ics1042443124001690.html"
+  },
+  {
+   "label": "The Day Destroys the Night, Night Extends the Day (2023), Carlo Alberto working paper",
+   "url": "https://www.carloalberto.org/wp-content/uploads/2023/01/Day-Destroys-The-Night-Night-Extends-The-Day.pdf"
+  },
+  {
+   "label": "Lou, Polk & Skouras (2019) (short-term reversal earns overnight); Aboody, Even-Tov, Lehavy & Trueman (2018), Overnight Returns and Firm-Specific Investor Sentiment, JFQA",
+   "url": "https://anderson-review.ucla.edu/wp-content/uploads/2021/03/Aboody-et-al_overnight_returns_and_firmspecific_investor_sentiment_JFQA2018.pdf"
+  },
+  {
+   "label": "Concretum Group, Beat the Market: An Effective Intraday Momentum Strategy for the SPY",
+   "url": "https://concretumgroup.com/backtesting-7-years-of-free-data-beat-the-market-an-effective-intraday-momentum-strategy-for-the-sp500-etf-spy"
+  },
+  {
+   "label": "CFM, The Fine Structure of Volatility Feedback II: Overnight and Intra-Day Effects (2013)",
+   "url": "https://www.cfm.com/wp-content/uploads/2022/12/273-2013-The-fine-structure-of-volatility-feedback-II-overnight-and-intra-day-effects.pdf"
+  },
+  {
+   "label": "Muravyev & Ni (2019), Why Do Option Returns Change Sign from Day to Night?, JFE",
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0304405X19302193"
+  },
+  {
+   "label": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse ETFs",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+  },
+  {
+   "label": "FinLab, Leveraged ETF Decay: Volatility Drag and Costs in 14 Funds",
+   "url": "https://finlab.finance/en/blog/leveraged-etf-decay"
+  }
+ ],
  "brief": {
   "origin": "The idea is adapted from Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day; Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns, JFE 134(1); Haghani, Ragulin & Dewey (2022), Night Moves (JOIM 2024).",
   "mechanism": "Block-conditional positions capture the overnight/intraday premium without a moving-average regime.",
@@ -60,7 +109,7 @@
   {
    "idea": "The US equity premium is earned close-to-open, not open-to-close",
    "source": "Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
-   "url": null,
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1004081",
    "source_type": "provenance table",
    "role": "inspired",
    "role_detail": "inspired rule",
@@ -70,7 +119,7 @@
   {
    "idea": "Overnight and intraday returns are driven by different clienteles; riskier/high-beta names earn their premium overnight",
    "source": "Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns, JFE 134(1)",
-   "url": null,
+   "url": "http://www.econ.yale.edu/~shiller/behfin/2015-04-11/lou_polk_skouras.pdf",
    "source_type": "provenance table",
    "role": "inspired",
    "role_detail": "inspired rule",
@@ -80,7 +129,7 @@
   {
    "idea": "The overnight drift is large and persistent across assets",
    "source": "Haghani, Ragulin & Dewey (2022), Night Moves (JOIM 2024)",
-   "url": null,
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4139328",
    "source_type": "provenance table",
    "role": "supports",
    "role_detail": "supports assumption",
@@ -90,7 +139,7 @@
   {
    "idea": "Expected overnight returns rise with the variance of the risky asset / end-of-day VIX, because market makers demand compensation for holding risk while closed",
    "source": "Bondarenko & Muravyev (2021), Market Return Around the Clock: A Puzzle, NY Fed Staff Report 917",
-   "url": null,
+   "url": "https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr917.pdf",
    "source_type": "provenance table",
    "role": "inspired",
    "role_detail": "inspired rule (vol scaling)",
@@ -100,7 +149,7 @@
   {
    "idea": "The conditional equity premium mainly compensates for risk and illiquidity during market closures",
    "source": "Give me a break: What does the equity premium compensate for? (2025), International Review of Financial Analysis 99",
-   "url": null,
+   "url": "https://ideas.repec.org/a/eee/intfin/v99y2025ics1042443124001690.html",
    "source_type": "provenance table",
    "role": "supports",
    "role_detail": "supports assumption (size on overnight risk, not total risk)",
@@ -110,7 +159,7 @@
   {
    "idea": "Intraday returns reverse the prior overnight return (\"the day destroys the night\"); overnight returns continue the prior intraday return (\"night extends the day\"). Regression of intraday on past overnight: coefficient negative, t = -5.67, R² ≈ 13%",
    "source": "The Day Destroys the Night, Night Extends the Day (2023), Carlo Alberto working paper",
-   "url": null,
+   "url": "https://www.carloalberto.org/wp-content/uploads/2023/01/Day-Destroys-The-Night-Night-Extends-The-Day.pdf",
    "source_type": "provenance table",
    "role": "inspired",
    "role_detail": "inspired rule (the core signal)",
@@ -120,7 +169,7 @@
   {
    "idea": "Return persistence/reversal across the close-open boundary is a robust decomposition result, not a single-market artefact",
    "source": "Lou, Polk & Skouras (2019) (short-term reversal earns overnight); Aboody, Even-Tov, Lehavy & Trueman (2018), Overnight Returns and Firm-Specific Investor Sentiment, JFQA",
-   "url": null,
+   "url": "https://anderson-review.ucla.edu/wp-content/uploads/2021/03/Aboody-et-al_overnight_returns_and_firmspecific_investor_sentiment_JFQA2018.pdf",
    "source_type": "provenance table",
    "role": "supports",
    "role_detail": "supports assumption",
@@ -130,7 +179,7 @@
   {
    "idea": "Large overnight gaps revert within the first 30 minutes of the session",
    "source": "Concretum Group, Beat the Market: An Effective Intraday Momentum Strategy for the SPY",
-   "url": null,
+   "url": "https://concretumgroup.com/backtesting-7-years-of-free-data-beat-the-market-an-effective-intraday-momentum-strategy-for-the-sp500-etf-spy",
    "source_type": "provenance table",
    "role": "supports",
    "role_detail": "supports assumption (day leg)",
@@ -140,7 +189,7 @@
   {
    "idea": "Overnight returns have a larger jump/fat-tail component than intraday returns; intraday volatility is higher per hour but overnight surprises dominate",
    "source": "CFM, The Fine Structure of Volatility Feedback II: Overnight and Intra-Day Effects (2013)",
-   "url": null,
+   "url": "https://www.cfm.com/wp-content/uploads/2022/12/273-2013-The-fine-structure-of-volatility-feedback-II-overnight-and-intra-day-effects.pdf",
    "source_type": "provenance table",
    "role": "supports",
    "role_detail": "supports assumption",
@@ -150,7 +199,7 @@
   {
    "idea": "Per-hour intraday volatility is roughly 2-3x overnight volatility, and the day/night ratio is stable over time (1.5-3.5 for the S&P)",
    "source": "Muravyev & Ni (2019), Why Do Option Returns Change Sign from Day to Night?, JFE",
-   "url": null,
+   "url": "https://www.sciencedirect.com/science/article/abs/pii/S0304405X19302193",
    "source_type": "provenance table",
    "role": "rejected",
    "role_detail": "tested only (I considered and rejected a day/night variance-ratio timing signal because the ratio is stable)",
@@ -160,7 +209,7 @@
   {
    "idea": "Leveraged ETFs reset daily and inherit the overnight gap at roughly 3x; a price stop cannot act during the gap",
    "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse ETFs",
-   "url": null,
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
    "source_type": "provenance table",
    "role": "supports",
    "role_detail": "supports assumption (3x leg, gap sizing)",
@@ -170,7 +219,7 @@
   {
    "idea": "Volatility decay of TQQQ is concentrated in high-vol days",
    "source": "FinLab, Leveraged ETF Decay: Volatility Drag and Costs in 14 Funds",
-   "url": null,
+   "url": "https://finlab.finance/en/blog/leveraged-etf-decay",
    "source_type": "provenance table",
    "role": "supports",
    "role_detail": "supports assumption (vol ceiling)",

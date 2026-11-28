@@ -37,7 +37,52 @@
   "L2 logistic regression, λ = 10, 750-session rolling training window",
   "Purge: the last horizon + 1 = 6 training rows are dropped so no training"
  ],
- "papers": [],
+ "papers": [
+  {
+   "label": "Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns, SIAM J. Financial Mathematics 1(1):586–603",
+   "url": "https://epubs.siam.org/doi/10.1137/090760805"
+  },
+  {
+   "label": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds, Journal of Investment Management 7(4)",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+  },
+  {
+   "label": "FinLab, Leveraged ETF Decay: Volatility Drag and Costs in 14 Funds",
+   "url": "https://finlab.finance/en/blog/leveraged-etf-decay"
+  },
+  {
+   "label": "SEC/FINRA, Updated Investor Bulletin: Leveraged and Inverse ETFs",
+   "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/sec-finra"
+  },
+  {
+   "label": "Arnott, Harvey & Markowitz (2019), A Backtesting Protocol in the Era of Machine Learning",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3275654"
+  },
+  {
+   "label": "López de Prado (2016), The 10 Reasons Most Machine Learning Funds Fail",
+   "url": "https://www.garp.org/hubfs/Whitepapers/a1Z1W0000054x6lUAA.pdf"
+  },
+  {
+   "label": "Bailey, Borwein, López de Prado & Zhu, The Probability of Backtest Overfitting",
+   "url": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf"
+  },
+  {
+   "label": "Detection of extreme market events using Machine Learning (GitHub)",
+   "url": "https://github.com/addicteduser04/Detection-of-extreme-market-events-using-Machine-Learning"
+  },
+  {
+   "label": "Forward Logistic Analysis, 1994–2025, Journal of Accounting and Finance Research",
+   "url": "https://rjwave.org/jaafr/papers/JAAFR2609192.pdf"
+  },
+  {
+   "label": "Predicting S&P 500 Market Crashes: A Comparative Study of Machine Learning and Traditional Statistical Models (ACM, 2026)",
+   "url": "https://dl.acm.org/doi/full/10.1145/3829441.3829559"
+  },
+  {
+   "label": "Stock Market Crisis Forecasting Using Neural Networks with Input Factor Selection (MDPI, 2021)",
+   "url": "https://www.mdpi.com/2076-3417/12/4/1952"
+  }
+ ],
  "brief": {
   "origin": "The idea is adapted from Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns, SIAM J. Financial Mathematics 1(1):586–603; Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds, Journal of Investment Management 7(4); FinLab, Leveraged ETF Decay: Volatility Drag and Costs in 14 Funds.",
   "mechanism": "A causal classifier of the worst-quartile 5-session decay can time when to use TQQQ instead of QQQ, and when to hold BIL, with a lower drawdown than the old 165-day TQQQ base and correlation < 0.60.",
@@ -64,7 +109,7 @@
   {
    "idea": "TQQQ's long-run return is path-dependent: log LETF ≈ k·log index − k(k−1)/2 · Σr², so decay rises with realized variance",
    "source": "Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns, SIAM J. Financial Mathematics 1(1):586–603",
-   "url": null,
+   "url": "https://epubs.siam.org/doi/10.1137/090760805",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "TQQQ's long-run return is path-dependent: log LETF ≈ k·log index − k(k−1)/2 · Σr², so decay rises with realized variance",
@@ -74,7 +119,7 @@
   {
    "idea": "Daily re-leveraging makes LETFs path-dependent and unsuitable for passive buy-and-hold; returns can be destroyed by high volatility",
    "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds, Journal of Investment Management 7(4)",
-   "url": null,
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "Daily re-leveraging makes LETFs path-dependent and unsuitable for passive buy-and-hold; returns can be destroyed by high volatility",
@@ -84,7 +129,7 @@
   {
    "idea": "The decay is large in practice: at QQQ 22.3% annualized vol, a 3× fund loses roughly 15 pp/year to the variance term",
    "source": "FinLab, Leveraged ETF Decay: Volatility Drag and Costs in 14 Funds",
-   "url": null,
+   "url": "https://finlab.finance/en/blog/leveraged-etf-decay",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "The decay is large in practice: at QQQ 22.3% annualized vol, a 3× fund loses roughly 15 pp/year to the variance term",
@@ -94,7 +139,7 @@
   {
    "idea": "Leveraged and inverse ETFs are not buy-and-hold products; compounding and daily reset create risks",
    "source": "SEC/FINRA, Updated Investor Bulletin: Leveraged and Inverse ETFs",
-   "url": null,
+   "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/sec-finra",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "Leveraged and inverse ETFs are not buy-and-hold products; compounding and daily reset create risks",
@@ -104,7 +149,7 @@
   {
    "idea": "Walk-forward validation with a purge at the train/test boundary",
    "source": "Arnott, Harvey & Markowitz (2019), A Backtesting Protocol in the Era of Machine Learning",
-   "url": null,
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3275654",
    "source_type": "provenance table",
    "role": "tested only",
    "role_detail": "Walk-forward validation with a purge at the train/test boundary",
@@ -114,7 +159,7 @@
   {
    "idea": "Overlapping labels are not independent; purge/embargo and do not treat every row as a sample",
    "source": "López de Prado (2016), The 10 Reasons Most Machine Learning Funds Fail",
-   "url": null,
+   "url": "https://www.garp.org/hubfs/Whitepapers/a1Z1W0000054x6lUAA.pdf",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "Overlapping labels are not independent; purge/embargo and do not treat every row as a sample",
@@ -124,7 +169,7 @@
   {
    "idea": "Backtest overfitting and multiple testing require a placebo and a full parameter plateau",
    "source": "Bailey, Borwein, López de Prado & Zhu, The Probability of Backtest Overfitting",
-   "url": null,
+   "url": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf",
    "source_type": "provenance table",
    "role": "tested only",
    "role_detail": "Backtest overfitting and multiple testing require a placebo and a full parameter plateau",
@@ -134,7 +179,7 @@
   {
    "idea": "Rare-event crash classifiers are genuinely hard; honest OOS AUC/PR-AUC is often near the base rate",
    "source": "Detection of extreme market events using Machine Learning (GitHub)",
-   "url": null,
+   "url": "https://github.com/addicteduser04/Detection-of-extreme-market-events-using-Machine-Learning",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "Rare-event crash classifiers are genuinely hard; honest OOS AUC/PR-AUC is often near the base rate",
@@ -144,7 +189,7 @@
   {
    "idea": "A simple logistic crash model can fail to beat the naive base rate out of sample",
    "source": "Forward Logistic Analysis, 1994–2025, Journal of Accounting and Finance Research",
-   "url": null,
+   "url": "https://rjwave.org/jaafr/papers/JAAFR2609192.pdf",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "A simple logistic crash model can fail to beat the naive base rate out of sample",
@@ -154,7 +199,7 @@
   {
    "idea": "Walk-forward crash prediction with expanding windows and quantile labels is an established protocol",
    "source": "Predicting S&P 500 Market Crashes: A Comparative Study of Machine Learning and Traditional Statistical Models (ACM, 2026)",
-   "url": null,
+   "url": "https://dl.acm.org/doi/full/10.1145/3829441.3829559",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "Walk-forward crash prediction with expanding windows and quantile labels is an established protocol",
@@ -164,7 +209,7 @@
   {
    "idea": "Sequential walk-forward crisis forecasting with a compact feature set",
    "source": "Stock Market Crisis Forecasting Using Neural Networks with Input Factor Selection (MDPI, 2021)",
-   "url": null,
+   "url": "https://www.mdpi.com/2076-3417/12/4/1952",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "Sequential walk-forward crisis forecasting with a compact feature set",

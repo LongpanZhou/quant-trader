@@ -28,7 +28,32 @@
  },
  "decision": "The original overlay's genuinely new claim was not the TQQQ trend base. It was that the end-of-day move contains temporary leveraged-ETF / options-hedging pressure that partly reverses afterwards. On risk-off days when QQQ rallied more than 1.5% by 14:59, the old strategy bought TQQQ for the last hour and exited before the close, because the overnight after those rallies was negative on average.",
  "rules": [],
- "papers": [],
+ "papers": [
+  {
+   "label": "Barbon et al. (2022), Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows: Evidence from End-of-Day Stock Prices",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3925725"
+  },
+  {
+   "label": "Shum, Hejazi, Haryanto & Rodier (2016), Intraday Share Price Volatility and Leveraged ETF Rebalancing, Review of Finance 20(6):2379–2409",
+   "url": "https://doi.org/10.1093/rof/rfv061"
+  },
+  {
+   "label": "Baltussen, Da & Soebhag (2025); Vidovich & Zerjal (2026), The End-of-Day Reversal After 2019: A Pre-Registered Test on S&P 500 Stocks Excluding Heavily Traded Names",
+   "url": "https://arxiv.org/abs/2611.09286"
+  },
+  {
+   "label": "Gao, Han, Li & Zhou (2018), Market intraday momentum, Journal of Financial Economics 129(2):394–414",
+   "url": "https://doi.org/10.1016/j.jfineco.2018.05.009"
+  },
+  {
+   "label": "Lenkey (2024), The market impact of leveraged ETFs: A survey of the literature, Quantitative Finance and Economics 8(4):815–840",
+   "url": "https://doi.org/10.3934/QFE.2024031"
+  },
+  {
+   "label": "Ivanov & Lenkey (2018), Do leveraged ETFs really amplify late-day returns and volatility?, Journal of Financial Markets 41:36–56",
+   "url": "https://doi.org/10.1016/j.finmar.2018.09.001"
+  }
+ ],
  "brief": {
   "origin": "The idea is adapted from Barbon et al. (2022), Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows: Evidence from End-of-Day Stock Prices; Shum, Hejazi, Haryanto & Rodier (2016), Intraday Share Price Volatility and Leveraged ETF Rebalancing, Review of Finance 20(6):2379–2409; Baltussen, Da & Soebhag (2025); Vidovich & Zerjal (2026), The End-of-Day Reversal After 2019: A Pre-Registered Test on S&P 500 Stocks Excluding Heavily Traded Names.",
   "mechanism": "H1 (signal): when QQQ underperforms SPY by a large standardized amount on day t, a meaningful part of that relative move is temporary Nasdaq-specific flow pressure (LETF rebalancing, options delta-hedging, index arbitrage), not information. The relative move should therefore partly reverse over the next few sessions.",
@@ -48,7 +73,7 @@
   {
    "idea": "Leveraged-ETF rebalancing and option delta-hedging create measurable price pressure in the last part of the session, concentrated in the underlying index.",
    "source": "Barbon et al. (2022), Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows: Evidence from End-of-Day Stock Prices",
-   "url": null,
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3925725",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "Leveraged-ETF rebalancing and option delta-hedging create measurable price pressure in the last part of the session, concentrated in the underlying index.",
@@ -58,7 +83,7 @@
   {
    "idea": "LETF rebalancing concentrates near the close and is associated with higher end-of-day volatility.",
    "source": "Shum, Hejazi, Haryanto & Rodier (2016), Intraday Share Price Volatility and Leveraged ETF Rebalancing, Review of Finance 20(6):2379–2409",
-   "url": null,
+   "url": "https://doi.org/10.1093/rof/rfv061",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "LETF rebalancing concentrates near the close and is associated with higher end-of-day volatility.",
@@ -68,7 +93,7 @@
   {
    "idea": "End-of-day moves can reverse: intraday losers can outperform into the close / afterwards.",
    "source": "Baltussen, Da & Soebhag (2025); Vidovich & Zerjal (2026), The End-of-Day Reversal After 2019: A Pre-Registered Test on S&P 500 Stocks Excluding Heavily Traded Names",
-   "url": null,
+   "url": "https://arxiv.org/abs/2611.09286",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "End-of-day moves can reverse: intraday losers can outperform into the close / afterwards.",
@@ -78,7 +103,7 @@
   {
    "idea": "The opposite hypothesis: intraday momentum, where the early move predicts the late move.",
    "source": "Gao, Han, Li & Zhou (2018), Market intraday momentum, Journal of Financial Economics 129(2):394–414",
-   "url": null,
+   "url": "https://doi.org/10.1016/j.jfineco.2018.05.009",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "The opposite hypothesis: intraday momentum, where the early move predicts the late move.",
@@ -88,7 +113,7 @@
   {
    "idea": "Caution: the LETF late-day effect may be statistically detectable but economically small.",
    "source": "Lenkey (2024), The market impact of leveraged ETFs: A survey of the literature, Quantitative Finance and Economics 8(4):815–840",
-   "url": null,
+   "url": "https://doi.org/10.3934/QFE.2024031",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "Caution: the LETF late-day effect may be statistically detectable but economically small.",
@@ -98,7 +123,7 @@
   {
    "idea": "Caution: LETF rebalancing may not amplify late-day returns or volatility.",
    "source": "Ivanov & Lenkey (2018), Do leveraged ETFs really amplify late-day returns and volatility?, Journal of Financial Markets 41:36–56",
-   "url": null,
+   "url": "https://doi.org/10.1016/j.finmar.2018.09.001",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "Caution: LETF rebalancing may not amplify late-day returns or volatility.",

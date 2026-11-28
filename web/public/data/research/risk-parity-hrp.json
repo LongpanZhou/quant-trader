@@ -37,7 +37,16 @@
   "tilt is bounded to [−1, +1] and 5-day smoothed.",
   "Harness: research/bt.py, compiled simcore; bt.run on 1-minute bars"
  ],
- "papers": [],
+ "papers": [
+  {
+   "label": "López de Prado (2016), HRP",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2708678"
+  },
+  {
+   "label": "Pro-cyclical volatility targeting as the rebuild",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431"
+  }
+ ],
  "brief": {
   "origin": "The idea is adapted from Asness, Frazzini & Pedersen (2012), Leverage Aversion and Risk Parity; Own derivation from the ERC definition; consistent with Asness et al; Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse ETFs.",
   "mechanism": "The conditional Sharpe ratio of the equity factor rises after a transient volatility spike and does not rise in a persistent high-volatility regime.",
@@ -174,7 +183,7 @@
   {
    "idea": "López de Prado (2016), HRP",
    "source": "López de Prado (2016), HRP",
-   "url": null,
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2708678",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "",
@@ -194,7 +203,7 @@
   {
    "idea": "Pro-cyclical volatility targeting as the rebuild",
    "source": "Pro-cyclical volatility targeting as the rebuild",
-   "url": null,
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431",
    "source_type": "provenance table",
    "role": "source",
    "role_detail": "",

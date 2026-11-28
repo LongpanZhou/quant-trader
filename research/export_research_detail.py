@@ -624,9 +624,10 @@ def parse_tables(markdown: str) -> list[dict]:
             return None
 
         source_col = col("source")
-        idea_col = col("rule", "claim", "item", "assumption")
+        idea_col = col("idea", "rule", "claim", "item", "assumption")
         role_col = col("role", "support")
         evidence_col = col("evidence", "notes", "detail")
+        url_col = col("url", "link")
         conf_col = col("confidence")
         rows = []
         for line in block[2:]:
@@ -634,13 +635,16 @@ def parse_tables(markdown: str) -> list[dict]:
             if len(cells) == len(headers):
                 rows.append(dict(zip(headers, cells)))
         for row in rows:
-            source = clean(row.get(source_col, "")) if source_col else ""
-            evidence = clean(row.get(evidence_col, "")) if evidence_col else ""
+            raw_source = row.get(source_col, "") if source_col else ""
+            raw_evidence = row.get(evidence_col, "") if evidence_col else ""
+            source = clean(raw_source)
+            evidence = clean(raw_evidence)
             role_full = clean(row.get(role_col, "")) if role_col else ""
+            explicit_url = first_url(row.get(url_col, "")) if url_col else None
             cards.append({
                 "idea": clean(row.get(idea_col, "")) if idea_col else source,
                 "source": source,
-                "url": first_url(row.get(source_col, "") + " " + row.get(evidence_col or "", "")),
+                "url": explicit_url or first_url(raw_source + " " + raw_evidence),
                 "source_type": "provenance table",
                 "role": short_role(role_full) if role_full else "source",
                 "role_detail": role_full,
