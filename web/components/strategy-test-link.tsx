@@ -1,19 +1,29 @@
 "use client";
 
 import { useState } from "react";
+import { RANGE_END, RANGE_START, useStrategyRange } from "./strategy-range";
 
 export function StrategyTestLink({ slug }: { slug: string }) {
-  const [start, setStart] = useState("2016-01-04");
-  const [end, setEnd] = useState("2026-10-23");
+  const shared = useStrategyRange();
+  const [localStart, setLocalStart] = useState(RANGE_START);
+  const [localEnd, setLocalEnd] = useState(RANGE_END);
+  const start = shared?.start ?? localStart;
+  const end = shared?.end ?? localEnd;
+  const setStart = shared?.setStart ?? setLocalStart;
+  const setEnd = shared?.setEnd ?? setLocalEnd;
+  const min = shared?.min ?? RANGE_START;
+  const max = shared?.max ?? RANGE_END;
   const valid = start < end;
   const href = `/lab?slug=${encodeURIComponent(slug)}&start=${start}&end=${end}`;
 
   return (
     <div className="panel-soft flex flex-col gap-3 p-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <div className="eyebrow">Test this strategy</div>
-        <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
-          Choose any start and end date, then run this strategy in the research lab.
+        <div className="eyebrow">Custom window</div>
+        <p className="mt-1 max-w-xl text-[11px] leading-relaxed text-zinc-500">
+          Pick any start and end date. The chart below starts at <span className="text-zinc-300">$100</span>{" "}
+          on your start date and recomputes CAGR, drawdown and Sharpe for that exact window. Open the
+          lab to rerun the Python strategy.
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-2">
@@ -21,8 +31,8 @@ export function StrategyTestLink({ slug }: { slug: string }) {
           Start
           <input
             type="date"
-            min="2016-01-04"
-            max="2026-10-23"
+            min={min}
+            max={max}
             value={start}
             onChange={(event) => setStart(event.target.value)}
             className="mt-1 block rounded-lg border border-white/10 bg-[#0b0d10] px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-emerald-300/40"
@@ -32,8 +42,8 @@ export function StrategyTestLink({ slug }: { slug: string }) {
           End
           <input
             type="date"
-            min="2016-01-04"
-            max="2026-10-23"
+            min={min}
+            max={max}
             value={end}
             onChange={(event) => setEnd(event.target.value)}
             className="mt-1 block rounded-lg border border-white/10 bg-[#0b0d10] px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-emerald-300/40"
@@ -48,9 +58,12 @@ export function StrategyTestLink({ slug }: { slug: string }) {
               : "cursor-not-allowed bg-white/5 text-zinc-600"
           }`}
         >
-          Open in lab →
+          Run in lab →
         </a>
       </div>
+      {!valid ? (
+        <p className="text-[10px] text-rose-200/80 sm:ml-auto">End date must be after the start date.</p>
+      ) : null}
     </div>
   );
 }

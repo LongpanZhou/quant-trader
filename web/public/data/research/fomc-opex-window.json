@@ -38,7 +38,7 @@
  ],
  "papers": [],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the research record below, not a published paper.",
+  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
   "mechanism": "Holds TQQQ from FOMC decision +3 through +20 and from monthly OpEx +1 through +3, BIL otherwise, halving exposure when the 20/100-day realised-vol ratio exceeds 1.25. The calendar is hardcoded ex-ante through 2026; the return edge is concentrated in 2020-2023 and it lags calm bulls.",
   "steps": [
    "85 scheduled FOMC decision days, from 2016-01-27 through 2026-09-16",

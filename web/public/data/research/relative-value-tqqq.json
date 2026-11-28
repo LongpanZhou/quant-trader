@@ -35,7 +35,7 @@
  ],
  "papers": [],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the research record below, not a published paper.",
+  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
   "mechanism": "Uses ratio momentum and QQQ realised volatility to decide whether 3x compounding is being paid for, holding TQQQ in strong regimes and unlevered QQQ otherwise. The ratio signal is almost entirely explained by QQQ trend and variance.",
   "steps": [
    "mom_t = r_t - r_{t-100} — 100-session ratio momentum.",
@@ -52,7 +52,7 @@
    "The result is concentrated in a single year or a single cut (2016-2019 vs 2020-2023), or removing 2023 collapses it.",
    "The signal is indistinguishable from a plain QQQ trend gate — we report the decomposition and the correlation, and say so if the \"relative value\" label is doing no work."
   ],
-  "caveat": "1. In-sample design. A daily-bar screen on the development window chose the mechanism family and the grid centre. This is not a clean out-of-sample test. The holdout has not been run and must be run once, frozen, by the lead. 2. Local parameter ridge. The pre-registered grid is a plateau, but the ±10-session probe is not monotone (n=110 = 35.67%). The strategy should not be re-tuned on the holdout; if the lead wants a smoother centre, n=60 or n=120 are the pre-registered alternatives (43.8-44.4% CAGR, 59-63% DD). 3. 2022 is worse than QQQ. The filter avoids 3x compounding, not the underlying bear market. A future bear with a slow vol rise and a fast price fall will hurt before the ratio momentum turns. 4. Long-biased, always invested. There is no cash timing; the book is 100% QQQ or TQQQ. In a lost decade for the Nasdaq the strategy will lose, just less than TQQQ. 5. The \"relative value\" label is mechanistic, not a mispricing. The ratio momentum is the accounting identity of a 3x daily-reset fund. The edge is risk-state timing, not a market-neutral spread. 6. Turnover is low but the book grows. 192 fills over eight years; at 10 bp the CAGR is 42.27%, still above the bar."
+  "caveat": "In-sample design. A daily-bar screen on the development window chose the mechanism family and the grid centre. This is not a clean out-of-sample test. The holdout has not been run and must be run once, frozen, by the lead. Local parameter ridge. The pre-registered grid is a plateau, but the ±10-session probe is not monotone (n=110 = 35.67%). The strategy should not be re-tuned on the holdout; if the lead wants a smoother centre, n=60 or n=120 are the pre-registered alternatives (43.8-44.4% CAGR, 59-63% DD). 2022 is worse than QQQ. The filter avoids 3x compounding, not the underlying bear market. A future bear with a slow vol rise and a fast price fall will hurt before the ratio momentum turns."
  },
  "provenance_cards": [],
  "rejected_sources": [],

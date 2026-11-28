@@ -35,7 +35,7 @@
  ],
  "papers": [],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the research record below, not a published paper.",
+  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
   "mechanism": "Holds TQQQ while the fast trend is up, scales the sleeve inversely to realised TQQQ volatility, and exits on a 2.5% intraday stop with a five-session cooldown. The full-window edge is trend and crash timing; the 2019 range-bound bull was a severe whipsaw.",
   "steps": [
    "Two-speed daily trend. Enter TQQQ when QQQ's 15:59 close is above its",

@@ -11,7 +11,7 @@
  "status": "verified-full",
  "assessment": {
   "verdict": "Verified - trend/ratio overlay",
-  "reason": "Clean 2016-2026 rerun: dev 61.56% / 39.11% / 1.47, holdout 64.88%, full 62.21% / 36.65% daily-close DD / 1.43. Frozen wrapper and holdout in research/strategies/ratio-froth."
+  "reason": "Clean 2016-2026 rerun: dev 61.56% / 39.11% / 1.47; holdout 65.40% / 26.50% / 1.40; full 62.21% / 36.65% / 1.43 at 1 bp. The frozen wrapper and holdout are verified."
  },
  "paths": {
   "report": "research/strategies/ratio-froth/report.md",
@@ -35,7 +35,7 @@
  ],
  "papers": [],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the research record below, not a published paper.",
+  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
   "mechanism": "The TQQQ/QQQ ratio is a cumulative record of realised leverage. When the ratio is far above its own 200-day mean, a low-volatility melt-up has compounded without paying the usual drag and the next month is flat-to-negative. Holding unlevered QQQ during those froth days, while keeping the 165-day trend base and the 4% intraday stop, should cut drawdown without giving up the trend return.",
   "steps": [
    "Base: QQQ close above its 165-day SMA -> TQQQ; otherwise BIL.",

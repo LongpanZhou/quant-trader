@@ -30,7 +30,7 @@
  "rules": [],
  "papers": [],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the research record below, not a published paper.",
+  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
   "mechanism": "Hold TQQQ when retail (XRT) leads the broad market (SPY) over 60 sessions; otherwise BIL.",
   "steps": [],
   "why": "Hold TQQQ when retail (XRT) leads the broad market (SPY) over 60 sessions; otherwise BIL.",
@@ -49,7 +49,7 @@
    "source_type": "Own test",
    "role": "own test",
    "role_detail": "",
-   "evidence": "Pre-registered development test on 2016-2023 and a one-shot 2024-2026 holdout; implementation and results are in report.md and strategy.py.",
+   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 27.8% CAGR / 55.2% max drawdown / 0.90 Sharpe at 1 bp.",
    "confidence": ""
   }
  ],
@@ -57,6 +57,6 @@
  "report_md": "# Retail rotation — report\n\n**Dev:** 23.11% CAGR / 55.22% DD / 0.77 Sharpe.  \n**Full:** 27.82% CAGR / 55.22% DD / 0.90 Sharpe; 329 fills.\n\nHold TQQQ when retail (XRT) leads the broad market (SPY) over 60 sessions; otherwise BIL.\n\n**Caveat:** below the TQQQ bar; retained as an active, low-overlap research family.\n",
  "hypothesis_md": "# Retail rotation\n\n**Slug:** `family-retail-rotation`  \n**Family:** retail-rotation  \n**Window:** 2016-01-04 .. 2023-12-29 development; full holdout 2024-2026.\n\n## Claim\n\nHold TQQQ when retail (XRT) leads the broad market (SPY) over 60 sessions; otherwise BIL.\n\n## Rules\n\nSignal at the close; fill next QQQ/TQQQ open; long-only TQQQ/BIL, 2% band, 1 bp headline. No trend/vol/calendar/opening-range/ML gate.\n\n## Falsifiers\n\n- Dev CAGR <=5% or fewer than 100 full fills.\n- No positive plateau.\n- Jaccard overlap >0.70 with an existing winner.\n",
  "spec_md": "## Rules\n\nSignal at the close; fill next QQQ/TQQQ open; long-only TQQQ/BIL, 2% band, 1 bp headline. No trend/vol/calendar/opening-range/ML gate.",
- "provenance_md": "## Own test\n\n- **quant-trader research program** - Pre-registered development test on 2016-2023 and a one-shot 2024-2026 holdout; implementation and results are in `report.md` and `strategy.py`.",
+ "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 27.8% CAGR / 55.2% max drawdown / 0.90 Sharpe at 1 bp.",
  "code": "\"\"\"retail sector family.\"\"\"\nfrom __future__ import annotations\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nimport ext_sector\n\ndef build_weights(ts, opens, closes):\n    return ext_sector.make_weights(ts, opens, closes, \"retail\")\n\nif __name__ == \"__main__\":\n    ext_sector.run_main(\"retail\")\n"
 }

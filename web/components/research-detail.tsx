@@ -2,7 +2,6 @@
 
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
-  Brush,
   CartesianGrid,
   Line,
   LineChart,
@@ -11,8 +10,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatSeriesDate, pct } from "@/lib/format";
+import { formatSeriesDate, money, pct } from "@/lib/format";
 import { Markdown } from "./markdown";
+import { useStrategyRange } from "./strategy-range";
 import { Pill } from "./ui";
 
 type ProvenanceCard = {
@@ -110,7 +110,10 @@ function fmtPct(value: number | null | undefined) {
 
 // Memoized: the lab pages re-render on every keystroke and slider tick.
 export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
+  const shared = useStrategyRange();
   const [payload, setPayload] = useState<CurvePayload | null>(null);
+  const [localStart, setLocalStart] = useState("");
+  const [localEnd, setLocalEnd] = useState("");
   const [scale, setScale] = useState<"log" | "linear">("log");
 
   useEffect(() => {
@@ -123,36 +126,100 @@ export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<CurvePayload>;
       })
-      .then(setPayload)
+      .then((data) => {
+        setPayload(data);
+        setLocalStart(data.start);
+        setLocalEnd(data.end);
+      })
       .catch(() => {
         if (!controller.signal.aborted) setPayload(null);
       });
     return () => controller.abort();
   }, [slug]);
 
-  const rows = useMemo(() => {
-    if (!payload) return [];
-    return payload.dates.map((date, index) => ({
-      date,
-      strategy: payload.values[index],
-      tqqq: payload.tqqq?.[index] ?? null,
-    }));
-  }, [payload]);
+  const start = shared?.start || localStart || payload?.start || "";
+  const end = shared?.end || localEnd || payload?.end || "";
+  const min = payload?.start ?? shared?.min ?? "";
+  const max = payload?.end ?? shared?.max ?? "";
 
-  const ticks = useMemo(() => {
-    const out: string[] = [];
-    let last = "";
-    rows.forEach((row) => {
-      const year = row.date.slice(0, 4);
-      if (year !== last && (out.length === 0 || Number(year) % 2 === 0)) {
-        out.push(row.date);
-        last = year;
-      }
+  const rows = useMemo(() => {
+    if (!payload || !start || !end || start >= end) return [];
+    const picked: { date: string; value: number; benchmark: number | null }[] = [];
+    payload.dates.forEach((date, index) => {
+      if (date < start || date > end) return;
+      const value = payload.values[index];
+      if (value == null) return;
+      picked.push({ date, value, benchmark: payload.tqqq?.[index] ?? null });
     });
-    return out;
+    if (!picked.length) return [];
+    const base = picked[0].value;
+    const benchBase = picked.find((row) => row.benchmark != null)?.benchmark ?? null;
+    return picked.map((row) => ({
+      date: row.date,
+      strategy: base ? (row.value / base) * 100 : null,
+      tqqq:
+        benchBase && row.benchmark != null ? (row.benchmark / benchBase) * 100 : null,
+    }));
+  }, [payload, start, end]);
+
+  const summary = useMemo(() => {
+    const values = rows
+      .map((row) => row.strategy)
+      .filter((value): value is number => value != null);
+    if (values.length < 2) return null;
+    const first = values[0];
+    const last = values[values.length - 1];
+    const days =
+      (Date.parse(rows[rows.length - 1].date) - Date.parse(rows[0].date)) / 86_400_000;
+    const years = days / 365.25;
+    const cagr = years > 0 ? (last / first) ** (1 / years) - 1 : 0;
+    let peak = values[0];
+    let drawdown = 0;
+    for (const value of values) {
+      peak = Math.max(peak, value);
+      drawdown = Math.min(drawdown, value / peak - 1);
+    }
+    const returns = values.slice(1).map((value, index) => value / values[index] - 1);
+    const mean = returns.reduce((sum, value) => sum + value, 0) / returns.length;
+    const sd = Math.sqrt(
+      returns.reduce((sum, value) => sum + (value - mean) ** 2, 0) / returns.length,
+    );
+    return {
+      first,
+      last,
+      cagr,
+      drawdown: Math.abs(drawdown),
+      sharpe: sd > 0 ? (mean / sd) * Math.sqrt(252) : 0,
+      days,
+    };
   }, [rows]);
 
-  if (!payload || rows.length === 0) {
+  const ticks = useMemo(() => {
+    if (!rows.length) return [];
+    const days =
+      (Date.parse(rows[rows.length - 1].date) - Date.parse(rows[0].date)) / 86_400_000;
+    if (days > 900) {
+      const years = rows.filter(
+        (row, index) => index === 0 || row.date.slice(0, 4) !== rows[index - 1].date.slice(0, 4),
+      );
+      const step = Math.max(1, Math.ceil(years.length / 7));
+      return years.filter((_, index) => index % step === 0).map((row) => row.date);
+    }
+    if (rows.length < 3) return rows.map((row) => row.date);
+    const count = Math.min(7, rows.length);
+    return Array.from({ length: count }, (_, index) =>
+      rows[Math.round((index * (rows.length - 1)) / (count - 1))].date,
+    );
+  }, [rows]);
+
+  const tickFormat = (value: string) => {
+    const days = summary?.days ?? 0;
+    if (days > 900) return value.slice(0, 4);
+    if (days > 140) return value.slice(2, 7);
+    return value.slice(5);
+  };
+
+  if (!payload) {
     return <div className="panel h-[320px] animate-pulse bg-white/[0.02]" />;
   }
 
@@ -160,93 +227,141 @@ export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
     <section className="panel p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="eyebrow">Equity curve</div>
+          <div className="eyebrow">Selected window</div>
           <h2 className="mt-1 text-lg font-semibold text-zinc-100">Growth of $100</h2>
           <p className="mt-1 text-[11px] text-zinc-500">
-            {payload.start} to {payload.end} · daily close · 1 bp costs · TQQQ benchmark
+            {start} to {end} · $100 at start · 1 bp costs · TQQQ benchmark
           </p>
         </div>
-        <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
-          {(["linear", "log"] as const).map((option) => (
-            <button
-              key={option}
-              onClick={() => setScale(option)}
-              className={`rounded-md px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
-                scale === option ? "bg-white/10 text-zinc-100" : "text-zinc-500 hover:text-zinc-300"
-              }`}
-            >
-              {option}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-end gap-2">
+          {!shared ? (
+            <>
+              <label className="text-[9px] uppercase tracking-[0.12em] text-zinc-600">
+                Start
+                <input
+                  type="date"
+                  min={min}
+                  max={max}
+                  value={start}
+                  onChange={(event) => setLocalStart(event.target.value)}
+                  className="mt-1 block rounded-lg border border-white/10 bg-[#0b0d10] px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-emerald-300/40"
+                />
+              </label>
+              <label className="text-[9px] uppercase tracking-[0.12em] text-zinc-600">
+                End
+                <input
+                  type="date"
+                  min={min}
+                  max={max}
+                  value={end}
+                  onChange={(event) => setLocalEnd(event.target.value)}
+                  className="mt-1 block rounded-lg border border-white/10 bg-[#0b0d10] px-2.5 py-1.5 text-[11px] text-zinc-200 outline-none focus:border-emerald-300/40"
+                />
+              </label>
+            </>
+          ) : null}
+          <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
+            {(["linear", "log"] as const).map((option) => (
+              <button
+                key={option}
+                onClick={() => setScale(option)}
+                className={`rounded-md px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
+                  scale === option ? "bg-white/10 text-zinc-100" : "text-zinc-500 hover:text-zinc-300"
+                }`}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="h-[380px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 4, left: -8 }}>
-            <CartesianGrid stroke="#22262c" strokeDasharray="4 6" vertical={false} />
-            <XAxis
-              dataKey="date"
-              ticks={ticks}
-              interval={0}
-              tickFormatter={(value: string) => value.slice(0, 4)}
-              tick={{ fill: "#9aa1ab", fontSize: 12 }}
-              axisLine={{ stroke: "#2a3037" }}
-              tickLine={false}
-            />
-            <YAxis
-              scale={scale}
-              domain={["auto", "auto"]}
-              tick={{ fill: "#9aa1ab", fontSize: 12 }}
-              axisLine={false}
-              tickLine={false}
-              tickFormatter={(value: number) => `${Math.round(value)}`}
-              width={46}
-            />
-            <Tooltip
-              formatter={(value: number, name: string) => [`$${Number(value).toFixed(1)}`, name]}
-              labelFormatter={(value: string) => formatSeriesDate(value)}
-              contentStyle={{
-                background: "#0b0d10",
-                border: "1px solid #2a2f36",
-                borderRadius: 12,
-                fontSize: 12,
-              }}
-            />
-            <Line
-              type="linear"
-              dataKey="tqqq"
-              name="TQQQ"
-              stroke="#71717a"
-              strokeWidth={1.4}
-              strokeDasharray="4 4"
-              dot={false}
-              connectNulls
-              isAnimationActive={false}
-            />
-            <Line
-              type="linear"
-              dataKey="strategy"
-              name="Strategy"
-              stroke="#9ae6a5"
-              strokeWidth={2.2}
-              dot={false}
-              connectNulls
-              isAnimationActive={false}
-            />
-            <Brush
-              dataKey="date"
-              height={24}
-              stroke="#3f3f46"
-              fill="#0b0d10"
-              travellerWidth={8}
-              tickFormatter={(value: string) => value.slice(0, 4)}
-            />
-          </LineChart>
-        </ResponsiveContainer>
+
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <RangeMetric label="$100 becomes" value={summary ? money(summary.last, 0) : "—"} tone="text-emerald-200" />
+        <RangeMetric label="CAGR" value={summary ? pct(summary.cagr) : "—"} tone="text-zinc-200" />
+        <RangeMetric label="Max drawdown" value={summary ? pct(-summary.drawdown) : "—"} tone="text-rose-200" />
+        <RangeMetric label="Sharpe" value={summary ? summary.sharpe.toFixed(2) : "—"} tone="text-zinc-200" />
       </div>
+
+      {rows.length < 2 ? (
+        <div className="mt-4 flex h-[320px] items-center justify-center rounded-xl border border-dashed border-white/10 text-center text-[12px] text-zinc-500">
+          Choose an end date after the start date to draw the curve.
+        </div>
+      ) : (
+        <div className="mt-4 h-[360px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 4, left: -8 }}>
+              <CartesianGrid stroke="#22262c" strokeDasharray="4 6" vertical={false} />
+              <XAxis
+                dataKey="date"
+                ticks={ticks}
+                interval={0}
+                tickFormatter={tickFormat}
+                tick={{ fill: "#9aa1ab", fontSize: 12 }}
+                axisLine={{ stroke: "#2a3037" }}
+                tickLine={false}
+              />
+              <YAxis
+                scale={scale}
+                domain={["auto", "auto"]}
+                tick={{ fill: "#9aa1ab", fontSize: 12 }}
+                axisLine={false}
+                tickLine={false}
+                tickFormatter={(value: number) => `${Math.round(value)}`}
+                width={46}
+              />
+              <Tooltip
+                formatter={(value: number, name: string) => [`$${Number(value).toFixed(1)}`, name]}
+                labelFormatter={(value: string) => formatSeriesDate(value)}
+                contentStyle={{
+                  background: "#0b0d10",
+                  border: "1px solid #2a2f36",
+                  borderRadius: 12,
+                  fontSize: 12,
+                }}
+              />
+              <Line
+                type="linear"
+                dataKey="tqqq"
+                name="TQQQ"
+                stroke="#71717a"
+                strokeWidth={1.4}
+                strokeDasharray="4 4"
+                dot={false}
+                connectNulls
+                isAnimationActive={false}
+              />
+              <Line
+                type="linear"
+                dataKey="strategy"
+                name="Strategy"
+                stroke="#9ae6a5"
+                strokeWidth={2.2}
+                dot={false}
+                connectNulls
+                isAnimationActive={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
+      <p className="mt-3 text-[10px] leading-relaxed text-zinc-600">
+        Both lines are rebased to $100 on {start || "the start date"}. The full-window record and
+        audit verdict stay unchanged; this is a diagnostic window, not a new holdout.
+      </p>
     </section>
   );
 });
+
+function RangeMetric({ label, value, tone }: { label: string; value: string; tone: string }) {
+  return (
+    <div className="rounded-lg border border-white/[0.06] bg-white/[0.015] px-3 py-2">
+      <div className="text-[9px] uppercase tracking-[0.12em] text-zinc-600">{label}</div>
+      <div className={`tabular mt-1 text-[15px] font-medium ${tone}`}>{value}</div>
+    </div>
+  );
+}
 
 function CodePanel({
   code,
@@ -616,8 +731,9 @@ function PaperPanel({ detail }: { detail: Detail }) {
         </div>
       ) : (
         <p className="mt-3 text-[12px] leading-relaxed text-zinc-500">
-          No external paper is linked for this strategy. Its idea is documented as an internal
-          research hypothesis in the report below; no external paper is implied.
+          No external paper is linked. The origin, mechanism and part-by-part sources are shown in
+          the Research brief and Provenance sections above; where no source exists, the part is an
+          internal test.
         </p>
       )}
       <a
@@ -688,14 +804,14 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric label="CAGR" value={fmtPct(detail.metrics.cagr)} tone="text-emerald-200" />
-        <Metric label="Max drawdown" value={fmtPct(detail.metrics.dd)} tone="text-rose-200" />
+        <Metric label="Full-window CAGR" value={fmtPct(detail.metrics.cagr)} tone="text-emerald-200" />
+        <Metric label="Full-window max drawdown" value={fmtPct(detail.metrics.dd)} tone="text-rose-200" />
         <Metric
-          label="Sharpe"
+          label="Full-window Sharpe"
           value={detail.metrics.sharpe == null ? "—" : detail.metrics.sharpe.toFixed(2)}
           tone="text-zinc-200"
         />
-        <Metric label="Window" value={detail.window === "2016-2023" ? "2016-23" : "2016-26"} tone="text-zinc-200" />
+        <Metric label="Full window" value={detail.window === "2016-2023" ? "2016-23" : "2016-26"} tone="text-zinc-200" />
       </section>
 
       {detail.brief?.caveat ? (
@@ -765,9 +881,9 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
       />
 
       <p className="text-[11px] leading-relaxed text-zinc-500">
-        Metrics are 2016-2026 daily-close, next-open fills, 2% band and 1 bp costs. Where the
-        post-freeze tune changed a strategy, this page shows the pre-registered freeze; the
-        post-tune variant is documented in <code>WHY_UNDERPERFORM.md</code> §3.
+        Metrics are 2016-2026 daily-close, next-open fills, 2% band and 1 bp costs. Where a
+        post-freeze tune changed a strategy, the page shows the pre-registered freeze; the audit
+        assessment above records the published validity verdict.
       </p>
     </div>
   );

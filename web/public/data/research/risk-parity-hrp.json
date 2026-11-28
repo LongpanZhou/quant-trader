@@ -40,7 +40,7 @@
  "papers": [],
  "brief": {
   "origin": "The idea is adapted from Asness, Frazzini & Pedersen (2012), Leverage Aversion and Risk Parity; Own derivation from the ERC definition; consistent with Asness et al; Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse ETFs.",
-  "mechanism": "The original agent's genuinely new content was not the 165-day regime and not the 4% stop. It was the risk model: an inverse-volatility / HRP allocation across QQQ, TQQQ and BIL, used to size the equity sleeve (a 70% vol target with a TQQQ cap). Everything else was the shared base.",
+  "mechanism": "The conditional Sharpe ratio of the equity factor rises after a transient volatility spike and does not rise in a persistent high-volatility regime.",
   "steps": [
    "Session k = one regular-session day (09:30–15:59 ET); the last bar is that",
    "Every daily signal used for session k is computed from data through the",

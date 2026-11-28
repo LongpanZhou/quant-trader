@@ -30,7 +30,7 @@
  "rules": [],
  "papers": [],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the research record below, not a published paper.",
+  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
   "mechanism": "A sharply stronger yen is a global carry-unwind/safe-haven signal; a stable or rising USDJPY supports risk appetite. Hold TQQQ when the 40-session USDJPY change is positive, BIL when negative. Signal at close; next-open fill; long-only, 2% band, 1 bp headline.",
   "steps": [],
   "why": "A sharply stronger yen is a global carry-unwind/safe-haven signal; a stable or rising USDJPY supports risk appetite. Hold TQQQ when the 40-session USDJPY change is positive, BIL when negative. Signal at close; next-open fill; long-only, 2% band, 1 bp headline.",
@@ -49,7 +49,7 @@
    "source_type": "Own test",
    "role": "own test",
    "role_detail": "",
-   "evidence": "Pre-registered development test on 2016-2023 and a one-shot 2024-2026 holdout; implementation and results are in report.md and strategy.py.",
+   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 18.2% CAGR / 71.5% max drawdown / 0.59 Sharpe at 1 bp.",
    "confidence": ""
   }
  ],
@@ -57,6 +57,6 @@
  "report_md": "# Yen carry — report\n\n**Slug:** `family-yen-carry`  \n**Dev:** 12.29% CAGR / 72.99% DD / 0.48 Sharpe, 311 fills.  \n**Full:** 18.21% CAGR / 71.47% DD / 0.59 Sharpe, 399 fills.  \n\nUSDJPY 40-session direction: positive -> TQQQ, negative -> BIL. The family is\nactive but well below the TQQQ CAGR bar; it is a low-correlation FX research\nrecord, not a winner. The full holdout was 36.87% CAGR with a 36.71% drawdown.\n",
  "hypothesis_md": "# Yen carry / safe-haven impulse\n\n**Slug:** `family-yen-carry`  \n**Family:** yen-carry  \n**Primary object:** USDJPY 40-session change.\n\nA sharply stronger yen is a global carry-unwind/safe-haven signal; a stable or\nrising USDJPY supports risk appetite. Hold TQQQ when the 40-session USDJPY\nchange is positive, BIL when negative. Signal at close; next-open fill;\nlong-only, 2% band, 1 bp headline.\n",
  "spec_md": "",
- "provenance_md": "## Own test\n\n- **quant-trader research program** - Pre-registered development test on 2016-2023 and a one-shot 2024-2026 holdout; implementation and results are in `report.md` and `strategy.py`.",
+ "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 18.2% CAGR / 71.5% max drawdown / 0.59 Sharpe at 1 bp.",
  "code": "\"\"\"yen replacement family.\"\"\"\nfrom __future__ import annotations\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nimport ext_style\n\ndef build_weights(ts, opens, closes):\n    return ext_style.make_weights(ts, opens, closes, \"yen\")\n\nif __name__ == \"__main__\":\n    ext_style.run_main(\"yen\")\n"
 }

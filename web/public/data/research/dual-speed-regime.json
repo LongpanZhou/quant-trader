@@ -30,15 +30,13 @@
  "rules": [],
  "papers": [],
  "brief": {
-  "origin": "The idea is adapted from Own prior work: research/agents2/dual-speed-regime/report.md (round 2); Gao, Han, Li & Zhou (2018), Market Intraday Momentum, Journal of Financial Economics 129(2), 394-414; Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns.",
-  "mechanism": "Session-aligned 60-minute bars: 09:30-10:29, 10:30-11:29, ..., 14:30-15:29, 15:30-15:59. Half days use their actual last bar.",
+  "origin": "The idea is adapted from Own prior work: the round-2 dual-speed-regime study; Gao, Han, Li & Zhou (2018), Market Intraday Momentum, Journal of Financial Economics 129(2), 394-414; Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns.",
+  "mechanism": "Idea. QQQ's 60-minute EMA cross measures intraday trend persistence. A long-TQQQ position held only while that trend is up, sized by trend strength, and closed before the overnight, earns a return stream that is structurally different from the overnight-dominated 165-day base.",
   "steps": [
-   "EMA_fast = EMA(10) of QQQ 60-minute closes.",
-   "EMA_slow = EMA(30) of QQQ 60-minute closes.",
-   "spread = EMA_fast / EMA_slow - 1.",
-   "Long TQQQ only when spread > 0, between the 10:29 and 14:29 bar closes.",
-   "Size: 100% TQQQ if spread > +0.30%, otherwise 50% TQQQ; the remainder is BIL.",
-   "Exit when spread < 0, on the ATR stop, or at the 15:29 bar close."
+   "ATR trailing stop: while long, exit if TQQQ's 60-minute close falls more than 2.5 x ATR(14) below the highest TQQQ 60-minute close since entry. No re-entry that day. (The signal is QQQ-based; the stop is measured on the position, TQQQ.)",
+   "Hard time exit: flat at the 15:29 bar close (15:30 fill); no closing-auction or overnight exposure.",
+   "Trend-tiered size: 50% in mild uptrends, 100% only when the EMA spread is above +0.30%; the cash leg is BIL.",
+   "No new entries after 14:29 and none in the first 60 minutes."
   ],
   "why": "QQQ's 60-minute EMA cross measures intraday trend persistence; hold TQQQ only while that trend is up and flat overnight.",
   "falsifiers": [
@@ -54,7 +52,7 @@
  "provenance_cards": [
   {
    "idea": "60-minute EMA crossover as the new idea",
-   "source": "Own prior work: research/agents2/dual-speed-regime/report.md (round 2)",
+   "source": "Own prior work: the round-2 dual-speed-regime study",
    "url": null,
    "source_type": "provenance table",
    "role": "inspired",

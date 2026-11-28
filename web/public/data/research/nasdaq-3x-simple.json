@@ -30,7 +30,7 @@
  "rules": [],
  "papers": [],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the research record below, not a published paper.",
+  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
   "mechanism": "Python port of the Rust bot's simple 3x rule: no volatility target, full TQQQ in an uptrend, BIL otherwise. It shows what the volatility target in Nasdaq Leveraged Trend adds. Matches the Rust backtest with 0.9995 daily-return correlation.",
   "steps": [],
   "why": "Hold TQQQ while QQQ is above its 200-day average; hold T-bills below it.",
@@ -49,7 +49,7 @@
    "source_type": "Own test",
    "role": "own test",
    "role_detail": "",
-   "evidence": "Pre-registered development test on 2016-2023 and a one-shot 2024-2026 holdout; implementation and results are in report.md and strategy.py.",
+   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 35.3% CAGR / 56.6% max drawdown / 0.87 Sharpe at 1 bp.",
    "confidence": ""
   }
  ],
@@ -57,6 +57,6 @@
  "report_md": "",
  "hypothesis_md": "# Nasdaq 3x Simple Trend\n\nPython version of the rule the Rust bot trades from `bot.toml` in this folder, so the research runner can test it\nnext to the other strategies on the same 2016-2026 panel and rules.\n\nQQQ above its 200-day average -> 100% TQQQ; below it -> 100% BIL. No volatility target.\n\nParameters are copied from the TOML. The logic is `LeveragedIndex` in\n`src/strategy.rs`, ported to `research/strategies/leveraged_index.py`.\n",
  "spec_md": "",
- "provenance_md": "## Own test\n\n- **quant-trader research program** - Pre-registered development test on 2016-2023 and a one-shot 2024-2026 holdout; implementation and results are in `report.md` and `strategy.py`.",
+ "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 35.3% CAGR / 56.6% max drawdown / 0.87 Sharpe at 1 bp.",
  "code": "\"\"\"Nasdaq 3x Simple Trend: Python version of the rule the Rust bot trades from `bot.toml` in this folder.\n\nQQQ above its 200-day average -> 100% TQQQ; below it -> 100% BIL. No volatility target.\n\nThe rule lives in `research/strategies/leveraged_index.py`, a line-for-line\nport of `LeveragedIndex` in `src/strategy.rs`.  This file only pins the\nbot.toml parameters.  Daily strategy: run it with\n\n    python research/strategies/run_holdout.py nasdaq-3x-simple --daily\n\"\"\"\nfrom __future__ import annotations\n\nimport importlib.util\nfrom pathlib import Path\n\n_PATH = Path(__file__).resolve().parents[1] / \"leveraged_index.py\"\n_spec = importlib.util.spec_from_file_location(\"leveraged_index\", _PATH)\nleveraged_index = importlib.util.module_from_spec(_spec)\n_spec.loader.exec_module(leveraged_index)\n\nPARAMS = {\"sma_days\": 200, \"target_vol\": 0.0, \"vol_days\": 20, \"leverage\": 3.0}\n\n\ndef build_weights(ts, opens, closes):\n    \"\"\"Daily (QQQ, TQQQ, BIL) target weights, set at each session's close.\"\"\"\n    return leveraged_index.daily_weights(closes, **PARAMS)\n"
 }

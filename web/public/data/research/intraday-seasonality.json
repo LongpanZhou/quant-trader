@@ -57,7 +57,7 @@
  ],
  "brief": {
   "origin": "The idea is adapted from Cheng & Madhavan (2009); Mathis & Moerke (2022); Lenkey (2024).",
-  "mechanism": "The round-2 agent agents2/intraday-seasonality was the round-1 winner plus one 30-minute overlay",
+  "mechanism": "TQQQ bought at the 15:59 print after an orderly intraday QQQ decline outperforms cash over the next session.",
   "steps": [
    "Tradeable: TQQQ (long) and BIL (cash proxy). Long-only, one position at",
    "Signal input: QQQ 1-minute bars (the index proxy the flow is computed on).",

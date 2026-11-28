@@ -26,7 +26,7 @@
   "spec": true,
   "provenance": true
  },
- "decision": "Dealer roll and gamma unwind create a recurring negative intraday drift on the expiry session, so a calendar-only strategy that holds TQQQ around the cycle but never through the expiry session earns a flow premium that is uncorrelated with trend following.",
+ "decision": "H1. The expiry session is the one systematically weak session of the monthly expiry cycle because dealer gamma rolls off and covered-call writers roll exposure into the same print. The weakness is a temporary liquidity concession, not new information about cash flows.",
  "rules": [],
  "papers": [
   {
@@ -44,7 +44,7 @@
  ],
  "brief": {
   "origin": "The idea is adapted from QuantifiedStrategies, The Options Expiration Week Effect; Option returns: a tale of the expiration rollover day, FMA 2025; Quantpedia, Option-Expiration Week Effect.",
-  "mechanism": "Dealer roll and gamma unwind create a recurring negative intraday drift on the expiry session, so a calendar-only strategy that holds TQQQ around the cycle but never through the expiry session earns a flow premium that is uncorrelated with trend following.",
+  "mechanism": "H1. The expiry session is the one systematically weak session of the monthly expiry cycle because dealer gamma rolls off and covered-call writers roll exposure into the same print. The weakness is a temporary liquidity concession, not new information about cash flows.",
   "steps": [],
   "why": "The monthly option-expiry session is the one systematically weak session of the expiry cycle; own the cycle and step out for the expiry session.",
   "falsifiers": [

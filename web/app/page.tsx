@@ -26,9 +26,9 @@ export default function Page() {
                 <span className="text-emerald-200">library.</span>
               </h1>
               <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-zinc-400">
-                One catalog of {total} strategies, {researchCount} of them on the same 2016-2026
-                window. Open any strategy for its results, rules and code, or open the
-                all-strategies view to compare them.
+                One catalog of {total} strategies, {researchCount} of them on a common 2016-2026
+                record. Open any strategy for its results, rules, code and a $100 custom-window
+                chart, or open the all-strategies view to compare them.
               </p>
             </div>
             <div className="flex flex-col gap-3 lg:items-end">

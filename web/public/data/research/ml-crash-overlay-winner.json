@@ -26,7 +26,7 @@
   "spec": true,
   "provenance": false
  },
- "decision": "TQQQ's 3× daily reset makes its return path-dependent. To second order",
+ "decision": "A causal classifier of the worst-quartile 5-session decay can time when to use TQQQ instead of QQQ, and when to hold BIL, with a lower drawdown than the old 165-day TQQQ base and correlation < 0.60.",
  "rules": [
   "Returns / short trend: QQQ 1, 2, 5, 10, 20, 60-session log returns.",
   "Realized volatility: 1-minute realized vol for the session, 5/20/60-session",
@@ -40,7 +40,7 @@
  "papers": [],
  "brief": {
   "origin": "The idea is adapted from Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns, SIAM J. Financial Mathematics 1(1):586–603; Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds, Journal of Investment Management 7(4); FinLab, Leveraged ETF Decay: Volatility Drag and Costs in 14 Funds.",
-  "mechanism": "TQQQ's 3× daily reset makes its return path-dependent. To second order",
+  "mechanism": "A causal classifier of the worst-quartile 5-session decay can time when to use TQQQ instead of QQQ, and when to hold BIL, with a lower drawdown than the old 165-day TQQQ base and correlation < 0.60.",
   "steps": [
    "Returns / short trend: QQQ 1, 2, 5, 10, 20, 60-session log returns.",
    "Realized volatility: 1-minute realized vol for the session, 5/20/60-session",

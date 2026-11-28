@@ -127,7 +127,9 @@ and Recharts. It has four main views:
 | **Strategy library** | `/strategies` | Every research strategy as a card with CAGR, max drawdown and Sharpe, recomputed for a selectable start/end range |
 | **Backtest lab** | `/lab` | Strategy selector, manual start/end dates, Python parameters, equity and drawdown charts |
 
-Every research strategy has one page at `/strategies/<slug>` (old `/research/...` links redirect) with a research brief (where the idea came from, how each part works, why it might work, what would falsify it), part-by-part provenance, metrics, the equity curve, the decision process, the audit assessment, and the code. Strategies with a `bot.toml` are also traded by the paper-trading bot; their research page remains read-only.
+The library page also carries a **Methodology** section (`/strategies#methodology`) that states the published record, validation split, custom-range behaviour, execution costs, provenance coverage and the period-dependent regime-switch caveat.
+
+Every research strategy has one page at `/strategies/<slug>` (old `/research/...` links redirect) with a research brief (where the idea came from, how each part works, why it might work, what would falsify it), part-by-part provenance, full-window metrics, a custom start/end chart rebased to `$100`, the decision process, the audit assessment, the full report and hypothesis, and the code. Strategies with a `bot.toml` are also traded by the paper-trading bot; their research page remains read-only.
 
 ### Screenshots
 
@@ -198,24 +200,20 @@ benchmarks. The lab runs any research strategy over a custom start/end range.
 
 ## Methodology
 
-- **Frozen development window:** 2016-01-04 .. 2023-12-29.
-- **One-shot holdout:** 2024-01-02 .. 2026-10-23; parameters are not tuned on it.
-- **Long-only:** weights are non-negative and sum to ≤1; no synthetic shorts.
-- **Execution:** signals use data through the prior session; targets fill at the
-  next QQQ open, with a 2% rebalance band and 1 bp headline cost.
-- **Winner policy:** one verified above-TQQQ winner per strategy category; ties
-  break on Sharpe, then lower drawdown.
-- **Paper provenance:** only strategies with an extracted external paper show a
-  paper link. Most strategies are internal hypotheses; pages without a link say
-  so explicitly rather than implying external support.
+- **Published record:** 2016-01-04 .. 2026-10-23, daily-close equity, long-only, with a 1 bp headline cost. Every strategy card starts from that verified path.
+- **Validation split:** 2016-2023 development; 2024-2026 one-shot holdout. Parameters are not tuned on the holdout.
+- **Custom ranges:** `/strategies`, `/compare` and every strategy page can slice the published daily curve. The slice is rebased to `$100` on the start date, and CAGR, max drawdown and Sharpe are recomputed from that slice. A custom window is a diagnostic, not a new backtest or a new out-of-sample test.
+- **Execution:** signals use data through the prior session; targets fill at the next QQQ open with a 2% rebalance band. The headline cost is 1 bp; 5 bp and 10 bp are cost-stress cases.
+- **The lab:** reruns the actual Python strategy over the chosen dates. The site chart does not rerun it; it slices the verified daily equity curve.
+- **Winner policy:** one verified above-TQQQ winner per strategy category; ties break on Sharpe, then lower drawdown.
+- **Paper provenance:** eight pages link extracted external papers, 41 have part-level source cards, and 31 explicitly mark at least one part as an own test. Pages without a paper say so rather than implying external support; citations are not inferred.
+- **Current edge:** full-window CAGR is not a live ranking. The regime-switch overlay leads over 2016-2026 but is period-dependent, as the caveat below shows.
 
 ## Caveats
 
 - This is research and paper trading, not investment advice.
-- The regime-switch overlay's 150/25 cell was the development-grid maximum.
-  The full and holdout results are the out-of-sample checks; both hold, but the
-  selection bias is disclosed.
+- The regime-switch overlay's 150/25 cell was the development-grid maximum. Its full-window CAGR lead is concentrated in 2016-2024: 2025 returned 20.49% vs ratio-froth 83.35%, 2026 YTD 0.79% vs 29.83%, trailing one year 13.67% vs 37.35%, and the 2024-2026 holdout 38.70% vs 65.40%. It is a research overlay, not a current live edge.
 - Turnover is high (about 35,000x for the overlay); the 10 bp CAGR is 53.87%.
-- Several strategies are active but below the TQQQ bar (37.54% CAGR), and some
-  have large drawdowns. They are research records, not recommendations.
+- Several strategies are active but below the TQQQ bar (37.54% CAGR), and some have large drawdowns. They are research records, not recommendations.
+- Custom date ranges can be short and noisy. They are useful for inspecting a strategy, but they do not replace the frozen development/holdout evidence.
 - Past performance does not guarantee future results.

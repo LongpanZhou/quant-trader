@@ -24,9 +24,9 @@ LIBRARY_STATUS = {
 VERIFIED_OVERRIDES = {
     "ratio-froth": {
         "verdict": "Verified - trend/ratio overlay",
-        "reason": "Clean 2016-2026 rerun: dev 61.56% / 39.11% / 1.47, "
-                  "holdout 64.88%, full 62.21% / 36.65% daily-close DD / 1.43. "
-                  "Frozen wrapper and holdout in research/strategies/ratio-froth.",
+        "reason": "Clean 2016-2026 rerun: dev 61.56% / 39.11% / 1.47; holdout "
+                  "65.40% / 26.50% / 1.40; full 62.21% / 36.65% / 1.43 at 1 bp. "
+                  "The frozen wrapper and holdout are verified.",
     },
     "family-regime-switch": {
         "verdict": "Verified - period-dependent overlay",
@@ -42,6 +42,14 @@ VERIFIED_OVERRIDES = {
                   "holdout 34.89%, full 51.46% / 39.29% / 1.29. Own-main cut "
                   "tests at 2020-03-12 and 2022-09-13 are exact.",
     },
+}
+
+BRIEF_CAVEATS = {
+    "family-regime-switch": (
+        "Full-window lead is period-dependent: 2025 20.49% vs ratio-froth 83.35%; "
+        "2026 YTD 0.79% vs 29.83%; trailing 1 year 13.67% vs 37.35%; 2024-2026 "
+        "holdout 38.70% vs 65.40%. Treat it as a research overlay, not a current edge."
+    ),
 }
 
 URL_RE = re.compile(r"<?(https?://[^\s>)]+)>?")
@@ -127,7 +135,9 @@ def first_paragraph(markdown: str) -> str:
     text = re.sub(r"```.*?```", "", markdown, flags=re.S)
     for block in re.split(r"\n\s*\n", text):
         block = block.strip()
-        if not block or block.startswith(("#", "|", ">", "-", "*", "1.", "2.")):
+        if not block or block.startswith(("#", "|", ">")):
+            continue
+        if re.match(r"^(?:[-*]|\d+[.)])\s+", block):
             continue
         return clean(block)
     return ""
@@ -151,7 +161,7 @@ def brief_paragraphs(markdown: str, limit: int = 2) -> str:
         block = block.strip()
         if not block or block.startswith(("#", "|", ">")):
             continue
-        if block.startswith(("-", "*")):
+        if re.match(r"^(?:[-*]|\d+[.)])\s+", block):
             out.extend(list_items(block, 3))
             break
         text = clean(block)
@@ -221,6 +231,8 @@ def source_labels(cards: list[dict], papers: list[dict], limit: int = 3) -> list
         source = re.sub(r"\s*[—–-]\s*https?://\S+", "", source).strip(" .;")
         if not source or source.lower().strip(": ") in FIELD_LABELS:
             continue
+        if ".md" in source.lower() or source.lower().startswith("research/"):
+            continue
         role = (card.get("role") or "").lower()
         if not any(key in role for key in ("inspired", "support", "source")):
             continue
@@ -249,16 +261,42 @@ def provenance_citations(markdown: str, limit: int = 2) -> list[str]:
     return citations
 
 
+CARD_TEXT_REPLACEMENTS = (
+    ("research/agents2/dual-speed-regime/report.md (round 2)",
+     "the round-2 dual-speed-regime study"),
+    ("round-2 report.md and events_final.py",
+     "the round-2 event study (204 stop events)"),
+    ("report.md and strategy.py", "this project's frozen implementation"),
+    ("report.md", "the research record"),
+    ("events_final.py", "the event study"),
+)
+
+
+def sanitize_card(card: dict) -> dict:
+    """Remove file pointers from card text; keep the substantive claim."""
+    out = dict(card)
+    for key in ("source", "idea", "role_detail", "evidence"):
+        text = str(out.get(key) or "")
+        for old, new in CARD_TEXT_REPLACEMENTS:
+            text = text.replace(old, new)
+        out[key] = text
+    return out
+
+
 def first_prose(markdown: str) -> str:
     """First descriptive paragraph, skipping metadata and blockquotes."""
     text = re.sub(r"```.*?```", "", markdown or "", flags=re.S)
     for block in re.split(r"\n\s*\n", text):
         block = block.strip()
-        if not block or block.startswith(("#", "|", ">", "-", "*")):
+        if not block or block.startswith(("#", "|", ">")):
+            continue
+        if re.match(r"^(?:[-*]|\d+[.)])\s+", block):
             continue
         if re.match(r"\*\*(?:Slug|Family|Window|Dev|Full|Status|Primary object|Execution|Date|Files|Original|Design date)\b", block):
             continue
         cleaned = clean(block)
+        if cleaned.lower().startswith("see ") or ".md" in cleaned.lower():
+            continue
         if len(cleaned) >= 50 and not cleaned.endswith(":"):
             return cleaned
     return ""
@@ -301,8 +339,8 @@ def build_brief(hypothesis_md: str, report_md: str, spec_md: str,
     if not origin:
         origin = (
             "No external paper is linked. This is an internal research hypothesis: the rule was "
-            "generated and tested inside this project, so its origin is the research record below, "
-            "not a published paper."
+            "generated and tested inside this project, so its origin is the project's own "
+            "hypothesis, not a published paper."
         )
 
     # How it works: prefer the saved mechanism/signal section when the one-line
@@ -313,13 +351,14 @@ def build_brief(hypothesis_md: str, report_md: str, spec_md: str,
         or "full-window holdout" in low_decision
         or low_decision.startswith(("new ", "external "))
         or "stated bar" in low_decision
-        or low_decision.startswith(("the original", "signal at the close"))
+        or "see report" in low_decision
+        or low_decision.startswith(("the original", "the round-2 agent", "signal at the close"))
         or ("cagr" in low_decision and "sharpe" in low_decision)
     )
     mechanism_section = section_first(
         hypothesis_md,
-        ("claim", "mechanism", "signal", "exact rules", "rules", "how it works",
-         "economic hypothesis"),
+        ("claim", "standalone hypothesis", "hypothesis", "mechanism", "signal",
+         "exact rules", "rules", "how it works", "economic hypothesis"),
     )
     mechanism = ""
     if not placeholder:
@@ -332,12 +371,23 @@ def build_brief(hypothesis_md: str, report_md: str, spec_md: str,
         )
     if not mechanism:
         mechanism = decision_text or summary
+    if looks_truncated(mechanism) or "see report" in mechanism.lower() or ".md" in mechanism.lower():
+        summary_ok = (
+            summary
+            and "stated bar" not in summary.lower()
+            and "benchmark" not in summary.lower()
+            and len(summary) > 60
+        )
+        if summary_ok:
+            mechanism = summary
 
     steps = rules[:6]
     if not steps:
-        steps = list_items(mechanism_section or section_first(
-            report_md, ("exact rules", "rules", "mechanism", "signal")
-        ), 6)
+        steps_section = section_first(
+            hypothesis_md,
+            ("exact rules", "position rule", "rules", "signal", "how it works"),
+        )
+        steps = list_items(steps_section or mechanism_section, 6)
 
     # Why it could work: a full explanatory tagline first, then the
     # pre-registered claim/thesis, then the mechanism explanation.
@@ -686,11 +736,21 @@ def main() -> None:
                  "relationship", "differs", "existing work"),
             )
             if not provenance_md and slug in META:
+                cagr = row.get("cagr")
+                drawdown = row.get("dd")
+                sharpe = row.get("sharpe")
+                if all(isinstance(value, (int, float)) for value in (cagr, drawdown, sharpe)):
+                    evidence = (
+                        f"Full 2016-2026: {cagr:.1%} CAGR / {drawdown:.1%} max drawdown / "
+                        f"{sharpe:.2f} Sharpe at 1 bp."
+                    )
+                else:
+                    evidence = "Full 2016-2026 metrics are shown on this page."
                 provenance_md = (
                     "## Own test\n\n"
-                    "- **quant-trader research program** - Pre-registered development test "
-                    "on 2016-2023 and a one-shot 2024-2026 holdout; implementation and "
-                    "results are in `report.md` and `strategy.py`."
+                    "- **quant-trader research program** - Internal hypothesis tested on the "
+                    "2016-2023 development window and a one-shot 2024-2026 holdout. "
+                    + evidence
                 )
             extracted["provenance"] = bool(provenance_md)
 
@@ -707,6 +767,8 @@ def main() -> None:
                 if key not in seen:
                     seen.add(key)
                     cards.append(card)
+        cards = [sanitize_card(card) for card in cards]
+        rejected = [sanitize_card(card) for card in rejected]
 
         papers = []
         paper_seen = set()
@@ -727,6 +789,12 @@ def main() -> None:
             )
         if looks_truncated(decision) or len(decision) < 60:
             decision = row.get("summary", "") or decision
+        if (
+            not decision.rstrip().endswith((".", "!", "?"))
+            and len(row.get("summary", "")) > len(decision)
+            and "stated bar" not in row.get("summary", "").lower()
+        ):
+            decision = row.get("summary", "")
         if "stated bar" in decision.lower():
             alt = " ".join(list_items(section_first(
                 hypothesis_md, ("position rule", "exact rules", "rules")
@@ -742,6 +810,12 @@ def main() -> None:
         code = read(code_path)
         code_public = f"/data/research/code/{slug}.py"
         (OUT / "code" / f"{slug}.py").write_text(code, encoding="utf-8")
+
+        brief = build_brief(hypothesis_md, report_md, spec_md, provenance_md,
+                            decision, papers, rules, cards,
+                            row.get("tagline", ""), row.get("summary", ""))
+        if slug in BRIEF_CAVEATS:
+            brief["caveat"] = BRIEF_CAVEATS[slug]
 
         detail = {
             "slug": slug,
@@ -767,9 +841,7 @@ def main() -> None:
             "decision": decision,
             "rules": rules,
             "papers": papers[:12],
-            "brief": build_brief(hypothesis_md, report_md, spec_md, provenance_md,
-                                 decision, papers, rules, cards,
-                                 row.get("tagline", ""), row.get("summary", "")),
+            "brief": brief,
             "provenance_cards": cards,
             "rejected_sources": rejected,
             "report_md": report_md,

@@ -4,6 +4,7 @@ import path from "node:path";
 import { notFound } from "next/navigation";
 import { ResearchDetail, type Detail } from "@/components/research-detail";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { StrategyRangeProvider } from "@/components/strategy-range";
 import { StrategyTestLink } from "@/components/strategy-test-link";
 
 // One page per research strategy. The strategy is defined by its Python
@@ -49,10 +50,12 @@ export default function Page({ params }: { params: { slug: string } }) {
       <SiteHeader mode="catalog" />
       <main className="relative mx-auto max-w-[1180px] px-5 pb-20 lg:px-8">
         <section className="pt-8">
-          <StrategyTestLink slug={params.slug} />
-        </section>
-        <section className="pt-6">
-          <ResearchDetail detail={detail} />
+          <StrategyRangeProvider>
+            <StrategyTestLink slug={params.slug} />
+            <section className="pt-6">
+              <ResearchDetail detail={detail} />
+            </section>
+          </StrategyRangeProvider>
         </section>
       </main>
       <SiteFooter />
