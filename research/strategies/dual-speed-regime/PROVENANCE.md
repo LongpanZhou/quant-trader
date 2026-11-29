@@ -1,3 +1,7 @@
+## Inversion test (2026-11-28)
+
+**Inverse test (2026-11-28).** The original 60-minute trend rule lost **26.7% a year** on the 1999-2026 long-run panel (100% drawdown). This page now publishes the inverted test: TQQQ when the original is flat, BIL when it is long. The 1999 inverse is **+28.6% CAGR / 97.4% DD / 0.76 Sharpe**; the real 2016-2026 inverse is **+2.7% / 81.2% DD / 0.34 Sharpe**. This is a research record, not a recommendation.
+
 # Provenance — `dual-speed-regime`
 
 **No single paper tests this exact intraday-only 60-minute EMA strategy.** The

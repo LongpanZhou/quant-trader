@@ -1,0 +1,583 @@
+{
+ "generated": "2026-11-28",
+ "strategies": [
+  {
+   "slug": "dual-speed-regime",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.2856546156881792,
+   "dd": 0.9701679897159203,
+   "sharpe": 0.7087351164444761,
+   "multiple": 1058.54144499,
+   "grade": "unreliable",
+   "pre2016_invested": 0.3432541275808787,
+   "late_series": []
+  },
+  {
+   "slug": "event-risk-overlay",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.11383942066542208,
+   "dd": 0.5926439167939394,
+   "sharpe": 0.5312458247938042,
+   "multiple": 19.85310567,
+   "grade": "close",
+   "pre2016_invested": 0.28675645751967976,
+   "late_series": []
+  },
+  {
+   "slug": "family-breadth",
+   "start": "2004-04-30",
+   "end": "2026-11-27",
+   "cagr": 0.164277216188083,
+   "dd": 0.7526687978064166,
+   "sharpe": 0.5944855253902978,
+   "multiple": 30.99632732,
+   "grade": "close",
+   "pre2016_invested": 0.6941429960322674,
+   "late_series": [
+    "RSP.parquet"
+   ]
+  },
+  {
+   "slug": "family-breakeven",
+   "start": "2004-12-06",
+   "end": "2026-11-27",
+   "cagr": 0.15529220727849147,
+   "dd": 0.7495812016976745,
+   "sharpe": 0.5648325500054229,
+   "multiple": 23.85557988,
+   "grade": "close",
+   "pre2016_invested": 0.4774801477377655,
+   "late_series": [
+    "IEF.parquet",
+    "TIP.parquet"
+   ]
+  },
+  {
+   "slug": "family-change-point",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.1006232399587299,
+   "dd": 0.9754307002364119,
+   "sharpe": 0.4423529013642368,
+   "multiple": 14.260703699999999,
+   "grade": "close",
+   "pre2016_invested": 0.5757935783723279,
+   "late_series": []
+  },
+  {
+   "slug": "family-crypto-risk-appetite",
+   "start": "2015-09-16",
+   "end": "2026-11-27",
+   "cagr": 0.44017365780219775,
+   "dd": 0.5202003170040417,
+   "sharpe": 1.123116045932435,
+   "multiple": 59.41546391,
+   "grade": "close",
+   "pre2016_invested": 0.9865351332641052,
+   "late_series": [
+    "BTC-USD.parquet"
+   ]
+  },
+  {
+   "slug": "family-efa-spy",
+   "start": "2002-08-27",
+   "end": "2026-11-27",
+   "cagr": 0.3037305438588378,
+   "dd": 0.5922345837592337,
+   "sharpe": 0.8507081108838408,
+   "multiple": 621.6156538600001,
+   "grade": "close",
+   "pre2016_invested": 0.487256681911153,
+   "late_series": [
+    "EFA.parquet"
+   ]
+  },
+  {
+   "slug": "family-energy-rotation",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.09516624555835707,
+   "dd": 0.9857834552289957,
+   "sharpe": 0.4409523810748489,
+   "multiple": 12.42533409,
+   "grade": "close",
+   "pre2016_invested": 0.4774068936988235,
+   "late_series": []
+  },
+  {
+   "slug": "family-financials-rotation",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": -0.09114026061490765,
+   "dd": 0.9995503611577882,
+   "sharpe": 0.13915248620874104,
+   "multiple": 0.07073202,
+   "grade": "close",
+   "pre2016_invested": 0.46820819797788077,
+   "late_series": []
+  },
+  {
+   "slug": "family-gold-miner-stress",
+   "start": "2007-05-22",
+   "end": "2026-11-27",
+   "cagr": 0.14501185972855413,
+   "dd": 0.9498873348889884,
+   "sharpe": 0.5236214595899048,
+   "multiple": 14.055989320000002,
+   "grade": "close",
+   "pre2016_invested": 0.548497365047714,
+   "late_series": [
+    "GDX.parquet",
+    "GLD.parquet"
+   ]
+  },
+  {
+   "slug": "family-homebuilder-rotation",
+   "start": "2007-02-06",
+   "end": "2026-11-27",
+   "cagr": 0.14385558063491954,
+   "dd": 0.8429270944874137,
+   "sharpe": 0.5276780216140832,
+   "multiple": 14.32442777,
+   "grade": "close",
+   "pre2016_invested": 0.4772155822684531,
+   "late_series": [
+    "XHB.parquet"
+   ]
+  },
+  {
+   "slug": "family-hurst-persistence",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.021858730549163763,
+   "dd": 0.9961716516670561,
+   "sharpe": 0.3056226985386712,
+   "multiple": 1.8209409600000002,
+   "grade": "rough",
+   "pre2016_invested": 0.36480271562579847,
+   "late_series": []
+  },
+  {
+   "slug": "family-hyg-spy",
+   "start": "2008-04-10",
+   "end": "2026-11-27",
+   "cagr": 0.053567491420405844,
+   "dd": 0.9174865493044553,
+   "sharpe": 0.33698890977084855,
+   "multiple": 2.64377293,
+   "grade": "close",
+   "pre2016_invested": 0.5534275020169557,
+   "late_series": [
+    "HYG.parquet"
+   ]
+  },
+  {
+   "slug": "family-intraday-microstructure-day",
+   "start": "2016-01-04",
+   "end": "2026-10-23",
+   "cagr": -0.09072206816164385,
+   "dd": 0.8692957419380086,
+   "sharpe": 0.07901120228485392,
+   "multiple": 0.35800567,
+   "grade": "unreliable",
+   "pre2016_invested": 0.24208064143276029,
+   "late_series": []
+  },
+  {
+   "slug": "family-ml-microstructure",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": -0.020680704433369557,
+   "dd": 0.9997823119570272,
+   "sharpe": 0.3370043277629157,
+   "multiple": 0.56032507,
+   "grade": "close",
+   "pre2016_invested": 1.0,
+   "late_series": []
+  },
+  {
+   "slug": "family-mtum-spy",
+   "start": "2014-04-21",
+   "end": "2026-11-27",
+   "cagr": 0.3491037298827331,
+   "dd": 0.5796557931917153,
+   "sharpe": 0.908610067558952,
+   "multiple": 43.538549839999995,
+   "grade": "close",
+   "pre2016_invested": 0.7100779376498801,
+   "late_series": [
+    "MTUM.parquet"
+   ]
+  },
+  {
+   "slug": "family-qual-spy",
+   "start": "2014-07-18",
+   "end": "2026-11-27",
+   "cagr": 0.24638626543471998,
+   "dd": 0.5426421549346852,
+   "sharpe": 0.7167176669686729,
+   "multiple": 15.21949953,
+   "grade": "close",
+   "pre2016_invested": 0.32920868347338933,
+   "late_series": [
+    "QUAL.parquet"
+   ]
+  },
+  {
+   "slug": "family-rates-volatility",
+   "start": "2003-11-12",
+   "end": "2026-11-27",
+   "cagr": 0.25015337562516593,
+   "dd": 0.5890281985592631,
+   "sharpe": 0.7707582277490028,
+   "multiple": 171.47637139,
+   "grade": "close",
+   "pre2016_invested": 0.6216983119695936,
+   "late_series": [
+    "MOVE.parquet"
+   ]
+  },
+  {
+   "slug": "family-rebalance-flow",
+   "start": "2000-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.1835660710239413,
+   "dd": 0.9250414941285658,
+   "sharpe": 0.5957621035103062,
+   "multiple": 90.24168707999999,
+   "grade": "rough",
+   "pre2016_invested": 0.9944463862674279,
+   "late_series": []
+  },
+  {
+   "slug": "family-regime-switch",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.21055495299101334,
+   "dd": 0.8728054461336745,
+   "sharpe": 0.721571761239815,
+   "multiple": 199.60192859,
+   "grade": "rough",
+   "pre2016_invested": 0.2907611538976287,
+   "late_series": []
+  },
+  {
+   "slug": "family-retail-rotation",
+   "start": "2007-06-22",
+   "end": "2026-11-27",
+   "cagr": 0.1871101445762995,
+   "dd": 0.8789711498528935,
+   "sharpe": 0.617801930051233,
+   "multiple": 28.02874495,
+   "grade": "close",
+   "pre2016_invested": 0.564177278940931,
+   "late_series": [
+    "XRT.parquet"
+   ]
+  },
+  {
+   "slug": "family-sector-dispersion",
+   "start": "2016-10-07",
+   "end": "2026-11-27",
+   "cagr": 0.17309971268648483,
+   "dd": 0.6786315292408751,
+   "sharpe": 0.6302769114019239,
+   "multiple": 5.04586507,
+   "grade": "close",
+   "pre2016_invested": null,
+   "late_series": [
+    "XLRE.parquet"
+   ]
+  },
+  {
+   "slug": "family-sector-rotation",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.08091244127826336,
+   "dd": 0.9773703169887863,
+   "sharpe": 0.3961688223679547,
+   "multiple": 8.64182679,
+   "grade": "close",
+   "pre2016_invested": 0.7180536798432918,
+   "late_series": []
+  },
+  {
+   "slug": "family-session-timing",
+   "start": "2000-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.1594162911006407,
+   "dd": 0.9786830777002532,
+   "sharpe": 0.5655465772078294,
+   "multiple": 52.02551956,
+   "grade": "unreliable",
+   "pre2016_invested": 0.19858829469105596,
+   "late_series": []
+  },
+  {
+   "slug": "family-short-reversal",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.058000131862944615,
+   "dd": 0.9990433125324386,
+   "sharpe": 0.44739139983717524,
+   "multiple": 4.77194326,
+   "grade": "close",
+   "pre2016_invested": 0.7025775328198951,
+   "late_series": []
+  },
+  {
+   "slug": "family-skew-change",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.014857725042279446,
+   "dd": 0.9943189646726865,
+   "sharpe": 0.29081818411916016,
+   "multiple": 1.50500619,
+   "grade": "close",
+   "pre2016_invested": 0.48868550084559137,
+   "late_series": []
+  },
+  {
+   "slug": "family-volume-skew",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": -0.05445581327346105,
+   "dd": 0.9931084759436322,
+   "sharpe": 0.06262454016589813,
+   "multiple": 0.21181118999999998,
+   "grade": "unreliable",
+   "pre2016_invested": 0.3419504568626735,
+   "late_series": []
+  },
+  {
+   "slug": "family-yen-carry",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.0949755541943913,
+   "dd": 0.9739679271919919,
+   "sharpe": 0.44546902118480863,
+   "multiple": 12.36550518,
+   "grade": "close",
+   "pre2016_invested": 0.5030477789539001,
+   "late_series": []
+  },
+  {
+   "slug": "fast-trend-vol",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.20285162999430284,
+   "dd": 0.7863408601595302,
+   "sharpe": 0.6400167425362885,
+   "multiple": 167.23147409,
+   "grade": "close",
+   "pre2016_invested": 0.6959454198148216,
+   "late_series": []
+  },
+  {
+   "slug": "fomc-opex-window",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.18184641231507914,
+   "dd": 0.4064137933322973,
+   "sharpe": 0.7943433198000857,
+   "multiple": 102.62355106000001,
+   "grade": "close",
+   "pre2016_invested": 0.0,
+   "late_series": []
+  },
+  {
+   "slug": "intraday-mean-reversion",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.0013585421186996793,
+   "dd": 0.8593319309047005,
+   "sharpe": 0.1868382569735109,
+   "multiple": 1.03834751,
+   "grade": "close",
+   "pre2016_invested": 0.09136219294083293,
+   "late_series": []
+  },
+  {
+   "slug": "intraday-momentum",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.09442289365992096,
+   "dd": 0.9844700321062461,
+   "sharpe": 0.4247685599101163,
+   "multiple": 12.193673859999999,
+   "grade": "unreliable",
+   "pre2016_invested": 0.6880321446387074,
+   "late_series": []
+  },
+  {
+   "slug": "intraday-seasonality",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.10791767428005095,
+   "dd": 0.8557811520231507,
+   "sharpe": 0.45089957629452493,
+   "multiple": 17.12610827,
+   "grade": "close",
+   "pre2016_invested": 0.16552177245683833,
+   "late_series": []
+  },
+  {
+   "slug": "letf-rebalance-flow",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.05119633761842124,
+   "dd": 0.8851949624488181,
+   "sharpe": 0.32915341103733375,
+   "multiple": 3.99054932,
+   "grade": "close",
+   "pre2016_invested": 0.24276380625615943,
+   "late_series": []
+  },
+  {
+   "slug": "ml-classifier",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.013195382662366084,
+   "dd": 0.9369922978212155,
+   "sharpe": 0.21582090159958686,
+   "multiple": 1.43814998,
+   "grade": "rough",
+   "pre2016_invested": 0.5006393644072952,
+   "late_series": []
+  },
+  {
+   "slug": "ml-crash-overlay-winner",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.09688614202220114,
+   "dd": 0.8296390509979468,
+   "sharpe": 0.4792703650578641,
+   "multiple": 12.977704730000001,
+   "grade": "rough",
+   "pre2016_invested": 0.9997633560852162,
+   "late_series": []
+  },
+  {
+   "slug": "nasdaq-3x-simple",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.10476759303319483,
+   "dd": 0.9326814781446913,
+   "sharpe": 0.4529731787434868,
+   "multiple": 15.82645305,
+   "grade": "close",
+   "pre2016_invested": 0.6508741833047414,
+   "late_series": []
+  },
+  {
+   "slug": "nasdaq-leveraged-trend",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.1966066891902467,
+   "dd": 0.6416708282466306,
+   "sharpe": 0.6991939007301009,
+   "multiple": 144.7630552,
+   "grade": "close",
+   "pre2016_invested": 0.6597985180859218,
+   "late_series": []
+  },
+  {
+   "slug": "overnight-crash-filter",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.05735657300206465,
+   "dd": 0.4145952273192046,
+   "sharpe": 0.46310874396215107,
+   "multiple": 4.69213741,
+   "grade": "close",
+   "pre2016_invested": 0.36901485564112857,
+   "late_series": []
+  },
+  {
+   "slug": "ratio-froth",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.20968396155103908,
+   "dd": 0.9438208139013435,
+   "sharpe": 0.6833803710796115,
+   "multiple": 195.65928631,
+   "grade": "close",
+   "pre2016_invested": 0.6300945358980911,
+   "late_series": []
+  },
+  {
+   "slug": "ratio-pairs",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.08840033790770163,
+   "dd": 0.8499233174686168,
+   "sharpe": 0.46882519627264363,
+   "multiple": 10.46425582,
+   "grade": "close",
+   "pre2016_invested": 0.8344526773004344,
+   "late_series": []
+  },
+  {
+   "slug": "relative-value-tqqq",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.22340411604368904,
+   "dd": 0.8898858689870062,
+   "sharpe": 0.6558397824169309,
+   "multiple": 267.46295735,
+   "grade": "close",
+   "pre2016_invested": 1.0,
+   "late_series": []
+  },
+  {
+   "slug": "risk-parity-hrp",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.046692705724412864,
+   "dd": 0.20965109455324915,
+   "sharpe": 0.5796875662135813,
+   "multiple": 3.54281559,
+   "grade": "close",
+   "pre2016_invested": 0.9715303378715431,
+   "late_series": []
+  },
+  {
+   "slug": "time-of-day",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.10508666858869775,
+   "dd": 0.44557533256926674,
+   "sharpe": 0.6251719677103212,
+   "multiple": 15.953640620000002,
+   "grade": "unreliable",
+   "pre2016_invested": 0.025501575598301518,
+   "late_series": []
+  },
+  {
+   "slug": "vol-scaled-crash-stop",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.20169528369823375,
+   "dd": 0.8402489159624735,
+   "sharpe": 0.6682071569856665,
+   "multiple": 162.8321241,
+   "grade": "rough",
+   "pre2016_invested": 0.8272396004428709,
+   "late_series": []
+  },
+  {
+   "slug": "vol-term-structure",
+   "start": "1999-03-10",
+   "end": "2026-11-27",
+   "cagr": 0.13974747669867904,
+   "dd": 0.9817696496514855,
+   "sharpe": 0.5277839693686982,
+   "multiple": 37.55103781,
+   "grade": "close",
+   "pre2016_invested": 0.78191103648818,
+   "late_series": []
+  }
+ ]
+}

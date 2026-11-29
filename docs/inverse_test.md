@@ -20,7 +20,7 @@ The published curve is reproduced with the TQQQ/BIL signal path. Inverting the s
 | 5 bp | **17.32%** | 51.94% | **0.61** | −24.25% | 95.61% | −0.27 |
 | 10 bp | **−6.74%** | 75.46% | **0.02** | −39.79% | 99.60% | −0.71 |
 
-The inverse is worse at every cost level. The original is a 1 bp-only strategy, but it is still the better side of the signal. **Do not replace it with the inverse.**
+The inverse is worse at every cost level on real minutes. It is published only as a test record because the original 1999 long-run curve was ruinous; it is not an improvement. The 1999 inverse is omitted because the original curve reaches zero.
 
 ## All 30 below-TQQQ strategies
 
@@ -86,7 +86,9 @@ The below-TQQQ strategies are not anti-predictive. They are mostly positive-retu
 - usually increases drawdown,
 - and in the trend-following cases turns a positive strategy into a large loser.
 
-**Recommendation:** keep the original strategies with their caveats; do not publish inverted versions. Opening-drive should stay, labelled as a 1 bp-only, cost-fragile strategy. A true short-side test would need borrow/financing and is a separate research question.
+**Recommendation:** the three 1999 negatives are published as clearly labelled **inverse-test** records — `Inverse 60-minute trend`, `Inverse session timing`, and `Inverse opening-drive` (2016-2026 inverse only; its 1999 inverse is omitted because the original curve reaches zero). They are research tests, not recommendations. The other inversions are not published.
+
+A true short-side test would need borrow/financing and is a separate research question.
 
 ## Raw results
 
