@@ -1,0 +1,44 @@
+{
+  "definition": "reverse the published long-run daily P&L: inverse_t = inverse_(t-1) * (1 - r_t)",
+  "window": "1999-03-10 to 2026-10-23 (family-session-timing starts 2000-03-10)",
+  "data": "data/longrun/results/hybrid/<slug>.json",
+  "results": {
+    "family-ml-microstructure": {
+      "grade": "close",
+      "original_cagr": -0.0207,
+      "inverse_cagr": -0.4057,
+      "inverse_dd": -1.0
+    },
+    "family-volume-skew": {
+      "grade": "unreliable",
+      "original_cagr": -0.0545,
+      "inverse_cagr": -0.0997,
+      "inverse_dd": -0.9976
+    },
+    "family-financials-rotation": {
+      "grade": "close",
+      "original_cagr": -0.0911,
+      "inverse_cagr": -0.2347,
+      "inverse_dd": -0.9997
+    },
+    "family-session-timing": {
+      "grade": "unreliable",
+      "original_cagr": -0.2618,
+      "inverse_cagr": 0.1818,
+      "inverse_dd": -0.9979
+    },
+    "dual-speed-regime": {
+      "grade": "unreliable",
+      "original_cagr": -0.2668,
+      "inverse_cagr": 0.1557,
+      "inverse_dd": -0.9745
+    },
+    "family-intraday-microstructure-day": {
+      "grade": "unreliable",
+      "original_cagr": -1.0,
+      "inverse_cagr": null,
+      "inverse_dd": null,
+      "note": "long-run curve reaches zero; inverse undefined"
+    }
+  }
+}

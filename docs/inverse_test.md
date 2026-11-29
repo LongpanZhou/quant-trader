@@ -50,6 +50,30 @@ Shorting the daily P&L of every one of the 30 below-TQQQ strategies produced a *
 
 There were **zero** inversions above TQQQ.
 
+## 1999 long-run negatives
+
+The 1999-start long-run data has six strategies with negative CAGR. Inverting their **signals** on the same long-run data gives:
+
+| Strategy | 1999 start | Original CAGR | Inverse CAGR | Inverse max DD | Inverse Sharpe | Grade | Verdict |
+|---|---:|---:|---:|---:|---:|---|---|
+| `family-ml-microstructure` | 1999-03-10 | −2.07% | 4.77% | 24.41% | 0.59 | close | below TQQQ |
+| `family-volume-skew` | 1999-03-10 | −5.45% | 5.42% | 58.71% | 0.40 | unreliable | below TQQQ |
+| `family-financials-rotation` | 1999-03-10 | −9.11% | 9.26% | 41.26% | 0.75 | close | below TQQQ |
+| `family-session-timing` | 2000-03-10 | −26.18% | 5.98% | 64.05% | 0.57 | unreliable | below TQQQ |
+| `dual-speed-regime` | 1999-03-10 | −26.68% | 12.56% | 53.82% | 0.81 | unreliable | below TQQQ |
+| `family-intraday-microstructure-day` | 1999-03-10 | −100.00% | **58.69%** | 41.98% | 3.05 | unreliable | **artifact** |
+
+Only `family-intraday-microstructure-day` looks like a winner — and it is not credible:
+
+- Before 2016 its minutes are **reconstructed from daily OHLC**, not real intraday data.
+- Its long-run grade is **unreliable** (2016-2026 daily-return correlation 0.30 with the published curve).
+- The same inverse on **real 2016-2026 minutes** returns **−1.16% CAGR / 41.98% max DD / 0.02 Sharpe**, not +58.7%.
+
+The other five inverses are all below the TQQQ bar; the best is `dual-speed-regime` at 12.56%. The curve-level short check gave the same qualitative answer: the only positive shorts were unreliable and had roughly 100% drawdowns.
+
+**No 1999 negative-return strategy becomes a credible winner when inverted.**
+
+
 ## Conclusion
 
 The below-TQQQ strategies are not anti-predictive. They are mostly positive-return strategies with too little return, too much drawdown, or both. Flipping them:
@@ -60,9 +84,13 @@ The below-TQQQ strategies are not anti-predictive. They are mostly positive-retu
 
 **Recommendation:** keep the original strategies with their caveats; do not publish inverted versions. Opening-drive should stay, labelled as a 1 bp-only, cost-fragile strategy. A true short-side test would need borrow/financing and is a separate research question.
 
+This also holds for the six negative 1999-start strategies: the only two positive inverses are unreliable and effectively 100%-drawdown, and the reliable ones get worse. “Negative return” is not the same as “anti-predictive.”
+
 ## Raw results
 
 - `research/archive/inverse/bad_inverse.json` — long-only complement, full window.
 - `research/archive/inverse/bad_inverse_dev_guarded.json` — dev-only for `family-sector-rotation` and `family-breadth`.
 - `research/archive/inverse/bad_both.json` — original and complement from the same code path.
 - `research/archive/inverse/opening_drive_correct.json` — Opening-drive 1/5/10 bp.
+- `research/archive/inverse/negative_1999.json` — the six 1999-start negatives (curve-level short check).
+- `research/archive/inverse/negative_1999_signal.json` — the six 1999-start negatives (signal-level inversion).

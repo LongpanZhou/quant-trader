@@ -1,0 +1,50 @@
+{
+  "definition": "signal complement: TQQQ = 1 - original equity risk; BIL = original equity risk",
+  "window": "1999-03-10 to 2026-11-27, except family-session-timing from 2000-03-10",
+  "data": "data/longrun/results/hybrid plus the paper compute adapter",
+  "results": {
+    "family-ml-microstructure": {
+      "grade": "close",
+      "original_cagr": -0.0207,
+      "inverse_cagr": 0.0477,
+      "inverse_dd": 0.2441,
+      "inverse_sharpe": 0.59
+    },
+    "family-volume-skew": {
+      "grade": "unreliable",
+      "original_cagr": -0.0545,
+      "inverse_cagr": 0.0542,
+      "inverse_dd": 0.5871,
+      "inverse_sharpe": 0.40
+    },
+    "family-financials-rotation": {
+      "grade": "close",
+      "original_cagr": -0.0911,
+      "inverse_cagr": 0.0926,
+      "inverse_dd": 0.4126,
+      "inverse_sharpe": 0.75
+    },
+    "family-session-timing": {
+      "grade": "unreliable",
+      "original_cagr": -0.2618,
+      "inverse_cagr": 0.0598,
+      "inverse_dd": 0.6405,
+      "inverse_sharpe": 0.57
+    },
+    "dual-speed-regime": {
+      "grade": "unreliable",
+      "original_cagr": -0.2668,
+      "inverse_cagr": 0.1256,
+      "inverse_dd": 0.5382,
+      "inverse_sharpe": 0.81
+    },
+    "family-intraday-microstructure-day": {
+      "grade": "unreliable",
+      "original_cagr": -1.0,
+      "inverse_cagr": 0.5869,
+      "inverse_dd": 0.4198,
+      "inverse_sharpe": 3.05,
+      "note": "artifact: the same inverse on real 2016-2026 minutes is -1.16% CAGR / 41.98% DD / 0.02 Sharpe"
+    }
+  }
+}
