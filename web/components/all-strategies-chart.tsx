@@ -650,9 +650,14 @@ export function AllStrategiesChart() {
 
   const legendSeries = useMemo(() => {
     if (!view) return [];
-    return view.series.filter(
+    const list = view.series.filter(
       (curve) => curve.id === "tqqq" || curve.id === "qqq" || inFamily(curve.id),
     );
+    return [...list].sort((a, b) => {
+      const bench =
+        (a.id === "tqqq" || a.id === "qqq" ? 1 : 0) - (b.id === "tqqq" || b.id === "qqq" ? 1 : 0);
+      return bench || a.name.localeCompare(b.name);
+    });
   }, [view, family, metricById]);
 
   const visible = useMemo(() => {
