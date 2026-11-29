@@ -51,7 +51,7 @@
   }
  ],
  "brief": {
-  "origin": "The idea is adapted from Berkman, Koch, Tuttle & Zhang (2012), Paying Attention, JFQA 47(4); Heston, Korajczyk & Sadka (2010), Intraday Patterns in the Cross-Section of Stock Returns, JF 65(4); Lou, Polk & Skouras (2019), A Tug of War, JFE.",
+  "origin": "The idea is adapted from Berkman, Koch, Tuttle & Zhang (2012), Paying Attention, JFQA 47(4); Gao, Han, Li & Zhou (2018), Market Intraday Momentum, JFE 129(2); Own measurement (2022 overnight block −58 % vs +33 % in 2025).",
   "mechanism": "Universe: TQQQ long (3× QQQ), cash. BIL only as a pre-registered variant. Clock: one decision per session at 15:58 ET. Entry at the open of the session's last 1-minute bar (~15:59), exit at the open of the next session's 32nd bar (~10:01). Holding period ≈ 17 hours. Half days use the same bar offsets, so the entry is the half-day close. Signal 1 (closing pressure): c30 = QQQ log return from the 15:29 close to the 15:58 close, i.e. the last 30 minutes before the entry. z = c30 / median(|c30|, previous 20 sessions). Signal 2 (risk state): v = annualised stdev of the previous 10 completed block log returns; m = median of v over the previous 60 sessions.",
   "steps": [
    "Universe: TQQQ long (3× QQQ), cash. BIL only as a pre-registered variant.",

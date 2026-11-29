@@ -43,7 +43,7 @@
   }
  ],
  "brief": {
-  "origin": "The idea is adapted from Own prior work: round-2 dual-speed-regime study; Gao, Han, Li & Zhou (2018), Market Intraday Momentum, Journal of Financial Economics 129(2), 394–414; Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns, Journal of Financial Economics 134(1), 192–213.",
+  "origin": "The idea is adapted from Own prior work: round-2 dual-speed-regime study.",
   "mechanism": "Idea. QQQ's 60-minute EMA cross measures intraday trend persistence. A long-TQQQ position held only while that trend is up, sized by trend strength, and closed before the overnight, earns a return stream that is structurally different from the overnight-dominated 165-day base.",
   "steps": [
    "ATR trailing stop: while long, exit if TQQQ's 60-minute close falls more than 2.5 x ATR(14) below the highest TQQQ 60-minute close since entry. No re-entry that day. (The signal is QQQ-based; the stop is measured on the position, TQQQ.)",

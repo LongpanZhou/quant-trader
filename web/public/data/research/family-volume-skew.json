@@ -28,9 +28,14 @@
  },
  "decision": "When up-volume minus down-volume is unusually skewed, buy TQQQ for the next session; BIL otherwise. A distinct volume-asymmetry family with low correlation to the winners; active but below the full CAGR bar.",
  "rules": [],
- "papers": [],
+ "papers": [
+  {
+   "label": "Lee & Swaminathan (2000), Price Momentum and Trading Volume",
+   "url": "https://doi.org/10.1111/0022-1082.00280"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
+  "origin": "No paper tests this exact rule. The linked papers support the components listed in Provenance.",
   "mechanism": "When up-volume minus down-volume is unusually skewed, buy TQQQ for the next session; BIL otherwise. A distinct volume-asymmetry family with low correlation to the winners; active but below the full CAGR bar.",
   "steps": [],
   "why": "QQQ up/down volume asymmetry below its prior-60-session 40th percentile.",
@@ -53,6 +58,16 @@
    "role_detail": "",
    "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 34.4% CAGR / 46.4% max drawdown / 1.03 Sharpe at 1 bp.",
    "confidence": ""
+  },
+  {
+   "idea": "Trading volume interacts with price momentum.",
+   "source": "Lee & Swaminathan (2000), Price Momentum and Trading Volume",
+   "url": "https://doi.org/10.1111/0022-1082.00280",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the volume-asymmetry premise",
+   "evidence": "Supports volume as a state variable; it does not test the exact up/down-volume 40th-percentile gate.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

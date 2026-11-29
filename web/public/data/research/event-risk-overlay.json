@@ -43,7 +43,7 @@
   }
  ],
  "brief": {
-  "origin": "The idea is adapted from QuantifiedStrategies, The Options Expiration Week Effect; Option returns: a tale of the expiration rollover day, FMA 2025; Quantpedia, Option-Expiration Week Effect.",
+  "origin": "The idea is adapted from QuantifiedStrategies, The Options Expiration Week Effect; Own test, explore.py, 2016-01-04 → 2023-12-29; Own implementation of the published observance rules.",
   "mechanism": "H1. The expiry session is the one systematically weak session of the monthly expiry cycle because dealer gamma rolls off and covered-call writers roll exposure into the same print. The weakness is a temporary liquidity concession, not new information about cash flows.",
   "steps": [],
   "why": "The monthly option-expiry session is the one systematically weak session of the expiry cycle; own the cycle and step out for the expiry session.",

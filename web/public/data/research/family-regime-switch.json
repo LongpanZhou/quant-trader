@@ -28,9 +28,26 @@
  },
  "decision": "Use close-location when QQQ is above its 150-session MA and VIX <=25; otherwise use ratio-froth.",
  "rules": [],
- "papers": [],
+ "papers": [
+  {
+   "label": "Brunnermeier & Sannikov (2014), A Macroeconomic Model with a Financial Sector",
+   "url": "https://www.aeaweb.org/articles?id=10.1257%2Faer.104.2.379"
+  },
+  {
+   "label": "Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns",
+   "url": "https://epubs.siam.org/doi/10.1137/090760805"
+  },
+  {
+   "label": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+  },
+  {
+   "label": "Moreira & Muir (2017), Volatility-Managed Portfolios",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is a manual overlay of family-close-location and ratio-froth, built and selected inside this project.",
+  "origin": "No paper tests the exact switch. It is a manual composite of family-close-location and ratio-froth; the linked papers support the LETF and volatility components.",
   "mechanism": "Use close-location when QQQ is above its 150-session MA and VIX <=25; otherwise use ratio-froth.",
   "steps": [
    "Long-only TQQQ/BIL, weights ≥0, sum ≤1, 2% band, 1 bp headline.",
@@ -97,6 +114,46 @@
    "role_detail": "own test",
    "evidence": "2024: 108.71% vs ratio-froth 89.73%. 2025: 20.49% vs 83.35%. 2026 YTD: 0.79% vs 29.83%. Trailing 1 year: 13.67% vs 37.35%. Trailing 6 months: −12.98% vs 23.42%. 2024-2026 holdout: 38.70% vs 65.40%.",
    "confidence": ""
+  },
+  {
+   "idea": "The volatility paradox: low measured risk can build leverage and make the system fragile.",
+   "source": "Brunnermeier & Sannikov (2014), A Macroeconomic Model with a Financial Sector",
+   "url": "https://www.aeaweb.org/articles?id=10.1257%2Faer.104.2.379",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the froth/stress mechanism",
+   "evidence": "Motivates switching to the defensive sleeve when the market is calm but fragile; does not test this 150/25 switch.",
+   "confidence": "high"
+  },
+  {
+   "idea": "LETF returns are path-dependent and variance-sensitive.",
+   "source": "Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns",
+   "url": "https://epubs.siam.org/doi/10.1137/090760805",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the LETF component",
+   "evidence": "Explains why both sleeves are LETF strategies and why the stress sleeve matters.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Daily re-leveraging makes LETF risk state-dependent.",
+   "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the LETF component",
+   "evidence": "Mechanics only; the overlay itself is an internal construction.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Volatility-managed exposure reduces risk in high-vol states.",
+   "source": "Moreira & Muir (2017), Volatility-Managed Portfolios",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the defensive sleeve logic",
+   "evidence": "The stress sleeve is a regime-based de-risking rule, not the paper's continuous vol target.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

@@ -85,7 +85,7 @@ export default function StrategyLibraryPage() {
             />
             <MethodCard
               title="Provenance"
-              text="Thirteen pages link external papers, 41 have part-level source cards, and 31 explicitly mark at least one part as an own test. Pages without a paper say so; citations are never inferred."
+              text="32 pages link external papers, all 46 have part-level source cards, and 31 explicitly mark at least one part as an own test. The parent-session mapping is in research/strategies/PARENT_PAPERS.md; pages without a paper say so, and citations are never inferred."
             />
           </div>
           <div className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-4">

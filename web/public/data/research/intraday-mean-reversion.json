@@ -59,7 +59,7 @@
   }
  ],
  "brief": {
-  "origin": "The idea is adapted from Nagel, S. (2012), \"Evaporating Liquidity\", Review of Financial Studies 25(7), 2005–2039. ·; Lou, Polk & Skouras, \"A Tug of War: Overnight versus Intraday Expected Returns\"; \"The Overnight Drift\", NY Fed Staff Report 917.",
+  "origin": "The idea is adapted from \"The Overnight Drift\", NY Fed Staff Report 917; Own test / no external source.",
   "mechanism": "After a ≥3 % intraday QQQ capitulation, the forced selling is not finished by the close, but the next session's open-to-close carries a large positive liquidity-provision premium — so buy TQQQ at the next open, sell before that session's close, and hold BIL (never overnight) otherwise.",
   "steps": [
    "If event_k, target 100 % TQQQ for session k+1, set at session k's last bar",

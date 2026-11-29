@@ -87,7 +87,7 @@
   }
  ],
  "brief": {
-  "origin": "The idea is adapted from Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day; Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns, JFE 134(1); Haghani, Ragulin & Dewey (2022), Night Moves (JOIM 2024).",
+  "origin": "The idea is adapted from Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day; Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns, JFE 134(1); Bondarenko & Muravyev (2021), Market Return Around the Clock: A Puzzle, NY Fed Staff Report 917.",
   "mechanism": "Block-conditional positions capture the overnight/intraday premium without a moving-average regime.",
   "steps": [
    "The two legs never overlap: the night leg ends at the 09:30 open, the day leg",

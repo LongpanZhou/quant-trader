@@ -12,6 +12,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 REVISIT = ROOT / "research" / "strategies"
 NEW = REVISIT
+PARENT_PAPERS_PATH = NEW / "PARENT_PAPERS.json"
+PARENT_PAPERS = (
+    json.loads(PARENT_PAPERS_PATH.read_text(encoding="utf-8"))
+    if PARENT_PAPERS_PATH.exists()
+    else {"papers": {}, "strategies": {}}
+)
 WEB = ROOT / "web"
 INDEX = WEB / "public" / "data" / "research" / "rebuild.json"
 AUDIT = ROOT / "research" / "archive" / "revisit" / "WHY_UNDERPERFORM.md"
@@ -223,24 +229,31 @@ FIELD_LABELS = {
 }
 
 
-def source_labels(cards: list[dict], papers: list[dict], limit: int = 3) -> list[str]:
+def source_labels(
+    cards: list[dict], papers: list[dict], limit: int = 3,
+    roles: tuple[str, ...] = ("inspired", "support", "source"),
+    include_papers: bool = True,
+) -> list[str]:
     """Citation-like source names from provenance cards or paper links."""
     labels: list[str] = []
     for card in cards:
         source = clean(card.get("source") or "")
-        source = re.sub(r"\s*[—–-]\s*https?://\S+", "", source).strip(" .;")
+        source = re.sub(r"\s*[—–-]\s*https?://\S+", "", source)
+        source = re.sub(r"\s*,?\s*https?://\S+", "", source).strip(" .;")
         if not source or source.lower().strip(": ") in FIELD_LABELS:
             continue
         if ".md" in source.lower() or source.lower().startswith("research/"):
             continue
+        if "original report" in source.lower() or "report §" in source.lower():
+            continue
         role = (card.get("role") or "").lower()
-        if not any(key in role for key in ("inspired", "support", "source")):
+        if not any(key in role for key in roles):
             continue
         if len(source) < 8:
             continue
         if source not in labels:
             labels.append(source)
-    for paper in papers:
+    for paper in (papers if include_papers else []):
         label = clean(paper.get("label") or "")
         if label and label.lower().strip(": ") not in FIELD_LABELS and len(label) >= 8:
             if label not in labels:
@@ -283,6 +296,26 @@ def sanitize_card(card: dict) -> dict:
     return out
 
 
+def parent_cards(slug: str) -> list[dict]:
+    """Papers recovered from the parent/research subagent sessions."""
+    cards = []
+    for entry in PARENT_PAPERS.get("strategies", {}).get(slug, []):
+        paper = PARENT_PAPERS.get("papers", {}).get(entry.get("paper"))
+        if not paper:
+            continue
+        cards.append({
+            "idea": entry.get("idea", ""),
+            "source": paper.get("source", ""),
+            "url": paper.get("url"),
+            "source_type": "parent literature",
+            "role": entry.get("role", "supports"),
+            "role_detail": entry.get("role_detail", ""),
+            "evidence": entry.get("evidence", ""),
+            "confidence": paper.get("confidence", ""),
+        })
+    return cards
+
+
 def first_prose(markdown: str) -> str:
     """First descriptive paragraph, skipping metadata and blockquotes."""
     text = re.sub(r"```.*?```", "", markdown or "", flags=re.S)
@@ -315,6 +348,10 @@ def build_brief(hypothesis_md: str, report_md: str, spec_md: str,
                 rules: list[str], cards: list[dict] | None = None,
                 tagline: str = "", summary: str = "") -> dict:
     labels = source_labels(cards or [], papers)
+    inspired = source_labels(cards or [], papers, roles=("inspired", "source"),
+                             include_papers=False)
+    supporting = source_labels(cards or [], papers, roles=("support",),
+                               include_papers=False)
     if not labels:
         labels = provenance_citations(provenance_md)
     decision_text = decision
@@ -325,17 +362,27 @@ def build_brief(hypothesis_md: str, report_md: str, spec_md: str,
     origin = ""
     if "where the idea came from" in (provenance_md or "").lower():
         origin = brief_paragraphs(section_any(provenance_md, ("where the idea came from",)), 2)
-    if not origin and labels and (
-        "close-location" in (decision_text or "").lower()
-        and "ratio-froth" in (decision_text or "").lower()
+    if not origin and (
+        "manual overlay" in (provenance_md or "").lower()
+        or "constructed manually" in (provenance_md or "").lower()
     ):
         origin = (
-            "No external paper is linked. This is a manual overlay of "
-            + " and ".join(labels[:3])
-            + ", built and selected inside this project."
+            "No paper tests the exact switch. It is a manual composite of "
+            "family-close-location and ratio-froth; the linked papers support "
+            "the LETF and volatility components."
         )
-    if not origin and labels:
-        origin = "The idea is adapted from " + "; ".join(labels) + "."
+    if not origin and inspired:
+        origin = "The idea is adapted from " + "; ".join(inspired[:3]) + "."
+    if not origin and supporting:
+        origin = (
+            "No paper tests this exact rule. The linked papers support the "
+            "components listed in Provenance."
+        )
+    if not origin and papers:
+        origin = (
+            "No paper tests this exact rule. The linked papers cover the "
+            "validation protocol, not the signal."
+        )
     if not origin:
         origin = (
             "No external paper is linked. This is an internal research hypothesis: the rule was "
@@ -771,6 +818,14 @@ def main() -> None:
                 if key not in seen:
                     seen.add(key)
                     cards.append(card)
+        for card in parent_cards(slug):
+            key = (card["source"], card["idea"])
+            if key in seen:
+                continue
+            if card.get("url") and any(c.get("url") == card["url"] for c in cards):
+                continue
+            seen.add(key)
+            cards.append(card)
         cards = [sanitize_card(card) for card in cards]
         rejected = [sanitize_card(card) for card in rejected]
 

@@ -72,7 +72,7 @@
   }
  ],
  "brief": {
-  "origin": "The idea is adapted from Quant Arenas, Chandelier Exit backtest, https://quantarenas.com/strategy/trend-17-chandelier-exit; FXNX 20,000-trade study, https://fxnx.com/en/blog/stop-loss-distance-vs-hit-rate-20-000-trade-study; Kaminski & Lo (2014), https://papers.ssrn.com/sol3/papers.cfm?abstract_id=968338.",
+  "origin": "The idea is adapted from Quant Arenas, Chandelier Exit backtest; FXNX 20,000-trade study; Cheng & Madhavan (2009) Avellaneda & Zhang (2010).",
   "mechanism": "Always-long TQQQ, with an inverse-vol position size and a one-sided ATR barrier that exits to BIL for the rest of the trigger session and the night, should beat the old 165-day base's drawdown with a daily-return correlation below 0.60.",
   "steps": [
    "No moving average of any length is used for the gate; the only price reference is the",

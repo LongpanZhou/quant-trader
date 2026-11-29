@@ -33,9 +33,26 @@
   "No moving-average trend gate of any length. No drawdown or volatility",
   "No shorting, no leverage above 1.0 total weight, no BIL."
  ],
- "papers": [],
+ "papers": [
+  {
+   "label": "Gao, Han, Li & Zhou (2018), Market Intraday Momentum",
+   "url": "https://doi.org/10.1016/j.jfineco.2018.05.009"
+  },
+  {
+   "label": "Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns",
+   "url": "https://doi.org/10.1016/j.jfineco.2019.03.011"
+  },
+  {
+   "label": "Baltussen, Da, Lammers & Martens (2021), Hedging Demand and Market Intraday Momentum",
+   "url": "https://doi.org/10.1016/j.jfineco.2021.04.029"
+  },
+  {
+   "label": "Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1004081"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
+  "origin": "The idea is adapted from Gao, Han, Li & Zhou (2018), Market Intraday Momentum; Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns.",
   "mechanism": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
   "steps": [
    "The 14:29 signal is a bar close; the entry is the next bar's open (14:30).",
@@ -61,6 +78,46 @@
    "role_detail": "",
    "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 46.3% CAGR / 41.4% max drawdown / 1.16 Sharpe at 1 bp.",
    "confidence": ""
+  },
+  {
+   "idea": "The first half-hour return predicts the last half-hour return.",
+   "source": "Gao, Han, Li & Zhou (2018), Market Intraday Momentum",
+   "url": "https://doi.org/10.1016/j.jfineco.2018.05.009",
+   "source_type": "parent literature",
+   "role": "inspired",
+   "role_detail": "Inspired the opening-drive component",
+   "evidence": "Supports intraday trend persistence; the strategy uses the 09:30-10:00 block, not the paper's last-30-minute rule.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Overnight and intraday returns are different return streams.",
+   "source": "Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns",
+   "url": "https://doi.org/10.1016/j.jfineco.2019.03.011",
+   "source_type": "parent literature",
+   "role": "inspired",
+   "role_detail": "Inspired the overnight/intraday split",
+   "evidence": "Supports holding the overnight and opening block separately from the midday.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Hedging demand creates intraday momentum.",
+   "source": "Baltussen, Da, Lammers & Martens (2021), Hedging Demand and Market Intraday Momentum",
+   "url": "https://doi.org/10.1016/j.jfineco.2021.04.029",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the late-day timing",
+   "evidence": "Motivates the conditional late-day leg; the exact 14:30 rule is an own test.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Most of the equity premium is earned outside the regular session.",
+   "source": "Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1004081",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the overnight sleeve",
+   "evidence": "Explains why the strategy holds through the overnight rather than midday.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

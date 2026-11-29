@@ -28,9 +28,14 @@
  },
  "decision": "External homebuilder-rotation family; full-window holdout.",
  "rules": [],
- "papers": [],
+ "papers": [
+  {
+   "label": "Zarattini & Antonacci (2024), A Century of Profitable Industry Trends",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4857230"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
+  "origin": "No paper tests this exact rule. The linked papers support the components listed in Provenance.",
   "mechanism": "Hold TQQQ when homebuilders (XHB) lead the broad market (SPY) over 60 sessions; otherwise BIL.",
   "steps": [],
   "why": "Hold TQQQ when homebuilders (XHB) lead the broad market (SPY) over 60 sessions; otherwise BIL.",
@@ -51,6 +56,16 @@
    "role_detail": "",
    "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 25.0% CAGR / 58.9% max drawdown / 0.75 Sharpe at 1 bp.",
    "confidence": ""
+  },
+  {
+   "idea": "Industry trends can be harvested with trend filters and volatility targeting.",
+   "source": "Zarattini & Antonacci (2024), A Century of Profitable Industry Trends",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4857230",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the sector-trend premise",
+   "evidence": "Supports homebuilder leadership as a return object; the XHB/SPY gate is an own test.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

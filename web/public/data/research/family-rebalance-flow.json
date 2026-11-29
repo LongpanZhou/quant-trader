@@ -33,9 +33,26 @@
   "sigma is warmed with 2015 TQQQ daily closes, so the rule is live on",
   "No trend SMA, no drawdown/vol regime as a signal, no relative strength, no"
  ],
- "papers": [],
+ "papers": [
+  {
+   "label": "Ivanov & Lenkey (2018), Do leveraged ETFs really amplify late-day returns and volatility?",
+   "url": "https://doi.org/10.1016/j.finmar.2018.09.001"
+  },
+  {
+   "label": "Barbon, Beckmeyer, Buraschi & Moerke (2022), Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3925725"
+  },
+  {
+   "label": "Shum, Hejazi, Haryanto & Rodier (2016), Intraday Share Price Volatility and Leveraged ETF Rebalancing",
+   "url": "https://doi.org/10.1093/rof/rfv061"
+  },
+  {
+   "label": "Mathis & Moerke (2022), Leveraged ETF Rebalancing and End-of-Day Flow",
+   "url": "https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
+  "origin": "The idea is adapted from Ivanov & Lenkey (2018), Do leveraged ETFs really amplify late-day returns and volatility?.",
   "mechanism": "A mechanical flow strategy: after a big QQQ up day whose last 30 minutes are also up, TQQQ closes with forced rebalancing demand and tends to reverse; the strategy sits in BIL for the next session, otherwise holds a 50%-vol-target TQQQ position.",
   "steps": [
    "Decision at the 16:00 close (15:59 bar), filled at the next open.",
@@ -61,6 +78,46 @@
    "role_detail": "",
    "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 45.6% CAGR / 50.9% max drawdown / 1.06 Sharpe at 1 bp.",
    "confidence": ""
+  },
+  {
+   "idea": "Leveraged-ETF rebalancing creates transitory late-day price pressure.",
+   "source": "Ivanov & Lenkey (2018), Do leveraged ETFs really amplify late-day returns and volatility?",
+   "url": "https://doi.org/10.1016/j.finmar.2018.09.001",
+   "source_type": "parent literature",
+   "role": "inspired",
+   "role_detail": "Inspired the rebalance-flow mechanism",
+   "evidence": "Supports the claim that late-day LETF demand can reverse; the exact 30-minute signal is an own test.",
+   "confidence": "high"
+  },
+  {
+   "idea": "LETF and option rebalancing create measurable end-of-day flow.",
+   "source": "Barbon, Beckmeyer, Buraschi & Moerke (2022), Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3925725",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the end-of-day flow",
+   "evidence": "Documents the flow channel; not the exact QQQ up-day + strong-close rule.",
+   "confidence": "high"
+  },
+  {
+   "idea": "LETF rebalancing concentrates near the close and raises end-of-day volatility.",
+   "source": "Shum, Hejazi, Haryanto & Rodier (2016), Intraday Share Price Volatility and Leveraged ETF Rebalancing",
+   "url": "https://doi.org/10.1093/rof/rfv061",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the closing-window focus",
+   "evidence": "Motivates the last-30-minute condition.",
+   "confidence": "high"
+  },
+  {
+   "idea": "End-of-day flow pressure is transitory.",
+   "source": "Mathis & Moerke (2022), Leveraged ETF Rebalancing and End-of-Day Flow",
+   "url": "https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the reversal after the close",
+   "evidence": "Supports the BIL-after-the-close design; the holding period is an own test.",
+   "confidence": "medium"
   }
  ],
  "rejected_sources": [],

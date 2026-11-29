@@ -79,7 +79,7 @@
   }
  ],
  "brief": {
-  "origin": "The idea is adapted from Avellaneda & Zhang (2010), \"Path-Dependence of Leveraged ETF Returns\", SIAM J. Financial Mathematics; Cheng & Madhavan (2009), \"The Dynamics of Leveraged and Inverse Exchange-Traded Funds\"; Adjusted Close, \"Leveraged ETF 'Decay' Is Not What You Think It Is\".",
+  "origin": "The idea is adapted from Avellaneda & Zhang (2010), \"Path-Dependence of Leveraged ETF Returns\", SIAM J. Financial Mathematics; Brunnermeier & Sannikov (2014), \"A Macroeconomic Model with a Financial Sector\", American Economic Review 104(2); data/intraday-hf/, loaded by research/bt.py.",
   "mechanism": "Hold QQQ by default, cash in ratio froth or variance expansion, and a bounded 40% TQQQ sleeve only after a deep ratio discount turns up.",
   "steps": [
    "ext_k > 0.20 or stress_k > 1.75 → BIL 100%",

@@ -64,7 +64,7 @@
   }
  ],
  "brief": {
-  "origin": "The idea is adapted from Boyarchenko et al. (2023); Lou, Polk & Skouras (2019); Gao et al. (2018).",
+  "origin": "The idea is adapted from Boyarchenko et al. (2023); Gao et al. (2018); Own test / no external source.",
   "mechanism": "Weeks with an unusually strong overnight-vs-intraday spread and first-hour momentum have a stronger time-of-day drift; a 3x/1x/0x ladder should beat static QQQ/TQQQ on a risk-adjusted basis with low correlation to the 165-day price-trend base.",
   "steps": [
    "on_d = QQQ_open_d / QQQ_close_{d-1} - 1 — overnight return.",

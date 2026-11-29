@@ -28,9 +28,18 @@
  },
  "decision": "Uses close-location and volume-ratio features over five-session windows, refits monthly, and holds a vol-targeted TQQQ position when the predicted return exceeds a fraction of the trailing mean. No daily vol/drawdown/trend features in the primary.",
  "rules": [],
- "papers": [],
+ "papers": [
+  {
+   "label": "Bailey, Borwein, López de Prado & Zhu (2014), The Probability of Backtest Overfitting",
+   "url": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf"
+  },
+  {
+   "label": "Arnott, Harvey & Markowitz (2019), A Backtesting Protocol in the Era of Machine Learning",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3275654"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
+  "origin": "No paper tests this exact rule. The linked papers cover the validation protocol, not the signal.",
   "mechanism": "Uses close-location and volume-ratio features over five-session windows, refits monthly, and holds a vol-targeted TQQQ position when the predicted return exceeds a fraction of the trailing mean. No daily vol/drawdown/trend features in the primary.",
   "steps": [],
   "why": "A walk-forward weekly ridge model on session-shape price/volume features times TQQQ exposure.",
@@ -54,6 +63,26 @@
    "role_detail": "",
    "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 41.0% CAGR / 44.5% max drawdown / 1.02 Sharpe at 1 bp.",
    "confidence": ""
+  },
+  {
+   "idea": "Backtest overfitting is likely when many configurations are tried.",
+   "source": "Bailey, Borwein, López de Prado & Zhu (2014), The Probability of Backtest Overfitting",
+   "url": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf",
+   "source_type": "parent literature",
+   "role": "validity",
+   "role_detail": "Validation protocol, not signal evidence",
+   "evidence": "Motivates the pre-registered grid, placebo and holdout; it does not support the ridge signal itself.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Machine-learning backtests need a protocol to avoid false discoveries.",
+   "source": "Arnott, Harvey & Markowitz (2019), A Backtesting Protocol in the Era of Machine Learning",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3275654",
+   "source_type": "parent literature",
+   "role": "validity",
+   "role_detail": "Validation protocol, not signal evidence",
+   "evidence": "Used for the walk-forward and holdout discipline, not as evidence that the model works.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

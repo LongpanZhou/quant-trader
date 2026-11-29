@@ -28,9 +28,26 @@
  },
  "decision": "Holds half the book on the QQQ trend and half on a calm term structure (short vol below long vol), drops to cash when short/long vol spikes, and sizes the remainder to the regime. The term structure buys drawdown and Sharpe, not raw CAGR over a simpler trend+spike rule.",
  "rules": [],
- "papers": [],
+ "papers": [
+  {
+   "label": "Moreira & Muir (2017), Volatility-Managed Portfolios",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431"
+  },
+  {
+   "label": "Cederburg, O'Doherty, Wang & Yan (2020), On the performance of volatility-managed portfolios",
+   "url": "https://doi.org/10.1016/j.jfineco.2020.04.015"
+  },
+  {
+   "label": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+  },
+  {
+   "label": "Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns",
+   "url": "https://epubs.siam.org/doi/10.1137/090760805"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
+  "origin": "The idea is adapted from Moreira & Muir (2017), Volatility-Managed Portfolios.",
   "mechanism": "TQQQ is a 3x daily-reset fund. Its long-run return is high, but its drawdowns are dominated by a small number of volatility regime shifts: the short end of realized volatility rises faster than the long end, the realized-vol term structure inverts, and the leveraged fund compounds the decline. A signal built on the slope of realized volatility — the ratio of short-window to long-window RV — should therefore identify stress earlier than a price trend and more selectively than a plain volatility target.",
   "steps": [
    "When short-run RV is below its longer-run level (upward-sloping / calm term structure), volatility is mean-reverting down and the risk of a compounding drawdown is low. Hold TQQQ.",
@@ -56,6 +73,46 @@
    "role_detail": "",
    "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 42.5% CAGR / 35.8% max drawdown / 1.15 Sharpe at 1 bp.",
    "confidence": ""
+  },
+  {
+   "idea": "Scale exposure by trailing realised variance.",
+   "source": "Moreira & Muir (2017), Volatility-Managed Portfolios",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431",
+   "source_type": "parent literature",
+   "role": "inspired",
+   "role_detail": "Inspired the volatility sleeve",
+   "evidence": "The RV20/RV60 term-structure split is a variant of volatility-managed exposure.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Volatility management is not a free lunch out of sample.",
+   "source": "Cederburg, O'Doherty, Wang & Yan (2020), On the performance of volatility-managed portfolios",
+   "url": "https://doi.org/10.1016/j.jfineco.2020.04.015",
+   "source_type": "parent literature",
+   "role": "caveat",
+   "role_detail": "Caveat on volatility management",
+   "evidence": "The edge must survive costs and the holdout; the paper is the caution, not the proof.",
+   "confidence": "high"
+  },
+  {
+   "idea": "LETF returns are path-dependent because of daily re-leveraging.",
+   "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the LETF mechanics",
+   "evidence": "Explains why a 3x fund needs a volatility/term-structure sleeve.",
+   "confidence": "high"
+  },
+  {
+   "idea": "The LETF drag is a function of realised variance.",
+   "source": "Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns",
+   "url": "https://epubs.siam.org/doi/10.1137/090760805",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the variance-drag mechanism",
+   "evidence": "The term-structure sleeve is motivated by the same variance drag.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

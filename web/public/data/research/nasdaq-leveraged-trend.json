@@ -28,9 +28,22 @@
  },
  "decision": "Python port of the Rust bot's live rule. On each daily close, if QQQ is above its 165-day average the book holds a QQQ/TQQQ blend sized to a 40% annual volatility budget (20-day realised volatility, at most 3x); otherwise it holds BIL. Trades at the next open. Matches the Rust backtest with 0.998 daily-return correlation.",
  "rules": [],
- "papers": [],
+ "papers": [
+  {
+   "label": "Gayed & Bilello (2016), Leverage for the Long Run",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2741701"
+  },
+  {
+   "label": "Faber (2007), A Quantitative Approach to Tactical Asset Allocation",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461"
+  },
+  {
+   "label": "Moreira & Muir (2017), Volatility-Managed Portfolios",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
+  "origin": "No paper tests this exact rule. The linked papers support the components listed in Provenance.",
   "mechanism": "Python port of the Rust bot's live rule. On each daily close, if QQQ is above its 165-day average the book holds a QQQ/TQQQ blend sized to a 40% annual volatility budget (20-day realised volatility, at most 3x); otherwise it holds BIL. Trades at the next open. Matches the Rust backtest with 0.998 daily-return correlation.",
   "steps": [],
   "why": "QQQ above its 165-day average: a QQQ/TQQQ blend sized to 40% volatility. Below it: T-bills.",
@@ -51,6 +64,36 @@
    "role_detail": "",
    "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 35.8% CAGR / 37.2% max drawdown / 1.03 Sharpe at 1 bp.",
    "confidence": ""
+  },
+  {
+   "idea": "A long trend average plus leveraged equity is the published ancestor of this bot rule.",
+   "source": "Gayed & Bilello (2016), Leverage for the Long Run",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2741701",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the rule's design lineage",
+   "evidence": "The bot port uses a 165-day QQQ average and a 40% vol target; Gayed & Bilello support the trend-followed leverage shape, not this exact port.",
+   "confidence": "high"
+  },
+  {
+   "idea": "The moving-average filter is the canonical trend gate.",
+   "source": "Faber (2007), A Quantitative Approach to Tactical Asset Allocation",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the trend gate",
+   "evidence": "The 165-day average is a long trend filter in the Faber tradition.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Scale exposure by trailing volatility.",
+   "source": "Moreira & Muir (2017), Volatility-Managed Portfolios",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the 40% vol target",
+   "evidence": "The port's vol target is a volatility-managed exposure rule.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

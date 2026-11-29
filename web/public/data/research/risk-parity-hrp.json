@@ -48,7 +48,7 @@
   }
  ],
  "brief": {
-  "origin": "The idea is adapted from Asness, Frazzini & Pedersen (2012), Leverage Aversion and Risk Parity; Own derivation from the ERC definition; consistent with Asness et al; Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse ETFs.",
+  "origin": "The idea is adapted from Asness, Frazzini & Pedersen (2012), Leverage Aversion and Risk Parity; López de Prado (2016), HRP; Naive risk parity / ERC across QQQ, TQQQ and BIL.",
   "mechanism": "The conditional Sharpe ratio of the equity factor rises after a transient volatility spike and does not rise in a persistent high-volatility regime.",
   "steps": [
    "Session k = one regular-session day (09:30–15:59 ET); the last bar is that",

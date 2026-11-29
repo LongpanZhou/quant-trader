@@ -33,9 +33,26 @@
   "Froth overlay: if the prior close's log(TQQQ/QQQ ratio / 200-day MA) is",
   "Next-bar open fills, long only, 2% band, 1 bp headline."
  ],
- "papers": [],
+ "papers": [
+  {
+   "label": "Faber (2007), A Quantitative Approach to Tactical Asset Allocation",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461"
+  },
+  {
+   "label": "Gayed & Bilello (2016), Leverage for the Long Run",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2741701"
+  },
+  {
+   "label": "Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns",
+   "url": "https://epubs.siam.org/doi/10.1137/090760805"
+  },
+  {
+   "label": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
+  "origin": "The idea is adapted from Faber (2007), A Quantitative Approach to Tactical Asset Allocation; Gayed & Bilello (2016), Leverage for the Long Run.",
   "mechanism": "The TQQQ/QQQ ratio is a cumulative record of realised leverage. When the ratio is far above its own 200-day mean, a low-volatility melt-up has compounded without paying the usual drag and the next month is flat-to-negative. Holding unlevered QQQ during those froth days, while keeping the 165-day trend base and the 4% intraday stop, should cut drawdown without giving up the trend return.",
   "steps": [
    "Base: QQQ close above its 165-day SMA -> TQQQ; otherwise BIL.",
@@ -51,7 +68,48 @@
   ],
   "caveat": "This is a legacy 165-day-base strategy, not a new independent family. It is the trend-vol family winner only because its verified full CAGR is higher than fast-trend-vol's."
  },
- "provenance_cards": [],
+ "provenance_cards": [
+  {
+   "idea": "The 165-day trend gate: hold TQQQ above the long average, BIL below it.",
+   "source": "Faber (2007), A Quantitative Approach to Tactical Asset Allocation",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461",
+   "source_type": "parent literature",
+   "role": "inspired",
+   "role_detail": "Inspired the trend gate",
+   "evidence": "Faber's 10-month SMA rule is the canonical moving-average trend filter. It supports the gate, not the exact 165-day length or the 4% stop.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Trend-followed leverage: leveraged equities above the long average, T-bills below.",
+   "source": "Gayed & Bilello (2016), Leverage for the Long Run",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2741701",
+   "source_type": "parent literature",
+   "role": "inspired",
+   "role_detail": "Inspired the leverage/trend combination",
+   "evidence": "The closest published ancestor of the TQQQ trend rule: the same shape, tested on a long sample with a leverage caveat.",
+   "confidence": "high"
+  },
+  {
+   "idea": "LETF returns are path-dependent; the drag rises with realised variance.",
+   "source": "Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns",
+   "url": "https://epubs.siam.org/doi/10.1137/090760805",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the LETF mechanics",
+   "evidence": "Explains why the TQQQ/QQQ ratio and drawdown matter; does not test this exact froth overlay.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Daily re-leveraging and end-of-day rebalancing make LETF returns path-dependent.",
+   "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+   "source_type": "parent literature",
+   "role": "supports",
+   "role_detail": "Supports the LETF mechanics",
+   "evidence": "Documents the daily-reset mechanics behind TQQQ's path dependence.",
+   "confidence": "high"
+  }
+ ],
  "rejected_sources": [],
  "report_md": "# Ratio froth\n\n## Hypothesis\n\nThe TQQQ/QQQ ratio is a cumulative record of realised leverage. When the ratio\nis far above its own 200-day mean, a low-volatility melt-up has compounded\nwithout paying the usual drag and the next month is flat-to-negative. Holding\nunlevered QQQ during those froth days, while keeping the 165-day trend base and\nthe 4% intraday stop, should cut drawdown without giving up the trend return.\n\n## Rules\n\n- Base: QQQ close above its 165-day SMA -> TQQQ; otherwise BIL.\n- 4% intraday stop on TQQQ.\n- Froth overlay: if the prior close's `log(TQQQ/QQQ ratio / 200-day MA)` is\n  above 0.18, hold QQQ instead of TQQQ.\n- Next-bar open fills, long only, 2% band, 1 bp headline.\n\n## Verification\n\nClean full-window rerun from the frozen ratio-pairs code:\n\n| Window | CAGR | Max DD | Sharpe |\n|---|---:|---:|---:|\n| Dev 2016-2023 | 61.56% | 36.65% | 1.45 |\n| Holdout 2024-2026 | 65.40% | 26.50% | 1.40 |\n| Full 2016-2026 | **62.21%** | 36.65% | 1.43 |\n\n## Caveat\n\nThis is a legacy 165-day-base strategy, not a new independent family. It is the\ntrend-vol family winner only because its verified full CAGR is higher than\n`fast-trend-vol`'s.\n",
  "hypothesis_md": "# Ratio froth\n\nSee `report.md`. This is the frozen legacy ratio-pairs strategy reverified on\nthe full 2016-2026 window with a clean 2024-2026 holdout.\n",

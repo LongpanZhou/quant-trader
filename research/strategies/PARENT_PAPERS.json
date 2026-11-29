@@ -1,0 +1,498 @@
+{
+  "papers": {
+    "faber2007": {
+      "source": "Faber (2007), A Quantitative Approach to Tactical Asset Allocation",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461",
+      "confidence": "high"
+    },
+    "gayed2016": {
+      "source": "Gayed & Bilello (2016), Leverage for the Long Run",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2741701",
+      "confidence": "high"
+    },
+    "moreira2017": {
+      "source": "Moreira & Muir (2017), Volatility-Managed Portfolios",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431",
+      "confidence": "high"
+    },
+    "cederburg2020": {
+      "source": "Cederburg, O'Doherty, Wang & Yan (2020), On the performance of volatility-managed portfolios",
+      "url": "https://doi.org/10.1016/j.jfineco.2020.04.015",
+      "confidence": "high"
+    },
+    "kaminski2014": {
+      "source": "Kaminski & Lo (2014), When Do Stop-Loss Rules Stop Losses?",
+      "url": "https://doi.org/10.1016/j.finmar.2013.07.001",
+      "confidence": "high"
+    },
+    "avellaneda2010": {
+      "source": "Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns",
+      "url": "https://epubs.siam.org/doi/10.1137/090760805",
+      "confidence": "high"
+    },
+    "cheng2009": {
+      "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+      "confidence": "high"
+    },
+    "brunnermeier2014": {
+      "source": "Brunnermeier & Sannikov (2014), A Macroeconomic Model with a Financial Sector",
+      "url": "https://www.aeaweb.org/articles?id=10.1257%2Faer.104.2.379",
+      "confidence": "high"
+    },
+    "massaad2024": {
+      "source": "Massaad et al. (2024), Refining and Robust Backtesting of A Century of Profitable Industry Trends",
+      "url": "https://arxiv.org/abs/2412.14361",
+      "confidence": "high"
+    },
+    "zarattini_ant2024": {
+      "source": "Zarattini & Antonacci (2024), A Century of Profitable Industry Trends",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4857230",
+      "confidence": "high"
+    },
+    "gao2018": {
+      "source": "Gao, Han, Li & Zhou (2018), Market Intraday Momentum",
+      "url": "https://doi.org/10.1016/j.jfineco.2018.05.009",
+      "confidence": "high"
+    },
+    "lou2019": {
+      "source": "Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns",
+      "url": "https://doi.org/10.1016/j.jfineco.2019.03.011",
+      "confidence": "high"
+    },
+    "baltussen2021": {
+      "source": "Baltussen, Da, Lammers & Martens (2021), Hedging Demand and Market Intraday Momentum",
+      "url": "https://doi.org/10.1016/j.jfineco.2021.04.029",
+      "confidence": "high"
+    },
+    "cliff2008": {
+      "source": "Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1004081",
+      "confidence": "high"
+    },
+    "zarattini_orb2023": {
+      "source": "Zarattini & Aziz (2023), Can Day Trading Really Be Profitable?",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4416622",
+      "confidence": "high"
+    },
+    "zarattini_im2024": {
+      "source": "Zarattini, Barbon & Aziz (2024), Beat the Market: Intraday Momentum",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4729284",
+      "confidence": "high"
+    },
+    "nagel2012": {
+      "source": "Nagel (2012), Evaporating Liquidity",
+      "url": "https://www.nber.org/papers/w17653",
+      "confidence": "high"
+    },
+    "ivanov2018": {
+      "source": "Ivanov & Lenkey (2018), Do leveraged ETFs really amplify late-day returns and volatility?",
+      "url": "https://doi.org/10.1016/j.finmar.2018.09.001",
+      "confidence": "high"
+    },
+    "barbon2022": {
+      "source": "Barbon, Beckmeyer, Buraschi & Moerke (2022), Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3925725",
+      "confidence": "high"
+    },
+    "shum2016": {
+      "source": "Shum, Hejazi, Haryanto & Rodier (2016), Intraday Share Price Volatility and Leveraged ETF Rebalancing",
+      "url": "https://doi.org/10.1093/rof/rfv061",
+      "confidence": "high"
+    },
+    "mathis2022": {
+      "source": "Mathis & Moerke (2022), Leveraged ETF Rebalancing and End-of-Day Flow",
+      "url": "https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf",
+      "confidence": "medium"
+    },
+    "lee2000": {
+      "source": "Lee & Swaminathan (2000), Price Momentum and Trading Volume",
+      "url": "https://doi.org/10.1111/0022-1082.00280",
+      "confidence": "high"
+    },
+    "bailey2014": {
+      "source": "Bailey, Borwein, López de Prado & Zhu (2014), The Probability of Backtest Overfitting",
+      "url": "https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf",
+      "confidence": "high"
+    },
+    "arnott2019": {
+      "source": "Arnott, Harvey & Markowitz (2019), A Backtesting Protocol in the Era of Machine Learning",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3275654",
+      "confidence": "high"
+    },
+    "garcia2025": {
+      "source": "Garcia-Ares et al. (2025), Option returns: a tale of the expiration rollover day",
+      "url": "https://www.fma.org/assets/docs/Derivatives2025/GarciaAres.pdf",
+      "confidence": "medium"
+    }
+  },
+  "strategies": {
+    "ratio-froth": [
+      {
+        "paper": "faber2007",
+        "idea": "The 165-day trend gate: hold TQQQ above the long average, BIL below it.",
+        "role": "inspired",
+        "role_detail": "Inspired the trend gate",
+        "evidence": "Faber's 10-month SMA rule is the canonical moving-average trend filter. It supports the gate, not the exact 165-day length or the 4% stop."
+      },
+      {
+        "paper": "gayed2016",
+        "idea": "Trend-followed leverage: leveraged equities above the long average, T-bills below.",
+        "role": "inspired",
+        "role_detail": "Inspired the leverage/trend combination",
+        "evidence": "The closest published ancestor of the TQQQ trend rule: the same shape, tested on a long sample with a leverage caveat."
+      },
+      {
+        "paper": "avellaneda2010",
+        "idea": "LETF returns are path-dependent; the drag rises with realised variance.",
+        "role": "supports",
+        "role_detail": "Supports the LETF mechanics",
+        "evidence": "Explains why the TQQQ/QQQ ratio and drawdown matter; does not test this exact froth overlay."
+      },
+      {
+        "paper": "cheng2009",
+        "idea": "Daily re-leveraging and end-of-day rebalancing make LETF returns path-dependent.",
+        "role": "supports",
+        "role_detail": "Supports the LETF mechanics",
+        "evidence": "Documents the daily-reset mechanics behind TQQQ's path dependence."
+      }
+    ],
+    "fast-trend-vol": [
+      {
+        "paper": "faber2007",
+        "idea": "Own the asset above its long moving average, T-bills below.",
+        "role": "inspired",
+        "role_detail": "Inspired the trend gate",
+        "evidence": "The 20/50 EMA gate is a faster version of the same trend-filter idea."
+      },
+      {
+        "paper": "gayed2016",
+        "idea": "Hold leveraged equity in an uptrend and move to T-bills below it.",
+        "role": "inspired",
+        "role_detail": "Inspired the leverage/trend combination",
+        "evidence": "Supports the design lineage from a trend-followed leveraged index to TQQQ."
+      },
+      {
+        "paper": "moreira2017",
+        "idea": "Scale exposure by trailing realised variance instead of holding fixed leverage.",
+        "role": "supports",
+        "role_detail": "Supports the volatility-target sleeve",
+        "evidence": "The 85% vol target is a capped version of volatility-managed exposure."
+      },
+      {
+        "paper": "cederburg2020",
+        "idea": "Volatility management does not systematically beat unmanaged portfolios out of sample.",
+        "role": "caveat",
+        "role_detail": "Caveat on the vol-target sleeve",
+        "evidence": "72 of 103 real-time combinations underperform; the sleeve needs the 5/10 bp and holdout checks."
+      },
+      {
+        "paper": "kaminski2014",
+        "idea": "Stop rules can add value under momentum or negative conditional skew.",
+        "role": "supports",
+        "role_detail": "Supports the 2.5% stop",
+        "evidence": "The stop is conditional crash protection, not a free return enhancement."
+      },
+      {
+        "paper": "massaad2024",
+        "idea": "Published trend results weaken under robust backtesting and walk-forward tests.",
+        "role": "caveat",
+        "role_detail": "Caveat on trend robustness",
+        "evidence": "Motivates the plateau, 5/10 bp and out-of-sample checks rather than relying on one path."
+      }
+    ],
+    "nasdaq-leveraged-trend": [
+      {
+        "paper": "gayed2016",
+        "idea": "A long trend average plus leveraged equity is the published ancestor of this bot rule.",
+        "role": "supports",
+        "role_detail": "Supports the rule's design lineage",
+        "evidence": "The bot port uses a 165-day QQQ average and a 40% vol target; Gayed & Bilello support the trend-followed leverage shape, not this exact port."
+      },
+      {
+        "paper": "faber2007",
+        "idea": "The moving-average filter is the canonical trend gate.",
+        "role": "supports",
+        "role_detail": "Supports the trend gate",
+        "evidence": "The 165-day average is a long trend filter in the Faber tradition."
+      },
+      {
+        "paper": "moreira2017",
+        "idea": "Scale exposure by trailing volatility.",
+        "role": "supports",
+        "role_detail": "Supports the 40% vol target",
+        "evidence": "The port's vol target is a volatility-managed exposure rule."
+      }
+    ],
+    "nasdaq-3x-simple": [
+      {
+        "paper": "gayed2016",
+        "idea": "Hold leveraged equity above the long average and T-bills below it.",
+        "role": "supports",
+        "role_detail": "Supports the rule's design lineage",
+        "evidence": "The simple 3x rule is the no-vol-target member of the same trend-followed leverage family."
+      },
+      {
+        "paper": "faber2007",
+        "idea": "The moving-average filter is the canonical trend gate.",
+        "role": "supports",
+        "role_detail": "Supports the trend gate",
+        "evidence": "The 200-day average is a long trend filter in the Faber tradition."
+      }
+    ],
+    "vol-term-structure": [
+      {
+        "paper": "moreira2017",
+        "idea": "Scale exposure by trailing realised variance.",
+        "role": "inspired",
+        "role_detail": "Inspired the volatility sleeve",
+        "evidence": "The RV20/RV60 term-structure split is a variant of volatility-managed exposure."
+      },
+      {
+        "paper": "cederburg2020",
+        "idea": "Volatility management is not a free lunch out of sample.",
+        "role": "caveat",
+        "role_detail": "Caveat on volatility management",
+        "evidence": "The edge must survive costs and the holdout; the paper is the caution, not the proof."
+      },
+      {
+        "paper": "cheng2009",
+        "idea": "LETF returns are path-dependent because of daily re-leveraging.",
+        "role": "supports",
+        "role_detail": "Supports the LETF mechanics",
+        "evidence": "Explains why a 3x fund needs a volatility/term-structure sleeve."
+      },
+      {
+        "paper": "avellaneda2010",
+        "idea": "The LETF drag is a function of realised variance.",
+        "role": "supports",
+        "role_detail": "Supports the variance-drag mechanism",
+        "evidence": "The term-structure sleeve is motivated by the same variance drag."
+      }
+    ],
+    "relative-value-tqqq": [
+      {
+        "paper": "avellaneda2010",
+        "idea": "The TQQQ/QQQ ratio is a path-dependent leverage-cycle object.",
+        "role": "inspired",
+        "role_detail": "Inspired the ratio signal",
+        "evidence": "The ratio momentum signal is a momentum version of the ratio identity; the paper does not test this exact rule."
+      },
+      {
+        "paper": "cheng2009",
+        "idea": "Daily-reset leverage and rebalancing drive the ratio.",
+        "role": "supports",
+        "role_detail": "Supports the ratio mechanics",
+        "evidence": "Explains why the ratio, not the price trend alone, carries leverage information."
+      },
+      {
+        "paper": "moreira2017",
+        "idea": "Scale exposure by trailing volatility.",
+        "role": "supports",
+        "role_detail": "Supports the QQQ volatility scale",
+        "evidence": "The strategy uses QQQ realised volatility to decide whether 3x is being paid for."
+      }
+    ],
+    "family-regime-switch": [
+      {
+        "paper": "brunnermeier2014",
+        "idea": "The volatility paradox: low measured risk can build leverage and make the system fragile.",
+        "role": "supports",
+        "role_detail": "Supports the froth/stress mechanism",
+        "evidence": "Motivates switching to the defensive sleeve when the market is calm but fragile; does not test this 150/25 switch."
+      },
+      {
+        "paper": "avellaneda2010",
+        "idea": "LETF returns are path-dependent and variance-sensitive.",
+        "role": "supports",
+        "role_detail": "Supports the LETF component",
+        "evidence": "Explains why both sleeves are LETF strategies and why the stress sleeve matters."
+      },
+      {
+        "paper": "cheng2009",
+        "idea": "Daily re-leveraging makes LETF risk state-dependent.",
+        "role": "supports",
+        "role_detail": "Supports the LETF component",
+        "evidence": "Mechanics only; the overlay itself is an internal construction."
+      },
+      {
+        "paper": "moreira2017",
+        "idea": "Volatility-managed exposure reduces risk in high-vol states.",
+        "role": "supports",
+        "role_detail": "Supports the defensive sleeve logic",
+        "evidence": "The stress sleeve is a regime-based de-risking rule, not the paper's continuous vol target."
+      }
+    ],
+    "family-short-reversal": [
+      {
+        "paper": "nagel2012",
+        "idea": "Short-term reversal is compensation for liquidity provision and spikes in turmoil.",
+        "role": "inspired",
+        "role_detail": "Inspired the reversal mechanism",
+        "evidence": "Supports buying after a sharp decline, but not the exact 2-session/1.5% thresholds or the 2022 failure."
+      }
+    ],
+    "family-session-timing": [
+      {
+        "paper": "gao2018",
+        "idea": "The first half-hour return predicts the last half-hour return.",
+        "role": "inspired",
+        "role_detail": "Inspired the opening-drive component",
+        "evidence": "Supports intraday trend persistence; the strategy uses the 09:30-10:00 block, not the paper's last-30-minute rule."
+      },
+      {
+        "paper": "lou2019",
+        "idea": "Overnight and intraday returns are different return streams.",
+        "role": "inspired",
+        "role_detail": "Inspired the overnight/intraday split",
+        "evidence": "Supports holding the overnight and opening block separately from the midday."
+      },
+      {
+        "paper": "baltussen2021",
+        "idea": "Hedging demand creates intraday momentum.",
+        "role": "supports",
+        "role_detail": "Supports the late-day timing",
+        "evidence": "Motivates the conditional late-day leg; the exact 14:30 rule is an own test."
+      },
+      {
+        "paper": "cliff2008",
+        "idea": "Most of the equity premium is earned outside the regular session.",
+        "role": "supports",
+        "role_detail": "Supports the overnight sleeve",
+        "evidence": "Explains why the strategy holds through the overnight rather than midday."
+      }
+    ],
+    "family-intraday-microstructure-day": [
+      {
+        "paper": "zarattini_orb2023",
+        "idea": "Opening-range breakouts can be profitable after costs.",
+        "role": "inspired",
+        "role_detail": "Inspired the opening-drive entry",
+        "evidence": "Supports the 09:35 entry idea, not the exact gap + first-five-minute rule or the 8% trailing stop."
+      },
+      {
+        "paper": "zarattini_im2024",
+        "idea": "Intraday momentum persists within the session.",
+        "role": "supports",
+        "role_detail": "Supports the first-30-minute continuation",
+        "evidence": "Supports the 10:00 entry branch; the exact 0.5% threshold is an own test."
+      },
+      {
+        "paper": "gao2018",
+        "idea": "The first half-hour return predicts later intraday returns.",
+        "role": "supports",
+        "role_detail": "Supports the first-half-hour signal",
+        "evidence": "Independent evidence for the opening-drive premise."
+      }
+    ],
+    "family-rebalance-flow": [
+      {
+        "paper": "ivanov2018",
+        "idea": "Leveraged-ETF rebalancing creates transitory late-day price pressure.",
+        "role": "inspired",
+        "role_detail": "Inspired the rebalance-flow mechanism",
+        "evidence": "Supports the claim that late-day LETF demand can reverse; the exact 30-minute signal is an own test."
+      },
+      {
+        "paper": "barbon2022",
+        "idea": "LETF and option rebalancing create measurable end-of-day flow.",
+        "role": "supports",
+        "role_detail": "Supports the end-of-day flow",
+        "evidence": "Documents the flow channel; not the exact QQQ up-day + strong-close rule."
+      },
+      {
+        "paper": "shum2016",
+        "idea": "LETF rebalancing concentrates near the close and raises end-of-day volatility.",
+        "role": "supports",
+        "role_detail": "Supports the closing-window focus",
+        "evidence": "Motivates the last-30-minute condition."
+      },
+      {
+        "paper": "mathis2022",
+        "idea": "End-of-day flow pressure is transitory.",
+        "role": "supports",
+        "role_detail": "Supports the reversal after the close",
+        "evidence": "Supports the BIL-after-the-close design; the holding period is an own test."
+      }
+    ],
+    "family-sector-rotation": [
+      {
+        "paper": "zarattini_ant2024",
+        "idea": "Industry trends can be harvested with trend filters and volatility targeting.",
+        "role": "supports",
+        "role_detail": "Supports the sector-trend premise",
+        "evidence": "Supports sector leadership as a return object; it does not test the exact XLK/XLU 20/60-day gate."
+      }
+    ],
+    "family-energy-rotation": [
+      {
+        "paper": "zarattini_ant2024",
+        "idea": "Industry trends can be harvested with trend filters and volatility targeting.",
+        "role": "supports",
+        "role_detail": "Supports the sector-trend premise",
+        "evidence": "Supports energy/tech leadership as a return object; the XLE/XLK gate is an own test."
+      }
+    ],
+    "family-financials-rotation": [
+      {
+        "paper": "zarattini_ant2024",
+        "idea": "Industry trends can be harvested with trend filters and volatility targeting.",
+        "role": "supports",
+        "role_detail": "Supports the sector-trend premise",
+        "evidence": "Supports financials/tech leadership as a return object; the XLF/XLK 60-day gate is an own test."
+      }
+    ],
+    "family-retail-rotation": [
+      {
+        "paper": "zarattini_ant2024",
+        "idea": "Industry trends can be harvested with trend filters and volatility targeting.",
+        "role": "supports",
+        "role_detail": "Supports the sector-trend premise",
+        "evidence": "Supports consumer leadership as a return object; the XRT/SPY gate is an own test."
+      }
+    ],
+    "family-homebuilder-rotation": [
+      {
+        "paper": "zarattini_ant2024",
+        "idea": "Industry trends can be harvested with trend filters and volatility targeting.",
+        "role": "supports",
+        "role_detail": "Supports the sector-trend premise",
+        "evidence": "Supports homebuilder leadership as a return object; the XHB/SPY gate is an own test."
+      }
+    ],
+    "family-volume-skew": [
+      {
+        "paper": "lee2000",
+        "idea": "Trading volume interacts with price momentum.",
+        "role": "supports",
+        "role_detail": "Supports the volume-asymmetry premise",
+        "evidence": "Supports volume as a state variable; it does not test the exact up/down-volume 40th-percentile gate."
+      }
+    ],
+    "family-ml-microstructure": [
+      {
+        "paper": "bailey2014",
+        "idea": "Backtest overfitting is likely when many configurations are tried.",
+        "role": "validity",
+        "role_detail": "Validation protocol, not signal evidence",
+        "evidence": "Motivates the pre-registered grid, placebo and holdout; it does not support the ridge signal itself."
+      },
+      {
+        "paper": "arnott2019",
+        "idea": "Machine-learning backtests need a protocol to avoid false discoveries.",
+        "role": "validity",
+        "role_detail": "Validation protocol, not signal evidence",
+        "evidence": "Used for the walk-forward and holdout discipline, not as evidence that the model works."
+      }
+    ],
+    "fomc-opex-window": [
+      {
+        "paper": "garcia2025",
+        "idea": "Option-expiry rollover creates concentrated order flow on the third Friday and following Monday.",
+        "role": "supports",
+        "role_detail": "Supports the OpEx sleeve, not the FOMC sleeve",
+        "evidence": "Motivates the OpEx window; the FOMC window and the volatility throttle are own tests."
+      }
+    ]
+  }
+}

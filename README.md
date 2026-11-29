@@ -206,7 +206,7 @@ benchmarks. The lab runs any research strategy over a custom start/end range.
 - **Execution:** signals use data through the prior session; targets fill at the next QQQ open with a 2% rebalance band. The headline cost is 1 bp; 5 bp and 10 bp are cost-stress cases.
 - **The lab:** reruns the actual Python strategy over the chosen dates. The site chart does not rerun it; it slices the verified daily equity curve.
 - **Winner policy:** one verified above-TQQQ winner per strategy category; ties break on Sharpe, then lower drawdown.
-- **Paper provenance:** thirteen pages link extracted external papers, 41 have part-level source cards, and 31 explicitly mark at least one part as an own test. Pages without a paper say so rather than implying external support; citations are not inferred.
+- **Paper provenance:** 32 pages link extracted or session-recovered external papers, all 46 have part-level source cards, and 31 explicitly mark at least one part as an own test. The parent-session mapping is in `research/strategies/PARENT_PAPERS.md`; pages without a paper say so rather than implying external support. Citations are not inferred.
 - **Current edge:** full-window CAGR is not a live ranking. The regime-switch overlay leads over 2016-2026 but is period-dependent, as the caveat below shows.
 
 ## Caveats
