@@ -15,6 +15,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceArea,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -55,6 +56,159 @@ type Payload = {
   metrics: Metric[];
   note?: string;
 };
+
+type MarketEvent = {
+  label: string;
+  start: string;
+  end: string;
+  color: string;
+  note: string;
+};
+
+// Approximate event windows, not trading-day returns. The chart maps each
+// boundary to the nearest session in the selected range.
+const MARKET_EVENTS: MarketEvent[] = [
+  {
+    label: "Dot-com crash",
+    start: "2000-03-10",
+    end: "2002-10-09",
+    color: "#f87171",
+    note: "Nasdaq-100 peaked in March 2000 and fell about 83% by October 2002; 3x TQQQ was effectively wiped out.",
+  },
+  {
+    label: "9/11",
+    start: "2001-09-11",
+    end: "2001-09-21",
+    color: "#fb923c",
+    note: "US markets closed for four sessions; the reopening selloff extended the dot-com bear market.",
+  },
+  {
+    label: "Iraq War",
+    start: "2003-03-20",
+    end: "2003-05-01",
+    color: "#fbbf24",
+    note: "US-led invasion of Iraq; oil and defense volatility rose during the major-combat phase.",
+  },
+  {
+    label: "GFC",
+    start: "2007-10-09",
+    end: "2009-03-09",
+    color: "#f87171",
+    note: "Global financial crisis; Lehman failed in September 2008 and the S&P 500 fell about 57% peak-to-trough.",
+  },
+  {
+    label: "Euro crisis",
+    start: "2010-04-23",
+    end: "2012-09-06",
+    color: "#60a5fa",
+    note: "Greek and European sovereign-debt crisis; periphery yields spiked and the euro fell.",
+  },
+  {
+    label: "Flash crash",
+    start: "2010-05-06",
+    end: "2010-05-07",
+    color: "#fbbf24",
+    note: "The Dow fell about 9% intraday on 2010-05-06 and recovered; liquidity briefly vanished.",
+  },
+  {
+    label: "US downgrade",
+    start: "2011-07-22",
+    end: "2011-10-03",
+    color: "#60a5fa",
+    note: "S&P cut the US credit rating on 2011-08-05; equities and Treasury yields swung violently.",
+  },
+  {
+    label: "China selloff",
+    start: "2015-08-10",
+    end: "2016-02-11",
+    color: "#fbbf24",
+    note: "August 2015 yuan devaluation and China growth scare; global equities sold off.",
+  },
+  {
+    label: "Brexit",
+    start: "2016-06-23",
+    end: "2016-06-27",
+    color: "#fb923c",
+    note: "The UK voted to leave the EU on 2016-06-23; sterling and European equities fell.",
+  },
+  {
+    label: "Q4 2018",
+    start: "2018-09-20",
+    end: "2018-12-24",
+    color: "#fbbf24",
+    note: "Fed tightening and trade-war fears; the S&P 500 fell about 20% from its September peak.",
+  },
+  {
+    label: "COVID crash",
+    start: "2020-02-19",
+    end: "2020-03-23",
+    color: "#f87171",
+    note: "Pandemic shutdown; the S&P 500 fell about 34% in 33 days.",
+  },
+  {
+    label: "Oil price war",
+    start: "2020-03-06",
+    end: "2020-04-20",
+    color: "#fbbf24",
+    note: "Saudi-Russia price war; WTI briefly went negative on 2020-04-20.",
+  },
+  {
+    label: "Crypto boom",
+    start: "2020-03-23",
+    end: "2021-11-10",
+    color: "#34d399",
+    note: "Bitcoin and crypto assets rallied from the COVID low into November 2021.",
+  },
+  {
+    label: "Crypto winter",
+    start: "2021-11-10",
+    end: "2022-11-21",
+    color: "#c084fc",
+    note: "Terra and FTX failures drove a deep crypto deleveraging and bear market.",
+  },
+  {
+    label: "2022 bear",
+    start: "2022-01-03",
+    end: "2022-10-12",
+    color: "#f87171",
+    note: "Inflation and Fed hikes; the Nasdaq-100 fell about 33% in 2022.",
+  },
+  {
+    label: "Russia-Ukraine",
+    start: "2022-02-24",
+    end: "2022-03-08",
+    color: "#fb923c",
+    note: "Russia invaded Ukraine on 2022-02-24; energy and commodity prices spiked.",
+  },
+  {
+    label: "2023 banks",
+    start: "2023-03-08",
+    end: "2023-03-20",
+    color: "#f472b6",
+    note: "SVB and Signature Bank failed; regional-bank stress and rate volatility spiked.",
+  },
+  {
+    label: "Yen carry",
+    start: "2024-07-31",
+    end: "2024-08-05",
+    color: "#60a5fa",
+    note: "A BoJ hike and yen surge unwound carry trades; global equities fell sharply.",
+  },
+  {
+    label: "2025 tariffs",
+    start: "2025-04-02",
+    end: "2025-04-08",
+    color: "#fb923c",
+    note: "US tariff announcement and retaliation; a sharp global risk-off move.",
+  },
+  {
+    label: "Iran-Israel",
+    start: "2025-06-13",
+    end: "2025-06-24",
+    color: "#f87171",
+    note: "June 2025 Iran-Israel conflict; oil and defense volatility rose.",
+  },
+];
 
 function CompareTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
@@ -414,11 +568,17 @@ const CompareLines = memo(function CompareLines({
   ticks,
   visible,
   scale,
+  events,
+  hoveredEvent,
+  onHoverEvent,
 }: {
   rows: Record<string, string | number | null>[];
   ticks: string[];
   visible: Curve[];
   scale: "linear" | "log";
+  events: MarketEvent[];
+  hoveredEvent: string | null;
+  onHoverEvent: (label: string | null) => void;
 }) {
   return (
     <ResponsiveContainer width="100%" height="100%">
@@ -450,6 +610,23 @@ const CompareLines = memo(function CompareLines({
           allowEscapeViewBox={{ x: true, y: true }}
           wrapperStyle={{ zIndex: 9999, pointerEvents: "none" }}
         />
+        {events.map((event) => (
+          <ReferenceArea
+            key={event.label}
+            x1={event.start}
+            x2={event.end}
+            stroke={event.color}
+            strokeDasharray="3 3"
+            strokeOpacity={1}
+            strokeWidth={event.label === hoveredEvent ? 2 : 1}
+            fill={event.color}
+            fillOpacity={event.label === hoveredEvent ? 0.3 : 0.12}
+            ifOverflow="hidden"
+            className="cursor-help"
+            onMouseEnter={() => onHoverEvent(event.label)}
+            onMouseLeave={() => onHoverEvent(null)}
+          />
+        ))}
         {visible.map((curve) => (
           <Line
             key={curve.id}
@@ -497,6 +674,7 @@ export function AllStrategiesChart() {
   const [above, setAbove] = useState<"all" | "positive" | "tqqq" | "qqq">("all");
   const [family, setFamily] = useState<string>("all");
   const [hovered, setHovered] = useState<string | null>(null);
+  const [hoveredEvent, setHoveredEvent] = useState<string | null>(null);
   const [rangeStart, setRangeStart] = useState("");
   const [rangeEnd, setRangeEnd] = useState("");
   const search = useSearchParams();
@@ -584,6 +762,21 @@ export function AllStrategiesChart() {
     return { dates, series, metrics, start, end };
   }, [data, rangeStart, rangeEnd]);
 
+  const events = useMemo(() => {
+    if (!view) return [] as MarketEvent[];
+    const dates = view.dates;
+    return MARKET_EVENTS.filter(
+      (event) => event.end >= view.start && event.start <= view.end,
+    )
+      .map((event) => {
+        const start = dates.find((date) => date >= event.start) ?? dates[0];
+        const end =
+          [...dates].reverse().find((date) => date <= event.end) ?? dates[dates.length - 1];
+        return { ...event, start, end };
+      })
+      .filter((event) => event.start <= event.end);
+  }, [view]);
+
   const rows = useMemo(() => {
     if (!view) return [];
     return view.dates.map((date, index) => {
@@ -614,14 +807,14 @@ export function AllStrategiesChart() {
   // curve's last value kept); metrics, table and scatter still use every day.
   const drawnRows = useMemo(() => {
     if (!view) return rows;
-    const keep = [...ticks];
+    const keep = [...ticks, ...events.flatMap((event) => [event.start, event.end])];
     view.series.forEach((curve) => {
       let last = curve.values.length - 1;
       while (last > 0 && curve.values[last] == null) last -= 1;
       if (last >= 0) keep.push(view.dates[last]);
     });
     return downsampleKeeping(rows, 1000, keep);
-  }, [rows, ticks, view]);
+  }, [rows, ticks, view, events]);
 
   const metricById = useMemo(() => {
     const map = new Map<string, Metric>();
@@ -966,9 +1159,48 @@ export function AllStrategiesChart() {
           })}
         </div>
 
+        {events.length ? (
+          <div className="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-[9px] uppercase tracking-[0.08em] text-zinc-500">
+            {events.map((event) => (
+              <span
+                key={event.label}
+                className="group relative inline-flex items-center gap-1.5"
+                onMouseEnter={() => setHoveredEvent(event.label)}
+                onMouseLeave={() => setHoveredEvent(null)}
+                onFocus={() => setHoveredEvent(event.label)}
+                onBlur={() => setHoveredEvent(null)}
+                tabIndex={0}
+              >
+                <span
+                  className="h-2.5 w-4 rounded-[1px] border border-dashed"
+                  style={{ borderColor: event.color, backgroundColor: `${event.color}18` }}
+                />
+                <span className="cursor-help normal-case tracking-normal text-zinc-400">
+                  {event.label}
+                </span>
+                <span className="pointer-events-none absolute left-0 top-full z-40 mt-1 hidden w-64 rounded-lg border border-white/10 bg-[#0b0d10]/95 p-2 text-[10px] normal-case tracking-normal text-zinc-300 shadow-xl group-hover:block">
+                  <span className="block font-medium text-zinc-100">{event.label}</span>
+                  <span className="block text-zinc-500">
+                    {event.start} → {event.end}
+                  </span>
+                  <span className="mt-1 block leading-relaxed">{event.note}</span>
+                </span>
+              </span>
+            ))}
+          </div>
+        ) : null}
+
         <div className="cmp-chart h-[520px] w-full min-w-0">
           <style>{hoverStyle(hovered)}</style>
-          <CompareLines rows={drawnRows} ticks={ticks} visible={visible} scale={scale} />
+          <CompareLines
+            rows={drawnRows}
+            ticks={ticks}
+            visible={visible}
+            scale={scale}
+            events={events}
+            hoveredEvent={hoveredEvent}
+            onHoverEvent={setHoveredEvent}
+          />
         </div>
       </section>
 
