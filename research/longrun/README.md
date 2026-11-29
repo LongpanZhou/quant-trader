@@ -11,6 +11,7 @@ python research/history/build_from_1999.py   # daily QQQ/TQQQ/BIL from 1999 (dat
 python research/longrun/build_data.py        # long-run datasets (data/longrun/)
 python research/longrun/run.py               # every strategy, both datasets (~15 min)
 python research/longrun/export_web.py        # website long-run files + RESULTS.md
+python research/longrun/earliest.py          # data_from / run_from table
 python research/export_compare_full.py       # 2016-2026 all-strategies data
 node web/scripts/split-compare.mjs           # all.min.json + per-strategy curve files
 python research/export_research_rebuild.py   # library cards
@@ -66,6 +67,21 @@ strategy needs one. A strategy that reads a series that started later (HYG in
 2007, MTUM in 2013, BTC in 2014, ...) starts one year after its latest series
 begins. Simulation is `bt.run` with the research costs: next-bar fills, 2%
 band, 1 bp slippage.
+
+## Earliest dates
+
+`earliest.py` records two dates per strategy:
+
+- `data_from`: the latest first date among every series the strategy reads.
+  35 strategies have all their inputs from 1999-03-10. The other 12 depend on
+  an ETF or index that began later (EFA 2001, MOVE 2002, RSP 2003, TIP 2003,
+  XHB 2006, GDX 2006, XRT 2006, HYG 2007, MTUM 2013, QUAL 2013, BTC 2014,
+  XLRE 2015).
+- `run_from`: the date the unchanged strategy can start, i.e. `data_from` plus
+  its rolling-signal warm-up. This is what the website curve and metrics use.
+
+The table is in `EARLIEST.md`; it is also copied into the compare page so a
+later start is visible as a data/warm-up limit, not missing data.
 
 ## Accuracy grade
 

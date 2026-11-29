@@ -1,6 +1,14 @@
 "use client";
 
-import { memo, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  memo,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Brush,
@@ -12,7 +20,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatSeriesDate, pct } from "@/lib/format";
+import { downsampleKeeping, formatSeriesDate, pct } from "@/lib/format";
 
 type Curve = {
   id: string;
@@ -30,6 +38,11 @@ type Metric = {
   benchmark: boolean;
   family?: string;
   family_winner?: boolean;
+  data_from?: string;
+  run_from?: string;
+  hasData?: boolean;
+  ruin?: { date: string; last_positive: string } | null;
+  toWipeout?: boolean;
 };
 
 type Payload = {
@@ -82,49 +95,65 @@ function ScatterPlot({
 }) {
   const xField = "dd";
   const yField = "cagr";
-  const width = 620;
-  const height = 340;
-  const left = 50;
+  // Square drawing area: the SVG keeps a 1:1 box at any page width, so the plot
+  // never stretches and the pointer maps to data the same way on both axes.
+  const width = 520;
+  const height = 520;
+  const left = 56;
   const right = 18;
   const top = 18;
-  const bottom = 38;
+  const bottom = 44;
+  const plotW = width - left - right;
+  const plotH = height - top - bottom;
   const cagrs = metrics.map((metric) => metric.cagr).filter((value) => Number.isFinite(value));
+  const dds = metrics.map((metric) => metric.dd).filter((value) => Number.isFinite(value));
   const dataMin = cagrs.length ? Math.min(...cagrs) : -0.1;
   const dataMax = cagrs.length ? Math.max(...cagrs) : 0.8;
-  const yFloor = Math.min(-0.1, dataMin - 0.05);
+  // CAGR cannot be below -100%; keep the wiped-out point visible without
+  // inventing a -105% axis.
+  const yFloor = Math.max(-1.0, Math.min(-0.1, dataMin - 0.05));
   const yCeil = Math.max(0.8, dataMax + 0.05);
-  const [view, setView] = useState({ x0: 0, x1: 0.9, y0: yFloor, y1: yCeil });
+  // A wiped-out strategy has a 100% drawdown: keep it inside the frame.
+  const xCeil = Math.max(0.9, (dds.length ? Math.max(...dds) : 0) + 0.05);
+  const home = { x0: 0, x1: xCeil, y0: yFloor, y1: yCeil };
+  const [view, setView] = useState(home);
   const [hover, setHover] = useState<{ metric: Metric; x: number; y: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
   const dragRef = useRef<
-    { x0: number; x1: number; y0: number; y1: number; mx: number; my: number } | null
+    { x0: number; x1: number; y0: number; y1: number; mx: number; my: number; id: number } | null
   >(null);
 
   useEffect(() => {
-    setView({ x0: 0, x1: 0.9, y0: yFloor, y1: yCeil });
-  }, [yFloor, yCeil]);
+    setView({ x0: 0, x1: xCeil, y0: yFloor, y1: yCeil });
+  }, [xCeil, yFloor, yCeil]);
 
   const clampView = (next: { x0: number; x1: number; y0: number; y1: number }) => {
     const minSpan = 0.04;
-    const spanX = Math.min(0.9, Math.max(minSpan, next.x1 - next.x0));
+    const spanX = Math.min(xCeil, Math.max(minSpan, next.x1 - next.x0));
     const spanY = Math.min(yCeil - yFloor, Math.max(minSpan, next.y1 - next.y0));
-    const x0 = Math.min(Math.max(0, next.x0), 0.9 - spanX);
+    const x0 = Math.min(Math.max(0, next.x0), xCeil - spanX);
     const y0 = Math.min(Math.max(yFloor, next.y0), yCeil - spanY);
     return { x0, x1: x0 + spanX, y0, y1: y0 + spanY };
   };
 
-  const sx = (value: number) =>
-    left + ((value - view.x0) / (view.x1 - view.x0)) * (width - left - right);
-  const sy = (value: number) =>
-    height - bottom - ((value - view.y0) / (view.y1 - view.y0)) * (height - top - bottom);
+  // Screen pixels to SVG units (the box is square, so one factor covers both axes).
+  const unitsPerPixel = () => {
+    const rect = boxRef.current?.getBoundingClientRect();
+    return rect && rect.width > 0 ? width / rect.width : 1;
+  };
+
+  const sx = (value: number) => left + ((value - view.x0) / (view.x1 - view.x0)) * plotW;
+  const sy = (value: number) => height - bottom - ((value - view.y0) / (view.y1 - view.y0)) * plotH;
   const xTicks = Array.from({ length: 5 }, (_, i) => view.x0 + (i / 4) * (view.x1 - view.x0));
   const yTicks = Array.from({ length: 5 }, (_, i) => view.y0 + (i / 4) * (view.y1 - view.y0));
   const color = (metric: Metric) =>
     colors[metric.id] ?? (metric.benchmark ? "#71717a" : "#9ae6a5");
 
   const track = (metric: Metric, event: MouseEvent<SVGCircleElement>) => {
+    if (dragRef.current) return;
     const rect = boxRef.current?.getBoundingClientRect();
     if (!rect) return;
     onHoverId(metric.id);
@@ -150,8 +179,10 @@ function ScatterPlot({
       event.preventDefault();
       const rect = node.getBoundingClientRect();
       const v = viewRef.current;
-      const mx = (event.clientX - rect.left) / rect.width;
-      const my = (event.clientY - rect.top) / rect.height;
+      // Zoom around the point under the cursor, measured inside the plot area.
+      const k = rect.width > 0 ? width / rect.width : 1;
+      const mx = Math.min(1, Math.max(0, ((event.clientX - rect.left) * k - left) / plotW));
+      const my = Math.min(1, Math.max(0, ((event.clientY - rect.top) * k - top) / plotH));
       const px = v.x0 + mx * (v.x1 - v.x0);
       const py = v.y1 - my * (v.y1 - v.y0);
       const factor = event.deltaY > 0 ? 1.2 : 0.84;
@@ -166,20 +197,26 @@ function ScatterPlot({
     };
     node.addEventListener("wheel", handler, { passive: false });
     return () => node.removeEventListener("wheel", handler);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [xCeil, yFloor, yCeil]);
 
-  const onMouseDown = (event: MouseEvent<SVGSVGElement>) => {
+  // Pointer capture keeps the drag going when the cursor leaves the chart, and
+  // preventDefault stops the browser from selecting page text while dragging.
+  const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
     if (event.button !== 0) return;
-    dragRef.current = { ...view, mx: event.clientX, my: event.clientY };
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = { ...view, mx: event.clientX, my: event.clientY, id: event.pointerId };
+    setDragging(true);
+    setHover(null);
   };
 
-  const onMouseMove = (event: MouseEvent<SVGSVGElement>) => {
+  const onPointerMove = (event: PointerEvent<SVGSVGElement>) => {
     const drag = dragRef.current;
-    if (!drag) return;
-    const rect = boxRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const dx = ((event.clientX - drag.mx) / rect.width) * (drag.x1 - drag.x0);
-    const dy = ((event.clientY - drag.my) / rect.height) * (drag.y1 - drag.y0);
+    if (!drag || drag.id !== event.pointerId) return;
+    const k = unitsPerPixel();
+    const dx = (((event.clientX - drag.mx) * k) / plotW) * (drag.x1 - drag.x0);
+    const dy = (((event.clientY - drag.my) * k) / plotH) * (drag.y1 - drag.y0);
     setView(
       clampView({
         x0: drag.x0 - dx,
@@ -190,31 +227,38 @@ function ScatterPlot({
     );
   };
 
-  const onMouseUp = () => {
+  const endDrag = (event: PointerEvent<SVGSVGElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
     dragRef.current = null;
+    setDragging(false);
   };
 
   const clipId = "scatter-clip";
 
   return (
-    <div>
+    <div className="select-none">
       <div
         ref={boxRef}
-        className="relative h-[340px] w-full"
+        className="relative mx-auto aspect-square w-full max-w-[560px]"
         onMouseLeave={() => {
-          clear();
-          dragRef.current = null;
+          if (!dragRef.current) clear();
         }}
       >
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="h-full w-full"
+          className={`h-full w-full ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
           style={{ touchAction: "none" }}
           role="img"
           aria-label="Risk return map of all strategies"
-          onMouseDown={onMouseDown}
-          onMouseMove={onMouseMove}
-          onMouseUp={onMouseUp}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onDoubleClick={() => setView(home)}
         >
           <defs>
             <clipPath id={clipId}>
@@ -271,7 +315,6 @@ function ScatterPlot({
                     fillOpacity={dimmed ? 0.16 : active ? 1 : 0.9}
                     stroke={active ? "#f4f4f5" : "#08090b"}
                     strokeWidth={active ? 1.8 : 1.2}
-                    onMouseDown={(event) => event.stopPropagation()}
                     onMouseEnter={(event) => track(metric, event)}
                     onMouseMove={(event) => track(metric, event)}
                     onMouseLeave={clear}
@@ -322,7 +365,7 @@ function ScatterPlot({
             -
           </button>
           <button
-            onClick={() => setView({ x0: 0, x1: 0.9, y0: yFloor, y1: yCeil })}
+            onClick={() => setView(home)}
             className="rounded px-2 py-1 text-[9px] uppercase tracking-[0.1em] text-zinc-500 transition hover:bg-white/10 hover:text-zinc-200"
             aria-label="Reset zoom"
           >
@@ -333,7 +376,13 @@ function ScatterPlot({
         {hover ? (
           <div
             className="pointer-events-none absolute z-50 w-[230px] rounded-xl border border-white/10 bg-[#0b0d10]/95 p-3 shadow-2xl backdrop-blur"
-            style={{ left: Math.min(hover.x + 14, 360), top: Math.max(8, hover.y - 10) }}
+            style={{
+              left: Math.max(
+                8,
+                Math.min(hover.x + 14, (boxRef.current?.clientWidth ?? 560) - 238),
+              ),
+              top: Math.max(8, Math.min(hover.y - 10, (boxRef.current?.clientHeight ?? 560) - 110)),
+            }}
           >
             <div className="text-[12px] font-medium leading-snug text-zinc-100">
               {hover.metric.name}
@@ -349,7 +398,7 @@ function ScatterPlot({
         ) : null}
       </div>
       <p className="mt-1 text-[10px] text-zinc-500">
-        Scroll to zoom  -  drag to pan  -  hover for metrics
+        Scroll to zoom  -  drag to pan  -  double-click to reset  -  hover for metrics
       </p>
     </div>
   );
@@ -467,11 +516,7 @@ export function AllStrategiesChart() {
   useEffect(() => {
     if (data) {
       const start =
-        queryStart && queryStart >= data.start && queryStart <= data.end
-          ? queryStart
-          : data.start < "2016-01-04"
-            ? "2016-01-04"
-            : data.start;
+        queryStart && queryStart >= data.start && queryStart <= data.end ? queryStart : data.start;
       const end = queryEnd && queryEnd >= data.start && queryEnd <= data.end ? queryEnd : data.end;
       setRangeStart(start);
       setRangeEnd(end);
@@ -503,13 +548,20 @@ export function AllStrategiesChart() {
     const metrics = data.metrics.map((metric) => {
       const curve = series.find((item) => item.id === metric.id);
       if (!curve) return metric;
+      if (metric.ruin && start <= metric.ruin.date) {
+        // The line stops at the wipeout, but the table/scatter should show the
+        // full-period -100%, not the CAGR to the last positive tick.
+        return { ...metric, hasData: true, toWipeout: true };
+      }
       // Each curve over its own span: a strategy whose data starts later than the
       // range (e.g. HYG from 2007) is measured from its own first day.
       const firstAt = curve.values.findIndex((value) => value != null);
       let lastAt = curve.values.length - 1;
       while (lastAt > 0 && curve.values[lastAt] == null) lastAt -= 1;
       const values = curve.values.filter((value): value is number => value != null);
-      if (values.length < 2 || firstAt < 0) return { ...metric, cagr: 0, dd: 0, sharpe: 0 };
+      if (values.length < 2 || firstAt < 0) {
+        return { ...metric, cagr: 0, dd: 0, sharpe: 0, hasData: false };
+      }
       const years = (Date.parse(dates[lastAt]) - Date.parse(dates[firstAt])) / 86_400_000 / 365.25;
       const first = values[0];
       const last = values[values.length - 1];
@@ -557,6 +609,20 @@ export function AllStrategiesChart() {
     return out;
   }, [view]);
 
+  // The chart draws 48 curves; on 27 years of daily rows that is ~330k points,
+  // which makes every redraw slow. Draw ~1000 rows instead (tick dates and each
+  // curve's last value kept); metrics, table and scatter still use every day.
+  const drawnRows = useMemo(() => {
+    if (!view) return rows;
+    const keep = [...ticks];
+    view.series.forEach((curve) => {
+      let last = curve.values.length - 1;
+      while (last > 0 && curve.values[last] == null) last -= 1;
+      if (last >= 0) keep.push(view.dates[last]);
+    });
+    return downsampleKeeping(rows, 1000, keep);
+  }, [rows, ticks, view]);
+
   const metricById = useMemo(() => {
     const map = new Map<string, Metric>();
     (view?.metrics ?? []).forEach((metric) => map.set(metric.id, metric));
@@ -589,14 +655,18 @@ export function AllStrategiesChart() {
     );
   }, [view, family, metricById]);
 
-  const visible = useMemo(
-    () =>
+  const visible = useMemo(() => {
+    const list =
       view?.series.filter(
         (curve) =>
           curve.id === "tqqq" || curve.id === "qqq" || (inFamily(curve.id) && !hidden.has(curve.id)),
-      ) ?? [],
-    [view, family, hidden, metricById],
-  );
+      ) ?? [];
+    return [...list].sort((a, b) => {
+      const bench =
+        (a.id === "tqqq" || a.id === "qqq" ? 1 : 0) - (b.id === "tqqq" || b.id === "qqq" ? 1 : 0);
+      return bench || a.name.localeCompare(b.name);
+    });
+  }, [view, family, hidden, metricById]);
   const visibleIds = useMemo(() => new Set(visible.map((curve) => curve.id)), [visible]);
   const visibleMetrics = useMemo(
     () => (view?.metrics ?? []).filter((metric) => visibleIds.has(metric.id)),
@@ -705,7 +775,7 @@ export function AllStrategiesChart() {
     () =>
       [...visibleMetrics].sort((a, b) => {
         const bench = (a.benchmark ? 1 : 0) - (b.benchmark ? 1 : 0);
-        return bench || b.cagr - a.cagr;
+        return bench || a.name.localeCompare(b.name);
       }),
     [visibleMetrics],
   );
@@ -778,6 +848,34 @@ export function AllStrategiesChart() {
                 aria-label="Compare end date"
               />
             </label>
+            <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
+              <button
+                onClick={() => {
+                  setRangeStart(data.start);
+                  setRangeEnd(data.end);
+                }}
+                className={`rounded-md px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
+                  (rangeStart || data.start) === data.start
+                    ? "bg-white/10 text-zinc-100"
+                    : "text-zinc-500 hover:text-zinc-300"
+                }`}
+              >
+                1999+
+              </button>
+              <button
+                onClick={() => {
+                  setRangeStart("2010-02-11");
+                  setRangeEnd(data.end);
+                }}
+                className={`rounded-md px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
+                  rangeStart === "2010-02-11"
+                    ? "bg-white/10 text-zinc-100"
+                    : "text-zinc-500 hover:text-zinc-300"
+                }`}
+              >
+                2010+ real TQQQ
+              </button>
+            </div>
             <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
               {(["linear", "log"] as const).map((option) => (
                 <button
@@ -870,8 +968,8 @@ export function AllStrategiesChart() {
             {qqqBench ? pct(qqqBench.cagr) : "—"}. Each strategy is compared with the benchmark
             over their overlapping dates, so the 1999 view does not compare a 1999-start CAGR
             with TQQQ’s 2010-start CAGR. The TQQQ benchmark line starts at the real fund’s
-            2010-02-11 inception; strategies’ own TQQQ exposure before that is synthetic NDX.
-            Default is 2016–2026; set Start to 1999-03-10 for the long-run view.
+            2010-02-11 inception; strategies' own TQQQ exposure before that is synthetic NDX.
+            Default is 1999–2026; use the date controls for any other window.
           </span>
         </div>
 
@@ -908,7 +1006,7 @@ export function AllStrategiesChart() {
 
         <div className="cmp-chart h-[520px] w-full min-w-0">
           <style>{hoverStyle(hovered)}</style>
-          <CompareLines rows={rows} ticks={ticks} visible={visible} scale={scale} />
+          <CompareLines rows={drawnRows} ticks={ticks} visible={visible} scale={scale} />
         </div>
       </section>
 
@@ -944,7 +1042,7 @@ export function AllStrategiesChart() {
               Hover a row to highlight its line.
             </p>
           </div>
-          <div className="max-h-[340px] overflow-auto">
+          <div className="max-h-[560px] overflow-auto">
             <table className="w-full text-[11px]">
               <thead className="sticky top-0 bg-[#0b0d10] text-zinc-500">
                 <tr>
@@ -973,15 +1071,29 @@ export function AllStrategiesChart() {
                         <span>
                           <span className="block">{metric.name}</span>
                           <span className="block text-[9px] uppercase tracking-[0.1em] text-zinc-600">
-                            {metric.benchmark ? "benchmark" : metric.family ?? "other"}
+                            {metric.benchmark
+                              ? "benchmark"
+                              : `${metric.family ?? "other"}${
+                                  metric.data_from && metric.data_from > "1999-03-10"
+                                    ? ` · data ${metric.data_from}`
+                                    : ""
+                                }${metric.hasData === false ? " · no data in window" : ""}${
+                                  metric.toWipeout && metric.ruin
+                                    ? ` · wiped out ${metric.ruin.date}`
+                                    : ""
+                                }`}
                           </span>
                         </span>
                       </span>
                     </td>
-                    <td className="px-2 py-2 text-right text-emerald-200/90">{pct(metric.cagr)}</td>
-                    <td className="px-2 py-2 text-right text-rose-200/80">{pct(metric.dd)}</td>
+                    <td className="px-2 py-2 text-right text-emerald-200/90">
+                      {metric.hasData === false ? "—" : pct(metric.cagr)}
+                    </td>
+                    <td className="px-2 py-2 text-right text-rose-200/80">
+                      {metric.hasData === false ? "—" : pct(metric.dd)}
+                    </td>
                     <td className="px-4 py-2 text-right text-zinc-400">
-                      {metric.sharpe.toFixed(2)}
+                      {metric.hasData === false ? "—" : metric.sharpe.toFixed(2)}
                     </td>
                   </tr>
                 ))}

@@ -16,8 +16,11 @@ The funds themselves, plus one explicit synthetic series:
         dividend yield implied by QQQ's adjusted/close ratio (QQQ's own fee
         added back). The swap spread is fixed at 0.80%/yr, the value that
         reproduces real TQQQ's 2010-2026 CAGR; see calibration-1999.json.
-  BIL   real from 2007-05-30. Before that, synthetic: the T-bill rate minus
-        BIL's 0.1356%/yr fee.
+  BIL   real from 2007-05-30. Before that, synthetic: the 1-3 month T-bill
+        total return from the U.S. Treasury's daily bill rates (13-week
+        coupon-equivalent; ^IRX discount rate before 2002), compounded daily,
+        minus the fund's 0.1352%/yr fee. This follows the Bloomberg 1-3 Month
+        U.S. Treasury Bill Index that BIL tracks.
 
 The pre-2010 TQQQ is a hypothetical. A 3x daily-reset Nasdaq-100 fund would
 have been effectively wiped out by the 2000-2002 and 2008 drawdowns; the
@@ -36,6 +39,7 @@ Writes data/history/{QQQ,TQQQ,BIL}-1d-1999.parquet and calibration-1999.json.
 from __future__ import annotations
 
 import json
+import urllib.request
 from pathlib import Path
 
 import numpy as np
@@ -47,7 +51,7 @@ OUT = ROOT / "data" / "history"
 FROZEN = ROOT / "data" / "intraday-hf"
 START, FROZEN_START, END = "1999-03-10", "2015-01-02", "2026-10-23"
 TQQQ_START, BIL_START = "2010-02-11", "2007-05-30"
-LEVERAGE, TQQQ_FEE, BIL_FEE, QQQ_FEE = 3.0, 0.0094, 0.001356, 0.0018
+LEVERAGE, TQQQ_FEE, BIL_FEE, QQQ_FEE = 3.0, 0.0094, 0.001352, 0.0018
 # Fixed all-in financing spread on the borrowed 2x (swap spread + rebalancing
 # frictions). 0.80%/yr is the value that matches real TQQQ's 2010-2026 CAGR
 # within 0.05%/yr; it sits inside the usual 0.50-1.00% swap-financing range.
@@ -124,6 +128,62 @@ def _irx_all() -> pd.DataFrame:
                       .tz_convert("America/New_York").strftime("%Y-%m-%d"),
                        "close": r["indicators"]["quote"][0]["close"]})
     return df.dropna().drop_duplicates("date", keep="last")
+
+
+def _treasury_bill_csv(year: int) -> Path | None:
+    """Cached Treasury daily bill-rate CSV, downloaded on first use."""
+    p = RAW / f"treasury_bills_{year}.csv"
+    if p.exists() and p.stat().st_size > 0:
+        return p
+    url = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+           f"daily-treasury-rates.csv/{year}/all?type=daily_treasury_bill_rates"
+           f"&field_tdr_date_value={year}&page&_format=csv")
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read()
+        if data:
+            p.write_bytes(data)
+            return p
+    except Exception:  # noqa: BLE001 - fall back to ^IRX for this year
+        return None
+    return None
+
+
+def treasury_bill_yields(dates: pd.Series) -> np.ndarray:
+    """13-week coupon-equivalent T-bill yield (percent) from the Treasury's
+    daily bill rates.  Before 2002 the Treasury files are empty, so the ^IRX
+    13-week discount rate is converted to a coupon-equivalent yield."""
+    frames = []
+    for year in range(1999, int(END[:4]) + 1):
+        p = _treasury_bill_csv(year)
+        if p is None:
+            continue
+        try:
+            d = pd.read_csv(p)
+        except Exception:  # noqa: BLE001 - skip a malformed/empty year
+            continue
+        if "Date" not in d or "13 WEEKS COUPON EQUIVALENT" not in d:
+            continue
+        d["date"] = pd.to_datetime(d["Date"]).dt.strftime("%Y-%m-%d")
+        d = d.set_index("date")
+        frames.append(d[["13 WEEKS COUPON EQUIVALENT"]].rename(
+            columns={"13 WEEKS COUPON EQUIVALENT": "y"}))
+    if frames:
+        tb = pd.concat(frames).sort_index()
+        tb = tb[~tb.index.duplicated(keep="last")]
+        tb = tb.reindex(dates).ffill()["y"].to_numpy()
+    else:
+        tb = np.full(len(dates), np.nan)
+
+    irx = _irx_all().set_index("date")["close"].sort_index()
+    keys, vals = irx.index.to_numpy(), irx.to_numpy()
+    ce = np.empty(len(dates))
+    for i, d in enumerate(dates):
+        j = np.searchsorted(keys, d, side="left") - 1  # strictly before
+        r = max(vals[j], 0.0) if j >= 0 else 2.0
+        ce[i] = r / (1.0 - (r / 100.0) * 91.0 / 360.0)
+    return np.clip(np.where(np.isfinite(tb), tb, ce), 0.0, None)
 
 
 def ndx_total_return(qqq: pd.DataFrame) -> np.ndarray:
@@ -254,8 +314,9 @@ def build() -> dict:
     bil_real, report["BIL"] = join_real("BIL", yahoo("BIL"))
     pre_b = qqq["date"] < BIL_START
     jb = int((~pre_b).argmax())
+    bil_yield = treasury_bill_yields(cal) / 100.0
     growth = np.ones(len(qqq))
-    growth[1:] = 1 + rate[1:] / 252 - BIL_FEE / 252
+    growth[1:] = (1.0 + bil_yield[:-1]) ** (1.0 / 252.0) - BIL_FEE / 252.0
     level = np.cumprod(growth)
     fb = bil_real[bil_real["date"] == BIL_START].iloc[0]
     b = pd.DataFrame({"date": cal[pre_b].to_numpy()})
@@ -266,10 +327,18 @@ def build() -> dict:
     b["source"] = "synthetic"
     bil = pd.concat([b, bil_real[bil_real["date"] >= BIL_START]], ignore_index=True)
     rb = bil_real[bil_real["date"] >= BIL_START]
-    rb_rate = rate[jb:jb + len(rb)]
-    syn_b = np.cumprod(np.r_[1, 1 + rb_rate[1:] / 252 - BIL_FEE / 252])
-    report["BIL"]["synthetic_vs_real_cagr"] = [cagr(syn_b, len(syn_b) - 1),
-                                               cagr(rb["adjclose"].to_numpy(), len(rb) - 1)]
+    syn_b = level[jb:jb + len(rb)] / level[jb] * rb["adjclose"].iloc[0]
+    syn_ret = syn_b[1:] / syn_b[:-1] - 1
+    real_ret = rb["adjclose"].to_numpy()[1:] / rb["adjclose"].to_numpy()[:-1] - 1
+    report["BIL"].update({
+        "fee": BIL_FEE,
+        "rate_source": "Treasury 13-week coupon-equivalent; ^IRX CE before 2002",
+        "yield_mean_full": float(bil_yield.mean()),
+        "synthetic_vs_real_cagr": [cagr(syn_b, len(syn_b) - 1),
+                                   cagr(rb["adjclose"].to_numpy(), len(rb) - 1)],
+        "tracking_error": float(np.std(syn_ret - real_ret) * np.sqrt(252)),
+        "daily_corr": float(np.corrcoef(syn_ret, real_ret)[0, 1]),
+    })
 
     # ---- checks -------------------------------------------------------------
     checks = {}

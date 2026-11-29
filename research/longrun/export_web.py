@@ -86,18 +86,19 @@ def write_compare(index: list[dict]) -> None:
                        "values": vals})
         m = dict(meta.get(row["slug"], {"id": row["slug"], "name": look.get("name", row["slug"]), "benchmark": False}))
         m.update({"cagr": row["cagr"], "dd": row["dd"], "sharpe": row["sharpe"], "start": row["start"],
-                  "grade": row.get("grade")})
+                  "grade": row.get("grade"), "ruin": row.get("ruin")})
         metrics.append(m)
     for sym, sid in (("TQQQ", "tqqq"), ("QQQ", "qqq")):
         d = daily[sym]
         sr = pd.Series(d["adjclose"].to_numpy(), index=pd.to_datetime(d["date"]).dt.strftime("%Y-%m-%d")).reindex(cal)
-        v = (sr / sr.iloc[0] * 100).round(4)
+        v = sr / sr.iloc[0] * 100
         if sym == "TQQQ":
             # TQQQ did not exist before 2010-02-11. Do not use the synthetic
             # pre-2010 series for the benchmark or the Above TQQQ filter.
             v.loc[: "2010-02-10"] = np.nan
             first = v.first_valid_index()
-            v = (v / v.loc[first] * 100).round(4)
+            v = v / v.loc[first] * 100
+        v = v.round(4)
         series.append({**{k: x for k, x in looks[sid].items() if k != "values"},
                        "values": [None if pd.isna(x) else float(x) for x in v]})
         clean = v.dropna()
@@ -144,6 +145,14 @@ def main() -> None:
                      "daily_corr": corr, "grade": grade(real_s, approx_s, corr)}
         dates, values = hy["dates"], hy["values"]
         long = stats(dates, values)
+        # A $0 equity cannot recover. Stop the chart at the first zero so the
+        # TQQQ benchmark does not float alone after the strategy is ruined.
+        ruin = None
+        last_positive = max((i for i, v in enumerate(values) if v > 0), default=len(values) - 1)
+        if last_positive < len(values) - 1:
+            ruin = {"date": dates[last_positive + 1], "last_positive": dates[last_positive]}
+            dates = dates[: last_positive + 1]
+            values = values[: last_positive + 1]
         bench = tq.reindex(dates).ffill()
         # The TQQQ benchmark starts at the real fund's 2010-02-11 inception.
         # Strategies' own pre-2010 TQQQ exposure uses the NDX synthetic, but the
@@ -155,13 +164,14 @@ def main() -> None:
         payload = {
             "slug": slug, "start": dates[0], "end": dates[-1], "dates": dates, "values": values,
             "tqqq": [None if pd.isna(x) else round(float(x), 6) for x in bench.to_numpy()],
-            "metrics": long, "check": check,
+            "metrics": long, "check": check, "ruin": ruin,
             "late_series": hy.get("late_series") or {},
             "inputs": hy.get("inputs", {}),
             "pre2016_invested": hy.get("pre2016_invested"),
         }
         (OUT / f"{slug}.json").write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
         index.append({"slug": slug, "start": dates[0], "end": dates[-1], **long,
+                      "ruin": ruin,
                       "grade": check["grade"] if check else None,
                       "pre2016_invested": hy.get("pre2016_invested"),
                       "late_series": sorted(hy.get("late_series") or {})})

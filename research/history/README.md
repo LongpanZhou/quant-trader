@@ -162,30 +162,55 @@ fund's price.
 
 ## The 1999 build (`build_from_1999.py`)
 
-A second, independent build that starts on QQQ's first trading day, 1999-03-10.
-It has no Nasdaq-100 index rows, so every QQQ row is real, opens included.
-It reads the same cached downloads in `data/history/raw/` and does its own fit.
+A second build starts on QQQ's first trading day, 1999-03-10. It uses the real
+QQQ fund, the Nasdaq-100 index's own daily OHLC for pre-2010 TQQQ, and the U.S.
+Treasury's daily bill rates for pre-2007 BIL.
 
     python research/history/build_from_1999.py
 
 | file | 1999-03-10 .. | then real from |
 |---|---|---|
 | `data/history/QQQ-1d-1999.parquet` | real QQQ | (all real) |
-| `data/history/TQQQ-1d-1999.parquet` | synthetic 3x QQQ, spread 0.55% | 2010-02-11 |
-| `data/history/BIL-1d-1999.parquet` | synthetic T-bill | 2007-05-30 |
+| `data/history/TQQQ-1d-1999.parquet` | synthetic 3x NDX, spread 0.80%, fee 0.94% | 2010-02-11 |
+| `data/history/BIL-1d-1999.parquet` | synthetic 1-3 month T-bill, fee 0.1352% | 2007-05-30 |
 
 6,950 rows each, all on the same dates. From 2015-01-02 they are identical to
 the frozen research files, with no NaNs and no non-positive prices; every high
 and low brackets its open and close. Fit results and checks are in
 `data/history/calibration-1999.json`.
 
-- **Fit:** the spread is fitted on its own and lands on 0.55% again: synthetic
-  41.39%/yr vs real 41.44%/yr over 2010-2026, with 2.93%/yr tracking error and a
-  daily correlation of 0.99896.
-- **Fit by half:** fitted on each half alone, the spread comes out at 0.25%
-  (2010-2018) and 0.85% (2018-2026).
-- **Cross-check:** compared with `*-1d-long.parquet` from 1999 on, QQQ is the
-  same, BIL is within 0.001%, and TQQQ ends within 0.05% after 27 years.
-- **What synthetic TQQQ went through:** -99.9% from the March 2000 peak to the
-  Oct 2002 low, and -94.6% from Oct 2007 to Mar 2009. Buy-and-hold from 1999 to
-  2026 ends only 2x up.
+### TQQQ
+
+```
+r_syn = 3 * (NDX price return + NDX dividend yield)
+        - 2 * (T-bill + 0.80%) - 0.94%,   daily reset
+```
+
+- NDX dividend yield is implied by QQQ's adjusted/close ratio, with QQQ's own
+  0.18%/yr fee added back. Mean: 0.80%/yr.
+- The 0.80% financing spread is fixed, not fitted per year. It is the value
+  that reproduces real TQQQ's 2010-2026 CAGR; the halves fit 0.60% and 0.95%.
+- **Fit:** synthetic 41.41%/yr vs real 41.44%/yr over 2010-2026, ending ratio
+  0.998, tracking error 3.75%/yr, daily correlation 0.99840.
+- **What synthetic TQQQ went through:** -99.95% from the March 2000 peak to
+  the October 2002 low, and -94.6% from October 2007 to March 2009. The
+  1999-2010 leg ends at 0.55% of its starting value (-37.95%/yr), so buy-and-hold
+  from 1999 to 2026 ends only 1.85x up. A real 3x fund would likely have been
+  closed in 2002 or 2008; this is a hypothetical, not a tradable history.
+
+### BIL
+
+BIL tracks the Bloomberg 1-3 Month U.S. Treasury Bill Index (official gross
+expense ratio 0.1352%). Before its 2007-05-30 inception, the synthetic series
+compounds the Treasury's 13-week coupon-equivalent bill rate daily, minus the
+fee. Before 2002 the Treasury daily bill files are unavailable, so the ^IRX
+13-week discount rate is converted to a coupon-equivalent yield.
+
+- **Fit:** synthetic 1.378%/yr vs real 1.403%/yr over 2007-2026 (gap 0.025%/yr),
+  tracking error 0.47%/yr. The daily correlation is low (0.24) because a cash
+  fund's NAV is flat between distributions while the synthetic accrues daily;
+  the CAGR and cumulative path are the meaningful checks.
+- **Pre-2007:** 3.17%/yr, which is the T-bill path of 1999-2007.
+- The synthetic `close` is a total-return level, not a distributable NAV; the
+  earlier T-bill accrual method (^IRX minus 0.1356%) is still used by the
+  separate 1985 builder.

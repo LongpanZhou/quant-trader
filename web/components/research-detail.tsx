@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { formatSeriesDate, money, pct } from "@/lib/format";
+import { downsampleKeeping, formatSeriesDate, money, pct } from "@/lib/format";
 import { Markdown } from "./markdown";
 import { useStrategyRange } from "./strategy-range";
 import { Pill } from "./ui";
@@ -95,6 +95,8 @@ type LongRunPayload = CurvePayload & {
   late_series: Record<string, string>;
   /** Share of pre-2016 minutes with any QQQ/TQQQ position. */
   pre2016_invested: number | null;
+  /** Set when the strategy's equity reaches $0 and the chart stops. */
+  ruin?: { date: string; last_positive: string } | null;
 };
 
 function host(url?: string | null) {
@@ -261,6 +263,15 @@ export const CurveChart = memo(function CurveChart({
     );
   }, [rows]);
 
+  // Draw at most ~1200 points: 27 years of daily rows is ~7000, and Recharts
+  // cost grows with every point. The summary above still uses every day.
+  const drawn = useMemo(() => {
+    const lastLine = rows.reduce((at, row, index) => (row.line != null ? index : at), -1);
+    const keep = [...ticks];
+    if (lastLine >= 0) keep.push(rows[lastLine].date); // where a wiped-out line ends
+    return downsampleKeeping(rows, 1200, keep);
+  }, [rows, ticks]);
+
   const tickFormat = (value: string) => {
     const days = summary?.days ?? 0;
     if (days > 900) return value.slice(0, 4);
@@ -339,7 +350,7 @@ export const CurveChart = memo(function CurveChart({
       ) : (
         <div className="mt-4 h-[360px] w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={rows} margin={{ top: 8, right: 12, bottom: 4, left: -8 }}>
+            <LineChart data={drawn} margin={{ top: 8, right: 12, bottom: 4, left: -8 }}>
               <CartesianGrid stroke="#22262c" strokeDasharray="4 6" vertical={false} />
               <XAxis
                 dataKey="date"
@@ -482,7 +493,9 @@ export function LongRunSection({ slug }: { slug: string }) {
           Minute bars only exist from 2016. Before that, each day&apos;s minutes are rebuilt from its
           open, high, low and close, and TQQQ before its 2010 launch is a synthetic 3x Nasdaq-100
           fund built from the index&apos;s daily OHLC, with its fee and borrowing costs. The daily
-          prices are real; the path inside each day before 2016 is made up.
+          prices are real; the path inside each day before 2016 is made up. The synthetic TQQQ
+          loses 99.5% by 2010, so a 1999-start run that holds TQQQ through 2000-2002 is a
+          hypothetical stress test, not the real fund.
           {late.length ? (
             <>
               {" "}
@@ -498,6 +511,15 @@ export function LongRunSection({ slug }: { slug: string }) {
             {(payload.pre2016_invested * 100).toFixed(1)}% of the time: its signal rarely fires on
             rebuilt minutes, or it relies on a calendar that starts in 2016. Its pre-2016 curve is
             mostly cash and says little about the rule.
+          </p>
+        ) : null}
+        {payload.ruin ? (
+          <p className="mt-3 max-w-3xl rounded-lg border border-rose-300/20 bg-rose-300/[0.05] px-3 py-2 text-[12px] leading-relaxed text-rose-100/90">
+            Equity reached $0 on {payload.ruin.date}. The chart stops at{" "}
+            {payload.ruin.last_positive}; the -100% metric is the full 1999-2026 result.
+            {check?.grade === "unreliable"
+              ? " The pre-2016 path is reconstructed from daily OHLC, so this curve is an artifact, not a tradable result."
+              : ""}
           </p>
         ) : null}
         {check && grade ? (
