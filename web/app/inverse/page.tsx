@@ -6,58 +6,62 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
 import { pct } from "@/lib/format";
 
+type Stat = { cagr: number; dd: number; sharpe: number; multiple: number };
+
 type Row = {
   slug: string;
   name: string;
-  original_cagr: number;
-  original_dd: number;
-  original_sharpe: number;
-  inverse_cagr: number;
-  inverse_dd: number;
-  inverse_sharpe: number;
-  window: string;
+  family: string;
+  start: string;
+  end: string;
+  original: Stat;
+  inverse: Stat | null;
+  tqqq: Stat;
+  qqq: Stat;
+  below_tqqq: boolean;
+  below_qqq: boolean;
+  improved: boolean;
+  inverse_above_tqqq: boolean;
+  inverse_above_qqq: boolean;
+  artifact: boolean;
 };
-type Negative = {
-  slug: string;
-  name: string;
-  grade: string;
-  original_cagr: number;
-  inverse_cagr: number;
-  inverse_dd: number;
-  inverse_sharpe: number;
-  note?: string | null;
-};
-type Opening = {
-  bp: number;
-  original_cagr: number;
-  original_dd: number;
-  original_sharpe: number;
-  inverse_cagr: number;
-  inverse_dd: number;
-  inverse_sharpe: number;
-};
+
 type Payload = {
   generated: string;
+  window: string;
+  benchmark: { tqqq: Stat; qqq: Stat };
   summary: {
-    tested_below: number;
+    tested: number;
+    below_tqqq: number;
+    below_qqq: number;
     inverse_above_tqqq: number;
-    negative_1999: number;
-    credible_1999_winners: number;
+    inverse_above_qqq: number;
+    improved: number;
+    credible: number;
   };
   below_tqqq: Row[];
-  negative_1999: Negative[];
-  opening_drive: Opening[];
+  above_tqqq: Row[];
+  inverse_winners: Row[];
+  improved: Row[];
 };
 
 export const metadata: Metadata = {
-  title: "Inversion test  -  quant-trader",
+  title: "Inversion test - quant-trader",
   description:
-    "What happens when below-TQQQ and negative 1999-start strategies are inverted? Full results, including the reconstructed-minute artifact.",
+    "Every strategy inverted on the site's default 2016-10-07 to 2026-11-27 window, compared with TQQQ and QQQ.",
 };
 
 function load(): Payload {
   const file = path.join(process.cwd(), "public", "data", "inverse", "results.json");
   return JSON.parse(fs.readFileSync(file, "utf8")) as Payload;
+}
+
+function verdict(row: Row) {
+  if (!row.inverse) return "not inverted";
+  if (row.artifact) return "artifact";
+  if (row.inverse_above_tqqq) return "above TQQQ";
+  if (row.improved) return "improved, below";
+  return "worse";
 }
 
 function tone(value: number, good = 0.3754) {
@@ -66,7 +70,7 @@ function tone(value: number, good = 0.3754) {
 
 export default function InversionPage() {
   const data = load();
-  const best = data.below_tqqq.reduce((a, b) => (a.inverse_cagr > b.inverse_cagr ? a : b));
+  const bench = data.benchmark;
   return (
     <div className="min-h-screen">
       <div className="pointer-events-none fixed inset-0 grid-lines opacity-40" />
@@ -79,214 +83,164 @@ export default function InversionPage() {
             <Pill>{data.generated}</Pill>
           </div>
           <h1 className="display max-w-4xl text-[2.6rem] font-semibold text-zinc-50 sm:text-[3.4rem]">
-            What happened when we inverted the losers?
+            Does inverting the losers work?
           </h1>
           <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-zinc-400">
-            A bad strategy is not automatically an anti-predictive one. This page is a historical
-            research note: the inversions were first computed on a QQQ×3 TQQQ proxy. TQQQ has now
-            been rebuilt from the Nasdaq-100 index, the original strategies are back in the library,
-            and all of them were re-tested from 1999. They still lose, and none of the inverses
-            clears the TQQQ bar without an explosive artifact or an 83–99% drawdown.
+            The test now uses the site&apos;s default window, <strong>{data.window}</strong>. We
+            compare every strategy with its long-only signal complement: when the original holds
+            QQQ/TQQQ, the inverse holds BIL; when the original is all cash/BIL, the inverse holds
+            TQQQ. The question is whether flipping the losers creates a credible TQQQ beater.
           </p>
         </section>
 
-        <section className="mt-5 flex flex-wrap gap-2">
-          {[
-            ["Intraday 60-minute trend", "dual-speed-regime"],
-            ["Opening-drive intraday", "family-intraday-microstructure-day"],
-            ["Session-timing TQQQ", "family-session-timing"],
-            ["Financials rotation", "family-financials-rotation"],
-          ].map(([label, slug]) => (
-            <a
-              key={slug}
-              href={`/strategies/${slug}`}
-              className="rounded-full border border-amber-300/25 bg-amber-300/[0.06] px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.12em] text-amber-100 transition hover:border-amber-300/40 hover:bg-amber-300/[0.1]"
-            >
-              {label} →
-            </a>
-          ))}
+        <section className="mt-6 rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-4 text-[12.5px] leading-relaxed text-amber-50/90">
+          <span className="font-semibold text-amber-200">Old tables retired.</span> The previous
+          1999-2026 and 2016-2026 inverse tables are no longer the current test. The default
+          timeline is the only inversion result maintained here; the four original strategies stay
+          published in the library, and their inverse records are historical tests.
         </section>
 
-        <section className="mt-6 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.05] p-4 text-[12.5px] leading-relaxed text-emerald-50/90">
-          <span className="font-semibold text-emerald-200">Originals restored.</span> The four
-          strategy pages now show the original rules, not the inverses. Their corrected 1999-2026
-          results are in the library and the comparison chart. The inverse rows below are kept as
-          a historical test record, not as published strategies.
-        </section>
-
-        <section className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Below-TQQQ tested" value={String(data.summary.tested_below)} />
+        <section className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <Stat label="Tested" value={String(data.summary.tested)} />
+          <Stat label="Below TQQQ" value={String(data.summary.below_tqqq)} />
+          <Stat label="Below QQQ" value={String(data.summary.below_qqq)} />
           <Stat
             label="Inverses above TQQQ"
             value={String(data.summary.inverse_above_tqqq)}
             tone="text-rose-200"
           />
-          <Stat label="Negative from 1999" value={String(data.summary.negative_1999)} />
           <Stat
-            label="Credible 1999 inverses above TQQQ"
-            value={String(data.summary.credible_1999_winners)}
+            label="Inverses above QQQ"
+            value={String(data.summary.inverse_above_qqq)}
             tone="text-rose-200"
           />
         </section>
 
-        <Section
-          eyebrow="Opening-drive intraday"
-          title="The original beats its inverse at every cost"
-          note="Long-only signal complement: hold TQQQ when the opening-drive rule is flat, BIL when it buys."
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left text-[12px]">
-              <thead className="text-[9px] uppercase tracking-[0.12em] text-zinc-600">
-                <tr>
-                  <th className="px-3 py-2">Cost</th>
-                  <th className="px-3 py-2">Original CAGR</th>
-                  <th className="px-3 py-2">Original DD</th>
-                  <th className="px-3 py-2">Original Sharpe</th>
-                  <th className="px-3 py-2">Inverse CAGR</th>
-                  <th className="px-3 py-2">Inverse DD</th>
-                  <th className="px-3 py-2">Inverse Sharpe</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.opening_drive.map((row) => (
-                  <tr key={row.bp} className="border-t border-white/[0.06]">
-                    <td className="px-3 py-2 text-zinc-400">{row.bp} bp</td>
-                    <td className="px-3 py-2 text-emerald-200">{pct(row.original_cagr)}</td>
-                    <td className="px-3 py-2 text-rose-200">{pct(-row.original_dd)}</td>
-                    <td className="px-3 py-2 text-zinc-300">{row.original_sharpe.toFixed(2)}</td>
-                    <td className="px-3 py-2 text-rose-200">{pct(row.inverse_cagr)}</td>
-                    <td className="px-3 py-2 text-rose-200">{pct(-row.inverse_dd)}</td>
-                    <td className="px-3 py-2 text-zinc-300">{row.inverse_sharpe.toFixed(2)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
-            The original is a 1 bp-only, cost-fragile strategy. The inverse is worse at 1, 5 and
-            10 bp, so it should not replace it.
-          </p>
-        </Section>
+        <section className="mt-4 grid gap-3 sm:grid-cols-2">
+          <BenchCard name="TQQQ buy & hold" stat={bench.tqqq} />
+          <BenchCard name="QQQ buy & hold" stat={bench.qqq} />
+        </section>
 
-        <Section
-          eyebrow="1999 long-run negatives"
-          title="One apparent winner is a reconstructed-minute artifact"
-          note="Signal-level inversion on the same 1999-2026 long-run data. Grades come from the long-run audit."
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-[12px]">
-              <thead className="text-[9px] uppercase tracking-[0.12em] text-zinc-600">
-                <tr>
-                  <th className="px-3 py-2">Strategy</th>
-                  <th className="px-3 py-2">Grade</th>
-                  <th className="px-3 py-2">Original CAGR</th>
-                  <th className="px-3 py-2">Inverse CAGR</th>
-                  <th className="px-3 py-2">Inverse DD</th>
-                  <th className="px-3 py-2">Inverse Sharpe</th>
-                  <th className="px-3 py-2">Verdict</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.negative_1999.map((row) => (
-                  <tr key={row.slug} className="border-t border-white/[0.06]">
-                    <td className="px-3 py-2 text-zinc-200">{row.name}</td>
-                    <td className="px-3 py-2">
-                      <span
-                        className={`rounded-full border px-2 py-0.5 text-[9px] uppercase tracking-[0.1em] ${
-                          row.grade === "close"
-                            ? "border-emerald-300/20 bg-emerald-300/[0.06] text-emerald-200"
-                            : "border-amber-300/20 bg-amber-300/[0.06] text-amber-200"
-                        }`}
-                      >
-                        {row.grade}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 text-rose-200">{pct(row.original_cagr)}</td>
-                    <td className={`px-3 py-2 ${tone(row.inverse_cagr)}`}>{pct(row.inverse_cagr)}</td>
-                    <td className="px-3 py-2 text-rose-200">{pct(-row.inverse_dd)}</td>
-                    <td className="px-3 py-2 text-zinc-300">{row.inverse_sharpe.toFixed(2)}</td>
-                    <td className="px-3 py-2 text-zinc-500">
-                      {row.slug === "family-intraday-microstructure-day"
-                        ? "artifact; real 2016-26 inverse is -8.99%"
-                        : row.inverse_cagr >= 0.3754
-                          ? "above TQQQ"
-                          : "below TQQQ"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
-            These are the corrected NDX-panel numbers. The four original strategies are published;
-            their inverse-test rows are retained here for the record. Even on the corrected panel,
-            no inverse clears the TQQQ bar.
-          </p>
-          <div className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-4">
-            <div className="text-[10px] uppercase tracking-[0.14em] text-amber-200/80">
-              Why the +186% inverse is not real
-            </div>
-            <p className="mt-2 text-[12.5px] leading-relaxed text-zinc-300">
-              Before 2016, the long-run minutes are reconstructed from daily OHLC. The
-              `family-intraday-microstructure-day` backtest is graded <strong>unreliable</strong>{" "}
-              (0.30 daily-return correlation with the published curve). Its inverse looks like a
-              186% CAGR on those synthetic minutes, but on real 2016-2026 minutes the same inverse
-              returns −8.99% CAGR / 87.04% max drawdown / 0.08 Sharpe. The original long-run curve
-              reaches zero, so the inverse is mathematically explosive and not publishable.
+        {data.inverse_winners.length ? (
+          <section className="panel mt-4 border border-emerald-300/20 bg-emerald-300/[0.04] p-5">
+            <div className="eyebrow text-emerald-200/80">The one candidate</div>
+            <h2 className="mt-1 text-lg font-semibold text-zinc-100">
+              {data.inverse_winners[0].name}, inverted
+            </h2>
+            <p className="mt-2 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
+              This is the only inverse above TQQQ on the default window. It also has a lower
+              drawdown and a higher Sharpe than TQQQ: {pct(data.inverse_winners[0].inverse?.cagr ?? 0)}{" "}
+              CAGR / {pct(-(data.inverse_winners[0].inverse?.dd ?? 0))} max DD /{" "}
+              {(data.inverse_winners[0].inverse?.sharpe ?? 0).toFixed(2)} Sharpe vs TQQQ{" "}
+              {pct(bench.tqqq.cagr)} / {pct(-bench.tqqq.dd)} / {bench.tqqq.sharpe.toFixed(2)}.
+              Every other below-TQQQ inverse is below the TQQQ bar or carries an explosive-inverse
+              artifact.
             </p>
-          </div>
-        </Section>
+            <a
+              href={`/strategies/${data.inverse_winners[0].slug}`}
+              className="mt-3 inline-flex rounded-full border border-emerald-300/25 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-emerald-100 transition hover:border-emerald-300/50"
+            >
+              Open the original strategy →
+            </a>
+          </section>
+        ) : null}
 
         <Section
-          eyebrow="All below-TQQQ strategies"
-          title="Five inverses improve; one clears the TQQQ CAGR"
-          note="Long-only signal complement, 1 bp, 2016-2026 real-minute window. Two strategies are dev-only because their code rejects a 2024-2026 panel."
+          eyebrow="Below TQQQ"
+          title="The underperformers, inverted"
+          note="Original and signal-complement inverse on the same default window. Inverse is long-only: BIL when the original is in risk, TQQQ when the original is flat."
         >
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
-            <span>
-              Best inverse: <span className="text-zinc-200">{best.name}</span> at{" "}
-              <span className="text-emerald-200">{pct(best.inverse_cagr)}</span> CAGR and{" "}
-              <span className="text-rose-200">{pct(-best.inverse_dd)}</span> max DD
-            </span>
-            <span className="text-zinc-700">·</span>
-            <span>TQQQ CAGR bar 37.54%</span>
-          </div>
-          <div className="max-h-[720px] overflow-auto rounded-xl border border-white/[0.06]">
-            <table className="w-full min-w-[840px] text-left text-[12px]">
+          <div className="max-h-[760px] overflow-auto rounded-xl border border-white/[0.06]">
+            <table className="w-full min-w-[980px] text-left text-[12px]">
               <thead className="sticky top-0 bg-[#0b0d10] text-[9px] uppercase tracking-[0.12em] text-zinc-600">
                 <tr>
                   <th className="px-3 py-2">Strategy</th>
-                  <th className="px-3 py-2">Original CAGR</th>
-                  <th className="px-3 py-2">Inverse CAGR</th>
-                  <th className="px-3 py-2">Inverse DD</th>
-                  <th className="px-3 py-2">Inverse Sharpe</th>
-                  <th className="px-3 py-2">Window</th>
+                  <th className="px-3 py-2 text-right">Original CAGR</th>
+                  <th className="px-3 py-2 text-right">Original DD</th>
+                  <th className="px-3 py-2 text-right">Original Sharpe</th>
+                  <th className="px-3 py-2 text-right">Inverse CAGR</th>
+                  <th className="px-3 py-2 text-right">Inverse DD</th>
+                  <th className="px-3 py-2 text-right">Inverse Sharpe</th>
                   <th className="px-3 py-2">Result</th>
                 </tr>
               </thead>
               <tbody>
-                {data.below_tqqq.map((row) => {
-                  const improved = row.inverse_cagr > row.original_cagr;
-                  return (
-                    <tr key={row.slug} className="border-t border-white/[0.06]">
-                      <td className="px-3 py-2 text-zinc-200">{row.name}</td>
-                      <td className="px-3 py-2 text-zinc-400">{pct(row.original_cagr)}</td>
-                      <td className={`px-3 py-2 ${tone(row.inverse_cagr)}`}>
-                        {pct(row.inverse_cagr)}
-                      </td>
-                      <td className="px-3 py-2 text-rose-200">{pct(-row.inverse_dd)}</td>
-                      <td className="px-3 py-2 text-zinc-300">{row.inverse_sharpe.toFixed(2)}</td>
-                      <td className="px-3 py-2 text-zinc-500">{row.window}</td>
-                      <td className={`px-3 py-2 ${improved ? "text-amber-200" : "text-zinc-500"}`}>
-                        {row.inverse_cagr >= 0.3754
-                          ? "above TQQQ"
-                          : improved
-                            ? "better, below TQQQ"
-                            : "worse"}
-                      </td>
-                    </tr>
-                  );
-                })}
+                {data.below_tqqq.map((row) => (
+                  <tr key={row.slug} className="border-t border-white/[0.06]">
+                    <td className="px-3 py-2 text-zinc-200">
+                      <a href={`/strategies/${row.slug}`} className="hover:text-emerald-200">
+                        {row.name}
+                      </a>
+                      <span className="ml-2 text-[9px] uppercase tracking-[0.1em] text-zinc-600">
+                        {row.family}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 text-right text-zinc-300">{pct(row.original.cagr)}</td>
+                    <td className="px-3 py-2 text-right text-rose-200/80">{pct(-row.original.dd)}</td>
+                    <td className="px-3 py-2 text-right text-zinc-400">
+                      {row.original.sharpe.toFixed(2)}
+                    </td>
+                    <td className={`px-3 py-2 text-right ${row.inverse ? tone(row.inverse.cagr, 0) : "text-zinc-600"}`}>
+                      {row.inverse ? pct(row.inverse.cagr) : "—"}
+                    </td>
+                    <td className="px-3 py-2 text-right text-rose-200/80">
+                      {row.inverse ? pct(-row.inverse.dd) : "—"}
+                    </td>
+                    <td className="px-3 py-2 text-right text-zinc-400">
+                      {row.inverse ? row.inverse.sharpe.toFixed(2) : "—"}
+                    </td>
+                    <td className="px-3 py-2 text-zinc-500">{verdict(row)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+
+        <Section
+          eyebrow="Above TQQQ"
+          title="The outperformers: inverting them destroys the edge"
+          note="These strategies beat TQQQ on the default timeline. Their inverse is shown for completeness, not as a candidate."
+        >
+          <div className="max-h-[520px] overflow-auto rounded-xl border border-white/[0.06]">
+            <table className="w-full min-w-[980px] text-left text-[12px]">
+              <thead className="sticky top-0 bg-[#0b0d10] text-[9px] uppercase tracking-[0.12em] text-zinc-600">
+                <tr>
+                  <th className="px-3 py-2">Strategy</th>
+                  <th className="px-3 py-2 text-right">Original CAGR</th>
+                  <th className="px-3 py-2 text-right">Original DD</th>
+                  <th className="px-3 py-2 text-right">Original Sharpe</th>
+                  <th className="px-3 py-2 text-right">Inverse CAGR</th>
+                  <th className="px-3 py-2 text-right">Inverse DD</th>
+                  <th className="px-3 py-2 text-right">Inverse Sharpe</th>
+                  <th className="px-3 py-2">Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.above_tqqq.map((row) => (
+                  <tr key={row.slug} className="border-t border-white/[0.06]">
+                    <td className="px-3 py-2 text-zinc-200">
+                      <a href={`/strategies/${row.slug}`} className="hover:text-emerald-200">
+                        {row.name}
+                      </a>
+                    </td>
+                    <td className="px-3 py-2 text-right text-emerald-200">{pct(row.original.cagr)}</td>
+                    <td className="px-3 py-2 text-right text-rose-200/80">{pct(-row.original.dd)}</td>
+                    <td className="px-3 py-2 text-right text-zinc-400">
+                      {row.original.sharpe.toFixed(2)}
+                    </td>
+                    <td className="px-3 py-2 text-right text-rose-200">
+                      {row.inverse ? pct(row.inverse.cagr) : "—"}
+                    </td>
+                    <td className="px-3 py-2 text-right text-rose-200/80">
+                      {row.inverse ? pct(-row.inverse.dd) : "—"}
+                    </td>
+                    <td className="px-3 py-2 text-right text-zinc-400">
+                      {row.inverse ? row.inverse.sharpe.toFixed(2) : "—"}
+                    </td>
+                    <td className="px-3 py-2 text-zinc-500">{verdict(row)}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -295,7 +249,7 @@ export default function InversionPage() {
         <Section
           eyebrow="Method"
           title="What “invert” means here"
-          note="Two different tests; neither is a shorting strategy."
+          note="One long-only signal complement; no shorting, borrow or leverage beyond TQQQ."
         >
           <div className="grid gap-4 md:grid-cols-2">
             <div className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-4">
@@ -304,26 +258,27 @@ export default function InversionPage() {
               </div>
               <p className="mt-2 text-[12.5px] leading-relaxed text-zinc-300">
                 When the original holds any QQQ/TQQQ risk, the inverse holds BIL. When the original
-                is all cash/BIL, the inverse holds TQQQ. This is the only version compatible with
-                the long-only harness.
+                is all cash/BIL, the inverse holds TQQQ. For a 3-column book,{" "}
+                <code>risk = w_QQQ + w_TQQQ</code>, then{" "}
+                <code>w_TQQQ = 1 − risk</code>, <code>w_BIL = risk</code>, <code>w_QQQ = 0</code>.
               </p>
             </div>
             <div className="rounded-xl border border-white/[0.06] bg-white/[0.015] p-4">
               <div className="text-[10px] uppercase tracking-[0.12em] text-zinc-500">
-                Published-curve short
+                Same execution
               </div>
               <p className="mt-2 text-[12.5px] leading-relaxed text-zinc-300">
-                Reverse the strategy’s daily return: 1 − r. This is a paper short-P&amp;L check; it
-                ignores borrow, financing and shorting constraints. It is a diagnostic, not an
-                implementable strategy.
+                Same next-open fills, 2% rebalance band and 1 bp cost as the library. The inverse is
+                a diagnostic, not a recommendation.
               </p>
             </div>
           </div>
           <p className="mt-4 max-w-4xl text-[12.5px] leading-relaxed text-zinc-400">
-            Conclusion: the below-TQQQ strategies are not anti-predictive. Five inverses improve,
-            but the only one above the TQQQ CAGR carries a 69.9% max drawdown. The one large 1999
-            result is an artifact of reconstructed pre-2016 minutes. Flipping these strategies does
-            not create a credible TQQQ beater.
+            Result: {data.summary.improved} of {data.summary.tested} inverses improve on their
+            original, but only {data.summary.inverse_above_tqqq} clears TQQQ. That one exception is
+            the candidate above; the other {data.summary.below_tqqq - 1} below-TQQQ inverses are
+            below the bar or carry an explosive-inverse artifact. Flipping a loser is usually not a
+            free lunch.
           </p>
         </Section>
 
@@ -345,6 +300,28 @@ export default function InversionPage() {
         </div>
       </main>
       <SiteFooter />
+    </div>
+  );
+}
+
+function BenchCard({ name, stat }: { name: string; stat: Stat }) {
+  return (
+    <div className="panel-soft p-4">
+      <div className="text-[10px] uppercase tracking-[0.14em] text-zinc-500">{name}</div>
+      <div className="mt-3 grid grid-cols-3 gap-3">
+        <Mini label="CAGR" value={pct(stat.cagr)} tone="text-emerald-200" />
+        <Mini label="Max DD" value={pct(-stat.dd)} tone="text-rose-200" />
+        <Mini label="Sharpe" value={stat.sharpe.toFixed(2)} tone="text-zinc-200" />
+      </div>
+    </div>
+  );
+}
+
+function Mini({ label, value, tone }: { label: string; value: string; tone: string }) {
+  return (
+    <div>
+      <div className="text-[9px] uppercase tracking-[0.12em] text-zinc-600">{label}</div>
+      <div className={`tabular mt-1 text-[15px] font-medium ${tone}`}>{value}</div>
     </div>
   );
 }

@@ -10,6 +10,8 @@ day, 1999-03-10, to the newest session in the paper trader's live data
 python research/history/build_from_1999.py   # daily QQQ/TQQQ/BIL from 1999 (data/history/)
 python research/longrun/build_data.py        # long-run datasets (data/longrun/)
 python research/longrun/run.py               # every strategy, both datasets (~15 min)
+python research/longrun/inverse_check.py <slug...>  # signal-complement curves
+python research/longrun/inverse_default.py   # default-window inverse results
 python research/longrun/export_web.py        # website long-run files + RESULTS.md
 python research/longrun/earliest.py          # data_from / run_from table
 python research/export_compare_full.py       # 2016-2026 all-strategies data
@@ -82,6 +84,14 @@ band, 1 bp slippage.
 
 The table is in `EARLIEST.md`; it is also copied into the compare page so a
 later start is visible as a data/warm-up limit, not missing data.
+
+## Inversion test
+
+`inverse_check.py` runs the long-only signal complement for any strategy.
+`inverse_default.py` slices the original and inverse curves to the default
+2016-10-07..2026-11-27 window and writes
+`web/public/data/inverse/results.json` for `/inverse`. The default-window test
+is the current one; the old 1999 and 2016-2026 inverse tables are retired.
 
 ## Accuracy grade
 
