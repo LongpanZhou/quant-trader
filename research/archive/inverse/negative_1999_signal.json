@@ -6,45 +6,45 @@
     "family-ml-microstructure": {
       "grade": "close",
       "original_cagr": -0.0207,
-      "inverse_cagr": 0.0477,
-      "inverse_dd": 0.2441,
-      "inverse_sharpe": 0.59
+      "inverse_cagr": 0.07919254087736038,
+      "inverse_dd": 0.62234300730007,
+      "inverse_sharpe": 0.42815583083593234
     },
     "family-volume-skew": {
       "grade": "unreliable",
       "original_cagr": -0.0545,
-      "inverse_cagr": 0.0542,
-      "inverse_dd": 0.5871,
-      "inverse_sharpe": 0.40
+      "inverse_cagr": 0.01701303685801614,
+      "inverse_dd": 0.9876517559993095,
+      "inverse_sharpe": 0.28546943164579136
     },
     "family-financials-rotation": {
       "grade": "close",
       "original_cagr": -0.0911,
-      "inverse_cagr": 0.0926,
-      "inverse_dd": 0.4126,
-      "inverse_sharpe": 0.75
+      "inverse_cagr": 0.13111290021378408,
+      "inverse_dd": 0.8324156233121796,
+      "inverse_sharpe": 0.5147077446704512
     },
     "family-session-timing": {
       "grade": "unreliable",
       "original_cagr": -0.2618,
-      "inverse_cagr": 0.0598,
-      "inverse_dd": 0.6405,
-      "inverse_sharpe": 0.57
+      "inverse_cagr": 0.15893369850991945,
+      "inverse_dd": 0.9804377628299739,
+      "inverse_sharpe": 0.6020476709744602
     },
     "dual-speed-regime": {
       "grade": "unreliable",
       "original_cagr": -0.2668,
-      "inverse_cagr": 0.1256,
-      "inverse_dd": 0.5382,
-      "inverse_sharpe": 0.81
+      "inverse_cagr": 0.28564532439442547,
+      "inverse_dd": 0.9737172990921639,
+      "inverse_sharpe": 0.7630585475546245
     },
     "family-intraday-microstructure-day": {
       "grade": "unreliable",
       "original_cagr": -1.0,
-      "inverse_cagr": 0.5869,
-      "inverse_dd": 0.4198,
-      "inverse_sharpe": 3.05,
-      "note": "artifact: the same inverse on real 2016-2026 minutes is -1.16% CAGR / 41.98% DD / 0.02 Sharpe"
+      "inverse_cagr": 2.401199545869543,
+      "inverse_dd": 0.8703806537189087,
+      "inverse_sharpe": 2.853807347815484,
+      "note": "artifact: the inverse is explosive because the original long-run curve reaches zero; the same inverse on real 2016-2026 minutes is -8.99% CAGR / 87.04% DD / 0.08 Sharpe"
     }
   }
 }

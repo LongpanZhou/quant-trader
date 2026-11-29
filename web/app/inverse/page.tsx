@@ -84,7 +84,7 @@ export default function InversionPage() {
           <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-zinc-400">
             A bad strategy is not automatically an anti-predictive one. We inverted the 30
             strategies below the TQQQ bar, and separately the six strategies that are negative
-            from 1999. Almost none improve; none become credible TQQQ beaters.
+            from 1999. Five improve; only one clears the TQQQ CAGR, and it carries a ~70% drawdown.
           </p>
         </section>
 
@@ -181,7 +181,7 @@ export default function InversionPage() {
                     <td className="px-3 py-2 text-zinc-300">{row.inverse_sharpe.toFixed(2)}</td>
                     <td className="px-3 py-2 text-zinc-500">
                       {row.slug === "family-intraday-microstructure-day"
-                        ? "artifact; real 2016-26 inverse is -1.16%"
+                        ? "artifact; real 2016-26 inverse is -8.99%"
                         : row.inverse_cagr >= 0.3754
                           ? "above TQQQ"
                           : "below TQQQ"}
@@ -193,30 +193,32 @@ export default function InversionPage() {
           </div>
           <div className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-4">
             <div className="text-[10px] uppercase tracking-[0.14em] text-amber-200/80">
-              Why the +58.7% inverse is not real
+              Why the +240% inverse is not real
             </div>
             <p className="mt-2 text-[12.5px] leading-relaxed text-zinc-300">
               Before 2016, the long-run minutes are reconstructed from daily OHLC. The
               `family-intraday-microstructure-day` backtest is graded <strong>unreliable</strong>{" "}
               (0.30 daily-return correlation with the published curve). Its inverse looks like a
-              58.7% CAGR on those synthetic minutes, but on real 2016-2026 minutes the same inverse
-              returns −1.16% CAGR / 41.98% max drawdown / 0.02 Sharpe.
+              240% CAGR on those synthetic minutes, but on real 2016-2026 minutes the same inverse
+              returns −8.99% CAGR / 87.04% max drawdown / 0.08 Sharpe. The original long-run curve
+              reaches zero, so the inverse is mathematically explosive and not publishable.
             </p>
           </div>
         </Section>
 
         <Section
           eyebrow="All below-TQQQ strategies"
-          title="Only three inverses improve; none beat TQQQ"
+          title="Five inverses improve; one clears the TQQQ CAGR"
           note="Long-only signal complement, 1 bp. Two strategies are dev-only because their code rejects a 2024-2026 panel."
         >
           <div className="mb-4 flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
             <span>
               Best inverse: <span className="text-zinc-200">{best.name}</span> at{" "}
-              <span className="text-emerald-200">{pct(best.inverse_cagr)}</span> CAGR
+              <span className="text-emerald-200">{pct(best.inverse_cagr)}</span> CAGR and{" "}
+              <span className="text-rose-200">{pct(-best.inverse_dd)}</span> max DD
             </span>
             <span className="text-zinc-700">·</span>
-            <span>TQQQ bar 37.54%</span>
+            <span>TQQQ CAGR bar 37.54%</span>
           </div>
           <div className="max-h-[720px] overflow-auto rounded-xl border border-white/[0.06]">
             <table className="w-full min-w-[840px] text-left text-[12px]">
@@ -287,10 +289,10 @@ export default function InversionPage() {
             </div>
           </div>
           <p className="mt-4 max-w-4xl text-[12.5px] leading-relaxed text-zinc-400">
-            Conclusion: the below-TQQQ strategies are not anti-predictive. They are mostly
-            positive-return strategies with too little return, too much drawdown, or both.
-            Flipping them does not create a TQQQ beater, and the one large 1999 result is an
-            artifact of reconstructed pre-2016 minutes.
+            Conclusion: the below-TQQQ strategies are not anti-predictive. Five inverses improve,
+            but the only one above the TQQQ CAGR carries a 69.9% max drawdown. The one large 1999
+            result is an artifact of reconstructed pre-2016 minutes. Flipping these strategies does
+            not create a credible TQQQ beater.
           </p>
         </Section>
 

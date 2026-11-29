@@ -7,20 +7,9 @@
       "original_cagr": 0.06493151446145395,
       "original_dd": 0.1789000564137989,
       "original_sharpe": 0.6922421795500426,
-      "inverse_cagr": 0.16747030860108403,
-      "inverse_dd": 0.28093349178590155,
-      "inverse_sharpe": 1.0390921730423486,
-      "window": "full"
-    },
-    {
-      "slug": "intraday-mean-reversion",
-      "name": "Post-capitulation reversal",
-      "original_cagr": 0.12405987325644818,
-      "original_dd": 0.21481480260812214,
-      "original_sharpe": 0.7073053215818224,
-      "inverse_cagr": 0.14790790219901728,
-      "inverse_dd": 0.38371513282211733,
-      "inverse_sharpe": 0.7855801822674777,
+      "inverse_cagr": 0.37919072392780073,
+      "inverse_dd": 0.6986713675230163,
+      "inverse_sharpe": 0.9052786009669722,
       "window": "full"
     },
     {
@@ -29,9 +18,20 @@
       "original_cagr": 0.0780472822338596,
       "original_dd": 0.42979669886652716,
       "original_sharpe": 0.3950846487084748,
-      "inverse_cagr": 0.14689162498929909,
-      "inverse_dd": 0.43283186593112377,
-      "inverse_sharpe": 0.847616283580333,
+      "inverse_cagr": 0.2849827456278755,
+      "inverse_dd": 0.8501204682747765,
+      "inverse_sharpe": 0.7358811843811718,
+      "window": "full"
+    },
+    {
+      "slug": "intraday-mean-reversion",
+      "name": "Post-capitulation reversal",
+      "original_cagr": 0.12405987325644818,
+      "original_dd": 0.21481480260812214,
+      "original_sharpe": 0.7073053215818224,
+      "inverse_cagr": 0.24114700600575834,
+      "inverse_dd": 0.8175477885301536,
+      "inverse_sharpe": 0.6636419494602488,
       "window": "full"
     },
     {
@@ -40,75 +40,9 @@
       "original_cagr": 0.16758217931823682,
       "original_dd": 0.6786315294409623,
       "original_sharpe": 0.6076093157261201,
-      "inverse_cagr": 0.11881115021099298,
-      "inverse_dd": 0.30858422826345366,
-      "inverse_sharpe": 0.7165606888126858,
-      "window": "full"
-    },
-    {
-      "slug": "family-hyg-spy",
-      "name": "Credit-equity risk appetite",
-      "original_cagr": 0.1936833465856398,
-      "original_dd": 0.7799808326851819,
-      "original_sharpe": 0.6496437015470999,
-      "inverse_cagr": 0.10692511770231516,
-      "inverse_dd": 0.3042561568972689,
-      "inverse_sharpe": 0.6690636651803828,
-      "window": "full"
-    },
-    {
-      "slug": "event-risk-overlay",
-      "name": "OpEx cycle",
-      "original_cagr": 0.22204158785002037,
-      "original_dd": 0.36972926463260625,
-      "original_sharpe": 0.962359908485912,
-      "inverse_cagr": 0.10598077806788475,
-      "inverse_dd": 0.30765258891060543,
-      "inverse_sharpe": 0.6230128994349191,
-      "window": "full"
-    },
-    {
-      "slug": "family-breakeven",
-      "name": "Breakeven inflation",
-      "original_cagr": 0.1966727829093673,
-      "original_dd": 0.7495812016988255,
-      "original_sharpe": 0.6459373923565775,
-      "inverse_cagr": 0.10150236333343443,
-      "inverse_dd": 0.2630130181490484,
-      "inverse_sharpe": 0.6548341124416773,
-      "window": "full"
-    },
-    {
-      "slug": "family-yen-carry",
-      "name": "Yen carry",
-      "original_cagr": 0.18205562483857207,
-      "original_dd": 0.7146786989622318,
-      "original_sharpe": 0.5915139333785726,
-      "inverse_cagr": 0.10046523554906672,
-      "inverse_dd": 0.262809324751071,
-      "inverse_sharpe": 0.7059765824637321,
-      "window": "full"
-    },
-    {
-      "slug": "ml-crash-overlay-winner",
-      "name": "Leverage-decay timing",
-      "original_cagr": 0.15069195280188397,
-      "original_dd": 0.23327381019605842,
-      "original_sharpe": 0.7621205520867631,
-      "inverse_cagr": 0.09664748132592016,
-      "inverse_dd": 0.2946339910134178,
-      "inverse_sharpe": 0.6271629595613969,
-      "window": "full"
-    },
-    {
-      "slug": "time-of-day",
-      "name": "Closing-pressure overnight carry",
-      "original_cagr": 0.1720686466450867,
-      "original_dd": 0.31778000954771257,
-      "original_sharpe": 0.8901603484581297,
-      "inverse_cagr": 0.09499800806441083,
-      "inverse_dd": 0.347727361249344,
-      "inverse_sharpe": 0.5534646135181566,
+      "inverse_cagr": 0.19849690426368327,
+      "inverse_dd": 0.7313950692770418,
+      "inverse_sharpe": 0.6098018797368084,
       "window": "full"
     },
     {
@@ -117,20 +51,42 @@
       "original_cagr": 0.11339372110200974,
       "original_dd": 0.2697769077466272,
       "original_sharpe": 0.8086034236537867,
-      "inverse_cagr": 0.09282684136821118,
-      "inverse_dd": 0.31854579461978405,
-      "inverse_sharpe": 0.5714644543017633,
+      "inverse_cagr": 0.19101083030348898,
+      "inverse_dd": 0.7450772077825066,
+      "inverse_sharpe": 0.5965824248741322,
       "window": "full"
     },
     {
-      "slug": "family-homebuilder-rotation",
-      "name": "Homebuilder rotation",
-      "original_cagr": 0.2497474041962453,
-      "original_dd": 0.5888929037439536,
-      "original_sharpe": 0.7512867222586379,
-      "inverse_cagr": 0.09035776802157214,
-      "inverse_dd": 0.3353982137693058,
-      "inverse_sharpe": 0.6011120625358377,
+      "slug": "family-yen-carry",
+      "name": "Yen carry",
+      "original_cagr": 0.18205562483857207,
+      "original_dd": 0.7146786989622318,
+      "original_sharpe": 0.5915139333785726,
+      "inverse_cagr": 0.18106432698288488,
+      "inverse_dd": 0.6402460621059916,
+      "inverse_sharpe": 0.5970662082853361,
+      "window": "full"
+    },
+    {
+      "slug": "family-hyg-spy",
+      "name": "Credit-equity risk appetite",
+      "original_cagr": 0.1936833465856398,
+      "original_dd": 0.7799808326851819,
+      "original_sharpe": 0.6496437015470999,
+      "inverse_cagr": 0.16990673192227734,
+      "inverse_dd": 0.7287262717242217,
+      "inverse_sharpe": 0.5657989730249663,
+      "window": "full"
+    },
+    {
+      "slug": "family-breakeven",
+      "name": "Breakeven inflation",
+      "original_cagr": 0.1966727829093673,
+      "original_dd": 0.7495812016988255,
+      "original_sharpe": 0.6459373923565775,
+      "inverse_cagr": 0.1632521391143602,
+      "inverse_dd": 0.7559511363239773,
+      "inverse_sharpe": 0.5555667283462415,
       "window": "full"
     },
     {
@@ -139,31 +95,42 @@
       "original_cagr": 0.16146368725304394,
       "original_dd": 0.3660388035467561,
       "original_sharpe": 0.6679942633274778,
-      "inverse_cagr": 0.0893336087543608,
-      "inverse_dd": 0.29766093029970453,
-      "inverse_sharpe": 0.6627561557331728,
+      "inverse_cagr": 0.1495566328638378,
+      "inverse_dd": 0.6934387323601385,
+      "inverse_sharpe": 0.5419326755594183,
       "window": "full"
     },
     {
-      "slug": "family-retail-rotation",
-      "name": "Retail rotation",
-      "original_cagr": 0.278195382237278,
-      "original_dd": 0.5521812613789022,
-      "original_sharpe": 0.8990940312943363,
-      "inverse_cagr": 0.08921030901380944,
-      "inverse_dd": 0.33267443104306726,
-      "inverse_sharpe": 0.5572246745084086,
+      "slug": "event-risk-overlay",
+      "name": "OpEx cycle",
+      "original_cagr": 0.22204158785002037,
+      "original_dd": 0.36972926463260625,
+      "original_sharpe": 0.962359908485912,
+      "inverse_cagr": 0.14610828407824905,
+      "inverse_dd": 0.7440955503550062,
+      "inverse_sharpe": 0.529038149364386,
       "window": "full"
     },
     {
-      "slug": "intraday-seasonality",
-      "name": "Close-flow exhaustion",
-      "original_cagr": 0.26413419137875205,
-      "original_dd": 0.39236922880122205,
-      "original_sharpe": 0.9569086320487205,
-      "inverse_cagr": 0.08179236179395288,
-      "inverse_dd": 0.36965036519198124,
-      "inverse_sharpe": 0.5170981144119046,
+      "slug": "ml-crash-overlay-winner",
+      "name": "Leverage-decay timing",
+      "original_cagr": 0.15069195280188397,
+      "original_dd": 0.23327381019605842,
+      "original_sharpe": 0.7621205520867631,
+      "inverse_cagr": 0.14304730665207432,
+      "inverse_dd": 0.7257644116739266,
+      "inverse_sharpe": 0.5210557642381177,
+      "window": "full"
+    },
+    {
+      "slug": "time-of-day",
+      "name": "Closing-pressure overnight carry",
+      "original_cagr": 0.1720686466450867,
+      "original_dd": 0.31778000954771257,
+      "original_sharpe": 0.8901603484581297,
+      "inverse_cagr": 0.1403757499547087,
+      "inverse_dd": 0.7918394104624954,
+      "inverse_sharpe": 0.5240457451844902,
       "window": "full"
     },
     {
@@ -172,9 +139,42 @@
       "original_cagr": 0.2404423150401438,
       "original_dd": 0.6571795285907429,
       "original_sharpe": 0.6807315306798234,
-      "inverse_cagr": 0.077127541915051,
-      "inverse_dd": 0.45101659997090127,
-      "inverse_sharpe": 0.6064581500179258,
+      "inverse_cagr": 0.12485064968670212,
+      "inverse_dd": 0.886896216154473,
+      "inverse_sharpe": 0.49204688167085325,
+      "window": "full"
+    },
+    {
+      "slug": "family-homebuilder-rotation",
+      "name": "Homebuilder rotation",
+      "original_cagr": 0.2497474041962453,
+      "original_dd": 0.5888929037439536,
+      "original_sharpe": 0.7512867222586379,
+      "inverse_cagr": 0.11848302686792445,
+      "inverse_dd": 0.7970496154143387,
+      "inverse_sharpe": 0.47792677638574266,
+      "window": "full"
+    },
+    {
+      "slug": "family-retail-rotation",
+      "name": "Retail rotation",
+      "original_cagr": 0.278195382237278,
+      "original_dd": 0.5521812613789022,
+      "original_sharpe": 0.8990940312943363,
+      "inverse_cagr": 0.09367208902178259,
+      "inverse_dd": 0.7552061802831738,
+      "inverse_sharpe": 0.44295113067199915,
+      "window": "full"
+    },
+    {
+      "slug": "intraday-seasonality",
+      "name": "Close-flow exhaustion",
+      "original_cagr": 0.26413419137875205,
+      "original_dd": 0.39236922880122205,
+      "original_sharpe": 0.9569086320487205,
+      "inverse_cagr": 0.08320837072455545,
+      "inverse_dd": 0.805752468604418,
+      "inverse_sharpe": 0.42730062748269876,
       "window": "full"
     },
     {
@@ -183,64 +183,9 @@
       "original_cagr": 0.3219627227872712,
       "original_dd": 0.543259796845558,
       "original_sharpe": 0.8971269221924456,
-      "inverse_cagr": 0.0663570765620598,
-      "inverse_dd": 0.32922736760451654,
-      "inverse_sharpe": 0.4642829531800289,
-      "window": "full"
-    },
-    {
-      "slug": "family-financials-rotation",
-      "name": "Financials rotation",
-      "original_cagr": 0.3360082702948668,
-      "original_dd": 0.5392569079845981,
-      "original_sharpe": 0.8953409885502899,
-      "inverse_cagr": 0.06452003908981796,
-      "inverse_dd": 0.412572095392167,
-      "inverse_sharpe": 0.45872328819299313,
-      "window": "full"
-    },
-    {
-      "slug": "family-mtum-spy",
-      "name": "Momentum factor leadership",
-      "original_cagr": 0.34062227056316474,
-      "original_dd": 0.579655793549277,
-      "original_sharpe": 0.883185939327871,
-      "inverse_cagr": 0.061607628372182255,
-      "inverse_dd": 0.33131451497417963,
-      "inverse_sharpe": 0.45641154200439005,
-      "window": "full"
-    },
-    {
-      "slug": "family-efa-spy",
-      "name": "Developed-market relative",
-      "original_cagr": 0.35587502103742064,
-      "original_dd": 0.5922345837615999,
-      "original_sharpe": 0.9139778904400119,
-      "inverse_cagr": 0.059639042628911065,
-      "inverse_dd": 0.34268900944958103,
-      "inverse_sharpe": 0.43649981195088894,
-      "window": "full"
-    },
-    {
-      "slug": "family-qual-spy",
-      "name": "Quality factor leadership",
-      "original_cagr": 0.35033441703925594,
-      "original_dd": 0.5426421549492829,
-      "original_sharpe": 0.9052321346774828,
-      "inverse_cagr": 0.05925562369715265,
-      "inverse_dd": 0.3333197574128909,
-      "inverse_sharpe": 0.44145589558493414,
-      "window": "full"
-    },
-    {
-      "slug": "family-energy-rotation",
-      "name": "Energy rotation",
-      "original_cagr": 0.3648214527298852,
-      "original_dd": 0.6989160359593212,
-      "original_sharpe": 0.8963920562277656,
-      "inverse_cagr": 0.04734302118443168,
-      "inverse_dd": 0.406863520721097,
-      "inverse_sharpe": 0.3889319151317127,
+      "inverse_cagr": 0.05262029826539871,
+      "inverse_dd": 0.8003183986066428,
+      "inverse_sharpe": 0.3600708301351109,
       "window": "full"
     },
     {
@@ -249,9 +194,53 @@
       "original_cagr": 0.14654800584623517,
       "original_dd": 0.6355113529285439,
       "original_sharpe": 0.6119122198650161,
-      "inverse_cagr": 0.03848525978289996,
-      "inverse_dd": 0.22387844752215358,
-      "inverse_sharpe": 0.4572746224575703,
+      "inverse_cagr": 0.048089484965233575,
+      "inverse_dd": 0.573640673249836,
+      "inverse_sharpe": 0.30911518947019034,
+      "window": "full"
+    },
+    {
+      "slug": "family-financials-rotation",
+      "name": "Financials rotation",
+      "original_cagr": 0.3360082702948668,
+      "original_dd": 0.5392569079845981,
+      "original_sharpe": 0.8953409885502899,
+      "inverse_cagr": 0.04627096515714113,
+      "inverse_dd": 0.8324156233121793,
+      "inverse_sharpe": 0.3458841711679215,
+      "window": "full"
+    },
+    {
+      "slug": "family-mtum-spy",
+      "name": "Momentum factor leadership",
+      "original_cagr": 0.34062227056316474,
+      "original_dd": 0.579655793549277,
+      "original_sharpe": 0.883185939327871,
+      "inverse_cagr": 0.04562826231082906,
+      "inverse_dd": 0.7744625851323979,
+      "inverse_sharpe": 0.33646148112839175,
+      "window": "full"
+    },
+    {
+      "slug": "family-qual-spy",
+      "name": "Quality factor leadership",
+      "original_cagr": 0.35033441703925594,
+      "original_dd": 0.5426421549492829,
+      "original_sharpe": 0.9052321346774828,
+      "inverse_cagr": 0.03739716114843161,
+      "inverse_dd": 0.809699591721107,
+      "inverse_sharpe": 0.3218285542336106,
+      "window": "full"
+    },
+    {
+      "slug": "family-efa-spy",
+      "name": "Developed-market relative",
+      "original_cagr": 0.35587502103742064,
+      "original_dd": 0.5922345837615999,
+      "original_sharpe": 0.9139778904400119,
+      "inverse_cagr": 0.034153458692304905,
+      "inverse_dd": 0.7894558033869918,
+      "inverse_sharpe": 0.3195029799042136,
       "window": "full"
     },
     {
@@ -260,9 +249,20 @@
       "original_cagr": 0.05153512944557814,
       "original_dd": 0.36927344747894875,
       "original_sharpe": 0.3476221609356034,
-      "inverse_cagr": 0.03311882353612261,
-      "inverse_dd": 0.38159633822512273,
-      "inverse_sharpe": 0.26608478965129595,
+      "inverse_cagr": 0.027649532541122124,
+      "inverse_dd": 0.8245883537963583,
+      "inverse_sharpe": 0.3422030824907071,
+      "window": "full"
+    },
+    {
+      "slug": "family-energy-rotation",
+      "name": "Energy rotation",
+      "original_cagr": 0.3648214527298852,
+      "original_dd": 0.6989160359593212,
+      "original_sharpe": 0.8963920562277656,
+      "inverse_cagr": 0.02202447287436371,
+      "inverse_dd": 0.8935025264914056,
+      "inverse_sharpe": 0.27188508490022895,
       "window": "full"
     },
     {
@@ -271,9 +271,9 @@
       "original_cagr": 0.2042383750727359,
       "original_dd": 0.33942548338752876,
       "original_sharpe": 1.1340444026468461,
-      "inverse_cagr": 0.023414092200161996,
-      "inverse_dd": 0.245493145858784,
-      "inverse_sharpe": 0.2547313340353471,
+      "inverse_cagr": -0.02030291712676424,
+      "inverse_dd": 0.6445518502314587,
+      "inverse_sharpe": 0.1262097908078674,
       "window": "full"
     },
     {
@@ -282,9 +282,9 @@
       "original_cagr": 0.3765,
       "original_dd": 0.4879,
       "original_sharpe": 1.09,
-      "inverse_cagr": 0.022285212702422008,
-      "inverse_dd": 0.26813018754558204,
-      "inverse_sharpe": 0.22607441221050237,
+      "inverse_cagr": -0.02768596882270513,
+      "inverse_dd": 0.7114894369235412,
+      "inverse_sharpe": 0.1559409398716335,
       "window": "dev"
     },
     {
@@ -293,9 +293,9 @@
       "original_cagr": 0.34390739057174313,
       "original_dd": 0.4636365186057386,
       "original_sharpe": 1.0313117201844226,
-      "inverse_cagr": 0.022256801336952403,
-      "inverse_dd": 0.46268580390294645,
-      "inverse_sharpe": 0.2121988565830807,
+      "inverse_cagr": -0.033290261658250664,
+      "inverse_dd": 0.8799363835575212,
+      "inverse_sharpe": 0.2229994548701027,
       "window": "full"
     },
     {
@@ -304,9 +304,9 @@
       "original_cagr": 0.3562,
       "original_dd": 0.6466,
       "original_sharpe": 1.0,
-      "inverse_cagr": 0.002580366714190152,
-      "inverse_dd": 0.4148535100101428,
-      "inverse_sharpe": 0.08908077678113784,
+      "inverse_cagr": -0.08193474902466336,
+      "inverse_dd": 0.8599412607644549,
+      "inverse_sharpe": 0.011958445985384203,
       "window": "dev"
     },
     {
@@ -315,9 +315,9 @@
       "original_cagr": 0.3528910576626276,
       "original_dd": 0.5659135169494769,
       "original_sharpe": 0.8676162200583482,
-      "inverse_cagr": -0.39670613038515834,
-      "inverse_dd": 0.9957706478892836,
-      "inverse_sharpe": -3.1850708258304388,
+      "inverse_cagr": -0.3002864664883952,
+      "inverse_dd": 0.9813384373906289,
+      "inverse_sharpe": -0.522960591852648,
       "window": "full"
     },
     {
@@ -326,9 +326,9 @@
       "original_cagr": 0.3577991685200952,
       "original_dd": 0.3718164242046945,
       "original_sharpe": 1.0319435550874494,
-      "inverse_cagr": -0.4418180922989079,
-      "inverse_dd": 0.9981671240708971,
-      "inverse_sharpe": -3.6865020724803657,
+      "inverse_cagr": -0.34467664871954584,
+      "inverse_dd": 0.9917797391226889,
+      "inverse_sharpe": -0.6636793165376135,
       "window": "full"
     }
   ],
@@ -338,29 +338,19 @@
       "name": "Opening-drive intraday",
       "grade": "unreliable",
       "original_cagr": -1.0,
-      "inverse_cagr": 0.5869,
-      "inverse_dd": 0.4198,
-      "inverse_sharpe": 3.05,
-      "note": "artifact: the same inverse on real 2016-2026 minutes is -1.16% CAGR / 41.98% DD / 0.02 Sharpe"
+      "inverse_cagr": 2.401199545869543,
+      "inverse_dd": 0.8703806537189087,
+      "inverse_sharpe": 2.853807347815484,
+      "note": "artifact: the inverse is explosive because the original long-run curve reaches zero; the same inverse on real 2016-2026 minutes is -8.99% CAGR / 87.04% DD / 0.08 Sharpe"
     },
     {
       "slug": "dual-speed-regime",
       "name": "Intraday 60-minute trend",
       "grade": "unreliable",
       "original_cagr": -0.2668,
-      "inverse_cagr": 0.1256,
-      "inverse_dd": 0.5382,
-      "inverse_sharpe": 0.81,
-      "note": null
-    },
-    {
-      "slug": "family-financials-rotation",
-      "name": "Financials rotation",
-      "grade": "close",
-      "original_cagr": -0.0911,
-      "inverse_cagr": 0.0926,
-      "inverse_dd": 0.4126,
-      "inverse_sharpe": 0.75,
+      "inverse_cagr": 0.28564532439442547,
+      "inverse_dd": 0.9737172990921639,
+      "inverse_sharpe": 0.7630585475546245,
       "note": null
     },
     {
@@ -368,19 +358,19 @@
       "name": "Session-timing TQQQ",
       "grade": "unreliable",
       "original_cagr": -0.2618,
-      "inverse_cagr": 0.0598,
-      "inverse_dd": 0.6405,
-      "inverse_sharpe": 0.57,
+      "inverse_cagr": 0.15893369850991945,
+      "inverse_dd": 0.9804377628299739,
+      "inverse_sharpe": 0.6020476709744602,
       "note": null
     },
     {
-      "slug": "family-volume-skew",
-      "name": "Volume skew",
-      "grade": "unreliable",
-      "original_cagr": -0.0545,
-      "inverse_cagr": 0.0542,
-      "inverse_dd": 0.5871,
-      "inverse_sharpe": 0.4,
+      "slug": "family-financials-rotation",
+      "name": "Financials rotation",
+      "grade": "close",
+      "original_cagr": -0.0911,
+      "inverse_cagr": 0.13111290021378408,
+      "inverse_dd": 0.8324156233121796,
+      "inverse_sharpe": 0.5147077446704512,
       "note": null
     },
     {
@@ -388,9 +378,19 @@
       "name": "ML session-shape",
       "grade": "close",
       "original_cagr": -0.0207,
-      "inverse_cagr": 0.0477,
-      "inverse_dd": 0.2441,
-      "inverse_sharpe": 0.59,
+      "inverse_cagr": 0.07919254087736038,
+      "inverse_dd": 0.62234300730007,
+      "inverse_sharpe": 0.42815583083593234,
+      "note": null
+    },
+    {
+      "slug": "family-volume-skew",
+      "name": "Volume skew",
+      "grade": "unreliable",
+      "original_cagr": -0.0545,
+      "inverse_cagr": 0.01701303685801614,
+      "inverse_dd": 0.9876517559993095,
+      "inverse_sharpe": 0.28546943164579136,
       "note": null
     }
   ],
@@ -400,32 +400,32 @@
       "original_cagr": 0.4097271509472178,
       "original_dd": 0.4981509907057524,
       "original_sharpe": 1.0804727960225529,
-      "inverse_cagr": -0.011576395880102508,
-      "inverse_dd": 0.4197600853423935,
-      "inverse_sharpe": 0.019320598050757913
+      "inverse_cagr": -0.08985349658778374,
+      "inverse_dd": 0.8703806537189087,
+      "inverse_sharpe": 0.08373658691748723
     },
     {
       "bp": 5.0,
       "original_cagr": 0.1732223445182377,
       "original_dd": 0.5193692558112422,
       "original_sharpe": 0.6077933862576324,
-      "inverse_cagr": -0.17740063570206976,
-      "inverse_dd": 0.8801696926472304,
-      "inverse_sharpe": -1.04180304041798
+      "inverse_cagr": -0.24254547139077043,
+      "inverse_dd": 0.9561329279467654,
+      "inverse_sharpe": -0.2682937194043029
     },
     {
       "bp": 10.0,
       "original_cagr": -0.06741835430359722,
       "original_dd": 0.754571679720678,
       "original_sharpe": 0.016936044574911664,
-      "inverse_cagr": -0.34612473714793524,
-      "inverse_dd": 0.9899345285670814,
-      "inverse_sharpe": -2.3411184538764447
+      "inverse_cagr": -0.3979076565229813,
+      "inverse_dd": 0.9959821807223701,
+      "inverse_sharpe": -0.7070379738298129
     }
   ],
   "summary": {
     "tested_below": 30,
-    "inverse_above_tqqq": 0,
+    "inverse_above_tqqq": 1,
     "negative_1999": 6,
     "credible_1999_winners": 0
   }
