@@ -854,34 +854,6 @@ export function AllStrategiesChart() {
               />
             </label>
             <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
-              <button
-                onClick={() => {
-                  setRangeStart(data.start);
-                  setRangeEnd(data.end);
-                }}
-                className={`rounded-md px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
-                  (rangeStart || data.start) === data.start
-                    ? "bg-white/10 text-zinc-100"
-                    : "text-zinc-500 hover:text-zinc-300"
-                }`}
-              >
-                1999+
-              </button>
-              <button
-                onClick={() => {
-                  setRangeStart("2010-02-11");
-                  setRangeEnd(data.end);
-                }}
-                className={`rounded-md px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
-                  rangeStart === "2010-02-11"
-                    ? "bg-white/10 text-zinc-100"
-                    : "text-zinc-500 hover:text-zinc-300"
-                }`}
-              >
-                2010+ real TQQQ
-              </button>
-            </div>
-            <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
               {(["linear", "log"] as const).map((option) => (
                 <button
                   key={option}
@@ -961,21 +933,6 @@ export function AllStrategiesChart() {
               Top 6
             </button>
           </div>
-        </div>
-
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-500">
-          <span>
-            Showing {visible.length} of {view.series.length} curves
-            {family !== "all" ? ` in ${family}` : ""}
-          </span>
-          <span>
-            Filters use this window: TQQQ {tqqqBench ? pct(tqqqBench.cagr) : "—"} · QQQ{" "}
-            {qqqBench ? pct(qqqBench.cagr) : "—"}. Each strategy is compared with the benchmark
-            over their overlapping dates, so the 1999 view does not compare a 1999-start CAGR
-            with TQQQ’s 2010-start CAGR. The TQQQ benchmark line starts at the real fund’s
-            2010-02-11 inception; strategies' own TQQQ exposure before that is synthetic NDX.
-            Default is 1999–2026; use the date controls for any other window.
-          </span>
         </div>
 
         <div className="mb-4 flex flex-wrap gap-2">
