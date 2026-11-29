@@ -188,9 +188,9 @@
    "tags": [],
    "long": {
     "start": "2000-03-10",
-    "cagr": 0.1594162911006407,
-    "dd": 0.9786830777002532,
-    "sharpe": 0.5655465772078294,
+    "cagr": -0.26180989703982116,
+    "dd": 0.99999631,
+    "sharpe": -0.6370328797049011,
     "grade": "unreliable"
    },
    "window": "2016-2026",
@@ -376,6 +376,35 @@
     "dd10": 0.445130573442328,
     "cagr5": 0.4102827251643695,
     "dd5": 0.445130573442328
+   }
+  },
+  {
+   "id": "family-intraday-microstructure-day",
+   "slug": "family-intraday-microstructure-day",
+   "name": "Opening-drive intraday",
+   "status": "Strategy",
+   "tagline": "Buys TQQQ on a strong opening drive and exits at the close; flat overnight.",
+   "summary": "At 09:35, a positive gap plus a positive first five minutes, or at 10:00 a first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
+   "href": "/strategies/family-intraday-microstructure-day",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "long": {
+    "start": "2016-01-04",
+    "cagr": -0.09072206816164385,
+    "dd": 0.8692957419380086,
+    "sharpe": 0.07901120228485392,
+    "grade": "unreliable"
+   },
+   "window": "2016-2026",
+   "cagr": 0.4097402402080119,
+   "dd": 0.47421582898762205,
+   "sharpe": 1.0544340411353903,
+   "metrics": {
+    "cagr10": 0.4097402402080119,
+    "dd10": 0.47421582898762205,
+    "cagr5": 0.4097402402080119,
+    "dd5": 0.47421582898762205
    }
   },
   {
@@ -1314,35 +1343,6 @@
     "dd10": 0.8115084140242284,
     "cagr5": 0.02667604619536923,
     "dd5": 0.8115084140242284
-   }
-  },
-  {
-   "id": "family-intraday-microstructure-day",
-   "slug": "family-intraday-microstructure-day",
-   "name": "Inverse opening-drive",
-   "status": "Strategy",
-   "tagline": "Inverse test: hold TQQQ when the original opening-drive rule is flat, and BIL when it buys. The original 1999 long-run curve was -100%.",
-   "summary": "The original opening-drive rule was very bad on the 1999-2026 long-run panel (-100%), so this page now publishes the inverted test. It is a research record, not a recommendation. The 1999 inverse is omitted because the original curve reaches zero; the 2016-2026 inverse is shown.",
-   "href": "/strategies/family-intraday-microstructure-day",
-   "adjustable": false,
-   "accent": "#9ae6a5",
-   "tags": [],
-   "long": {
-    "start": "2016-01-04",
-    "cagr": -0.09072206816164385,
-    "dd": 0.8692957419380086,
-    "sharpe": 0.07901120228485392,
-    "grade": "unreliable"
-   },
-   "window": "2016-2026",
-   "cagr": -0.09072206816164385,
-   "dd": 0.8692957419380086,
-   "sharpe": 0.07901120228485504,
-   "metrics": {
-    "cagr10": -0.09072206816164385,
-    "dd10": 0.8692957419380086,
-    "cagr5": -0.09072206816164385,
-    "dd5": 0.8692957419380086
    }
   },
   {

@@ -85,14 +85,14 @@ export default function InversionPage() {
             A bad strategy is not automatically an anti-predictive one. We inverted the 30
             strategies below the TQQQ bar, and separately the six strategies that are negative
             from 1999. Five improve; only one clears the TQQQ CAGR, and it carries a ~70% drawdown.
-            Three of the 1999 inverses were tested; two remain published as clearly labelled
-            inverse-test records. Session timing was inverted again and restored to the original.
+            Three of the 1999 inverses were tested; one remains published as a clearly labelled
+            inverse-test record. Opening-drive and session timing were inverted again and restored
+            to the originals.
           </p>
         </section>
 
         <section className="mt-5 flex flex-wrap gap-2">
           {[
-            ["Inverse opening-drive", "family-intraday-microstructure-day"],
             ["Inverse 60-minute trend", "dual-speed-regime"],
           ].map(([label, slug]) => (
             <a
@@ -209,8 +209,8 @@ export default function InversionPage() {
             </table>
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
-            Session timing was inverted again after this test and restored to the original
-            `Session-timing TQQQ`; its row above records the inverse result only.
+            Opening-drive and session timing were inverted again after this test and restored to
+            the originals; their rows above record the inverse results only.
           </p>
           <div className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-4">
             <div className="text-[10px] uppercase tracking-[0.14em] text-amber-200/80">

@@ -120,6 +120,15 @@
    "sharpe": 1.0162395551379146
   },
   {
+   "slug": "family-intraday-microstructure-day",
+   "name": "Opening-drive intraday",
+   "tagline": "Buys TQQQ on a strong opening drive and exits at the close; flat overnight.",
+   "summary": "At 09:35, a positive gap plus a positive first five minutes, or at 10:00 a first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
+   "cagr": 0.4097402402080119,
+   "dd": 0.47421582898762205,
+   "sharpe": 1.0544340411353903
+  },
+  {
    "slug": "relative-value-tqqq",
    "name": "TQQQ/QQQ relative value",
    "tagline": "Holds TQQQ while the TQQQ/QQQ ratio momentum is intact, and falls back to QQQ when leverage is being repriced.",
@@ -406,15 +415,6 @@
    "cagr": 0.02667604619536923,
    "dd": 0.8115084140242284,
    "sharpe": 0.34124022767694323
-  },
-  {
-   "slug": "family-intraday-microstructure-day",
-   "name": "Inverse opening-drive",
-   "tagline": "Inverse test: hold TQQQ when the original opening-drive rule is flat, and BIL when it buys. The original 1999 long-run curve was -100%.",
-   "summary": "The original opening-drive rule was very bad on the 1999-2026 long-run panel (-100%), so this page now publishes the inverted test. It is a research record, not a recommendation. The 1999 inverse is omitted because the original curve reaches zero; the 2016-2026 inverse is shown.",
-   "cagr": -0.09072206816164385,
-   "dd": 0.8692957419380086,
-   "sharpe": 0.07901120228485504
   }
  ]
 }

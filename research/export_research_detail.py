@@ -59,22 +59,6 @@ BRIEF_CAVEATS = {
 }
 
 INVERSE_BRIEFS = {
-    "family-intraday-microstructure-day": {
-        "origin": "This is the inverse of the original opening-drive rule. The original lost 100% on the 1999-2026 long-run panel; the 2016-2026 inverse is published as a test. The 1999 inverse is omitted because the original curve reaches zero.",
-        "mechanism": "Inverse test: hold TQQQ when the original opening-drive signal is flat, and BIL when the original would buy.",
-        "steps": [
-            "Original signal: QQQ gap > +0.25% and first five minutes > 0, or first 30 minutes > +0.50%.",
-            "Original position: TQQQ after the trigger, with an 8% trailing stop, flat by the close.",
-            "Inverse position: BIL on those trigger days; TQQQ when the original is flat.",
-            "No overnight position; next-open fills, 2% band, 1 bp headline.",
-        ],
-        "why": "The test asks whether the opening-drive signal is anti-predictive. The original 1999 curve was ruinous; the inverse is a diagnostic, not a recommendation.",
-        "falsifiers": [
-            "The inverse still loses money after 1/5/10 bp costs.",
-            "The 2016-2026 inverse underperforms the original.",
-            "The result depends on reconstructed pre-2016 minutes.",
-        ],
-    },
     "dual-speed-regime": {
         "origin": "This is the inverse of the original 60-minute trend rule. The original lost 26.7% a year on the 1999-2026 long-run panel, so the page publishes the opposite position as a test.",
         "mechanism": "Inverse test: hold TQQQ when the original 60-minute trend rule is flat, and BIL when the original is long.",

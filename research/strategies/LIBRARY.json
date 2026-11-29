@@ -1056,26 +1056,26 @@
     },
     {
       "slug": "family-intraday-microstructure-day",
-      "name": "Inverse opening-drive",
-      "family": "inverse-test",
-      "tagline": "Inverse test: hold TQQQ when the original opening-drive rule is flat, and BIL when it buys. The original 1999 long-run curve was -100%.",
-      "summary": "The original opening-drive rule was very bad on the 1999-2026 long-run panel (-100%), so this page now publishes the inverted test. It is a research record, not a recommendation. The 1999 inverse is omitted because the original curve reaches zero; the 2016-2026 inverse is shown.",
+      "name": "Opening-drive intraday",
+      "family": "intraday-microstructure",
+      "tagline": "Buys TQQQ on a strong opening drive and exits at the close; flat overnight.",
+      "summary": "At 09:35, a positive gap plus a positive first five minutes, or at 10:00 a first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
       "dev": {
-        "cagr": -0.12884045809895928,
-        "max_dd": 0.8692957419380086,
-        "sharpe": 0.02390722627224463
+        "cagr": 0.44122804103959434,
+        "max_dd": 0.467171084501513,
+        "sharpe": 1.134394628406869
       },
       "full": {
-        "cagr": -0.09072206816164385,
-        "max_dd": 0.8692957419380086,
-        "sharpe": 0.07901120228485392
+        "cagr": 0.4097402402080119,
+        "max_dd": 0.47421582898762205,
+        "sharpe": 1.0544340411353903
       },
-      "above_tqqq": false,
-      "dev_above_tqqq": false,
-      "status": "inverse-test",
+      "above_tqqq": true,
+      "dev_above_tqqq": true,
+      "status": "verified-full",
       "visible": true,
-      "family_winner": false,
-      "note": "Original 1999 long-run: -100% (unreliable reconstructed minutes). Real 2016-2026 inverse: -9.07% CAGR / 86.93% DD / 0.08 Sharpe. Published only as an inversion test; 1999 inverse is an explosive artifact and is omitted.",
+      "family_winner": true,
+      "note": "Full 40.97% / 49.82% DD / 1.08 Sharpe, holdout 32.55%; audit exact with final-session boundary. Cost-fragile: 5 bp dev 19.5%, 10 bp negative; 1 bp headline only.",
       "source": "research/strategies/family-intraday-microstructure-day/report.md"
     },
     {
