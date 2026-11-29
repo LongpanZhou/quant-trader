@@ -984,26 +984,26 @@
     },
     {
       "slug": "family-session-timing",
-      "name": "Inverse session timing",
-      "family": "inverse-test",
-      "tagline": "Inverse test: TQQQ outside the original session windows, BIL when the session-timing rule holds. The original 1999 long-run CAGR was -26.2%.",
-      "summary": "The original session-timing rule lost 26.2% a year on the 1999-2026 long-run panel, so this page now publishes the inverted test. It is a research record, not a recommendation.",
+      "name": "Session-timing TQQQ",
+      "family": "session-timing",
+      "tagline": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
+      "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
       "dev": {
-        "cagr": -0.21613585155170434,
-        "max_dd": 0.9177313766602249,
-        "sharpe": -0.2668622452931314
+        "cagr": 0.5630953008135202,
+        "max_dd": 0.3786083072539034,
+        "sharpe": 1.3350277285962562
       },
       "full": {
-        "cagr": -0.1508916642710968,
-        "max_dd": 0.9177313766602249,
-        "sharpe": -0.11798196907183195
+        "cagr": 0.4625915827166389,
+        "max_dd": 0.41417213608723935,
+        "sharpe": 1.1636275786064603
       },
-      "above_tqqq": false,
-      "dev_above_tqqq": false,
-      "status": "inverse-test",
+      "above_tqqq": true,
+      "dev_above_tqqq": true,
+      "status": "verified-full",
       "visible": true,
-      "family_winner": false,
-      "note": "Original 1999: -26.2% CAGR / 100% DD. Inverse 1999: +15.9% / 98.0% DD / 0.60 Sharpe. Real 2016-2026 inverse: -15.1% / 91.8% DD / -0.12 Sharpe. Test only.",
+      "family_winner": true,
+      "note": "Full 46.26% / 41.42% DD / 1.15 Sharpe, holdout 23.39%; audit exact with final-session boundary. Cost-fragile: 5 bp dev 29.35%, 10 bp 2.10%; 1 bp headline only.",
       "source": "research/strategies/family-session-timing/report.md"
     },
     {

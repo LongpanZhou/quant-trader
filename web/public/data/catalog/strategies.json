@@ -176,6 +176,35 @@
    }
   },
   {
+   "id": "family-session-timing",
+   "slug": "family-session-timing",
+   "name": "Session-timing TQQQ",
+   "status": "Strategy",
+   "tagline": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
+   "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
+   "href": "/strategies/family-session-timing",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "long": {
+    "start": "2000-03-10",
+    "cagr": 0.1594162911006407,
+    "dd": 0.9786830777002532,
+    "sharpe": 0.5655465772078294,
+    "grade": "unreliable"
+   },
+   "window": "2016-2026",
+   "cagr": 0.4625915827166389,
+   "dd": 0.41417213608723935,
+   "sharpe": 1.1636275786064603,
+   "metrics": {
+    "cagr10": 0.4625915827166389,
+    "dd10": 0.41417213608723935,
+    "cagr5": 0.4625915827166389,
+    "dd5": 0.41417213608723935
+   }
+  },
+  {
    "id": "family-rebalance-flow",
    "slug": "family-rebalance-flow",
    "name": "Rebalance-flow de-risk",
@@ -1314,35 +1343,6 @@
     "dd10": 0.8692957419380086,
     "cagr5": -0.09072206816164385,
     "dd5": 0.8692957419380086
-   }
-  },
-  {
-   "id": "family-session-timing",
-   "slug": "family-session-timing",
-   "name": "Inverse session timing",
-   "status": "Strategy",
-   "tagline": "Inverse test: TQQQ outside the original session windows, BIL when the session-timing rule holds. The original 1999 long-run CAGR was -26.2%.",
-   "summary": "The original session-timing rule lost 26.2% a year on the 1999-2026 long-run panel, so this page now publishes the inverted test. It is a research record, not a recommendation.",
-   "href": "/strategies/family-session-timing",
-   "adjustable": false,
-   "accent": "#9ae6a5",
-   "tags": [],
-   "long": {
-    "start": "2000-03-10",
-    "cagr": 0.1594162911006407,
-    "dd": 0.9786830777002532,
-    "sharpe": 0.5655465772078294,
-    "grade": "unreliable"
-   },
-   "window": "2016-2026",
-   "cagr": -0.1508916642710968,
-   "dd": 0.9177313766602249,
-   "sharpe": -0.11798196907183238,
-   "metrics": {
-    "cagr10": -0.1508916642710968,
-    "dd10": 0.9177313766602249,
-    "cagr5": -0.1508916642710968,
-    "dd5": 0.9177313766602249
    }
   },
   {

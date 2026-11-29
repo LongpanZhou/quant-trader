@@ -91,22 +91,6 @@ INVERSE_BRIEFS = {
             "The result depends on reconstructed pre-2016 minutes.",
         ],
     },
-    "family-session-timing": {
-        "origin": "This is the inverse of the original session-timing rule. The original lost 26.2% a year on the 1999-2026 long-run panel, so the page publishes the opposite position as a test.",
-        "mechanism": "Inverse test: hold TQQQ outside the original session windows, and BIL when the original session-timing rule holds.",
-        "steps": [
-            "Original signal: TQQQ return from the 09:30 open to 14:29.",
-            "Original position: TQQQ from 14:30 or 15:59 through the overnight and next 09:30-10:00.",
-            "Inverse position: BIL during those windows; TQQQ when the original is flat.",
-            "Next-open fills, 2% band, 1 bp headline.",
-        ],
-        "why": "The original failed on the long-run panel. The inverse tests whether the session premium is anti-predictive; it is a research record, not a recommendation.",
-        "falsifiers": [
-            "The inverse underperforms the original on the 1999-2026 panel.",
-            "The inverse does not survive 1/5/10 bp costs.",
-            "The result depends on reconstructed pre-2016 minutes.",
-        ],
-    },
 }
 
 URL_RE = re.compile(r"<?(https?://[^\s>)]+)>?")
