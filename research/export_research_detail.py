@@ -59,6 +59,54 @@ BRIEF_CAVEATS = {
 }
 
 INVERSE_BRIEFS = {
+    "family-intraday-microstructure-day": {
+        "origin": "This is the inverse of the original opening-drive rule. The original lost 100% on the 1999-2026 long-run panel; the 2016-2026 inverse is published as a test. The 1999 inverse is omitted because the original curve reaches zero.",
+        "mechanism": "Inverse test: hold TQQQ when the original opening-drive signal is flat, and BIL when the original would buy.",
+        "steps": [
+            "Original signal: QQQ gap > +0.25% and first five minutes > 0, or first 30 minutes > +0.50%.",
+            "Original position: TQQQ after the trigger, with an 8% trailing stop, flat by the close.",
+            "Inverse position: BIL on those trigger days; TQQQ when the original is flat.",
+            "No overnight position; next-open fills, 2% band, 1 bp headline.",
+        ],
+        "why": "The original 1999 curve was ruinous. The inverse is a diagnostic, not a recommendation.",
+        "falsifiers": [
+            "The inverse still loses money after 1/5/10 bp costs.",
+            "The 2016-2026 inverse underperforms the original.",
+            "The result depends on reconstructed pre-2016 minutes.",
+        ],
+    },
+    "family-session-timing": {
+        "origin": "This is the inverse of the original session-timing rule. The original lost 26.2% a year on the 1999-2026 long-run panel, so the page publishes the opposite position as a test.",
+        "mechanism": "Inverse test: hold TQQQ outside the original session windows, and BIL when the original session-timing rule holds.",
+        "steps": [
+            "Original signal: TQQQ return from the 09:30 open to 14:29.",
+            "Original position: TQQQ from 14:30 or 15:59 through the overnight and next 09:30-10:00.",
+            "Inverse position: BIL during those windows; TQQQ when the original is flat.",
+            "Next-open fills, 2% band, 1 bp headline.",
+        ],
+        "why": "The original failed on the long-run panel. The inverse is a research record, not a recommendation.",
+        "falsifiers": [
+            "The inverse underperforms the original on the 1999-2026 panel.",
+            "The inverse does not survive 1/5/10 bp costs.",
+            "The result depends on reconstructed pre-2016 minutes.",
+        ],
+    },
+    "family-financials-rotation": {
+        "origin": "This is the inverse of the original financials/tech rotation. The original lost 9.1% a year on the 1999-2026 long-run panel, so the page publishes the opposite position as a test.",
+        "mechanism": "Inverse test: hold BIL when financials lead technology, and TQQQ otherwise.",
+        "steps": [
+            "Original signal: XLF/XLK 60-session relative return.",
+            "Original position: TQQQ when financials lead technology; BIL otherwise.",
+            "Inverse position: BIL when financials lead; TQQQ otherwise.",
+            "Next-open fills, 2% band, 1 bp headline.",
+        ],
+        "why": "The original failed on the long-run panel. The inverse is a research record, not a recommendation.",
+        "falsifiers": [
+            "The inverse underperforms the original on the 1999-2026 panel.",
+            "The inverse does not survive 1/5/10 bp costs.",
+            "The result depends on reconstructed pre-2016 minutes.",
+        ],
+    },
     "dual-speed-regime": {
         "origin": "This is the inverse of the original 60-minute trend rule. The original lost 26.7% a year on the 1999-2026 long-run panel, so the page publishes the opposite position as a test.",
         "mechanism": "Inverse test: hold TQQQ when the original 60-minute trend rule is flat, and BIL when the original is long.",

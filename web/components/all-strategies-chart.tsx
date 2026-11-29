@@ -87,8 +87,12 @@ function ScatterPlot({
   const right = 18;
   const top = 18;
   const bottom = 38;
-  const DEFAULT = { x0: 0, x1: 0.9, y0: -0.1, y1: 0.8 };
-  const [view, setView] = useState(DEFAULT);
+  const cagrs = metrics.map((metric) => metric.cagr).filter((value) => Number.isFinite(value));
+  const dataMin = cagrs.length ? Math.min(...cagrs) : -0.1;
+  const dataMax = cagrs.length ? Math.max(...cagrs) : 0.8;
+  const yFloor = Math.min(-0.1, dataMin - 0.05);
+  const yCeil = Math.max(0.8, dataMax + 0.05);
+  const [view, setView] = useState({ x0: 0, x1: 0.9, y0: yFloor, y1: yCeil });
   const [hover, setHover] = useState<{ metric: Metric; x: number; y: number } | null>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef(view);
@@ -97,12 +101,16 @@ function ScatterPlot({
     { x0: number; x1: number; y0: number; y1: number; mx: number; my: number } | null
   >(null);
 
+  useEffect(() => {
+    setView({ x0: 0, x1: 0.9, y0: yFloor, y1: yCeil });
+  }, [yFloor, yCeil]);
+
   const clampView = (next: { x0: number; x1: number; y0: number; y1: number }) => {
     const minSpan = 0.04;
     const spanX = Math.min(0.9, Math.max(minSpan, next.x1 - next.x0));
-    const spanY = Math.min(0.9, Math.max(minSpan, next.y1 - next.y0));
+    const spanY = Math.min(yCeil - yFloor, Math.max(minSpan, next.y1 - next.y0));
     const x0 = Math.min(Math.max(0, next.x0), 0.9 - spanX);
-    const y0 = Math.min(Math.max(-0.1, next.y0), 0.8 - spanY);
+    const y0 = Math.min(Math.max(yFloor, next.y0), yCeil - spanY);
     return { x0, x1: x0 + spanX, y0, y1: y0 + spanY };
   };
 
@@ -313,7 +321,7 @@ function ScatterPlot({
             -
           </button>
           <button
-            onClick={() => setView(DEFAULT)}
+            onClick={() => setView({ x0: 0, x1: 0.9, y0: yFloor, y1: yCeil })}
             className="rounded px-2 py-1 text-[9px] uppercase tracking-[0.1em] text-zinc-500 transition hover:bg-white/10 hover:text-zinc-200"
             aria-label="Reset zoom"
           >

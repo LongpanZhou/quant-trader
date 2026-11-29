@@ -176,35 +176,6 @@
    }
   },
   {
-   "id": "family-session-timing",
-   "slug": "family-session-timing",
-   "name": "Session-timing TQQQ",
-   "status": "Strategy",
-   "tagline": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
-   "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
-   "href": "/strategies/family-session-timing",
-   "adjustable": false,
-   "accent": "#9ae6a5",
-   "tags": [],
-   "long": {
-    "start": "2000-03-10",
-    "cagr": -0.26180989703982116,
-    "dd": 0.99999631,
-    "sharpe": -0.6370328797049011,
-    "grade": "unreliable"
-   },
-   "window": "2016-2026",
-   "cagr": 0.4625915827166389,
-   "dd": 0.41417213608723935,
-   "sharpe": 1.1636275786064603,
-   "metrics": {
-    "cagr10": 0.4625915827166389,
-    "dd10": 0.41417213608723935,
-    "cagr5": 0.4625915827166389,
-    "dd5": 0.41417213608723935
-   }
-  },
-  {
    "id": "family-rebalance-flow",
    "slug": "family-rebalance-flow",
    "name": "Rebalance-flow de-risk",
@@ -376,35 +347,6 @@
     "dd10": 0.445130573442328,
     "cagr5": 0.4102827251643695,
     "dd5": 0.445130573442328
-   }
-  },
-  {
-   "id": "family-intraday-microstructure-day",
-   "slug": "family-intraday-microstructure-day",
-   "name": "Opening-drive intraday",
-   "status": "Strategy",
-   "tagline": "Buys TQQQ on a strong opening drive and exits at the close; flat overnight.",
-   "summary": "At 09:35, a positive gap plus a positive first five minutes, or at 10:00 a first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
-   "href": "/strategies/family-intraday-microstructure-day",
-   "adjustable": false,
-   "accent": "#9ae6a5",
-   "tags": [],
-   "long": {
-    "start": "2016-01-04",
-    "cagr": -0.09072206816164385,
-    "dd": 0.8692957419380086,
-    "sharpe": 0.07901120228485392,
-    "grade": "unreliable"
-   },
-   "window": "2016-2026",
-   "cagr": 0.4097402402080119,
-   "dd": 0.47421582898762205,
-   "sharpe": 1.0544340411353903,
-   "metrics": {
-    "cagr10": 0.4097402402080119,
-    "dd10": 0.47421582898762205,
-    "cagr5": 0.4097402402080119,
-    "dd5": 0.47421582898762205
    }
   },
   {
@@ -705,35 +647,6 @@
     "dd10": 0.579655793549277,
     "cagr5": 0.34062227056316474,
     "dd5": 0.579655793549277
-   }
-  },
-  {
-   "id": "family-financials-rotation",
-   "slug": "family-financials-rotation",
-   "name": "Financials rotation",
-   "status": "Strategy",
-   "tagline": "XLF/XLK financials-vs-tech leadership",
-   "summary": "External financials-rotation family; full-window holdout.",
-   "href": "/strategies/family-financials-rotation",
-   "adjustable": false,
-   "accent": "#9ae6a5",
-   "tags": [],
-   "long": {
-    "start": "1999-03-10",
-    "cagr": -0.09114026061490765,
-    "dd": 0.9995503611577882,
-    "sharpe": 0.13915248620874104,
-    "grade": "close"
-   },
-   "window": "2016-2026",
-   "cagr": 0.3360082702948668,
-   "dd": 0.5392569079845981,
-   "sharpe": 0.8953409885502899,
-   "metrics": {
-    "cagr10": 0.3360082702948668,
-    "dd10": 0.5392569079845981,
-    "cagr5": 0.3360082702948668,
-    "dd5": 0.5392569079845981
    }
   },
   {
@@ -1317,6 +1230,35 @@
    }
   },
   {
+   "id": "family-financials-rotation",
+   "slug": "family-financials-rotation",
+   "name": "Inverse financials rotation",
+   "status": "Strategy",
+   "tagline": "Inverse test: BIL when financials lead technology, TQQQ otherwise. Original 1999 CAGR: -9.1%.",
+   "summary": "The original financials/tech rotation lost 9.1% a year on the 1999-2026 long-run panel, so the page publishes the inverse test. Research record, not a recommendation.",
+   "href": "/strategies/family-financials-rotation",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "long": {
+    "start": "1999-03-10",
+    "cagr": -0.09114026061490765,
+    "dd": 0.9995503611577882,
+    "sharpe": 0.13915248620874104,
+    "grade": "close"
+   },
+   "window": "2016-2026",
+   "cagr": 0.04528092637059267,
+   "dd": 0.8267554234413612,
+   "sharpe": 0.3474564660419994,
+   "metrics": {
+    "cagr10": 0.04528092637059267,
+    "dd10": 0.8267554234413612,
+    "cagr5": 0.04528092637059267,
+    "dd5": 0.8267554234413612
+   }
+  },
+  {
    "id": "dual-speed-regime",
    "slug": "dual-speed-regime",
    "name": "Inverse 60-minute trend",
@@ -1343,6 +1285,64 @@
     "dd10": 0.8115084140242284,
     "cagr5": 0.02667604619536923,
     "dd5": 0.8115084140242284
+   }
+  },
+  {
+   "id": "family-intraday-microstructure-day",
+   "slug": "family-intraday-microstructure-day",
+   "name": "Inverse opening-drive",
+   "status": "Strategy",
+   "tagline": "Inverse test: hold TQQQ when the original opening-drive rule is flat, BIL when it buys. Original 1999 long run: -100%.",
+   "summary": "The original opening-drive rule was ruinous on the 1999-2026 long-run panel (-100%), so the page publishes the inverse test. The 1999 inverse is omitted because the original curve reaches zero; the 2016-2026 inverse is -9.07% CAGR / 86.93% DD. Research record, not a recommendation.",
+   "href": "/strategies/family-intraday-microstructure-day",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "long": {
+    "start": "1999-03-10",
+    "cagr": -1.0,
+    "dd": 1.0,
+    "sharpe": 0.0,
+    "grade": "unreliable"
+   },
+   "window": "2016-2026",
+   "cagr": -0.09072206816164385,
+   "dd": 0.8692957419380086,
+   "sharpe": 0.07901120228485504,
+   "metrics": {
+    "cagr10": -0.09072206816164385,
+    "dd10": 0.8692957419380086,
+    "cagr5": -0.09072206816164385,
+    "dd5": 0.8692957419380086
+   }
+  },
+  {
+   "id": "family-session-timing",
+   "slug": "family-session-timing",
+   "name": "Inverse session timing",
+   "status": "Strategy",
+   "tagline": "Inverse test: TQQQ outside the original session windows, BIL when the original holds. Original 1999 CAGR: -26.2%.",
+   "summary": "The original session-timing rule lost 26.2% a year on the 1999-2026 long-run panel, so the page publishes the inverse test: BIL during the original windows, TQQQ otherwise. Research record, not a recommendation.",
+   "href": "/strategies/family-session-timing",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "long": {
+    "start": "2000-03-10",
+    "cagr": -0.26180989703982116,
+    "dd": 0.99999631,
+    "sharpe": -0.6370328797049011,
+    "grade": "unreliable"
+   },
+   "window": "2016-2026",
+   "cagr": -0.1508916642710968,
+   "dd": 0.9177313766602249,
+   "sharpe": -0.11798196907183238,
+   "metrics": {
+    "cagr10": -0.1508916642710968,
+    "dd10": 0.9177313766602249,
+    "cagr5": -0.1508916642710968,
+    "dd5": 0.9177313766602249
    }
   },
   {

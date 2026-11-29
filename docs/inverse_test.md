@@ -86,7 +86,7 @@ The below-TQQQ strategies are not anti-predictive. They are mostly positive-retu
 - usually increases drawdown,
 - and in the trend-following cases turns a positive strategy into a large loser.
 
-**Recommendation:** one remaining 1999 inverse is published as a clearly labelled **inverse-test** record — `Inverse 60-minute trend`. `Inverse opening-drive` and `Inverse session timing` were inverted again after the test and restored to their originals. They are research tests, not recommendations. The other inversions are not published.
+**Recommendation:** four inverse-test records are published: `Inverse 60-minute trend`, `Inverse opening-drive`, `Inverse session timing`, and `Inverse financials rotation`. They are research tests, not recommendations. The other inversions are not published.
 
 A true short-side test would need borrow/financing and is a separate research question.
 

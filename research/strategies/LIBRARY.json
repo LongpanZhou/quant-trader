@@ -984,27 +984,29 @@
     },
     {
       "slug": "family-session-timing",
-      "name": "Session-timing TQQQ",
-      "family": "session-timing",
-      "tagline": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
-      "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
+      "name": "Inverse session timing",
+      "family": "inverse-test",
+      "tagline": "Inverse test: TQQQ outside the original session windows, BIL when the original holds. Original 1999 CAGR: -26.2%.",
+      "summary": "The original session-timing rule lost 26.2% a year on the 1999-2026 long-run panel, so the page publishes the inverse test: BIL during the original windows, TQQQ otherwise. Research record, not a recommendation.",
       "dev": {
-        "cagr": 0.5630953008135202,
-        "max_dd": 0.3786083072539034,
-        "sharpe": 1.3350277285962562
+        "cagr": -0.21613585155170434,
+        "max_dd": 0.9177313766602249,
+        "sharpe": -0.2668622452931314
       },
       "full": {
-        "cagr": 0.4625915827166389,
-        "max_dd": 0.41417213608723935,
-        "sharpe": 1.1636275786064603
+        "cagr": -0.1508916642710968,
+        "max_dd": 0.9177313766602249,
+        "sharpe": -0.11798196907183195
       },
-      "above_tqqq": true,
-      "dev_above_tqqq": true,
-      "status": "verified-full",
+      "above_tqqq": false,
+      "dev_above_tqqq": false,
+      "status": "inverse-test",
       "visible": true,
-      "family_winner": true,
-      "note": "Full 46.26% / 41.42% DD / 1.15 Sharpe, holdout 23.39%; audit exact with final-session boundary. Cost-fragile: 5 bp dev 29.35%, 10 bp 2.10%; 1 bp headline only.",
-      "source": "research/strategies/family-session-timing/report.md"
+      "family_winner": false,
+      "note": "Original 1999: -26.2% / 100% DD. Inverse 1999: +15.9% / 98.0% DD / 0.60 Sharpe. Inverse 2016-2026: -15.1% / 91.8% DD / -0.12 Sharpe. Test only.",
+      "source": "research/strategies/family-session-timing/report.md",
+      "verdict": "Inverse test - original failed 1999",
+      "reason": "Original 1999: -26.2% / 100% DD. Inverse 1999: +15.9% / 98.0% DD / 0.60 Sharpe. Inverse 2016-2026: -15.1% / 91.8% DD / -0.12 Sharpe. Test only."
     },
     {
       "slug": "family-short-reversal",
@@ -1056,27 +1058,29 @@
     },
     {
       "slug": "family-intraday-microstructure-day",
-      "name": "Opening-drive intraday",
-      "family": "intraday-microstructure",
-      "tagline": "Buys TQQQ on a strong opening drive and exits at the close; flat overnight.",
-      "summary": "At 09:35, a positive gap plus a positive first five minutes, or at 10:00 a first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
+      "name": "Inverse opening-drive",
+      "family": "inverse-test",
+      "tagline": "Inverse test: hold TQQQ when the original opening-drive rule is flat, BIL when it buys. Original 1999 long run: -100%.",
+      "summary": "The original opening-drive rule was ruinous on the 1999-2026 long-run panel (-100%), so the page publishes the inverse test. The 1999 inverse is omitted because the original curve reaches zero; the 2016-2026 inverse is -9.07% CAGR / 86.93% DD. Research record, not a recommendation.",
       "dev": {
-        "cagr": 0.44122804103959434,
-        "max_dd": 0.467171084501513,
-        "sharpe": 1.134394628406869
+        "cagr": -0.12884045809895928,
+        "max_dd": 0.8692957419380086,
+        "sharpe": 0.02390722627224463
       },
       "full": {
-        "cagr": 0.4097402402080119,
-        "max_dd": 0.47421582898762205,
-        "sharpe": 1.0544340411353903
+        "cagr": -0.09072206816164385,
+        "max_dd": 0.8692957419380086,
+        "sharpe": 0.07901120228485392
       },
-      "above_tqqq": true,
-      "dev_above_tqqq": true,
-      "status": "verified-full",
+      "above_tqqq": false,
+      "dev_above_tqqq": false,
+      "status": "inverse-test",
       "visible": true,
-      "family_winner": true,
-      "note": "Full 40.97% / 49.82% DD / 1.08 Sharpe, holdout 32.55%; audit exact with final-session boundary. Cost-fragile: 5 bp dev 19.5%, 10 bp negative; 1 bp headline only.",
-      "source": "research/strategies/family-intraday-microstructure-day/report.md"
+      "family_winner": false,
+      "note": "Original 1999: -100% (unreliable reconstructed minutes). Inverse 2016-2026: -9.07% / 86.93% DD / 0.08 Sharpe. 1999 inverse omitted: explosive zero-curve artifact.",
+      "source": "research/strategies/family-intraday-microstructure-day/report.md",
+      "verdict": "Inverse test - original failed 1999",
+      "reason": "Original 1999: -100% (unreliable reconstructed minutes). Inverse 2016-2026: -9.07% / 86.93% DD / 0.08 Sharpe. 1999 inverse omitted: explosive zero-curve artifact."
     },
     {
       "slug": "family-ml-microstructure",
@@ -1344,27 +1348,29 @@
     },
     {
       "slug": "family-financials-rotation",
-      "name": "Financials rotation",
-      "family": "financials-rotation",
-      "tagline": "XLF/XLK financials-vs-tech leadership",
-      "summary": "External financials-rotation family; full-window holdout.",
+      "name": "Inverse financials rotation",
+      "family": "inverse-test",
+      "tagline": "Inverse test: BIL when financials lead technology, TQQQ otherwise. Original 1999 CAGR: -9.1%.",
+      "summary": "The original financials/tech rotation lost 9.1% a year on the 1999-2026 long-run panel, so the page publishes the inverse test. Research record, not a recommendation.",
       "dev": {
-        "cagr": 0.29448779721986096,
-        "max_dd": 0.48236652498434607,
-        "sharpe": 0.8438257570564239
+        "cagr": 0.05893606755448744,
+        "max_dd": 0.8267554234413612,
+        "sharpe": 0.3841501325529224
       },
       "full": {
-        "cagr": 0.3360082702948668,
-        "max_dd": 0.5392569079845981,
-        "sharpe": 0.8953409885502899
+        "cagr": 0.04528092637059267,
+        "max_dd": 0.8267554234413612,
+        "sharpe": 0.3474564660419989
       },
       "above_tqqq": false,
-      "dev_above_tqqq": null,
-      "status": "verified-full",
+      "dev_above_tqqq": false,
+      "status": "inverse-test",
       "visible": true,
       "family_winner": false,
-      "note": "External family added 2026-11-28. Full 33.60% CAGR / 53.93% DD / 0.90 Sharpe; 333 full fills.",
-      "source": "research/strategies/family-financials-rotation/report.md"
+      "note": "Original 1999: -9.1% / 100% DD. Inverse 1999: +13.1% / 83.2% DD / 0.51 Sharpe. Inverse 2016-2026: +4.6% / 83.2% DD / 0.35 Sharpe. Test only.",
+      "source": "research/strategies/family-financials-rotation/report.md",
+      "verdict": "Inverse test - original failed 1999",
+      "reason": "Original 1999: -9.1% / 100% DD. Inverse 1999: +13.1% / 83.2% DD / 0.51 Sharpe. Inverse 2016-2026: +4.6% / 83.2% DD / 0.35 Sharpe. Test only."
     },
     {
       "slug": "family-retail-rotation",
