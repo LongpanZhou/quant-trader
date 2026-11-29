@@ -79,24 +79,23 @@ export default function InversionPage() {
             <Pill>{data.generated}</Pill>
           </div>
           <h1 className="display max-w-4xl text-[2.6rem] font-semibold text-zinc-50 sm:text-[3.4rem]">
-            What happens if you invert the losers?
+            What happened when we inverted the losers?
           </h1>
           <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-zinc-400">
-            A bad strategy is not automatically an anti-predictive one. We inverted the 30
-            strategies below the TQQQ bar, and separately the six strategies that are negative
-            from 1999. Five improve; only one clears the TQQQ CAGR, and it carries a ~70% drawdown.
-            Four inverse-test records are published: the 60-minute trend, opening-drive, session
-            timing and financials rotation. Each page states the original failure and the inverse
-            mechanics.
+            A bad strategy is not automatically an anti-predictive one. This page is a historical
+            research note: the inversions were first computed on a QQQ×3 TQQQ proxy. TQQQ has now
+            been rebuilt from the Nasdaq-100 index, the original strategies are back in the library,
+            and all of them were re-tested from 1999. They still lose, and none of the inverses
+            clears the TQQQ bar without an explosive artifact or an 83–99% drawdown.
           </p>
         </section>
 
         <section className="mt-5 flex flex-wrap gap-2">
           {[
-            ["Inverse 60-minute trend", "dual-speed-regime"],
-            ["Inverse opening-drive", "family-intraday-microstructure-day"],
-            ["Inverse session timing", "family-session-timing"],
-            ["Inverse financials rotation", "family-financials-rotation"],
+            ["Intraday 60-minute trend", "dual-speed-regime"],
+            ["Opening-drive intraday", "family-intraday-microstructure-day"],
+            ["Session-timing TQQQ", "family-session-timing"],
+            ["Financials rotation", "family-financials-rotation"],
           ].map(([label, slug]) => (
             <a
               key={slug}
@@ -106,6 +105,13 @@ export default function InversionPage() {
               {label} →
             </a>
           ))}
+        </section>
+
+        <section className="mt-6 rounded-xl border border-emerald-300/20 bg-emerald-300/[0.05] p-4 text-[12.5px] leading-relaxed text-emerald-50/90">
+          <span className="font-semibold text-emerald-200">Originals restored.</span> The four
+          strategy pages now show the original rules, not the inverses. Their corrected 1999-2026
+          results are in the library and the comparison chart. The inverse rows below are kept as
+          a historical test record, not as published strategies.
         </section>
 
         <section className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -212,18 +218,19 @@ export default function InversionPage() {
             </table>
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
-            Opening-drive, session timing and financials rotation are published as inverse tests;
-            their rows above record the inverse results. The 60-minute trend is also an inverse test.
+            These are the corrected NDX-panel numbers. The four original strategies are published;
+            their inverse-test rows are retained here for the record. Even on the corrected panel,
+            no inverse clears the TQQQ bar.
           </p>
           <div className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-4">
             <div className="text-[10px] uppercase tracking-[0.14em] text-amber-200/80">
-              Why the +240% inverse is not real
+              Why the +186% inverse is not real
             </div>
             <p className="mt-2 text-[12.5px] leading-relaxed text-zinc-300">
               Before 2016, the long-run minutes are reconstructed from daily OHLC. The
               `family-intraday-microstructure-day` backtest is graded <strong>unreliable</strong>{" "}
               (0.30 daily-return correlation with the published curve). Its inverse looks like a
-              240% CAGR on those synthetic minutes, but on real 2016-2026 minutes the same inverse
+              186% CAGR on those synthetic minutes, but on real 2016-2026 minutes the same inverse
               returns −8.99% CAGR / 87.04% max drawdown / 0.08 Sharpe. The original long-run curve
               reaches zero, so the inverse is mathematically explosive and not publishable.
             </p>
@@ -233,7 +240,7 @@ export default function InversionPage() {
         <Section
           eyebrow="All below-TQQQ strategies"
           title="Five inverses improve; one clears the TQQQ CAGR"
-          note="Long-only signal complement, 1 bp. Two strategies are dev-only because their code rejects a 2024-2026 panel."
+          note="Long-only signal complement, 1 bp, 2016-2026 real-minute window. Two strategies are dev-only because their code rejects a 2024-2026 panel."
         >
           <div className="mb-4 flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
             <span>

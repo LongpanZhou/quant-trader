@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { pct } from "@/lib/format";
@@ -37,7 +37,7 @@ export function ResearchLibrary() {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<LibraryPayload>;
       }),
-      fetch("/data/compare/all.min.json?v=2026-11-28-47").then((response) => {
+      fetch("/data/compare/all-long.min.json?v=2026-11-28-now").then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<ComparePayload>;
       }),
@@ -71,10 +71,14 @@ export function ResearchLibrary() {
     return data.strategies.map((strategy) => {
       const curve = curves.get(strategy.slug);
       if (!curve) return strategy;
-      const values = range.indices
-        .map((index) => curve.values[index])
-        .filter((value): value is number => value != null);
+      const picked = range.indices.filter((index) => (curve.values[index] ?? 0) > 0);
+      const values = picked.map((index) => curve.values[index] as number);
       if (values.length < 2) return strategy;
+      // Measured over the curve's own span inside the range (it may start later).
+      const years =
+        (Date.parse(compare.dates[picked[picked.length - 1]]) - Date.parse(compare.dates[picked[0]])) /
+        86_400_000 /
+        365.25;
       const first = values[0];
       const last = values[values.length - 1];
       const rets = values.slice(1).map((value, index) => value / values[index] - 1);
@@ -88,7 +92,7 @@ export function ResearchLibrary() {
       }
       return {
         ...strategy,
-        cagr: range.years > 0 ? (last / first) ** (1 / range.years) - 1 : 0,
+        cagr: years > 0 ? (last / first) ** (1 / years) - 1 : 0,
         dd: Math.abs(dd),
         sharpe: sd > 0 ? (mean / sd) * Math.sqrt(252) : 0,
       };

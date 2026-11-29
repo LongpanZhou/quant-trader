@@ -44,8 +44,10 @@ type ResearchResult = {
   benchmark_curve: { dates: string[]; values: number[] };
 };
 
-const START = "2016-01-04";
-const END = "2026-10-23";
+// 1999 to now. Ranges inside 2016-01-04..2026-10-23 run exactly as published;
+// earlier or later ones use the long-run data (research/web_runner.py).
+const START = "1999-03-10";
+const END = "2026-11-27";
 const HIDE_KEYS = new Set(["smaDays", "sma_days", "ma"]);
 
 export default function LabPage() {
@@ -59,6 +61,8 @@ export default function LabPage() {
   const [result, setResult] = useState<ResearchResult | null>(null);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // First date each strategy can run from (its long run: 1999, or a year after its newest series began).
+  const [firstDay, setFirstDay] = useState<Record<string, string>>({});
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -80,6 +84,12 @@ export default function LabPage() {
         }
       })
       .catch(() => setStrategies([]));
+    fetch("/data/compare/long/index.json?v=2026-11-28-now")
+      .then((r) => r.json())
+      .then((d: { strategies: { slug: string; start: string }[] }) =>
+        setFirstDay(Object.fromEntries(d.strategies.map((s) => [s.slug, s.start]))),
+      )
+      .catch(() => setFirstDay({}));
     fetch("/data/research/params.json")
       .then((r) => r.json())
       .then((d: ParamsFile) => setSchema(d))
@@ -103,6 +113,11 @@ export default function LabPage() {
   }, [fields]);
 
   const selected = strategies.find((s) => s.slug === slug);
+  const minStart = firstDay[slug] && firstDay[slug] > START ? firstDay[slug] : START;
+
+  useEffect(() => {
+    if (start < minStart) setStart(minStart);
+  }, [minStart, start]);
 
   const series = useMemo<SeriesPoint[]>(() => {
     if (!result) return [];
@@ -175,8 +190,9 @@ export default function LabPage() {
             <span className="text-emerald-200">any research strategy.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-[14px] leading-relaxed text-zinc-400">
-            Pick a strategy, set any start and end date, edit its Python parameters, and run it
-            on the local 1-minute QQQ/TQQQ/BIL panel. No presets and no fixed windows.
+            Pick a strategy, set any start and end date from 1999 to now, edit its Python
+            parameters, and run it. From 2016 it runs on real 1-minute QQQ/TQQQ/BIL bars; before
+            2016 the minutes are rebuilt from daily bars and TQQQ before 2010 is synthetic.
           </p>
         </section>
 
@@ -205,7 +221,7 @@ export default function LabPage() {
                 Start
                 <input
                   type="date"
-                  min={START}
+                  min={minStart}
                   max={END}
                   value={start}
                   onChange={(event) => setStart(event.target.value)}
@@ -216,7 +232,7 @@ export default function LabPage() {
                 End
                 <input
                   type="date"
-                  min={START}
+                  min={minStart}
                   max={END}
                   value={end}
                   onChange={(event) => setEnd(event.target.value)}
@@ -224,6 +240,13 @@ export default function LabPage() {
                 />
               </label>
             </div>
+
+            <p className="mt-2 text-[10px] leading-relaxed text-zinc-600">
+              Data from {minStart} to {END}.
+              {minStart > START ? " This strategy reads a series that started later, so it starts a year after it." : ""}{" "}
+              Inside 2016-01-04 to 2026-10-23 the run is exactly the published one; earlier years are
+              an approximation.
+            </p>
 
             <label className="mt-4 block text-[10px] uppercase tracking-[0.12em] text-zinc-600">
               Slippage (bp)

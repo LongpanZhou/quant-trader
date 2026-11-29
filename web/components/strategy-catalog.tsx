@@ -21,6 +21,14 @@ type CatalogItem = {
   adjustable: boolean;
   accent: string;
   tags: string[];
+  /** 1999-2026 approximation (research/longrun); grade says how far to trust it. */
+  long?: { start: string; cagr: number; dd: number; sharpe: number; grade: string | null };
+};
+
+const GRADE_LABEL: Record<string, string> = {
+  close: "close approximation",
+  rough: "rough approximation",
+  unreliable: "approximation not reliable",
 };
 
 const FILTERS = ["All", "Adjustable"] as const;
@@ -35,7 +43,7 @@ export function StrategyCatalog() {
   const [filter, setFilter] = useState<Filter>("All");
 
   useEffect(() => {
-    fetch("/data/catalog/strategies.json?v=2026-11-28-47")
+    fetch("/data/catalog/strategies.json?v=2026-11-28-long")
       .then((response) => response.json() as Promise<{ strategies: CatalogItem[] }>)
       .then((payload) => setItems(payload.strategies))
       .catch(() => setItems([]));
@@ -99,10 +107,27 @@ export function StrategyCatalog() {
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.06] pt-3">
                 {item.window === "2016-2026" ? (
                   <>
-                    <Metric label="CAGR" value={pct(item.cagr)} tone="text-emerald-200" />
-                    <Metric label="Max DD" value={pct(item.dd)} tone="text-rose-200" />
-                    <Metric label="Sharpe" value={(item.sharpe ?? 0).toFixed(2)} />
-                    <Metric label="Window" value="2016-26" />
+                    <Metric label="2016-26 CAGR" value={pct(item.cagr)} tone="text-emerald-200" />
+                    <Metric label="2016-26 DD" value={pct(item.dd)} tone="text-rose-200" />
+                    {item.long ? (
+                      <>
+                        <Metric
+                          label={`${item.long.start.slice(0, 4)}-26 CAGR`}
+                          value={pct(item.long.cagr)}
+                          tone={item.long.grade === "unreliable" ? "text-zinc-500" : "text-emerald-200/80"}
+                        />
+                        <Metric
+                          label={`${item.long.start.slice(0, 4)}-26 DD`}
+                          value={pct(item.long.dd)}
+                          tone={item.long.grade === "unreliable" ? "text-zinc-500" : "text-rose-200/80"}
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <Metric label="Sharpe" value={(item.sharpe ?? 0).toFixed(2)} />
+                        <Metric label="Window" value="2016-26" />
+                      </>
+                    )}
                   </>
                 ) : (
                   <>
@@ -113,6 +138,11 @@ export function StrategyCatalog() {
                   </>
                 )}
               </div>
+              {item.long?.grade ? (
+                <div className="mt-2 text-[10px] text-zinc-600">
+                  Since {item.long.start.slice(0, 4)}: {GRADE_LABEL[item.long.grade] ?? item.long.grade}
+                </div>
+              ) : null}
               <div className="mt-4 flex items-center justify-between text-[10px] text-zinc-500">
                 <span>{item.adjustable ? "Adjust and rerun" : "Results, rules and code"}</span>
                 <span className="transition group-hover:text-zinc-200">Open →</span>

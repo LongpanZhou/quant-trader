@@ -35,20 +35,38 @@ export const EquityChart = memo(function EquityChart({
   timeframe?: string;
 }) {
   const [scale, setScale] = useState<"linear" | "log">("log");
-  const data = useMemo(() => downsample(series, 1500), [series]);
-  const ticks = useMemo(() => xTicks(data, timeframe, 12), [data, timeframe]);
-  const maxValue = useMemo(
-    () => Math.max(...data.map((point) => Math.max(point.strategy, point.qqq ?? 0))),
-    [data],
+  const sampled = useMemo(() => downsample(series, 1500), [series]);
+  // A log axis cannot draw $0 (a strategy that lost everything): leave those points out.
+  const data = useMemo(
+    () =>
+      scale === "log"
+        ? sampled.map((point) => ({
+            ...point,
+            strategy: (point.strategy > 0 ? point.strategy : null) as number,
+            qqq: point.qqq != null && point.qqq > 0 ? point.qqq : null,
+          }))
+        : sampled,
+    [sampled, scale],
   );
+  const ticks = useMemo(() => xTicks(data, timeframe, 12), [data, timeframe]);
+  const [minValue, maxValue] = useMemo(() => {
+    const values = sampled
+      .flatMap((point) => [point.strategy, point.qqq ?? null])
+      .filter((value): value is number => value != null && value > 0);
+    return values.length ? [Math.min(...values), Math.max(...values)] : [100, 100];
+  }, [sampled]);
   const yTicks = useMemo(() => {
     if (scale !== "log") return undefined;
-    const candidates = [50, 75, 100, 150, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000, 7500, 10000, 15000, 20000];
-    const filtered = candidates.filter((value) => value >= 80 && value <= maxValue * 1.15);
+    // 1-2-5 steps across the whole range: long runs (from 1999) span $1 to $100,000+.
+    const candidates: number[] = [];
+    for (let exp = -4; exp <= 9; exp += 1) {
+      for (const m of [1, 2, 5]) candidates.push(m * 10 ** exp);
+    }
+    const filtered = candidates.filter((value) => value >= minValue * 0.85 && value <= maxValue * 1.15);
     if (filtered.length <= 7) return filtered;
     const step = Math.ceil(filtered.length / 7);
     return filtered.filter((_, index) => index % step === 0);
-  }, [scale, maxValue]);
+  }, [scale, minValue, maxValue]);
 
   const tickFormatter = (value: string) => xTickLabel(value, timeframe, data);
 
@@ -110,8 +128,8 @@ export const EquityChart = memo(function EquityChart({
               tick={{ fill: "#6f7680", fontSize: 10 }}
               axisLine={false}
               tickLine={false}
-              tickFormatter={(value: number) => `${Math.round(value)}`}
-              width={46}
+              tickFormatter={(value: number) => (value >= 1 ? `${Math.round(value)}` : `${Number(value.toPrecision(1))}`)}
+              width={56}
             />
             <Tooltip
               content={

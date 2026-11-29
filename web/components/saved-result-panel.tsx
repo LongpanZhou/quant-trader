@@ -21,7 +21,7 @@ export type LabCatalogItem = {
 };
 
 /**
- * The lab view for a strategy without adjustable settings: its saved 2016-2026
+ * The lab view for a strategy without adjustable settings: its saved 1999-to-now
  * result, curve and a link to its full page.
  */
 export const SavedResultPanel = memo(function SavedResultPanel({ item }: { item: LabCatalogItem }) {
@@ -31,7 +31,7 @@ export const SavedResultPanel = memo(function SavedResultPanel({ item }: { item:
         <div className="eyebrow">Saved result</div>
         <h2 className="mt-1 text-lg font-semibold text-zinc-100">{item.name}</h2>
         <p className="mt-2 text-[12px] leading-relaxed text-zinc-500">
-          This strategy has a saved 2016-2026 result. Strategies marked adjustable in the selector
+          This strategy has a saved result from 1999 to now. Strategies marked adjustable in the selector
           above can have their settings changed and be rerun by the Rust engine.
         </p>
 

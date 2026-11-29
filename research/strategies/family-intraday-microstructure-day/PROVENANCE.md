@@ -1,3 +1,11 @@
-# Provenance — inverse test
+# Provenance - Opening-drive intraday
 
-**Inverse test (2026-11-28).** The original opening-drive rule was very bad on the 1999-2026 long-run panel: **-100% CAGR / 100% drawdown**. This page publishes the inverse: hold TQQQ when the original signal is flat, BIL when it buys. The 1999 inverse is omitted because the original curve reaches zero; the 2016-2026 inverse is **-9.07% CAGR / 86.93% DD / 0.08 Sharpe**. Research record, not a recommendation.
+Originally published on the 2016-2026 real-minute panel: 40.97% CAGR / 47.42% max DD / 1.05 Sharpe.
+
+The 2026-11-28 inverse-test record was retired after the TQQQ data rebuild. TQQQ before
+2010-02-11 is now a synthetic 3x daily-reset series built from the Nasdaq-100 index (NDX
+total return, 2x financing at T-bill + 0.80%, 0.94% fee), not a QQQ x3 proxy. On the
+corrected 1999-2026 panel the original rule returns -100.00% CAGR / 100.00% DD; that path
+is a reconstructed-minute and synthetic-TQQQ stress test, not a tradable long-run result.
+
+Source code: `strategy.py`. Published curve: `research/strategies/curves/family-intraday-microstructure-day.json`.

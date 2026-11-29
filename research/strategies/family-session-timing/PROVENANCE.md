@@ -1,3 +1,11 @@
-# Provenance — inverse test
+# Provenance - Session-timing TQQQ
 
-**Inverse test (2026-11-28).** The original session-timing rule lost **26.2% a year** on the 1999-2026 long-run panel (100% drawdown). This page publishes the inverse: TQQQ outside the original session windows, BIL when the original holds. The 1999 inverse is **+15.9% CAGR / 98.0% DD / 0.60 Sharpe**; the 2016-2026 inverse is **-15.1% / 91.8% DD / -0.12 Sharpe**. Research record, not a recommendation.
+Originally published on the 2016-2026 real-minute panel: 46.26% CAGR / 41.42% max DD / 1.16 Sharpe.
+
+The 2026-11-28 inverse-test record was retired after the TQQQ data rebuild. TQQQ before
+2010-02-11 is now a synthetic 3x daily-reset series built from the Nasdaq-100 index (NDX
+total return, 2x financing at T-bill + 0.80%, 0.94% fee), not a QQQ x3 proxy. On the
+corrected 1999-2026 panel the original rule returns -21.58% CAGR / 100.00% DD / -0.48 Sharpe;
+the overnight/opening-drive premium did not survive the long-run stress test.
+
+Source code: `strategy.py`. Published curve: `research/strategies/curves/family-session-timing.json`.

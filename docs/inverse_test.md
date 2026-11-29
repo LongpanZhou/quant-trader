@@ -56,16 +56,16 @@ There were **zero** curve-short inversions above TQQQ.
 
 ## 1999 long-run negatives
 
-The 1999-start long-run data has six strategies with negative CAGR. Inverting their **signals** on the same long-run data gives:
+The 1999-start long-run data has six strategies with negative CAGR. Inverting their **signals** on the same long-run data gives the table below. These numbers are from the corrected panel: TQQQ is the real fund from 2010-02-11 and an NDX-based 3x daily-reset synthetic before that; QQQ is the real fund.
 
 | Strategy | 1999 start | Original CAGR | Inverse CAGR | Inverse max DD | Inverse Sharpe | Grade | Verdict |
 |---|---:|---:|---:|---:|---:|---|---|
-| `family-ml-microstructure` | 1999-03-10 | −2.07% | 7.92% | 62.23% | 0.43 | close | below TQQQ |
-| `family-volume-skew` | 1999-03-10 | −5.45% | 1.70% | 98.77% | 0.29 | unreliable | below TQQQ |
-| `family-financials-rotation` | 1999-03-10 | −9.11% | 13.11% | 83.24% | 0.51 | close | below TQQQ |
-| `family-session-timing` | 2000-03-10 | −26.18% | 15.89% | 98.04% | 0.60 | unreliable | below TQQQ |
-| `dual-speed-regime` | 1999-03-10 | −26.68% | 28.56% | 97.37% | 0.76 | unreliable | below TQQQ |
-| `family-intraday-microstructure-day` | 1999-03-10 | −100.00% | **240.12%** | 87.04% | 2.85 | unreliable | **artifact** |
+| `family-ml-microstructure` | 1999-03-10 | −2.22% | 7.73% | 56.20% | 0.42 | close | below TQQQ |
+| `family-volume-skew` | 1999-03-10 | −2.18% | −2.06% | 99.04% | 0.32 | unreliable | below TQQQ |
+| `family-financials-rotation` | 1999-03-10 | −9.30% | 12.93% | 82.68% | 0.50 | close | below TQQQ |
+| `family-session-timing` | 2000-03-10 | −21.58% | 8.39% | 98.69% | 0.47 | unreliable | below TQQQ |
+| `dual-speed-regime` | 1999-03-10 | −16.02% | 12.05% | 98.97% | 0.52 | unreliable | below TQQQ |
+| `family-intraday-microstructure-day` | 1999-03-10 | −100.00% | **186.12%** | 86.93% | 1.81 | unreliable | **artifact** |
 
 Only `family-intraday-microstructure-day` looks like a winner — and it is not credible:
 
@@ -74,9 +74,19 @@ Only `family-intraday-microstructure-day` looks like a winner — and it is not 
 - The original long-run curve reaches **zero**, so the inverse is mathematically explosive.
 - The same inverse on **real 2016-2026 minutes** returns **−8.99% CAGR / 87.04% max DD / 0.08 Sharpe**.
 
-The other five inverses are all below the TQQQ bar; the best is `dual-speed-regime` at 28.56% with a 97.4% drawdown.
+The other five inverses are all below the TQQQ bar; the best is `family-financials-rotation` at 12.93% with an 82.7% drawdown.
 
 **No 1999 negative-return strategy becomes a credible winner when inverted.**
+
+## What changed after the NDX rebuild
+
+The original four inversions were computed on a TQQQ proxy built as `3 × QQQ` total return. That overstated the pre-2010 TQQQ collapse in some paths and understated it in others. The rebuild uses the Nasdaq-100 index's own daily OHLC, 3× daily reset, 2× financing at T-bill + 0.80%, and a 0.94% fee. On the corrected panel:
+
+- The four original strategies are back in the library and re-tested from 1999. They still lose: opening-drive −100%, session timing −21.58%, financials −9.30%, 60-minute trend −16.02%.
+- Their signal-complement inverses are still not credible: 8–13% CAGR for the three non-artifact cases, with 83–99% drawdowns. All are below TQQQ's 38.53% CAGR from 2010.
+- The opening-drive inverse remains an artifact because the original curve reaches zero.
+
+The inverse-test records are retained as historical research, not published strategies. The library now shows the original strategies, with the corrected 1999-2026 results disclosed on each page.
 
 ## Conclusion
 
@@ -86,7 +96,7 @@ The below-TQQQ strategies are not anti-predictive. They are mostly positive-retu
 - usually increases drawdown,
 - and in the trend-following cases turns a positive strategy into a large loser.
 
-**Recommendation:** four inverse-test records are published: `Inverse 60-minute trend`, `Inverse opening-drive`, `Inverse session timing`, and `Inverse financials rotation`. They are research tests, not recommendations. The other inversions are not published.
+**Recommendation:** the four original strategies are published with their corrected 1999-2026 results. The inverse-test records are kept in `research/archive/inverse/` and on the `/inverse` page as historical tests, not recommendations. The other inversions are not published.
 
 A true short-side test would need borrow/financing and is a separate research question.
 

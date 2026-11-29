@@ -1,4 +1,4 @@
-export type WindowId = "5y" | "10y" | "20y" | "26y";
+export type WindowId = "5y" | "10y" | "20y" | "26y" | "27y";
 
 export type StrategyStatus = "current" | "variant" | "ablation";
 
@@ -105,4 +105,5 @@ export const WINDOWS: { id: WindowId; label: string; years: string }[] = [
   { id: "10y", label: "10 years", years: "2016–2026" },
   { id: "20y", label: "20 years", years: "2006–2026" },
   { id: "26y", label: "26 years", years: "2000–2026" },
+  { id: "27y", label: "Since 1999", years: "1999–2026" },
 ];

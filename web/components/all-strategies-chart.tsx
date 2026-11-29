@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Brush,
   CartesianGrid,
@@ -449,6 +450,9 @@ export function AllStrategiesChart() {
   const [hovered, setHovered] = useState<string | null>(null);
   const [rangeStart, setRangeStart] = useState("");
   const [rangeEnd, setRangeEnd] = useState("");
+  const search = useSearchParams();
+  const queryStart = search.get("start") ?? "";
+  const queryEnd = search.get("end") ?? "";
 
   useEffect(() => {
     fetch("/data/compare/all-long.min.json?v=2026-11-28-now")
@@ -462,10 +466,17 @@ export function AllStrategiesChart() {
 
   useEffect(() => {
     if (data) {
-      setRangeStart(data.start);
-      setRangeEnd(data.end);
+      const start =
+        queryStart && queryStart >= data.start && queryStart <= data.end
+          ? queryStart
+          : data.start < "2016-01-04"
+            ? "2016-01-04"
+            : data.start;
+      const end = queryEnd && queryEnd >= data.start && queryEnd <= data.end ? queryEnd : data.end;
+      setRangeStart(start);
+      setRangeEnd(end);
     }
-  }, [data]);
+  }, [data, queryStart, queryEnd]);
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -592,6 +603,36 @@ export function AllStrategiesChart() {
     [view, visibleIds],
   );
 
+  // Compare each strategy with a benchmark over the same dates. This matters on
+  // the 1999 view: TQQQ only exists from 2010-02-11, so its CAGR must not be
+  // compared with a strategy's 1999-start CAGR.
+  const compareToBench = (metric: Metric, benchId: "tqqq" | "qqq") => {
+    if (!view || metric.benchmark) return null;
+    const curve = view.series.find((item) => item.id === metric.id);
+    const bench = view.series.find((item) => item.id === benchId);
+    if (!curve || !bench) return null;
+    const first = (c: { values: Array<number | null> }) =>
+      c.values.findIndex((value) => value != null);
+    const last = (c: { values: Array<number | null> }) => {
+      let i = c.values.length - 1;
+      while (i > 0 && c.values[i] == null) i -= 1;
+      return i;
+    };
+    const start = Math.max(first(curve), first(bench));
+    const end = Math.min(last(curve), last(bench));
+    if (start < 0 || end <= start) return null;
+    const years = (Date.parse(view.dates[end]) - Date.parse(view.dates[start])) / 86_400_000 / 365.25;
+    if (!(years > 0)) return null;
+    const cagr = (c: { values: Array<number | null> }) => {
+      const a = c.values[start];
+      const b = c.values[end];
+      return a != null && b != null && a > 0 && b > 0 ? (b / a) ** (1 / years) - 1 : null;
+    };
+    const strategy = cagr(curve);
+    const benchmark = cagr(bench);
+    return strategy != null && benchmark != null ? { strategy, benchmark } : null;
+  };
+
   const toggle = (id: string) => {
     setHidden((current) => {
       const next = new Set(current);
@@ -642,14 +683,13 @@ export function AllStrategiesChart() {
       setHidden(new Set(view.series.filter((curve) => !keep.has(curve.id)).map((curve) => curve.id)));
       return;
     }
-    const bench = view.metrics.find((metric) => metric.id === key && metric.benchmark);
-    if (!bench) return;
-    const matches = view.metrics.filter(
-      (metric) =>
-        !metric.benchmark &&
-        metric.cagr > bench.cagr &&
-        (nextFamily === "all" || (metric.family ?? "other") === nextFamily),
-    );
+    if (key !== "tqqq" && key !== "qqq") return;
+    const matches = view.metrics.filter((metric) => {
+      if (metric.benchmark) return false;
+      if (nextFamily !== "all" && (metric.family ?? "other") !== nextFamily) return false;
+      const cmp = compareToBench(metric, key);
+      return cmp != null && cmp.strategy > cmp.benchmark;
+    });
     matches.forEach((metric) => keep.add(metric.id));
     setHidden(new Set(view.series.filter((curve) => !keep.has(curve.id)).map((curve) => curve.id)));
   };
@@ -687,6 +727,18 @@ export function AllStrategiesChart() {
   }
 
   const strategyCount = view.metrics.filter((metric) => !metric.benchmark).length;
+  const tqqqBench = view.metrics.find((metric) => metric.id === "tqqq" && metric.benchmark);
+  const qqqBench = view.metrics.find((metric) => metric.id === "qqq" && metric.benchmark);
+  const familyMatch = (metric: Metric) =>
+    family === "all" || (metric.family ?? "other") === family;
+  const aboveCount = (benchId: "tqqq" | "qqq") =>
+    view.metrics.filter((metric) => {
+      if (metric.benchmark || !familyMatch(metric)) return false;
+      const cmp = compareToBench(metric, benchId);
+      return cmp != null && cmp.strategy > cmp.benchmark;
+    }).length;
+  const aboveTqqqCount = aboveCount("tqqq");
+  const aboveQqqCount = aboveCount("qqq");
 
   return (
     <div className="space-y-8">
@@ -765,7 +817,7 @@ export function AllStrategiesChart() {
                   : "border-white/10 text-zinc-400 hover:border-white/20 hover:text-zinc-100"
               }`}
             >
-              Above TQQQ
+              Above TQQQ · {tqqqBench ? pct(tqqqBench.cagr) : "—"} ({aboveTqqqCount})
             </button>
             <button
               onClick={() => filterAbove("qqq")}
@@ -775,13 +827,29 @@ export function AllStrategiesChart() {
                   : "border-white/10 text-zinc-400 hover:border-white/20 hover:text-zinc-100"
               }`}
             >
-              Above QQQ
+              Above QQQ · {qqqBench ? pct(qqqBench.cagr) : "—"} ({aboveQqqCount})
             </button>
             <button
               onClick={showAll}
               className="rounded-full border border-white/10 px-3 py-1 text-[10px] uppercase tracking-[0.14em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
             >
               All
+            </button>
+            <button
+              onClick={() => {
+                setAbove("all");
+                setHovered(null);
+                setHidden(
+                  new Set(
+                    view.series
+                      .filter((curve) => curve.id !== "tqqq" && curve.id !== "qqq")
+                      .map((curve) => curve.id),
+                  ),
+                );
+              }}
+              className="rounded-full border border-white/10 px-3 py-1 text-[10px] uppercase tracking-[0.14em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
+            >
+              Hide all
             </button>
             <button
               onClick={showTop}
@@ -797,7 +865,14 @@ export function AllStrategiesChart() {
             Showing {visible.length} of {view.series.length} curves
             {family !== "all" ? ` in ${family}` : ""}
           </span>
-          <span>Hover a line or row to highlight it</span>
+          <span>
+            Filters use this window: TQQQ {tqqqBench ? pct(tqqqBench.cagr) : "—"} · QQQ{" "}
+            {qqqBench ? pct(qqqBench.cagr) : "—"}. Each strategy is compared with the benchmark
+            over their overlapping dates, so the 1999 view does not compare a 1999-start CAGR
+            with TQQQ’s 2010-start CAGR. The TQQQ benchmark line starts at the real fund’s
+            2010-02-11 inception; strategies’ own TQQQ exposure before that is synthetic NDX.
+            Default is 2016–2026; set Start to 1999-03-10 for the long-run view.
+          </span>
         </div>
 
         <div className="mb-4 flex flex-wrap gap-2">
@@ -864,9 +939,9 @@ export function AllStrategiesChart() {
               {family === "all" ? "All strategies" : `${family} strategies`}
             </h2>
             <p className="mt-1 text-[11px] text-zinc-500">
-              Daily curves from 1999 to now, 1 bp costs, same rules for every row. Before 2016 the
-              minutes are rebuilt from daily bars, so earlier years are approximations. Hover a row
-              to highlight its line.
+              Daily curves over the selected window, 1 bp costs, same rules for every row. Before
+              2016 the minutes are rebuilt from daily bars, so earlier years are approximations.
+              Hover a row to highlight its line.
             </p>
           </div>
           <div className="max-h-[340px] overflow-auto">

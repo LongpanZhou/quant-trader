@@ -1,0 +1,341 @@
+{
+ "dual-speed-regime": {
+  "slug": "dual-speed-regime",
+  "mode": "custom",
+  "match": "differs",
+  "verified": false,
+  "note": "final 1129.86 vs published 172.07",
+  "tried": [
+   {
+    "mode": "custom",
+    "final": 1129.8628383283444,
+    "published": 172.0738258027988
+   }
+  ]
+ },
+ "event-risk-overlay": {
+  "slug": "event-risk-overlay",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-breadth": {
+  "slug": "family-breadth",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-breakeven": {
+  "slug": "family-breakeven",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-change-point": {
+  "slug": "family-change-point",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-close-location": {
+  "slug": "family-close-location",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "no-reference",
+  "verified": false,
+  "note": "no published curve to compare against"
+ },
+ "family-crypto-risk-appetite": {
+  "slug": "family-crypto-risk-appetite",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-efa-spy": {
+  "slug": "family-efa-spy",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-energy-rotation": {
+  "slug": "family-energy-rotation",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-financials-rotation": {
+  "slug": "family-financials-rotation",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-gold-miner-stress": {
+  "slug": "family-gold-miner-stress",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-homebuilder-rotation": {
+  "slug": "family-homebuilder-rotation",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-hurst-persistence": {
+  "slug": "family-hurst-persistence",
+  "mode": "minute",
+  "seconds": 0.6,
+  "match": "exact",
+  "verified": true
+ },
+ "family-hyg-spy": {
+  "slug": "family-hyg-spy",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-intraday-microstructure-day": {
+  "slug": "family-intraday-microstructure-day",
+  "mode": "minute",
+  "seconds": 0.4,
+  "match": "exact",
+  "verified": true
+ },
+ "family-ml-microstructure": {
+  "slug": "family-ml-microstructure",
+  "mode": "daily",
+  "seconds": 2.0,
+  "match": "exact",
+  "verified": true
+ },
+ "family-mtum-spy": {
+  "slug": "family-mtum-spy",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-qual-spy": {
+  "slug": "family-qual-spy",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-rates-volatility": {
+  "slug": "family-rates-volatility",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-rebalance-flow": {
+  "slug": "family-rebalance-flow",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-regime-switch": {
+  "slug": "family-regime-switch",
+  "mode": "minute",
+  "seconds": 2.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-retail-rotation": {
+  "slug": "family-retail-rotation",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-sector-dispersion": {
+  "slug": "family-sector-dispersion",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-sector-rotation": {
+  "slug": "family-sector-rotation",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-session-timing": {
+  "slug": "family-session-timing",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-short-reversal": {
+  "slug": "family-short-reversal",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-skew-change": {
+  "slug": "family-skew-change",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "family-volume-skew": {
+  "slug": "family-volume-skew",
+  "mode": "minute",
+  "seconds": 1.7,
+  "match": "exact",
+  "verified": true
+ },
+ "family-yen-carry": {
+  "slug": "family-yen-carry",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "fast-trend-vol": {
+  "slug": "fast-trend-vol",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "fomc-opex-window": {
+  "slug": "fomc-opex-window",
+  "mode": "minute",
+  "seconds": 0.3,
+  "match": "exact",
+  "verified": true
+ },
+ "intraday-mean-reversion": {
+  "slug": "intraday-mean-reversion",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "close",
+  "verified": true,
+  "note": "final value within -0.01% of the published curve"
+ },
+ "intraday-momentum": {
+  "slug": "intraday-momentum",
+  "mode": "minute",
+  "seconds": 0.1,
+  "match": "exact",
+  "verified": true
+ },
+ "intraday-seasonality": {
+  "slug": "intraday-seasonality",
+  "mode": "minute",
+  "seconds": 0.5,
+  "match": "exact",
+  "verified": true
+ },
+ "letf-rebalance-flow": {
+  "slug": "letf-rebalance-flow",
+  "mode": "minute",
+  "seconds": 0.4,
+  "match": "exact",
+  "verified": true
+ },
+ "ml-classifier": {
+  "slug": "ml-classifier",
+  "mode": "custom",
+  "seconds": 4.2,
+  "match": "close",
+  "verified": true,
+  "note": "final value within +0.13% of the published curve"
+ },
+ "ml-crash-overlay-winner": {
+  "slug": "ml-crash-overlay-winner",
+  "mode": "custom",
+  "seconds": 1.5,
+  "match": "exact",
+  "verified": true
+ },
+ "nasdaq-3x-simple": {
+  "slug": "nasdaq-3x-simple",
+  "mode": "daily",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "nasdaq-leveraged-trend": {
+  "slug": "nasdaq-leveraged-trend",
+  "mode": "daily",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "overnight-crash-filter": {
+  "slug": "overnight-crash-filter",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "ratio-froth": {
+  "slug": "ratio-froth",
+  "mode": "minute",
+  "seconds": 2.0,
+  "match": "exact",
+  "verified": true
+ },
+ "ratio-pairs": {
+  "slug": "ratio-pairs",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "relative-value-tqqq": {
+  "slug": "relative-value-tqqq",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ },
+ "risk-parity-hrp": {
+  "slug": "risk-parity-hrp",
+  "mode": "minute",
+  "seconds": 0.3,
+  "match": "exact",
+  "verified": true
+ },
+ "time-of-day": {
+  "slug": "time-of-day",
+  "mode": "custom",
+  "seconds": 0.4,
+  "match": "exact",
+  "verified": true
+ },
+ "vol-scaled-crash-stop": {
+  "slug": "vol-scaled-crash-stop",
+  "mode": "minute",
+  "seconds": 8.8,
+  "match": "exact",
+  "verified": true
+ },
+ "vol-term-structure": {
+  "slug": "vol-term-structure",
+  "mode": "minute",
+  "seconds": 0.2,
+  "match": "exact",
+  "verified": true
+ }
+}

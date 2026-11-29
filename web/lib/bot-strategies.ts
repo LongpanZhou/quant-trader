@@ -5,6 +5,7 @@ export const WINDOW_DAYS: Record<WindowId, number> = {
   "10y": 3650,
   "20y": 7299,
   "26y": 9500,
+  "27y": 10117, // from QQQ's first trading day, 1999-03-10
 };
 
 export const END_DATE = "2026-11-20";
@@ -53,7 +54,7 @@ export const BOT_STRATEGIES: Record<string, BotStrategy> = {
     symbols: ["QQQ", "TQQQ", "BIL"],
     benchmark: "QQQ",
     accent: "#9ae6a5",
-    windows: ["5y", "10y", "20y", "26y"],
+    windows: ["5y", "10y", "20y", "26y", "27y"],
     strategy: {
       index: "QQQ",
       riskAsset: "TQQQ",
@@ -69,7 +70,8 @@ export const BOT_STRATEGIES: Record<string, BotStrategy> = {
       index: "QQQ",
       leverage: 3,
       feePct: 0.0095,
-      spreadPct: 0,
+      // Borrowing spread over T-bills, fitted to real TQQQ 2010-2026 (research/history).
+      spreadPct: 0.0055,
     },
   },
   "sp500-2x-trend": {
@@ -96,7 +98,7 @@ export const BOT_STRATEGIES: Record<string, BotStrategy> = {
     symbols: ["QQQ", "TQQQ", "BIL"],
     benchmark: "QQQ",
     accent: "#fcd34d",
-    windows: ["5y", "10y", "20y", "26y"],
+    windows: ["5y", "10y", "20y", "26y", "27y"],
     strategy: {
       index: "QQQ",
       riskAsset: "TQQQ",
@@ -112,7 +114,8 @@ export const BOT_STRATEGIES: Record<string, BotStrategy> = {
       index: "QQQ",
       leverage: 3,
       feePct: 0.0095,
-      spreadPct: 0,
+      // Borrowing spread over T-bills, fitted to real TQQQ 2010-2026 (research/history).
+      spreadPct: 0.0055,
     },
   },
 };

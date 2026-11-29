@@ -80,6 +80,23 @@ type CurvePayload = {
   tqqq: (number | null)[] | null;
 };
 
+type StatBlock = { cagr: number; dd: number; sharpe: number; multiple: number };
+
+/** web/public/data/compare/long/<slug>.json, written by research/longrun/export_web.py. */
+type LongRunPayload = CurvePayload & {
+  metrics: StatBlock;
+  check: {
+    window: [string, string];
+    real: StatBlock;
+    approx: StatBlock;
+    daily_corr: number;
+    grade: "close" | "rough" | "unreliable";
+  } | null;
+  late_series: Record<string, string>;
+  /** Share of pre-2016 minutes with any QQQ/TQQQ position. */
+  pre2016_invested: number | null;
+};
+
 function host(url?: string | null) {
   if (!url) return "source";
   try {
@@ -109,23 +126,42 @@ function fmtPct(value: number | null | undefined) {
 }
 
 // Memoized: the lab pages re-render on every keystroke and slider tick.
-export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
-  const shared = useStrategyRange();
-  const [payload, setPayload] = useState<CurvePayload | null>(null);
+export const CurveChart = memo(function CurveChart({
+  slug,
+  initial,
+  eyebrow = "Selected window",
+  footnote,
+}: {
+  slug: string;
+  /** Draw this curve instead of fetching the 2016-2026 one; it keeps its own date range. */
+  initial?: CurvePayload;
+  eyebrow?: string;
+  footnote?: ReactNode;
+}) {
+  const sharedRange = useStrategyRange();
+  const shared = initial ? null : sharedRange;
+  const [payload, setPayload] = useState<CurvePayload | null>(initial ?? null);
   const [localStart, setLocalStart] = useState("");
   const [localEnd, setLocalEnd] = useState("");
   const [scale, setScale] = useState<"log" | "linear">("log");
 
   useEffect(() => {
+    if (initial) {
+      setPayload(initial);
+      setLocalStart(initial.start);
+      setLocalEnd(initial.end);
+      return;
+    }
     const controller = new AbortController();
     setPayload(null);
-    fetch(`/data/compare/curves/${encodeURIComponent(slug)}.json?v=2026-11-28-47`, {
-      signal: controller.signal,
-    })
-      .then((response) => {
+    // 1999 to now (research/longrun); the 2016-2026 curve if a strategy has no long run.
+    const get = (url: string) =>
+      fetch(url, { signal: controller.signal }).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<CurvePayload>;
-      })
+      });
+    get(`/data/compare/long/${encodeURIComponent(slug)}.json?v=2026-11-28-now`)
+      .catch(() => get(`/data/compare/curves/${encodeURIComponent(slug)}.json?v=2026-11-28-47`))
       .then((data) => {
         setPayload(data);
         setLocalStart(data.start);
@@ -135,7 +171,7 @@ export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
         if (!controller.signal.aborted) setPayload(null);
       });
     return () => controller.abort();
-  }, [slug]);
+  }, [slug, initial]);
 
   const start = shared?.start || localStart || payload?.start || "";
   const end = shared?.end || localEnd || payload?.end || "";
@@ -149,17 +185,27 @@ export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
       if (date < start || date > end) return;
       const value = payload.values[index];
       if (value == null) return;
+      // Start at the first positive value: a wiped-out account ($0) cannot be rebased.
+      if (!picked.length && value <= 0) return;
       picked.push({ date, value, benchmark: payload.tqqq?.[index] ?? null });
     });
     if (!picked.length) return [];
     const base = picked[0].value;
     const benchBase = picked.find((row) => row.benchmark != null)?.benchmark ?? null;
-    return picked.map((row) => ({
-      date: row.date,
-      strategy: base ? (row.value / base) * 100 : null,
-      tqqq:
-        benchBase && row.benchmark != null ? (row.benchmark / benchBase) * 100 : null,
-    }));
+    return picked.map((row) => {
+      const strategy = (row.value / base) * 100;
+      return {
+        date: row.date,
+        strategy,
+        // What is drawn: a log axis cannot show $0, so a wiped-out account's line
+        // ends there while the benchmark and the dates carry on.
+        line: strategy > 0 ? strategy : null,
+        tqqq:
+          benchBase && row.benchmark != null && row.benchmark > 0
+            ? (row.benchmark / benchBase) * 100
+            : null,
+      };
+    });
   }, [payload, start, end]);
 
   const summary = useMemo(() => {
@@ -179,15 +225,18 @@ export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
       peak = Math.max(peak, value);
       drawdown = Math.min(drawdown, value / peak - 1);
     }
-    const returns = values.slice(1).map((value, index) => value / values[index] - 1);
-    const mean = returns.reduce((sum, value) => sum + value, 0) / returns.length;
+    const returns = values
+      .slice(1)
+      .map((value, index) => (values[index] > 0 ? value / values[index] - 1 : null))
+      .filter((value): value is number => value != null);
+    const mean = returns.reduce((sum, value) => sum + value, 0) / Math.max(1, returns.length);
     const sd = Math.sqrt(
-      returns.reduce((sum, value) => sum + (value - mean) ** 2, 0) / returns.length,
+      returns.reduce((sum, value) => sum + (value - mean) ** 2, 0) / Math.max(1, returns.length),
     );
     return {
       first,
       last,
-      cagr,
+      cagr: last <= 0 ? -1 : cagr,
       drawdown: Math.abs(drawdown),
       sharpe: sd > 0 ? (mean / sd) * Math.sqrt(252) : 0,
       days,
@@ -227,10 +276,10 @@ export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
     <section className="panel p-4 sm:p-6">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="eyebrow">Selected window</div>
+          <div className="eyebrow">{eyebrow}</div>
           <h2 className="mt-1 text-lg font-semibold text-zinc-100">Growth of $100</h2>
           <p className="mt-1 text-[11px] text-zinc-500">
-            {start} to {end} · $100 at start · 1 bp costs · TQQQ benchmark
+            {start} to {end} · $100 at start · 1 bp costs · TQQQ benchmark from 2010-02-11
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
@@ -307,8 +356,8 @@ export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
                 tick={{ fill: "#9aa1ab", fontSize: 12 }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(value: number) => `${Math.round(value)}`}
-                width={46}
+                tickFormatter={(value: number) => (value >= 1 ? `${Math.round(value)}` : `${Number(value.toPrecision(1))}`)}
+                width={56}
               />
               <Tooltip
                 formatter={(value: number, name: string) => [`$${Number(value).toFixed(1)}`, name]}
@@ -333,7 +382,7 @@ export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
               />
               <Line
                 type="linear"
-                dataKey="strategy"
+                dataKey="line"
                 name="Strategy"
                 stroke="#9ae6a5"
                 strokeWidth={2.2}
@@ -347,12 +396,128 @@ export const CurveChart = memo(function CurveChart({ slug }: { slug: string }) {
       )}
 
       <p className="mt-3 text-[10px] leading-relaxed text-zinc-600">
-        Both lines are rebased to $100 on {start || "the start date"}. The full-window record and
-        audit verdict stay unchanged; this is a diagnostic window, not a new holdout.
+        {footnote ?? (
+          <>
+            Both lines are rebased to $100 on {start || "the start date"}. Before 2016 the minutes are
+            rebuilt from daily bars and TQQQ before 2010 is synthetic, so those years are an
+            approximation; the 2016-2026 record and audit verdict above are unchanged.
+          </>
+        )}
       </p>
     </section>
   );
 });
+
+const GRADE_TEXT: Record<string, { label: string; tone: string; note: string }> = {
+  close: {
+    label: "Close approximation",
+    tone: "border-emerald-300/20 bg-emerald-300/[0.05] text-emerald-200",
+    note: "Rebuilding the minutes from daily bars barely changed this strategy's 2016-2026 result.",
+  },
+  rough: {
+    label: "Rough approximation",
+    tone: "border-amber-300/20 bg-amber-300/[0.05] text-amber-200",
+    note: "Rebuilding the minutes from daily bars changed this strategy's 2016-2026 result noticeably, so treat the long run as a rough guide.",
+  },
+  unreliable: {
+    label: "Not reliable",
+    tone: "border-rose-300/20 bg-rose-300/[0.05] text-rose-200",
+    note: "This strategy depends on real intraday prices: rebuilding the minutes from daily bars changed its 2016-2026 result a lot, so its pre-2016 curve says little about the real rule.",
+  },
+};
+
+function seriesName(file: string) {
+  return file.replace(/\.parquet$/, "").replace(/-1d-yahoo$/, "").replace(/_X$/, "=X");
+}
+
+/**
+ * The strategy's own code run from 1999 (research/longrun). Before 2016 every
+ * minute inside a day is rebuilt from that day's open/high/low/close, so the
+ * curve is an approximation. The grade comes from running 2016-2026 the same
+ * way and comparing it with the real-minute curve.
+ */
+export function LongRunSection({ slug }: { slug: string }) {
+  const [payload, setPayload] = useState<LongRunPayload | null | undefined>(undefined);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`/data/compare/long/${encodeURIComponent(slug)}.json?v=2026-11-28-now`, {
+      signal: controller.signal,
+    })
+      .then((response) => (response.ok ? (response.json() as Promise<LongRunPayload>) : null))
+      .then((data) => setPayload(data))
+      .catch(() => {
+        if (!controller.signal.aborted) setPayload(null);
+      });
+    return () => controller.abort();
+  }, [slug]);
+
+  if (payload === undefined) {
+    return <div className="panel h-[320px] animate-pulse bg-white/[0.02]" />;
+  }
+  if (payload === null) return null;
+
+  const check = payload.check;
+  const grade = check ? GRADE_TEXT[check.grade] : null;
+  const late = Object.entries(payload.late_series ?? {});
+  const startYear = payload.start.slice(0, 4);
+
+  return (
+    <section className="space-y-3">
+      <div className="panel-soft p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="eyebrow">Long run · {startYear} to now</div>
+          {grade ? (
+            <span
+              className={`rounded-full border px-2.5 py-0.5 text-[10px] uppercase tracking-[0.12em] ${grade.tone}`}
+            >
+              {grade.label}
+            </span>
+          ) : null}
+        </div>
+        <h2 className="mt-1 text-lg font-semibold text-zinc-100">
+          The same code, run from {payload.start} to {payload.end}
+        </h2>
+        <p className="mt-2 max-w-3xl text-[12px] leading-relaxed text-zinc-400">
+          Minute bars only exist from 2016. Before that, each day&apos;s minutes are rebuilt from its
+          open, high, low and close, and TQQQ before its 2010 launch is a synthetic 3x Nasdaq-100
+          fund built from the index&apos;s daily OHLC, with its fee and borrowing costs. The daily
+          prices are real; the path inside each day before 2016 is made up.
+          {late.length ? (
+            <>
+              {" "}
+              This strategy also reads{" "}
+              {late.map(([name, first]) => `${seriesName(name)} (from ${first})`).join(", ")}, so its
+              run starts a year after the latest of them.
+            </>
+          ) : null}
+        </p>
+        {payload.pre2016_invested != null && payload.pre2016_invested < 0.05 ? (
+          <p className="mt-3 max-w-3xl rounded-lg border border-amber-300/20 bg-amber-300/[0.05] px-3 py-2 text-[12px] leading-relaxed text-amber-100/90">
+            Before 2016 this strategy held QQQ or TQQQ only{" "}
+            {(payload.pre2016_invested * 100).toFixed(1)}% of the time: its signal rarely fires on
+            rebuilt minutes, or it relies on a calendar that starts in 2016. Its pre-2016 curve is
+            mostly cash and says little about the rule.
+          </p>
+        ) : null}
+        {check && grade ? (
+          <div className="mt-4 grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+            <p className="text-[12px] leading-relaxed text-zinc-400">
+              <span className="text-zinc-200">Accuracy check.</span> {grade.note} Over{" "}
+              {check.window[0].slice(0, 4)}-{check.window[1].slice(0, 4)}, it returned{" "}
+              {pct(check.real.cagr)} a year on real minutes and {pct(check.approx.cagr)} on rebuilt
+              ones; their daily returns correlate {check.daily_corr.toFixed(2)}.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <RangeMetric label="2016-26, real minutes" value={pct(check.real.cagr)} tone="text-zinc-200" />
+              <RangeMetric label="2016-26, rebuilt" value={pct(check.approx.cagr)} tone="text-zinc-200" />
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
 
 function RangeMetric({ label, value, tone }: { label: string; value: string; tone: string }) {
   return (
@@ -832,7 +997,9 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
         </div>
       ) : null}
 
-      {detail.has_curve === false ? null : <CurveChart slug={detail.slug} />}
+      {detail.archive ? null : <LongRunSection slug={detail.slug} />}
+
+      {detail.has_curve === false ? null : <CurveChart slug={detail.slug} eyebrow="1999 to now" />}
 
       <ResearchBrief detail={detail} />
 

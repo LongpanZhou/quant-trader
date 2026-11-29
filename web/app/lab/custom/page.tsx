@@ -23,11 +23,15 @@ import { Pill, StatCard } from "@/components/ui";
 const inputClass =
   "mt-1 w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-[12px] text-zinc-200 outline-none transition focus:border-emerald-300/40";
 
+// Days from QQQ's first trading day (1999-03-10) to today: the default daily window.
+const SINCE_1999_DAYS = Math.ceil((Date.now() - Date.parse("1999-03-10T00:00:00Z")) / 86_400_000) + 1;
+
 const TIMEFRAMES = [
   {
     value: "1d",
     label: "Daily",
     windows: [
+      { label: "Since 1999", days: SINCE_1999_DAYS },
       { label: "5 years", days: 1824 },
       { label: "10 years", days: 3650 },
       { label: "20 years", days: 7299 },
@@ -132,7 +136,7 @@ export default function CustomLabPage() {
   const [symbolsInput, setSymbolsInput] = useState("QQQ,TQQQ,BIL");
   const [benchmarkInput, setBenchmarkInput] = useState("QQQ");
   const [timeframe, setTimeframe] = useState<TimeframeValue>("1d");
-  const [days, setDays] = useState(3650);
+  const [days, setDays] = useState(SINCE_1999_DAYS);
   const [sampleId, setSampleId] = useState<SampleId>("daily");
   const [slippage, setSlippage] = useState(1);
   const [refresh, setRefresh] = useState(false);

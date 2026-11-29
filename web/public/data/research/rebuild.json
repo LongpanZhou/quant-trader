@@ -57,6 +57,15 @@
    "sharpe": 1.176235974730921
   },
   {
+   "slug": "family-session-timing",
+   "name": "Session-timing TQQQ",
+   "tagline": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
+   "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
+   "cagr": 0.4625915827166389,
+   "dd": 0.41417213608723935,
+   "sharpe": 1.1636275786064603
+  },
+  {
    "slug": "family-rebalance-flow",
    "name": "Rebalance-flow de-risk",
    "tagline": "Goes to BIL after a large up day with a strong last 30 minutes, when leveraged-ETF rebalancing is most likely to reverse.",
@@ -109,6 +118,15 @@
    "cagr": 0.4102827251643695,
    "dd": 0.445130573442328,
    "sharpe": 1.0162395551379146
+  },
+  {
+   "slug": "family-intraday-microstructure-day",
+   "name": "Opening-drive intraday",
+   "tagline": "Buys TQQQ on a strong opening drive and exits at the close; flat overnight.",
+   "summary": "At 09:35, a positive gap plus a positive first five minutes, or at 10:00 a first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
+   "cagr": 0.4097402402080119,
+   "dd": 0.47421582898762205,
+   "sharpe": 1.0544340411353903
   },
   {
    "slug": "relative-value-tqqq",
@@ -199,6 +217,15 @@
    "cagr": 0.34062227056316474,
    "dd": 0.579655793549277,
    "sharpe": 0.883185939327871
+  },
+  {
+   "slug": "family-financials-rotation",
+   "name": "Financials rotation",
+   "tagline": "XLF/XLK financials-vs-tech leadership",
+   "summary": "External financials-rotation family; full-window holdout.",
+   "cagr": 0.3360082702948668,
+   "dd": 0.5392569079845981,
+   "sharpe": 0.8953409885502899
   },
   {
    "slug": "family-skew-change",
@@ -381,40 +408,13 @@
    "sharpe": 0.6922421795500426
   },
   {
-   "slug": "family-financials-rotation",
-   "name": "Inverse financials rotation",
-   "tagline": "Inverse test: BIL when financials lead technology, TQQQ otherwise. Original 1999 CAGR: -9.1%.",
-   "summary": "The original financials/tech rotation lost 9.1% a year on the 1999-2026 long-run panel, so the page publishes the inverse test. Research record, not a recommendation.",
-   "cagr": 0.04528092637059267,
-   "dd": 0.8267554234413612,
-   "sharpe": 0.3474564660419994
-  },
-  {
    "slug": "dual-speed-regime",
-   "name": "Inverse 60-minute trend",
-   "tagline": "Inverse test: TQQQ when the 60-minute trend rule is flat, BIL when it is long. The original 1999 long-run CAGR was -26.7%.",
-   "summary": "The original intraday 60-minute trend lost 26.7% a year on the 1999-2026 long-run panel, so this page now publishes the inverted test. It is a research record, not a recommendation.",
-   "cagr": 0.02667604619536923,
-   "dd": 0.8115084140242284,
-   "sharpe": 0.34124022767694323
-  },
-  {
-   "slug": "family-intraday-microstructure-day",
-   "name": "Inverse opening-drive",
-   "tagline": "Inverse test: hold TQQQ when the original opening-drive rule is flat, BIL when it buys. Original 1999 long run: -100%.",
-   "summary": "The original opening-drive rule was ruinous on the 1999-2026 long-run panel (-100%), so the page publishes the inverse test. The 1999 inverse is omitted because the original curve reaches zero; the 2016-2026 inverse is -9.07% CAGR / 86.93% DD. Research record, not a recommendation.",
-   "cagr": -0.09072206816164385,
-   "dd": 0.8692957419380086,
-   "sharpe": 0.07901120228485504
-  },
-  {
-   "slug": "family-session-timing",
-   "name": "Inverse session timing",
-   "tagline": "Inverse test: TQQQ outside the original session windows, BIL when the original holds. Original 1999 CAGR: -26.2%.",
-   "summary": "The original session-timing rule lost 26.2% a year on the 1999-2026 long-run panel, so the page publishes the inverse test: BIL during the original windows, TQQQ otherwise. Research record, not a recommendation.",
-   "cagr": -0.1508916642710968,
-   "dd": 0.9177313766602249,
-   "sharpe": -0.11798196907183238
+   "name": "Intraday 60-minute trend",
+   "tagline": "QQQ's 60-minute EMA cross measures intraday trend persistence; hold TQQQ only while that trend is up.",
+   "summary": "An intraday-only, trend-tiered TQQQ position designed to be independent of the overnight base. The pre-registered intraday-only version earns 5.4% at 1 bp and -16.7% at 5 bp; the shipped overnight variant's 28.8% is 90% TQQQ overnight drift.",
+   "cagr": 0.05153512944557814,
+   "dd": 0.36927344747894875,
+   "sharpe": 0.3476221609356034
   }
  ]
 }

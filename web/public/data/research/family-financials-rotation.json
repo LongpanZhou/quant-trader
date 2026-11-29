@@ -1,17 +1,17 @@
 {
  "slug": "family-financials-rotation",
- "name": "Inverse financials rotation",
- "tagline": "Inverse test: BIL when financials lead technology, TQQQ otherwise. Original 1999 CAGR: -9.1%.",
- "summary": "The original financials/tech rotation lost 9.1% a year on the 1999-2026 long-run panel, so the page publishes the inverse test. Research record, not a recommendation.",
+ "name": "Financials rotation",
+ "tagline": "XLF/XLK financials-vs-tech leadership",
+ "summary": "External financials-rotation family; full-window holdout.",
  "metrics": {
-  "cagr": 0.04528092637059267,
-  "dd": 0.8267554234413612,
-  "sharpe": 0.3474564660419994
+  "cagr": 0.3360082702948668,
+  "dd": 0.5392569079845981,
+  "sharpe": 0.8953409885502899
  },
- "status": "inverse-test",
+ "status": "verified-full",
  "assessment": {
-  "verdict": "Inverse test - original failed 1999",
-  "reason": "Original 1999: -9.1% / 100% DD. Inverse 1999: +13.1% / 83.2% DD / 0.51 Sharpe. Inverse 2016-2026: +4.6% / 83.2% DD / 0.35 Sharpe. Test only."
+  "verdict": "Verified - external family",
+  "reason": "2016-2026: 33.60% CAGR / 53.93% DD / 0.90 Sharpe; 333 full fills. Corrected 1999-2026: -9.30% CAGR / 99.96% DD / 0.14 Sharpe."
  },
  "paths": {
   "report": "research/strategies/family-financials-rotation/report.md",
@@ -26,7 +26,7 @@
   "spec": true,
   "provenance": false
  },
- "decision": "The original financials/tech rotation lost 9.1% a year on the 1999-2026 long-run panel, so the page publishes the inverse test. Research record, not a recommendation.",
+ "decision": "External financials-rotation family; full-window holdout.",
  "rules": [],
  "papers": [
   {
@@ -35,19 +35,14 @@
   }
  ],
  "brief": {
-  "origin": "This is the inverse of the original financials/tech rotation. The original lost 9.1% a year on the 1999-2026 long-run panel, so the page publishes the opposite position as a test.",
-  "mechanism": "Inverse test: hold BIL when financials lead technology, and TQQQ otherwise.",
-  "steps": [
-   "Original signal: XLF/XLK 60-session relative return.",
-   "Original position: TQQQ when financials lead technology; BIL otherwise.",
-   "Inverse position: BIL when financials lead; TQQQ otherwise.",
-   "Next-open fills, 2% band, 1 bp headline."
-  ],
-  "why": "The original failed on the long-run panel. The inverse is a research record, not a recommendation.",
+  "origin": "No paper tests this exact rule. The linked papers support the components listed in Provenance.",
+  "mechanism": "Hold TQQQ when financials (XLF) lead technology (XLK) over 60 sessions; otherwise BIL.",
+  "steps": [],
+  "why": "Hold TQQQ when financials (XLF) lead technology (XLK) over 60 sessions; otherwise BIL.",
   "falsifiers": [
-   "The inverse underperforms the original on the 1999-2026 panel.",
-   "The inverse does not survive 1/5/10 bp costs.",
-   "The result depends on reconstructed pre-2016 minutes."
+   "Dev CAGR <=5% or fewer than 100 full fills.",
+   "No positive plateau.",
+   "Jaccard overlap >0.70 with an existing winner."
   ],
   "caveat": ""
  },
@@ -64,9 +59,9 @@
   }
  ],
  "rejected_sources": [],
- "report_md": "> **Inverse test (2026-11-28).** The original financials/tech rotation lost **9.1% a year** on the 1999-2026 long-run panel (100% drawdown). This page publishes the inverse: BIL when financials lead technology, TQQQ otherwise. The 1999 inverse is **+13.1% CAGR / 83.2% DD / 0.51 Sharpe**; the 2016-2026 inverse is **+4.6% / 83.2% DD / 0.35 Sharpe**. Research record, not a recommendation.\n\n# Financials rotation — report\n\n**Dev:** 29.45% CAGR / 48.24% DD / 0.84 Sharpe.  \n**Full:** 33.60% CAGR / 53.93% DD / 0.90 Sharpe; 333 fills.\n\nHold TQQQ when financials (XLF) lead technology (XLK) over 60 sessions; otherwise BIL.\n\n**Caveat:** below the TQQQ bar; retained as an active, low-overlap research family.\n",
- "hypothesis_md": "> **Inverse test (2026-11-28).** The original financials/tech rotation lost **9.1% a year** on the 1999-2026 long-run panel (100% drawdown). This page publishes the inverse: BIL when financials lead technology, TQQQ otherwise. The 1999 inverse is **+13.1% CAGR / 83.2% DD / 0.51 Sharpe**; the 2016-2026 inverse is **+4.6% / 83.2% DD / 0.35 Sharpe**. Research record, not a recommendation.\n\n# Financials rotation\n\n**Slug:** `family-financials-rotation`  \n**Family:** financials-rotation  \n**Window:** 2016-01-04 .. 2023-12-29 development; full holdout 2024-2026.\n\n## Claim\n\nHold TQQQ when financials (XLF) lead technology (XLK) over 60 sessions; otherwise BIL.\n\n## Rules\n\nSignal at the close; fill next QQQ/TQQQ open; long-only TQQQ/BIL, 2% band, 1 bp headline. No trend/vol/calendar/opening-range/ML gate.\n\n## Falsifiers\n\n- Dev CAGR <=5% or fewer than 100 full fills.\n- No positive plateau.\n- Jaccard overlap >0.70 with an existing winner.\n",
+ "report_md": "# Financials rotation — report\n\n**Dev:** 29.45% CAGR / 48.24% DD / 0.84 Sharpe.  \n**Full:** 33.60% CAGR / 53.93% DD / 0.90 Sharpe; 333 fills.\n\nHold TQQQ when financials (XLF) lead technology (XLK) over 60 sessions; otherwise BIL.\n\n**Caveat:** below the TQQQ bar; retained as an active, low-overlap research family.\n",
+ "hypothesis_md": "# Financials rotation\n\n**Slug:** `family-financials-rotation`  \n**Family:** financials-rotation  \n**Window:** 2016-01-04 .. 2023-12-29 development; full holdout 2024-2026.\n\n## Claim\n\nHold TQQQ when financials (XLF) lead technology (XLK) over 60 sessions; otherwise BIL.\n\n## Rules\n\nSignal at the close; fill next QQQ/TQQQ open; long-only TQQQ/BIL, 2% band, 1 bp headline. No trend/vol/calendar/opening-range/ML gate.\n\n## Falsifiers\n\n- Dev CAGR <=5% or fewer than 100 full fills.\n- No positive plateau.\n- Jaccard overlap >0.70 with an existing winner.\n",
  "spec_md": "## Rules\n\nSignal at the close; fill next QQQ/TQQQ open; long-only TQQQ/BIL, 2% band, 1 bp headline. No trend/vol/calendar/opening-range/ML gate.",
- "provenance_md": "# Provenance — inverse test\n\n**Inverse test (2026-11-28).** The original financials/tech rotation lost **9.1% a year** on the 1999-2026 long-run panel (100% drawdown). This page publishes the inverse: BIL when financials lead technology, TQQQ otherwise. The 1999 inverse is **+13.1% CAGR / 83.2% DD / 0.51 Sharpe**; the 2016-2026 inverse is **+4.6% / 83.2% DD / 0.35 Sharpe**. Research record, not a recommendation.\n",
+ "provenance_md": "# Provenance - Financials rotation\n\nOriginally published on the 2016-2026 real-minute panel: 33.60% CAGR / 53.93% max DD / 0.90 Sharpe.\n\nThe 2026-11-28 inverse-test record was retired after the TQQQ data rebuild. TQQQ before\n2010-02-11 is now a synthetic 3x daily-reset series built from the Nasdaq-100 index (NDX\ntotal return, 2x financing at T-bill + 0.80%, 0.94% fee), not a QQQ x3 proxy. On the\ncorrected 1999-2026 panel the original rule returns -9.30% CAGR / 99.96% DD / 0.14 Sharpe;\nthe XLF/XLK leadership rule did not survive the long-run stress test.\n\nSource code: `strategy.py`. Published curve: `research/strategies/curves/family-financials-rotation.json`.\n",
  "code": "\"\"\"financials sector family.\"\"\"\nfrom __future__ import annotations\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nimport ext_sector\n\ndef build_weights(ts, opens, closes):\n    return ext_sector.make_weights(ts, opens, closes, \"financials\")\n\nif __name__ == \"__main__\":\n    ext_sector.run_main(\"financials\")\n"
 }

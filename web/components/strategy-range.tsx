@@ -2,8 +2,9 @@
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
 
-export const RANGE_START = "2016-01-04";
-export const RANGE_END = "2026-10-23";
+// 1999 to now: minutes before 2016 rebuilt from daily bars (research/longrun).
+export const RANGE_START = "1999-03-10";
+export const RANGE_END = "2026-11-27";
 
 type StrategyRange = {
   start: string;

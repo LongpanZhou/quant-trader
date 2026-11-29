@@ -14,9 +14,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.21055495299101334,
-    "dd": 0.8728054461336745,
-    "sharpe": 0.721571761239815,
+    "cagr": 0.23835243891099434,
+    "dd": 0.7366235604303832,
+    "sharpe": 0.7793012338917645,
     "grade": "rough"
    },
    "window": "2016-2026",
@@ -43,9 +43,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.20968396155103908,
-    "dd": 0.9438208139013435,
-    "sharpe": 0.6833803710796115,
+    "cagr": 0.2523315233101766,
+    "dd": 0.8689902742848776,
+    "sharpe": 0.7671293281893509,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -101,9 +101,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.20169528369823375,
-    "dd": 0.8402489159624735,
-    "sharpe": 0.6682071569856665,
+    "cagr": 0.31782415902984895,
+    "dd": 0.6712440366881511,
+    "sharpe": 0.8979270564051899,
     "grade": "rough"
    },
    "window": "2016-2026",
@@ -130,9 +130,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.058000131862944615,
-    "dd": 0.9990433125324386,
-    "sharpe": 0.44739139983717524,
+    "cagr": 0.06046933932401943,
+    "dd": 0.9990988203410932,
+    "sharpe": 0.4547453035786611,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -176,6 +176,35 @@
    }
   },
   {
+   "id": "family-session-timing",
+   "slug": "family-session-timing",
+   "name": "Session-timing TQQQ",
+   "status": "Strategy",
+   "tagline": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
+   "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
+   "href": "/strategies/family-session-timing",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "long": {
+    "start": "2000-03-10",
+    "cagr": -0.21580241901110608,
+    "dd": 0.9999817898894461,
+    "sharpe": -0.47726003434519076,
+    "grade": "unreliable"
+   },
+   "window": "2016-2026",
+   "cagr": 0.4625915827166389,
+   "dd": 0.41417213608723935,
+   "sharpe": 1.1636275786064603,
+   "metrics": {
+    "cagr10": 0.4625915827166389,
+    "dd10": 0.41417213608723935,
+    "cagr5": 0.4625915827166389,
+    "dd5": 0.41417213608723935
+   }
+  },
+  {
    "id": "family-rebalance-flow",
    "slug": "family-rebalance-flow",
    "name": "Rebalance-flow de-risk",
@@ -188,9 +217,9 @@
    "tags": [],
    "long": {
     "start": "2000-03-10",
-    "cagr": 0.1835660710239413,
-    "dd": 0.9250414941285658,
-    "sharpe": 0.5957621035103062,
+    "cagr": 0.18493764366749055,
+    "dd": 0.9217637670228636,
+    "sharpe": 0.597729862236215,
     "grade": "rough"
    },
    "window": "2016-2026",
@@ -217,9 +246,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.1006232399587299,
-    "dd": 0.9754307002364119,
-    "sharpe": 0.4423529013642368,
+    "cagr": 0.10949915257182874,
+    "dd": 0.9722083408358138,
+    "sharpe": 0.4584885165225393,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -246,9 +275,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.20285162999430284,
-    "dd": 0.7863408601595302,
-    "sharpe": 0.6400167425362885,
+    "cagr": 0.24522584366822997,
+    "dd": 0.6328581381829281,
+    "sharpe": 0.7177641984882654,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -275,9 +304,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.021858730549163763,
-    "dd": 0.9961716516670561,
-    "sharpe": 0.3056226985386712,
+    "cagr": 0.01938038083745819,
+    "dd": 0.9969313476362591,
+    "sharpe": 0.30701886010199164,
     "grade": "rough"
    },
    "window": "2016-2026",
@@ -304,9 +333,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.13974747669867904,
-    "dd": 0.9817696496514855,
-    "sharpe": 0.5277839693686982,
+    "cagr": 0.15064843553938423,
+    "dd": 0.9785801240313861,
+    "sharpe": 0.5495273604379562,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -333,9 +362,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": -0.020680704433369557,
-    "dd": 0.9997823119570272,
-    "sharpe": 0.3370043277629157,
+    "cagr": -0.022213713588440265,
+    "dd": 0.9998104979483038,
+    "sharpe": 0.3415611629686166,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -347,6 +376,35 @@
     "dd10": 0.445130573442328,
     "cagr5": 0.4102827251643695,
     "dd5": 0.445130573442328
+   }
+  },
+  {
+   "id": "family-intraday-microstructure-day",
+   "slug": "family-intraday-microstructure-day",
+   "name": "Opening-drive intraday",
+   "status": "Strategy",
+   "tagline": "Buys TQQQ on a strong opening drive and exits at the close; flat overnight.",
+   "summary": "At 09:35, a positive gap plus a positive first five minutes, or at 10:00 a first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
+   "href": "/strategies/family-intraday-microstructure-day",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "long": {
+    "start": "1999-03-10",
+    "cagr": -1.0,
+    "dd": 1.0,
+    "sharpe": 0.0,
+    "grade": "unreliable"
+   },
+   "window": "2016-2026",
+   "cagr": 0.4097402402080119,
+   "dd": 0.47421582898762205,
+   "sharpe": 1.0544340411353903,
+   "metrics": {
+    "cagr10": 0.4097402402080119,
+    "dd10": 0.47421582898762205,
+    "cagr5": 0.4097402402080119,
+    "dd5": 0.47421582898762205
    }
   },
   {
@@ -362,9 +420,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.22340411604368904,
-    "dd": 0.8898858689870062,
-    "sharpe": 0.6558397824169309,
+    "cagr": 0.22908690124875464,
+    "dd": 0.8744813574555849,
+    "sharpe": 0.664295328539083,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -391,9 +449,9 @@
    "tags": [],
    "long": {
     "start": "2003-11-12",
-    "cagr": 0.25015337562516593,
-    "dd": 0.5890281985592631,
-    "sharpe": 0.7707582277490028,
+    "cagr": 0.24979659641088103,
+    "dd": 0.5890281970619082,
+    "sharpe": 0.764969735160431,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -420,9 +478,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.09516624555835707,
-    "dd": 0.9857834552289957,
-    "sharpe": 0.4409523810748489,
+    "cagr": 0.08739070276140648,
+    "dd": 0.9862505321461983,
+    "sharpe": 0.42814265692326575,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -454,9 +512,9 @@
    ],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.1966066891902467,
-    "dd": 0.6416708282466306,
-    "sharpe": 0.6991939007301009,
+    "cagr": 0.1992176724610144,
+    "dd": 0.6417559781685456,
+    "sharpe": 0.7037458105016806,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -483,9 +541,9 @@
    "tags": [],
    "long": {
     "start": "2002-08-27",
-    "cagr": 0.3037305438588378,
-    "dd": 0.5922345837592337,
-    "sharpe": 0.8507081108838408,
+    "cagr": 0.3042783004484213,
+    "dd": 0.592234583763444,
+    "sharpe": 0.8474406735508414,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -517,9 +575,9 @@
    ],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.10476759303319483,
-    "dd": 0.9326814781446913,
-    "sharpe": 0.4529731787434868,
+    "cagr": 0.10791592870081357,
+    "dd": 0.9328278684775861,
+    "sharpe": 0.45949700483353906,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -575,9 +633,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": -0.05445581327346105,
-    "dd": 0.9931084759436322,
-    "sharpe": 0.06262454016589813,
+    "cagr": -0.021751025513066735,
+    "dd": 0.9903979385320242,
+    "sharpe": 0.15379666079593332,
     "grade": "unreliable"
    },
    "window": "2016-2026",
@@ -604,9 +662,9 @@
    "tags": [],
    "long": {
     "start": "2004-04-30",
-    "cagr": 0.164277216188083,
-    "dd": 0.7526687978064166,
-    "sharpe": 0.5944855253902978,
+    "cagr": 0.16314078985535918,
+    "dd": 0.7583282836209678,
+    "sharpe": 0.5890222078030641,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -650,6 +708,35 @@
    }
   },
   {
+   "id": "family-financials-rotation",
+   "slug": "family-financials-rotation",
+   "name": "Financials rotation",
+   "status": "Strategy",
+   "tagline": "XLF/XLK financials-vs-tech leadership",
+   "summary": "External financials-rotation family; full-window holdout.",
+   "href": "/strategies/family-financials-rotation",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "long": {
+    "start": "1999-03-10",
+    "cagr": -0.09300372161298964,
+    "dd": 0.9996127296380294,
+    "sharpe": 0.14367120107205866,
+    "grade": "close"
+   },
+   "window": "2016-2026",
+   "cagr": 0.3360082702948668,
+   "dd": 0.5392569079845981,
+   "sharpe": 0.8953409885502899,
+   "metrics": {
+    "cagr10": 0.3360082702948668,
+    "dd10": 0.5392569079845981,
+    "cagr5": 0.3360082702948668,
+    "dd5": 0.5392569079845981
+   }
+  },
+  {
    "id": "family-skew-change",
    "slug": "family-skew-change",
    "name": "SKEW tail-risk impulse",
@@ -662,9 +749,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.014857725042279446,
-    "dd": 0.9943189646726865,
-    "sharpe": 0.29081818411916016,
+    "cagr": 0.01769987477186885,
+    "dd": 0.9939801546837927,
+    "sharpe": 0.3001627766788255,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -691,9 +778,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.08091244127826336,
-    "dd": 0.9773703169887863,
-    "sharpe": 0.3961688223679547,
+    "cagr": 0.08186614138275772,
+    "dd": 0.9778970888558378,
+    "sharpe": 0.39945755259929855,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -720,9 +807,9 @@
    "tags": [],
    "long": {
     "start": "2007-06-22",
-    "cagr": 0.1871101445762995,
-    "dd": 0.8789711498528935,
-    "sharpe": 0.617801930051233,
+    "cagr": 0.18588868989970742,
+    "dd": 0.8824432980012394,
+    "sharpe": 0.6120738026646437,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -749,9 +836,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.10791767428005095,
-    "dd": 0.8557811520231507,
-    "sharpe": 0.45089957629452493,
+    "cagr": 0.11401120886999005,
+    "dd": 0.8971656823902268,
+    "sharpe": 0.46269103461251826,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -778,9 +865,9 @@
    "tags": [],
    "long": {
     "start": "2007-02-06",
-    "cagr": 0.14385558063491954,
-    "dd": 0.8429270944874137,
-    "sharpe": 0.5276780216140832,
+    "cagr": 0.1396270841588505,
+    "dd": 0.8523321671354184,
+    "sharpe": 0.5183889284511848,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -807,9 +894,9 @@
    "tags": [],
    "long": {
     "start": "2007-05-22",
-    "cagr": 0.14501185972855413,
-    "dd": 0.9498873348889884,
-    "sharpe": 0.5236214595899048,
+    "cagr": 0.14154426202990522,
+    "dd": 0.9532397906322829,
+    "sharpe": 0.5183999389400474,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -836,9 +923,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.11383942066542208,
-    "dd": 0.5926439167939394,
-    "sharpe": 0.5312458247938042,
+    "cagr": 0.11354938899682776,
+    "dd": 0.5855651180293312,
+    "sharpe": 0.5275299343423477,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -865,9 +952,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.08840033790770163,
-    "dd": 0.8499233174686168,
-    "sharpe": 0.46882519627264363,
+    "cagr": 0.09062978118044196,
+    "dd": 0.8564998667243515,
+    "sharpe": 0.47531303058189805,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -894,9 +981,9 @@
    "tags": [],
    "long": {
     "start": "2004-12-06",
-    "cagr": 0.15529220727849147,
-    "dd": 0.7495812016976745,
-    "sharpe": 0.5648325500054229,
+    "cagr": 0.15378071797157,
+    "dd": 0.7495812016314997,
+    "sharpe": 0.5599237940009797,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -923,9 +1010,9 @@
    "tags": [],
    "long": {
     "start": "2008-04-10",
-    "cagr": 0.053567491420405844,
-    "dd": 0.9174865493044553,
-    "sharpe": 0.33698890977084855,
+    "cagr": 0.04507343506851602,
+    "dd": 0.9278834699542376,
+    "sharpe": 0.32205595086547256,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -952,9 +1039,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.0949755541943913,
-    "dd": 0.9739679271919919,
-    "sharpe": 0.44546902118480863,
+    "cagr": 0.10024763923285795,
+    "dd": 0.9765300291079471,
+    "sharpe": 0.45357275730299984,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -981,9 +1068,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.10508666858869775,
-    "dd": 0.44557533256926674,
-    "sharpe": 0.6251719677103212,
+    "cagr": 0.04501884933619982,
+    "dd": 0.7641071520644509,
+    "sharpe": 0.3347993175294024,
     "grade": "unreliable"
    },
    "window": "2016-2026",
@@ -1039,9 +1126,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.013195382662366084,
-    "dd": 0.9369922978212155,
-    "sharpe": 0.21582090159958686,
+    "cagr": 0.027545356928710518,
+    "dd": 0.9033089743836348,
+    "sharpe": 0.25298721239546146,
     "grade": "rough"
    },
    "window": "2016-2026",
@@ -1097,9 +1184,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.09442289365992096,
-    "dd": 0.9844700321062461,
-    "sharpe": 0.4247685599101163,
+    "cagr": 0.08195944662885979,
+    "dd": 0.9862686110443247,
+    "sharpe": 0.4016628915047464,
     "grade": "unreliable"
    },
    "window": "2016-2026",
@@ -1126,9 +1213,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.0013585421186996793,
-    "dd": 0.8593319309047005,
-    "sharpe": 0.1868382569735109,
+    "cagr": 0.031880700893702096,
+    "dd": 0.8239551086285479,
+    "sharpe": 0.2687769325803092,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -1155,9 +1242,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.05735657300206465,
-    "dd": 0.4145952273192046,
-    "sharpe": 0.46310874396215107,
+    "cagr": 0.04011163120687744,
+    "dd": 0.5836975213716293,
+    "sharpe": 0.35055128436358496,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -1184,9 +1271,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.05119633761842124,
-    "dd": 0.8851949624488181,
-    "sharpe": 0.32915341103733375,
+    "cagr": 0.026998682631988347,
+    "dd": 0.8951932161070729,
+    "sharpe": 0.27948264680496654,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -1213,9 +1300,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.046692705724412864,
-    "dd": 0.20965109455324915,
-    "sharpe": 0.5796875662135813,
+    "cagr": 0.05176937822891681,
+    "dd": 0.1989383590774899,
+    "sharpe": 0.6171531317401765,
     "grade": "close"
    },
    "window": "2016-2026",
@@ -1230,119 +1317,32 @@
    }
   },
   {
-   "id": "family-financials-rotation",
-   "slug": "family-financials-rotation",
-   "name": "Inverse financials rotation",
-   "status": "Strategy",
-   "tagline": "Inverse test: BIL when financials lead technology, TQQQ otherwise. Original 1999 CAGR: -9.1%.",
-   "summary": "The original financials/tech rotation lost 9.1% a year on the 1999-2026 long-run panel, so the page publishes the inverse test. Research record, not a recommendation.",
-   "href": "/strategies/family-financials-rotation",
-   "adjustable": false,
-   "accent": "#9ae6a5",
-   "tags": [],
-   "long": {
-    "start": "1999-03-10",
-    "cagr": -0.09114026061490765,
-    "dd": 0.9995503611577882,
-    "sharpe": 0.13915248620874104,
-    "grade": "close"
-   },
-   "window": "2016-2026",
-   "cagr": 0.04528092637059267,
-   "dd": 0.8267554234413612,
-   "sharpe": 0.3474564660419994,
-   "metrics": {
-    "cagr10": 0.04528092637059267,
-    "dd10": 0.8267554234413612,
-    "cagr5": 0.04528092637059267,
-    "dd5": 0.8267554234413612
-   }
-  },
-  {
    "id": "dual-speed-regime",
    "slug": "dual-speed-regime",
-   "name": "Inverse 60-minute trend",
+   "name": "Intraday 60-minute trend",
    "status": "Strategy",
-   "tagline": "Inverse test: TQQQ when the 60-minute trend rule is flat, BIL when it is long. The original 1999 long-run CAGR was -26.7%.",
-   "summary": "The original intraday 60-minute trend lost 26.7% a year on the 1999-2026 long-run panel, so this page now publishes the inverted test. It is a research record, not a recommendation.",
+   "tagline": "QQQ's 60-minute EMA cross measures intraday trend persistence; hold TQQQ only while that trend is up.",
+   "summary": "An intraday-only, trend-tiered TQQQ position designed to be independent of the overnight base. The pre-registered intraday-only version earns 5.4% at 1 bp and -16.7% at 5 bp; the shipped overnight variant's 28.8% is 90% TQQQ overnight drift.",
    "href": "/strategies/dual-speed-regime",
    "adjustable": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": 0.2856546156881792,
-    "dd": 0.9701679897159203,
-    "sharpe": 0.7087351164444761,
+    "cagr": -0.16018086555098354,
+    "dd": 0.9997592254538306,
+    "sharpe": -0.23759852437339035,
     "grade": "unreliable"
    },
    "window": "2016-2026",
-   "cagr": 0.02667604619536923,
-   "dd": 0.8115084140242284,
-   "sharpe": 0.34124022767694323,
+   "cagr": 0.05153512944557814,
+   "dd": 0.36927344747894875,
+   "sharpe": 0.3476221609356034,
    "metrics": {
-    "cagr10": 0.02667604619536923,
-    "dd10": 0.8115084140242284,
-    "cagr5": 0.02667604619536923,
-    "dd5": 0.8115084140242284
-   }
-  },
-  {
-   "id": "family-intraday-microstructure-day",
-   "slug": "family-intraday-microstructure-day",
-   "name": "Inverse opening-drive",
-   "status": "Strategy",
-   "tagline": "Inverse test: hold TQQQ when the original opening-drive rule is flat, BIL when it buys. Original 1999 long run: -100%.",
-   "summary": "The original opening-drive rule was ruinous on the 1999-2026 long-run panel (-100%), so the page publishes the inverse test. The 1999 inverse is omitted because the original curve reaches zero; the 2016-2026 inverse is -9.07% CAGR / 86.93% DD. Research record, not a recommendation.",
-   "href": "/strategies/family-intraday-microstructure-day",
-   "adjustable": false,
-   "accent": "#9ae6a5",
-   "tags": [],
-   "long": {
-    "start": "1999-03-10",
-    "cagr": -1.0,
-    "dd": 1.0,
-    "sharpe": 0.0,
-    "grade": "unreliable"
-   },
-   "window": "2016-2026",
-   "cagr": -0.09072206816164385,
-   "dd": 0.8692957419380086,
-   "sharpe": 0.07901120228485504,
-   "metrics": {
-    "cagr10": -0.09072206816164385,
-    "dd10": 0.8692957419380086,
-    "cagr5": -0.09072206816164385,
-    "dd5": 0.8692957419380086
-   }
-  },
-  {
-   "id": "family-session-timing",
-   "slug": "family-session-timing",
-   "name": "Inverse session timing",
-   "status": "Strategy",
-   "tagline": "Inverse test: TQQQ outside the original session windows, BIL when the original holds. Original 1999 CAGR: -26.2%.",
-   "summary": "The original session-timing rule lost 26.2% a year on the 1999-2026 long-run panel, so the page publishes the inverse test: BIL during the original windows, TQQQ otherwise. Research record, not a recommendation.",
-   "href": "/strategies/family-session-timing",
-   "adjustable": false,
-   "accent": "#9ae6a5",
-   "tags": [],
-   "long": {
-    "start": "2000-03-10",
-    "cagr": -0.26180989703982116,
-    "dd": 0.99999631,
-    "sharpe": -0.6370328797049011,
-    "grade": "unreliable"
-   },
-   "window": "2016-2026",
-   "cagr": -0.1508916642710968,
-   "dd": 0.9177313766602249,
-   "sharpe": -0.11798196907183238,
-   "metrics": {
-    "cagr10": -0.1508916642710968,
-    "dd10": 0.9177313766602249,
-    "cagr5": -0.1508916642710968,
-    "dd5": 0.9177313766602249
+    "cagr10": 0.05153512944557814,
+    "dd10": 0.36927344747894875,
+    "cagr5": 0.05153512944557814,
+    "dd5": 0.36927344747894875
    }
   },
   {
