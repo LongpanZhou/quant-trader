@@ -1,6 +1,6 @@
 {
  "slug": "family-session-timing",
- "name": "Inverse session timing (test)",
+ "name": "Inverse session timing",
  "tagline": "Inverse test: TQQQ outside the original session windows, BIL when the session-timing rule holds. The original 1999 long-run CAGR was -26.2%.",
  "summary": "The original session-timing rule lost 26.2% a year on the 1999-2026 long-run panel, so this page now publishes the inverted test. It is a research record, not a recommendation.",
  "metrics": {

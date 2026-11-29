@@ -1,6 +1,6 @@
 {
  "slug": "dual-speed-regime",
- "name": "Inverse 60-minute trend (test)",
+ "name": "Inverse 60-minute trend",
  "tagline": "Inverse test: TQQQ when the 60-minute trend rule is flat, BIL when it is long. The original 1999 long-run CAGR was -26.7%.",
  "summary": "The original intraday 60-minute trend lost 26.7% a year on the 1999-2026 long-run panel, so this page now publishes the inverted test. It is a research record, not a recommendation.",
  "metrics": {

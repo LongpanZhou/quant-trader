@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { memo, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import {
@@ -323,14 +323,14 @@ function ScatterPlot({
 
         {hover ? (
           <div
-            className="pointer-events-none absolute z-20 w-[230px] rounded-xl border border-white/10 bg-[#0b0d10]/95 p-3 shadow-2xl backdrop-blur"
+            className="pointer-events-none absolute z-50 w-[230px] rounded-xl border border-white/10 bg-[#0b0d10]/95 p-3 shadow-2xl backdrop-blur"
             style={{ left: Math.min(hover.x + 14, 360), top: Math.max(8, hover.y - 10) }}
           >
             <div className="text-[12px] font-medium leading-snug text-zinc-100">
               {hover.metric.name}
             </div>
             <div className="mt-1 text-[10px] uppercase tracking-[0.12em] text-zinc-500">
-              2016-2026
+              selected range
             </div>
             <div className="mt-2 flex gap-3 text-[11px]">
               <span className="text-emerald-200">{pct(hover.metric[yField])} CAGR</span>
@@ -381,10 +381,17 @@ const CompareLines = memo(function CompareLines({
           tick={{ fill: "#9aa1ab", fontSize: 12 }}
           axisLine={false}
           tickLine={false}
-          tickFormatter={(value: number) => `${Math.round(value)}`}
-          width={46}
+          tickFormatter={(value: number) =>
+            value >= 1 ? `${Math.round(value)}` : `${Number(value.toPrecision(1))}`
+          }
+          width={56}
         />
-        <Tooltip content={<CompareTooltip />} isAnimationActive={false} />
+        <Tooltip
+          content={<CompareTooltip />}
+          isAnimationActive={false}
+          allowEscapeViewBox={{ x: true, y: true }}
+          wrapperStyle={{ zIndex: 9999, pointerEvents: "none" }}
+        />
         {visible.map((curve) => (
           <Line
             key={curve.id}
@@ -429,14 +436,14 @@ export function AllStrategiesChart() {
   const [error, setError] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [scale, setScale] = useState<"linear" | "log">("log");
-  const [above, setAbove] = useState<"all" | "tqqq" | "qqq">("all");
+  const [above, setAbove] = useState<"all" | "positive" | "tqqq" | "qqq">("all");
   const [family, setFamily] = useState<string>("all");
   const [hovered, setHovered] = useState<string | null>(null);
   const [rangeStart, setRangeStart] = useState("");
   const [rangeEnd, setRangeEnd] = useState("");
 
   useEffect(() => {
-    fetch("/data/compare/all.min.json?v=2026-11-28-47")
+    fetch("/data/compare/all-long.min.json?v=2026-11-28-now")
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
@@ -463,19 +470,28 @@ export function AllStrategiesChart() {
     const dates = idx.map((item) => item.date);
     const series = data.series.map((curve) => {
       const raw = idx.map((item) => curve.values[item.index]);
-      const base = raw.find((value): value is number => value != null) ?? 1;
+      // A strategy can lose everything ($0); a log axis cannot draw 0, and one such
+      // point blanks the whole chart. Rebase from the first positive value and leave
+      // non-positive points out (the metrics below still show the loss).
+      const base = raw.find((value): value is number => value != null && value > 0);
       return {
         ...curve,
-        values: raw.map((value) => (value == null ? null : (value / base) * 100)),
+        values: raw.map((value) =>
+          value == null || base == null || value <= 0 ? null : (value / base) * 100,
+        ),
       };
     });
-    const days = (Date.parse(dates[dates.length - 1]) - Date.parse(dates[0])) / 86_400_000;
-    const years = days / 365.25;
     const metrics = data.metrics.map((metric) => {
       const curve = series.find((item) => item.id === metric.id);
       if (!curve) return metric;
+      // Each curve over its own span: a strategy whose data starts later than the
+      // range (e.g. HYG from 2007) is measured from its own first day.
+      const firstAt = curve.values.findIndex((value) => value != null);
+      let lastAt = curve.values.length - 1;
+      while (lastAt > 0 && curve.values[lastAt] == null) lastAt -= 1;
       const values = curve.values.filter((value): value is number => value != null);
-      if (values.length < 2) return { ...metric, cagr: 0, dd: 0, sharpe: 0 };
+      if (values.length < 2 || firstAt < 0) return { ...metric, cagr: 0, dd: 0, sharpe: 0 };
+      const years = (Date.parse(dates[lastAt]) - Date.parse(dates[firstAt])) / 86_400_000 / 365.25;
       const first = values[0];
       const last = values[values.length - 1];
       const rets = values.slice(1).map((value, index) => value / values[index] - 1);
@@ -600,16 +616,26 @@ export function AllStrategiesChart() {
     setHidden(new Set(view.series.filter((curve) => !top.has(curve.id)).map((curve) => curve.id)));
   };
 
-  const applyAbove = (key: "all" | "tqqq" | "qqq", nextFamily: string) => {
+  const applyAbove = (key: "all" | "positive" | "tqqq" | "qqq", nextFamily: string) => {
     setAbove(key);
     setHovered(null);
     if (!view || key === "all") {
       setHidden(new Set());
       return;
     }
+    const keep = new Set<string>(["tqqq", "qqq"]);
+    if (key === "positive") {
+      view.metrics.forEach((metric) => {
+        if (metric.benchmark) return;
+        if (metric.cagr > 0 && (nextFamily === "all" || (metric.family ?? "other") === nextFamily)) {
+          keep.add(metric.id);
+        }
+      });
+      setHidden(new Set(view.series.filter((curve) => !keep.has(curve.id)).map((curve) => curve.id)));
+      return;
+    }
     const bench = view.metrics.find((metric) => metric.id === key && metric.benchmark);
     if (!bench) return;
-    const keep = new Set<string>(["tqqq", "qqq"]);
     const matches = view.metrics.filter(
       (metric) =>
         !metric.benchmark &&
@@ -620,7 +646,7 @@ export function AllStrategiesChart() {
     setHidden(new Set(view.series.filter((curve) => !keep.has(curve.id)).map((curve) => curve.id)));
   };
 
-  const filterAbove = (key: "all" | "tqqq" | "qqq") => applyAbove(key, family);
+  const filterAbove = (key: "all" | "positive" | "tqqq" | "qqq") => applyAbove(key, family);
 
   const changeFamily = (next: string) => {
     setFamily(next);
@@ -811,8 +837,8 @@ export function AllStrategiesChart() {
               All strategies, same standard
             </h2>
             <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
-              CAGR vs max drawdown, 2016-2026, 1 bp costs. Every strategy uses the same window and
-              the same treatment. Scroll to zoom and drag to pan.
+              CAGR vs max drawdown over the selected range, 1 bp costs. A strategy that starts later
+              is measured from its own first day. Scroll to zoom and drag to pan.
             </p>
           </div>
           <ScatterPlot
@@ -830,8 +856,9 @@ export function AllStrategiesChart() {
               {family === "all" ? "All strategies" : `${family} strategies`}
             </h2>
             <p className="mt-1 text-[11px] text-zinc-500">
-              2016-2026 daily curves, 1 bp costs, same window and rules for every row.
-              Hover a row to highlight its line.
+              Daily curves from 1999 to now, 1 bp costs, same rules for every row. Before 2016 the
+              minutes are rebuilt from daily bars, so earlier years are approximations. Hover a row
+              to highlight its line.
             </p>
           </div>
           <div className="max-h-[340px] overflow-auto">

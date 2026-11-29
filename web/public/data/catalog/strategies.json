@@ -1261,7 +1261,7 @@
   {
    "id": "dual-speed-regime",
    "slug": "dual-speed-regime",
-   "name": "Inverse 60-minute trend (test)",
+   "name": "Inverse 60-minute trend",
    "status": "Strategy",
    "tagline": "Inverse test: TQQQ when the 60-minute trend rule is flat, BIL when it is long. The original 1999 long-run CAGR was -26.7%.",
    "summary": "The original intraday 60-minute trend lost 26.7% a year on the 1999-2026 long-run panel, so this page now publishes the inverted test. It is a research record, not a recommendation.",
@@ -1271,9 +1271,9 @@
    "tags": [],
    "long": {
     "start": "1999-03-10",
-    "cagr": -0.266836531280628,
-    "dd": 0.9999861652377373,
-    "sharpe": -0.5636932526667521,
+    "cagr": 0.2856546156881792,
+    "dd": 0.9701679897159203,
+    "sharpe": 0.7087351164444761,
     "grade": "unreliable"
    },
    "window": "2016-2026",
@@ -1290,7 +1290,7 @@
   {
    "id": "family-intraday-microstructure-day",
    "slug": "family-intraday-microstructure-day",
-   "name": "Inverse opening-drive (test)",
+   "name": "Inverse opening-drive",
    "status": "Strategy",
    "tagline": "Inverse test: hold TQQQ when the original opening-drive rule is flat, and BIL when it buys. The original 1999 long-run curve was -100%.",
    "summary": "The original opening-drive rule was very bad on the 1999-2026 long-run panel (-100%), so this page now publishes the inverted test. It is a research record, not a recommendation. The 1999 inverse is omitted because the original curve reaches zero; the 2016-2026 inverse is shown.",
@@ -1299,10 +1299,10 @@
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
-    "start": "1999-03-10",
-    "cagr": -1.0,
-    "dd": 1.0,
-    "sharpe": 0.0,
+    "start": "2016-01-04",
+    "cagr": -0.09072206816164385,
+    "dd": 0.8692957419380086,
+    "sharpe": 0.07901120228485392,
     "grade": "unreliable"
    },
    "window": "2016-2026",
@@ -1319,7 +1319,7 @@
   {
    "id": "family-session-timing",
    "slug": "family-session-timing",
-   "name": "Inverse session timing (test)",
+   "name": "Inverse session timing",
    "status": "Strategy",
    "tagline": "Inverse test: TQQQ outside the original session windows, BIL when the session-timing rule holds. The original 1999 long-run CAGR was -26.2%.",
    "summary": "The original session-timing rule lost 26.2% a year on the 1999-2026 long-run panel, so this page now publishes the inverted test. It is a research record, not a recommendation.",
@@ -1329,9 +1329,9 @@
    "tags": [],
    "long": {
     "start": "2000-03-10",
-    "cagr": -0.26180989703982116,
-    "dd": 0.99999631,
-    "sharpe": -0.6370328797049011,
+    "cagr": 0.1594162911006407,
+    "dd": 0.9786830777002532,
+    "sharpe": 0.5655465772078294,
     "grade": "unreliable"
    },
    "window": "2016-2026",

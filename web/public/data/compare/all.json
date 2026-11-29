@@ -2726,7 +2726,7 @@
  "series": [
   {
    "id": "dual-speed-regime",
-   "name": "Inverse 60-minute trend (test)",
+   "name": "Inverse 60-minute trend",
    "color": "#9ae6a5",
    "values": [
     100.0,
@@ -38151,7 +38151,7 @@
   },
   {
    "id": "family-intraday-microstructure-day",
-   "name": "Inverse opening-drive (test)",
+   "name": "Inverse opening-drive",
    "color": "#c084fc",
    "values": [
     100.0,
@@ -65401,7 +65401,7 @@
   },
   {
    "id": "family-session-timing",
-   "name": "Inverse session timing (test)",
+   "name": "Inverse session timing",
    "color": "#bef264",
    "values": [
     100.0,
@@ -133958,7 +133958,7 @@
   },
   {
    "id": "dual-speed-regime",
-   "name": "Inverse 60-minute trend (test)",
+   "name": "Inverse 60-minute trend",
    "cagr": 0.02667604619536923,
    "dd": 0.8115084140242284,
    "sharpe": 0.34124022767694323,
@@ -133968,7 +133968,7 @@
   },
   {
    "id": "family-intraday-microstructure-day",
-   "name": "Inverse opening-drive (test)",
+   "name": "Inverse opening-drive",
    "cagr": -0.09072206816164385,
    "dd": 0.8692957419380086,
    "sharpe": 0.07901120228485504,
@@ -133978,7 +133978,7 @@
   },
   {
    "id": "family-session-timing",
-   "name": "Inverse session timing (test)",
+   "name": "Inverse session timing",
    "cagr": -0.1508916642710968,
    "dd": 0.9177313766602249,
    "sharpe": -0.11798196907183238,
