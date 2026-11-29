@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { pct } from "@/lib/format";
+import { DEFAULT_START } from "@/lib/research-range";
 
 type Strategy = {
   slug: string;
@@ -45,7 +46,11 @@ export function ResearchLibrary() {
       .then(([library, curves]) => {
         setData(library);
         setCompare(curves);
-        setStart(curves.start);
+        setStart(
+          curves.start < DEFAULT_START && curves.end >= DEFAULT_START
+            ? DEFAULT_START
+            : curves.start,
+        );
         setEnd(curves.end);
       })
       .catch((reason) => setError(String(reason)));

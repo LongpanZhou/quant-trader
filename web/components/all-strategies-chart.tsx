@@ -22,12 +22,14 @@ import {
   YAxis,
 } from "recharts";
 import { downsampleKeeping, formatSeriesDate, pct } from "@/lib/format";
+import { DEFAULT_START } from "@/lib/research-range";
 
 type Curve = {
   id: string;
   name: string;
   color: string;
   values: (number | null)[];
+  default_values?: (number | null)[];
 };
 
 type Metric = {
@@ -640,7 +642,7 @@ const CompareLines = memo(function CompareLines({
             dot={false}
             connectNulls
             isAnimationActive={false}
-            activeDot={{ r: 2.5, fill: curve.color, stroke: "#08090b", strokeWidth: 2 }}
+            activeDot={false}
           />
         ))}
         <Brush
@@ -693,8 +695,12 @@ export function AllStrategiesChart() {
 
   useEffect(() => {
     if (data) {
+      const fallbackStart =
+        data.start < DEFAULT_START && data.end >= DEFAULT_START ? DEFAULT_START : data.start;
       const start =
-        queryStart && queryStart >= data.start && queryStart <= data.end ? queryStart : data.start;
+        queryStart && queryStart >= data.start && queryStart <= data.end
+          ? queryStart
+          : fallbackStart;
       const end = queryEnd && queryEnd >= data.start && queryEnd <= data.end ? queryEnd : data.end;
       setRangeStart(start);
       setRangeEnd(end);
@@ -711,7 +717,9 @@ export function AllStrategiesChart() {
     if (idx.length < 2) return null;
     const dates = idx.map((item) => item.date);
     const series = data.series.map((curve) => {
-      const raw = idx.map((item) => curve.values[item.index]);
+      const source =
+        start >= "2016-10-07" && curve.default_values ? curve.default_values : curve.values;
+      const raw = idx.map((item) => source[item.index]);
       // A strategy can lose everything ($0); a log axis cannot draw 0, and one such
       // point blanks the whole chart. Rebase from the first positive value and leave
       // non-positive points out (the metrics below still show the loss).
@@ -766,7 +774,7 @@ export function AllStrategiesChart() {
     if (!view) return [] as MarketEvent[];
     const dates = view.dates;
     return MARKET_EVENTS.filter(
-      (event) => event.end >= view.start && event.start <= view.end,
+      (event) => event.start >= view.start && event.end <= view.end,
     )
       .map((event) => {
         const start = dates.find((date) => date >= event.start) ?? dates[0];
@@ -1021,7 +1029,8 @@ export function AllStrategiesChart() {
               {view.start} to {view.end} - {view.series.length} curves - {strategyCount} strategies + TQQQ/QQQ
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col items-start gap-2 sm:items-end">
+            <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/20 px-2.5 py-1 text-[10px] text-zinc-500">
               <span className="uppercase tracking-[0.12em]">Start</span>
               <input
@@ -1077,6 +1086,8 @@ export function AllStrategiesChart() {
                 ))}
               </select>
             </label>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => filterAbove("tqqq")}
               className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
@@ -1125,6 +1136,7 @@ export function AllStrategiesChart() {
             >
               Top 6
             </button>
+            </div>
           </div>
         </div>
 

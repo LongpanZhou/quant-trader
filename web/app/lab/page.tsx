@@ -6,6 +6,7 @@ import { EquityChart } from "@/components/equity-chart";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill, StatCard } from "@/components/ui";
 import { multiple, num, pct } from "@/lib/format";
+import { DATA_START, DEFAULT_START } from "@/lib/research-range";
 import type { SeriesPoint } from "@/lib/types";
 
 type StrategyRow = {
@@ -44,9 +45,9 @@ type ResearchResult = {
   benchmark_curve: { dates: string[]; values: number[] };
 };
 
-// 1999 to now. Ranges inside 2016-01-04..2026-10-23 run exactly as published;
-// earlier or later ones use the long-run data (research/web_runner.py).
-const START = "1999-03-10";
+// Common window by default; the range picker still reaches 1999.
+const START = DEFAULT_START;
+const MIN_START = DATA_START;
 const END = "2026-11-27";
 const HIDE_KEYS = new Set(["smaDays", "sma_days", "ma"]);
 
@@ -70,8 +71,8 @@ export default function LabPage() {
     const qStart = params.get("start");
     const qEnd = params.get("end");
     if (qSlug && /^[a-z0-9-]{2,80}$/.test(qSlug)) setSlug(qSlug);
-    if (qStart && qStart >= START && qStart < END) setStart(qStart);
-    if (qEnd && qEnd <= END && qEnd > START) setEnd(qEnd);
+    if (qStart && qStart >= MIN_START && qStart < END) setStart(qStart);
+    if (qEnd && qEnd <= END && qEnd > MIN_START) setEnd(qEnd);
   }, []);
 
   useEffect(() => {
@@ -113,7 +114,7 @@ export default function LabPage() {
   }, [fields]);
 
   const selected = strategies.find((s) => s.slug === slug);
-  const minStart = firstDay[slug] && firstDay[slug] > START ? firstDay[slug] : START;
+  const minStart = firstDay[slug] && firstDay[slug] > MIN_START ? firstDay[slug] : MIN_START;
 
   useEffect(() => {
     if (start < minStart) setStart(minStart);
@@ -243,7 +244,7 @@ export default function LabPage() {
 
             <p className="mt-2 text-[10px] leading-relaxed text-zinc-600">
               Data from {minStart} to {END}.
-              {minStart > START ? " This strategy reads a series that started later, so it starts a year after it." : ""}{" "}
+              {minStart > MIN_START ? " This strategy reads a series that started later, so it starts a year after it." : ""}{" "}
               Inside 2016-01-04 to 2026-10-23 the run is exactly the published one; earlier years are
               an approximation.
             </p>

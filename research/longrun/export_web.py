@@ -82,8 +82,16 @@ def write_compare(index: list[dict]) -> None:
             if d in pos:
                 vals[pos[d]] = round(float(v), 4)
         look = looks.get(row["slug"], {})
+        default_vals = None
+        if row["slug"] == "family-intraday-microstructure-day":
+            # This strategy is wiped out before 2016 in the 1999 long run. Its
+            # published 2016-2026 curve is the valid one for the common window.
+            pub = published(row["slug"])
+            if pub:
+                pmap = dict(zip(pub[0], pub[1]))
+                default_vals = [pmap.get(d) for d in cal]
         series.append({"id": row["slug"], "name": look.get("name", row["slug"]), "color": look.get("color", "#9ae6a5"),
-                       "values": vals})
+                       "values": vals, **({"default_values": default_vals} if default_vals else {})})
         m = dict(meta.get(row["slug"], {"id": row["slug"], "name": look.get("name", row["slug"]), "benchmark": False}))
         m.update({"cagr": row["cagr"], "dd": row["dd"], "sharpe": row["sharpe"], "start": row["start"],
                   "grade": row.get("grade"), "ruin": row.get("ruin")})

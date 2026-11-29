@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { downsampleKeeping, formatSeriesDate, money, pct } from "@/lib/format";
+import { DEFAULT_START } from "@/lib/research-range";
 import { Markdown } from "./markdown";
 import { useStrategyRange } from "./strategy-range";
 import { Pill } from "./ui";
@@ -146,34 +147,50 @@ export const CurveChart = memo(function CurveChart({
   const [localStart, setLocalStart] = useState("");
   const [localEnd, setLocalEnd] = useState("");
   const [scale, setScale] = useState<"log" | "linear">("log");
+  const preferredStart = (start: string, end: string) =>
+    start < DEFAULT_START && end >= DEFAULT_START ? DEFAULT_START : start;
 
   useEffect(() => {
     if (initial) {
       setPayload(initial);
-      setLocalStart(initial.start);
+      setLocalStart(preferredStart(initial.start, initial.end));
       setLocalEnd(initial.end);
       return;
     }
     const controller = new AbortController();
     setPayload(null);
-    // 1999 to now (research/longrun); the 2016-2026 curve if a strategy has no long run.
     const get = (url: string) =>
       fetch(url, { signal: controller.signal }).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<CurvePayload>;
       });
-    get(`/data/compare/long/${encodeURIComponent(slug)}.json?v=2026-11-28-now`)
-      .catch(() => get(`/data/compare/curves/${encodeURIComponent(slug)}.json?v=2026-11-28-47`))
+    const longUrl = `/data/compare/long/${encodeURIComponent(slug)}.json?v=2026-11-28-now`;
+    const publishedUrl = `/data/compare/curves/${encodeURIComponent(slug)}.json?v=2026-11-28-47`;
+    const load = async () => {
+      const long = await get(longUrl).catch(() => null);
+      // A strategy can be wiped out before 2016 in the 1999 long run. For the
+      // common 2016+ window use the published 2016-2026 curve instead.
+      if (shared?.start && shared.start >= "2016-01-04") {
+        const published = await get(publishedUrl).catch(() => null);
+        return published ?? long;
+      }
+      return long ?? (await get(publishedUrl).catch(() => null));
+    };
+    load()
       .then((data) => {
+        if (!data) {
+          if (!controller.signal.aborted) setPayload(null);
+          return;
+        }
         setPayload(data);
-        setLocalStart(data.start);
+        setLocalStart(preferredStart(data.start, data.end));
         setLocalEnd(data.end);
       })
       .catch(() => {
         if (!controller.signal.aborted) setPayload(null);
       });
     return () => controller.abort();
-  }, [slug, initial]);
+  }, [slug, initial, shared?.start]);
 
   const start = shared?.start || localStart || payload?.start || "";
   const end = shared?.end || localEnd || payload?.end || "";
@@ -1000,6 +1017,10 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
         />
         <Metric label="Full window" value={detail.window === "2016-2023" ? "2016-23" : "2016-26"} tone="text-zinc-200" />
       </section>
+      <p className="text-[10px] leading-relaxed text-zinc-500">
+        These four cards are the published {detail.window ?? "2016-2026"} record. The chart below
+        and the strategy library default to the common 2016-10-07 to 2026-11-27 window.
+      </p>
 
       {detail.brief?.caveat ? (
         <div className="rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-4">
@@ -1021,7 +1042,7 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
 
       {detail.archive ? null : <LongRunSection slug={detail.slug} />}
 
-      {detail.has_curve === false ? null : <CurveChart slug={detail.slug} eyebrow="1999 to now" />}
+      {detail.has_curve === false ? null : <CurveChart slug={detail.slug} eyebrow="Selected window" />}
 
       <ResearchBrief detail={detail} />
 

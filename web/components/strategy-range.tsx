@@ -1,10 +1,12 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { DATA_START, DEFAULT_END, DEFAULT_START } from "@/lib/research-range";
 
-// 1999 to now: minutes before 2016 rebuilt from daily bars (research/longrun).
-export const RANGE_START = "1999-03-10";
-export const RANGE_END = "2026-11-27";
+// Default: the common 2016-10-07..2026-11-27 window. The date picker still
+// allows the full 1999 long-run stress test.
+export const RANGE_START = DEFAULT_START;
+export const RANGE_END = DEFAULT_END;
 
 type StrategyRange = {
   start: string;
@@ -25,7 +27,7 @@ export function StrategyRangeProvider({ children }: { children: ReactNode }) {
   const [start, setStart] = useState(RANGE_START);
   const [end, setEnd] = useState(RANGE_END);
   const value = useMemo(
-    () => ({ start, end, setStart, setEnd, min: RANGE_START, max: RANGE_END }),
+    () => ({ start, end, setStart, setEnd, min: DATA_START, max: RANGE_END }),
     [start, end],
   );
   return <StrategyRangeContext.Provider value={value}>{children}</StrategyRangeContext.Provider>;

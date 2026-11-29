@@ -10,7 +10,8 @@ export const metadata: Metadata = {
     "Every strategy: rules, metrics, the exact report, and the papers it cites.",
 };
 
-export const dynamic = "force-dynamic";
+// Built once and refreshed every 5 minutes, instead of rendered on every request.
+export const revalidate = 300;
 
 export default function StrategyLibraryPage() {
   const researchCount = researchStrategyCount();
@@ -65,7 +66,7 @@ export default function StrategyLibraryPage() {
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <MethodCard
               title="Published record"
-              text="The common record is 2016-01-04 to 2026-10-23, daily-close equity, long-only, with a 1 bp headline cost. Every card starts from that verified path."
+              text="The default comparison window is 2016-10-07 to 2026-11-27, the first date every strategy has actual data. The original published research record remains 2016-01-04 to 2026-10-23; the 1999 long-run stress test is still available from the date picker."
             />
             <MethodCard
               title="Validation split"
