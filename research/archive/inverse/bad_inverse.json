@@ -1,0 +1,234 @@
+{
+  "dual-speed-regime": {
+    "ok": true,
+    "cagr": 0.03311882353612261,
+    "dd": 0.38159633822512273,
+    "sharpe": 0.26608478965129595,
+    "fills": 7343,
+    "seconds": 0.4
+  },
+  "risk-parity-hrp": {
+    "ok": true,
+    "cagr": 0.16747030860108403,
+    "dd": 0.28093349178590155,
+    "sharpe": 1.0390921730423486,
+    "fills": 1131,
+    "seconds": 0.2
+  },
+  "letf-rebalance-flow": {
+    "ok": true,
+    "cagr": 0.14689162498929909,
+    "dd": 0.43283186593112377,
+    "sharpe": 0.847616283580333,
+    "fills": 819,
+    "seconds": 0.5
+  },
+  "overnight-crash-filter": {
+    "ok": true,
+    "cagr": 0.09282684136821118,
+    "dd": 0.31854579461978405,
+    "sharpe": 0.5714644543017633,
+    "fills": 7831,
+    "seconds": 0.2
+  },
+  "intraday-mean-reversion": {
+    "ok": true,
+    "cagr": 0.14790790219901728,
+    "dd": 0.38371513282211733,
+    "sharpe": 0.7855801822674777,
+    "fills": 437,
+    "seconds": 0.1
+  },
+  "intraday-momentum": {
+    "ok": true,
+    "cagr": 0.03848525978289996,
+    "dd": 0.22387844752215358,
+    "sharpe": 0.4572746224575703,
+    "fills": 283,
+    "seconds": 0.2
+  },
+  "ml-crash-overlay-winner": {
+    "ok": true,
+    "cagr": 0.09664748132592016,
+    "dd": 0.2946339910134178,
+    "sharpe": 0.6271629595613969,
+    "fills": 373,
+    "seconds": 1.7
+  },
+  "ml-classifier": {
+    "ok": true,
+    "cagr": 0.0893336087543608,
+    "dd": 0.29766093029970453,
+    "sharpe": 0.6627561557331728,
+    "fills": 195,
+    "seconds": 6.2
+  },
+  "family-sector-dispersion": {
+    "ok": true,
+    "cagr": 0.11881115021099298,
+    "dd": 0.30858422826345366,
+    "sharpe": 0.7165606888126858,
+    "fills": 275,
+    "seconds": 0.1
+  },
+  "time-of-day": {
+    "ok": true,
+    "cagr": 0.09499800806441083,
+    "dd": 0.347727361249344,
+    "sharpe": 0.5534646135181566,
+    "fills": 3215,
+    "seconds": 0.3
+  },
+  "family-yen-carry": {
+    "ok": true,
+    "cagr": 0.10046523554906672,
+    "dd": 0.262809324751071,
+    "sharpe": 0.7059765824637321,
+    "fills": 401,
+    "seconds": 0.1
+  },
+  "family-hyg-spy": {
+    "ok": true,
+    "cagr": 0.10692511770231516,
+    "dd": 0.3042561568972689,
+    "sharpe": 0.6690636651803828,
+    "fills": 385,
+    "seconds": 0.1
+  },
+  "family-breakeven": {
+    "ok": true,
+    "cagr": 0.10150236333343443,
+    "dd": 0.2630130181490484,
+    "sharpe": 0.6548341124416773,
+    "fills": 557,
+    "seconds": 0.1
+  },
+  "ratio-pairs": {
+    "ok": true,
+    "cagr": 0.023414092200161996,
+    "dd": 0.245493145858784,
+    "sharpe": 0.2547313340353471,
+    "fills": 349,
+    "seconds": 0.1
+  },
+  "event-risk-overlay": {
+    "ok": true,
+    "cagr": 0.10598077806788475,
+    "dd": 0.30765258891060543,
+    "sharpe": 0.6230128994349191,
+    "fills": 1051,
+    "seconds": 0.1
+  },
+  "family-gold-miner-stress": {
+    "ok": true,
+    "cagr": 0.077127541915051,
+    "dd": 0.45101659997090127,
+    "sharpe": 0.6064581500179258,
+    "fills": 431,
+    "seconds": 0.1
+  },
+  "family-homebuilder-rotation": {
+    "ok": true,
+    "cagr": 0.09035776802157214,
+    "dd": 0.3353982137693058,
+    "sharpe": 0.6011120625358377,
+    "fills": 333,
+    "seconds": 0.1
+  },
+  "intraday-seasonality": {
+    "ok": true,
+    "cagr": 0.08179236179395288,
+    "dd": 0.36965036519198124,
+    "sharpe": 0.5170981144119046,
+    "fills": 1445,
+    "seconds": 0.5
+  },
+  "family-retail-rotation": {
+    "ok": true,
+    "cagr": 0.08921030901380944,
+    "dd": 0.33267443104306726,
+    "sharpe": 0.5572246745084086,
+    "fills": 329,
+    "seconds": 0.1
+  },
+  "family-sector-rotation": {
+    "ok": false,
+    "error": "ValueError: panel extends past the development window 2023-12-29; 2024-2026 is not loaded"
+  },
+  "family-skew-change": {
+    "ok": true,
+    "cagr": 0.0663570765620598,
+    "dd": 0.32922736760451654,
+    "sharpe": 0.4642829531800289,
+    "fills": 577,
+    "seconds": 0.1
+  },
+  "family-financials-rotation": {
+    "ok": true,
+    "cagr": 0.06452003908981796,
+    "dd": 0.412572095392167,
+    "sharpe": 0.45872328819299313,
+    "fills": 333,
+    "seconds": 0.1
+  },
+  "family-mtum-spy": {
+    "ok": true,
+    "cagr": 0.061607628372182255,
+    "dd": 0.33131451497417963,
+    "sharpe": 0.45641154200439005,
+    "fills": 181,
+    "seconds": 0.1
+  },
+  "family-breadth": {
+    "ok": false,
+    "error": "ValueError: panel extends past the development window 2023-12-29; 2024-2026 is not loaded"
+  },
+  "family-volume-skew": {
+    "ok": true,
+    "cagr": 0.022256801336952403,
+    "dd": 0.46268580390294645,
+    "sharpe": 0.2121988565830807,
+    "fills": 4249,
+    "seconds": 1.1
+  },
+  "family-qual-spy": {
+    "ok": true,
+    "cagr": 0.05925562369715265,
+    "dd": 0.3333197574128909,
+    "sharpe": 0.44145589558493414,
+    "fills": 217,
+    "seconds": 0.1
+  },
+  "nasdaq-3x-simple": {
+    "ok": true,
+    "cagr": -0.39670613038515834,
+    "dd": 0.9957706478892836,
+    "sharpe": -3.1850708258304388,
+    "fills": 71753,
+    "seconds": 5.3
+  },
+  "family-efa-spy": {
+    "ok": true,
+    "cagr": 0.059639042628911065,
+    "dd": 0.34268900944958103,
+    "sharpe": 0.43649981195088894,
+    "fills": 165,
+    "seconds": 0.1
+  },
+  "nasdaq-leveraged-trend": {
+    "ok": true,
+    "cagr": -0.4418180922989079,
+    "dd": 0.9981671240708971,
+    "sharpe": -3.6865020724803657,
+    "fills": 80917,
+    "seconds": 18.9
+  },
+  "family-energy-rotation": {
+    "ok": true,
+    "cagr": 0.04734302118443168,
+    "dd": 0.406863520721097,
+    "sharpe": 0.3889319151317127,
+    "fills": 447,
+    "seconds": 0.1
+  }
+}
