@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/compare", label: "All strategies" },
   { href: "/strategies", label: "Strategy library" },
   { href: "/lab", label: "Backtest lab" },
+  { href: "/inverse", label: "Inversion test" },
 ];
 
 export function SiteHeader({
