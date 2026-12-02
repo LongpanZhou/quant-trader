@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\27175\Desktop\quant-trader-research")
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "research"))
 import web_runner as W  # noqa: E402
 

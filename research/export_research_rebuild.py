@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-ROOT = Path(r"C:\Users\27175\Desktop\quant-trader-research")
+ROOT = Path(__file__).resolve().parents[1]
 HERE = ROOT / "research" / "strategies"
 NEW = HERE
 ALL = ROOT / "web" / "public" / "data" / "compare" / "all.json"

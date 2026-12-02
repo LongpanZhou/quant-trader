@@ -9,10 +9,8 @@ data with **higher CAGR and lower maximum drawdown**, on both the 10-year and
 Adjusted 1-minute QQQ/TQQQ/BIL data is in `data/intraday-hf/` (gitignored).
 Use only these three symbols unless a specific agent is told otherwise.
 
-```powershell
-cd C:\Users\27175\Desktop\quant-trader-research
-$env:PYTHONPATH = "C:\Users\27175\AppData\Local\Temp\opencode\pylibs"
-```
+Run commands from the repository root. Install the Python dependencies with
+`pip install numpy pandas pyarrow`.
 
 Shared harness: `research/bt.py`. Import it with:
 
