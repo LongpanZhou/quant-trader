@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { loadManifest } from "@/lib/manifest.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +25,23 @@ function repoRoot() {
   const cwd = process.cwd();
   if (fs.existsSync(path.join(cwd, "research", "web_runner.py"))) return cwd;
   return path.resolve(cwd, "..");
+}
+
+/** Hash of the code a run executes: the strategy file plus the runner and engine it goes through. */
+function codeHash(root: string, slug: string) {
+  const hash = createHash("sha256");
+  for (const file of [
+    path.join(root, "research", "strategies", slug, "strategy.py"),
+    path.join(root, "research", "web_runner.py"),
+    path.join(root, "research", "bt.py"),
+  ]) {
+    try {
+      hash.update(fs.readFileSync(file));
+    } catch {
+      hash.update(`missing:${file}`);
+    }
+  }
+  return hash.digest("hex");
 }
 
 function validDate(value: unknown) {
@@ -54,15 +72,27 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "slippage must be 0..100 bp" }, { status: 400 });
   }
 
+  const root = repoRoot();
+  // Include the data publish and the code that runs, so a new publish or an
+  // edited strategy does not serve a stale cached result.
   const key = createHash("sha256")
-    .update(JSON.stringify({ slug, start, end, params, slippage }))
+    .update(
+      JSON.stringify({
+        slug,
+        start,
+        end,
+        params,
+        slippage,
+        dataVersion: loadManifest().version,
+        code: codeHash(root, slug),
+      }),
+    )
     .digest("hex");
   const cachePath = path.join(CACHE, `${key}.json`);
   if (fs.existsSync(cachePath)) {
     return NextResponse.json(JSON.parse(fs.readFileSync(cachePath, "utf8")));
   }
 
-  const root = repoRoot();
   const script = path.join(root, "research", "web_runner.py");
   const args = [
     script,

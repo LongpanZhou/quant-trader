@@ -151,17 +151,55 @@ export function downsample<T>(data: T[], maxPoints = 1600): T[] {
   return out;
 }
 
+/** Like downsample, but rows whose date is in `keep` are always kept (tick dates, event edges, where a line ends). */
+export function downsampleKeeping<T>(data: T[], maxPoints: number, keep: string[] = []): T[] {
+  if (data.length <= maxPoints) return data;
+  const wanted = new Set(keep);
+  const step = Math.ceil(data.length / maxPoints);
+  const out: T[] = [];
+  for (let i = 0; i < data.length; i += 1) {
+    if (i % step === 0 || i === data.length - 1 || wanted.has(String((data[i] as { date?: unknown }).date))) out.push(data[i]);
+  }
+  return out;
+}
+
 export function monthlyReturns(series: SeriesPoint[]) {
-  const acc = new Map<string, { first: number; last: number }>();
+  // Each month is measured from the previous month's last value (the first month
+  // from the series' starting value), so a month's first-day move is included.
+  const acc = new Map<string, { base: number; last: number }>();
+  let previous = series.length ? series[0].strategy : 0;
   for (const point of series) {
     const key = point.date.slice(0, 7);
     const current = acc.get(key);
-    if (!current) acc.set(key, { first: point.strategy, last: point.strategy });
+    if (!current) acc.set(key, { base: previous, last: point.strategy });
     else current.last = point.strategy;
+    previous = point.strategy;
   }
   const result = new Map<string, number>();
-  for (const [key, value] of acc) result.set(key, value.last / value.first - 1);
+  for (const [key, value] of acc) result.set(key, value.last / value.base - 1);
   return result;
+}
+
+/** Rebase a slice of a series to 100 at its first point and recompute drawdowns from peaks inside the slice. */
+export function rebaseSeries(series: SeriesPoint[]): SeriesPoint[] {
+  if (!series.length) return series;
+  const base = series[0].strategy;
+  const benchBase = series.find((point) => point.qqq != null)?.qqq ?? null;
+  let peak = Number.NEGATIVE_INFINITY;
+  let benchPeak = Number.NEGATIVE_INFINITY;
+  return series.map((point) => {
+    const strategy = base > 0 ? (point.strategy / base) * 100 : point.strategy;
+    peak = Math.max(peak, strategy);
+    const qqq = point.qqq == null || benchBase == null || benchBase <= 0 ? null : (point.qqq / benchBase) * 100;
+    if (qqq != null) benchPeak = Math.max(benchPeak, qqq);
+    return {
+      ...point,
+      strategy,
+      qqq,
+      drawdown: peak > 0 ? strategy / peak - 1 : 0,
+      qqqDrawdown: qqq == null ? null : benchPeak > 0 ? qqq / benchPeak - 1 : 0,
+    };
+  });
 }
 
 export function monthlyGrid(series: SeriesPoint[]) {

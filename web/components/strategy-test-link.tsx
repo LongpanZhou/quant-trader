@@ -1,18 +1,22 @@
 "use client";
 
+import { withBase } from "@/lib/base-path";
+
 import { useState } from "react";
-import { RANGE_END, RANGE_START, useStrategyRange } from "./strategy-range";
+import { useManifest } from "./manifest-provider";
+import { useStrategyRange } from "./strategy-range";
 
 export function StrategyTestLink({ slug }: { slug: string }) {
   const shared = useStrategyRange();
-  const [localStart, setLocalStart] = useState(RANGE_START);
-  const [localEnd, setLocalEnd] = useState(RANGE_END);
+  const manifest = useManifest();
+  const [localStart, setLocalStart] = useState(manifest.defaultStart);
+  const [localEnd, setLocalEnd] = useState(manifest.asOf);
   const start = shared?.start ?? localStart;
   const end = shared?.end ?? localEnd;
   const setStart = shared?.setStart ?? setLocalStart;
   const setEnd = shared?.setEnd ?? setLocalEnd;
-  const min = shared?.min ?? RANGE_START;
-  const max = shared?.max ?? RANGE_END;
+  const min = shared?.min ?? manifest.defaultStart;
+  const max = shared?.max ?? manifest.asOf;
   const valid = start < end;
   const href = `/lab?slug=${encodeURIComponent(slug)}&start=${start}&end=${end}`;
 
@@ -50,7 +54,7 @@ export function StrategyTestLink({ slug }: { slug: string }) {
           />
         </label>
         <a
-          href={valid ? href : undefined}
+          href={valid ? withBase(href) : undefined}
           aria-disabled={!valid}
           className={`rounded-lg px-3 py-2 text-[11px] font-semibold transition ${
             valid

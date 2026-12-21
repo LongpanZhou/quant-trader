@@ -1,4 +1,5 @@
-"""Inversion test on the site's default 2016-10-07..2026-11-27 window.
+"""Inversion test on the site's default window: dates.DEFAULT_START (2016-10-07)
+to the last session in the published long-run curves (compare/all-long.min.json).
 
 Original curves are data/longrun/results/hybrid/<slug>.json (each strategy's
 long run). Inverse curves are data/longrun/inverse/hybrid/<slug>.json (the
@@ -16,6 +17,7 @@ Writes web/public/data/inverse/results.json.
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -23,11 +25,15 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "research"))
+from dates import DEFAULT_START  # noqa: E402
+
 RESULTS = ROOT / "data" / "longrun" / "results" / "hybrid"
 INVERSE = ROOT / "data" / "longrun" / "inverse" / "hybrid"
 ALL_LONG = ROOT / "web" / "public" / "data" / "compare" / "all-long.min.json"
 OUT = ROOT / "web" / "public" / "data" / "inverse" / "results.json"
-START, END = "2016-10-07", "2026-11-27"
+START = DEFAULT_START
+END = ""  # set in main(): the last date of all-long.min.json, i.e. the newest session
 
 
 def stats(dates: list[str], values: list[float]) -> dict:
@@ -52,8 +58,10 @@ def slice_pairs(pairs: list[tuple[str, float]]) -> tuple[list[str], list[float]]
 
 
 def main() -> None:
+    global END
     all_long = json.loads(ALL_LONG.read_text(encoding="utf-8"))
     dates = all_long["dates"]
+    END = dates[-1]
     series = {c["id"]: c for c in all_long["series"]}
     meta = {m["id"]: m for m in all_long["metrics"]}
     tqqq_pairs = [

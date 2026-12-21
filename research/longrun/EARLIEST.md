@@ -51,5 +51,5 @@ rolling-signal warm-up. A later run_from is a warm-up or a data limit, not missi
 | family-hyg-spy | 2007-04-11 | 2008-04-10 | 252 | HYG.parquet 2007-04-11 |
 | family-mtum-spy | 2013-04-18 | 2014-04-21 | 253 | MTUM.parquet 2013-04-18 |
 | family-qual-spy | 2013-07-18 | 2014-07-18 | 252 | QUAL.parquet 2013-07-18 |
-| family-crypto-risk-appetite | 2014-09-16 | 2015-09-16 | 252 | BTC-USD.parquet 2014-09-16 |
+| family-crypto-risk-appetite | 2014-09-17 | 2015-09-17 | 252 | BTC-USD.parquet 2014-09-17 |
 | family-sector-dispersion | 2015-10-08 | 2016-10-07 | 252 | XLRE.parquet 2015-10-08 |

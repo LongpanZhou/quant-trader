@@ -8,8 +8,6 @@ export const WINDOW_DAYS: Record<WindowId, number> = {
   "27y": 10117, // from QQQ's first trading day, 1999-03-10
 };
 
-export const END_DATE = "2026-11-20";
-
 export const BENCHMARKS = [
   { value: "QQQ", label: "QQQ · Nasdaq-100 ETF" },
   { value: "SPY", label: "SPY · S&P 500 ETF" },

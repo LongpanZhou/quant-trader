@@ -1,5 +1,7 @@
 "use client";
 
+import { STATIC_EXPORT, STATIC_RERUN_NOTE, withBase } from "@/lib/base-path";
+
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PerformanceData } from "@/lib/types";
 import { BENCHMARKS } from "@/lib/bot-strategies";
@@ -12,7 +14,8 @@ import {
   type PricesPayload,
 } from "@/lib/custom-engine";
 import { isoRange, multiple, num, pct, points } from "@/lib/format";
-import { DEFAULT_START } from "@/lib/research-range";
+import type { Manifest } from "@/lib/manifest";
+import { useManifest } from "@/components/manifest-provider";
 import { EquityChart } from "@/components/equity-chart";
 import { DrawdownChart } from "@/components/drawdown-chart";
 import { YearlyChart } from "@/components/yearly-chart";
@@ -24,18 +27,18 @@ import { Pill, StatCard } from "@/components/ui";
 const inputClass =
   "mt-1 w-full rounded-lg border border-white/10 bg-[#0b0d10] px-3 py-2 text-[12px] text-zinc-200 outline-none transition focus:border-emerald-300/40";
 
-// Default daily window: the common 2016-10-07 start. "Since 1999" remains an option.
-const SINCE_DEFAULT_DAYS =
-  Math.ceil((Date.now() - Date.parse(`${DEFAULT_START}T00:00:00Z`)) / 86_400_000) + 1;
-const SINCE_1999_DAYS = Math.ceil((Date.now() - Date.parse("1999-03-10T00:00:00Z")) / 86_400_000) + 1;
+// Calendar days from a date through today (the custom lab reads live Yahoo bars).
+const daysSince = (date: string) =>
+  Math.ceil((Date.now() - Date.parse(`${date}T00:00:00Z`)) / 86_400_000) + 1;
 
-const TIMEFRAMES = [
+// Default daily window: the common manifest defaultStart. "Since <longStart>" remains an option.
+const timeframes = (manifest: Manifest) => [
   {
     value: "1d",
     label: "Daily",
     windows: [
-      { label: "Since 2016-10", days: SINCE_DEFAULT_DAYS },
-      { label: "Since 1999", days: SINCE_1999_DAYS },
+      { label: `Since ${manifest.defaultStart.slice(0, 7)}`, days: daysSince(manifest.defaultStart) },
+      { label: `Since ${manifest.longStart.slice(0, 4)}`, days: daysSince(manifest.longStart) },
       { label: "5 years", days: 1824 },
       { label: "10 years", days: 3650 },
       { label: "20 years", days: 7299 },
@@ -80,7 +83,7 @@ const TIMEFRAMES = [
   },
 ] as const;
 
-type TimeframeValue = (typeof TIMEFRAMES)[number]["value"];
+type TimeframeValue = ReturnType<typeof timeframes>[number]["value"];
 
 const SAMPLE_DAILY = `// decide(ctx) runs once per completed daily bar.
 // Use only data through today; the engine fills at tomorrow's open.
@@ -139,8 +142,10 @@ type Meta = {
 export default function CustomLabPage() {
   const [symbolsInput, setSymbolsInput] = useState("QQQ,TQQQ,BIL");
   const [benchmarkInput, setBenchmarkInput] = useState("QQQ");
+  const manifest = useManifest();
+  const TIMEFRAMES = useMemo(() => timeframes(manifest), [manifest]);
   const [timeframe, setTimeframe] = useState<TimeframeValue>("1d");
-  const [days, setDays] = useState(SINCE_DEFAULT_DAYS);
+  const [days, setDays] = useState(() => daysSince(manifest.defaultStart));
   const [sampleId, setSampleId] = useState<SampleId>("daily");
   const [slippage, setSlippage] = useState(1);
   const [refresh, setRefresh] = useState(false);
@@ -201,7 +206,8 @@ export default function CustomLabPage() {
   };
 
   const run = async () => {
-    if (running) return;
+    // Prices come from /api/prices, which the static (GitHub Pages) build does not have.
+    if (running || STATIC_EXPORT) return;
     const id = ++runIdRef.current;
     setRunning(true);
     setError(null);
@@ -406,7 +412,7 @@ export default function CustomLabPage() {
                 locally in your browser, fills at the next open, and uses Yahoo price bars.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-4 text-[11px] text-zinc-500">
-                <a href="/lab" className="transition hover:text-zinc-200">
+                <a href={withBase("/lab")} className="transition hover:text-zinc-200">
                   ← Back to the backtest lab
                 </a>
                 <a href="#data" className="transition hover:text-zinc-200">
@@ -571,8 +577,10 @@ export default function CustomLabPage() {
               <div className="mt-5 flex gap-2">
                 <button
                   onClick={() => void run()}
-                  disabled={running}
-                  className="flex-1 rounded-lg bg-emerald-300 px-4 py-2.5 text-[12px] font-semibold text-[#07110a] transition hover:bg-emerald-200 disabled:cursor-wait disabled:opacity-60"
+                  disabled={running || STATIC_EXPORT}
+                  className={`flex-1 rounded-lg bg-emerald-300 px-4 py-2.5 text-[12px] font-semibold text-[#07110a] transition hover:bg-emerald-200 disabled:opacity-60 ${
+                    STATIC_EXPORT ? "disabled:cursor-not-allowed" : "disabled:cursor-wait"
+                  }`}
                 >
                   {running ? "Running..." : "Run strategy"}
                 </button>
@@ -586,6 +594,9 @@ export default function CustomLabPage() {
                 ) : null}
               </div>
 
+              {STATIC_EXPORT ? (
+                <p className="mt-3 text-[10px] leading-relaxed text-amber-200/80">{STATIC_RERUN_NOTE}</p>
+              ) : null}
               <p className="mt-3 text-[10px] leading-relaxed text-zinc-600">
                 The first run downloads bars for the selected timeframe from Yahoo Finance and can
                 take a few seconds.
@@ -803,7 +814,7 @@ export default function CustomLabPage() {
 
           <div className="panel-soft mt-4 flex flex-col gap-2 p-4 text-[11px] leading-relaxed text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
             <span>Want to adjust one of the library strategies instead? Use the Backtest Lab.</span>
-            <a className="shrink-0 text-zinc-300 transition hover:text-emerald-200" href="/lab">
+            <a className="shrink-0 text-zinc-300 transition hover:text-emerald-200" href={withBase("/lab")}>
               Open the backtest lab →
             </a>
           </div>

@@ -19,6 +19,7 @@ node web/scripts/split-compare.mjs           # all.min.json + per-strategy curve
 python research/export_research_rebuild.py   # library cards
 python research/export_web_catalog.py        # catalog cards pick up the long-run numbers
 python research/export_research_detail.py    # strategy pages and briefs
+python research/write_manifest.py            # web/public/data/manifest.json (asOf = newest published session)
 ```
 
 ## How the data is made
@@ -29,7 +30,7 @@ python research/export_research_detail.py    # strategy pages and briefs
 | TQQQ daily | synthetic 3x Nasdaq-100 before 2010-02-11, then real | real |
 | BIL daily | synthetic T-bill fund before 2007-05-30, then real | real |
 | minutes | **rebuilt from each day's open, high, low, close** | real |
-| cross-asset series | Yahoo daily from each fund's first day | the research files, extended past 2026-09-21 with real values |
+| cross-asset series | Yahoo daily from each fund's first day | the research files, extended past 2026-09-21 with real values (needs `data/live/`: a series more than 5 sessions older than the panel end is an error, see `data/external/SOURCE.md`) |
 
 ### TQQQ before 2010-02-11
 
@@ -53,11 +54,16 @@ The pre-2010 path is a hypothetical, and it collapses: 1999-03-10 to
 A real 3x daily-reset fund would likely have been closed in 2002 or 2008. It
 is not used as the TQQQ benchmark before 2010-02-11.
 
-Rebuilt minutes follow a straight line: open, then low, then high, then close
-on up days, or open, high, low, close on down days, turning at 1/3 and 2/3 of
-the session. Each day's open, high, low and close are exact; the path inside the
-day is made up. Half days before 2016 (the day after Thanksgiving, July 3 and
-December 24) close at 13:00, as in `bt.HALF_DAYS`.
+Rebuilt minutes follow a straight line, either open, low, high, close or open,
+high, low, close, turning at 1/3 and 2/3 of the session. Which order a day gets
+is a fixed pseudo-random choice from a hash of its date (`build_data.low_first`),
+so builds are reproducible and the path never depends on the day's own close.
+(Earlier builds went low-first on up days and high-first on down days, which
+told the intraday path the day's direction before the close.) Each day's open,
+high, low and close are exact; the path inside the day is made up. Half days
+(the day after Thanksgiving, July 3 and December 24 when they are Monday to
+Thursday) close at 13:00; `research/dates.py` computes them by rule for any
+year, and `bt.HALF_DAYS` uses the same rule.
 
 ## How a strategy runs
 
@@ -89,7 +95,8 @@ later start is visible as a data/warm-up limit, not missing data.
 
 `inverse_check.py` runs the long-only signal complement for any strategy.
 `inverse_default.py` slices the original and inverse curves to the default
-2016-10-07..2026-11-27 window and writes
+window, 2016-10-07 (`dates.DEFAULT_START`) to the last session in
+`compare/all-long.min.json`, and writes
 `web/public/data/inverse/results.json` for `/inverse`. The default-window test
 is the current one; the old 1999 and 2016-2026 inverse tables are retired.
 

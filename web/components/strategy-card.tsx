@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base-path";
 import type { PerformanceData, StrategyMeta, WindowId } from "@/lib/types";
 import { num, pct, points } from "@/lib/format";
 import { Pill } from "./ui";
@@ -21,7 +22,7 @@ export function StrategyCard({
   const status = STATUS[strategy.status];
   return (
     <a
-      href={`/strategies/${strategy.slug}/`}
+      href={withBase(`/strategies/${strategy.slug}/`)}
       className="group panel relative flex flex-col overflow-hidden transition hover:border-white/20"
     >
       <div className="h-[3px] w-full" style={{ background: strategy.accent }} />

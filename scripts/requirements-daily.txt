@@ -1,0 +1,7 @@
+# scripts/daily_update.py and the research pipeline it runs (research/**).
+# The pipeline imports only numpy, pandas and pyarrow outside the standard library;
+# boto3 is for the R2 archive (--r2-sync).
+numpy>=1.26
+pandas>=2.2
+pyarrow>=15
+boto3>=1.36

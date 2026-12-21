@@ -30,8 +30,9 @@ STRATEGIES = ROOT / "research" / "strategies"
 sys.path.insert(0, str(ROOT / "research"))
 sys.path.insert(0, str(STRATEGIES))
 import bt  # noqa: E402
+from dates import RESEARCH_FREEZE, RESEARCH_START  # noqa: E402
 
-START = "2016-01-04"
+START = RESEARCH_START
 SYMBOLS = ("QQQ", "TQQQ", "BIL")
 
 # Shape adapters, as in run_holdout.py.
@@ -44,7 +45,7 @@ def discover() -> list[str]:
     return sorted(p.parent.name for p in STRATEGIES.glob("*/strategy.py"))
 
 
-RESEARCH_END = "2026-10-23"  # last day of the frozen research data
+RESEARCH_END = RESEARCH_FREEZE  # last day of the frozen research data
 
 # Scheduled calendars written into strategy files stop at the research end.
 # These are the remaining dates the Federal Reserve and the options-expiry rule
@@ -68,7 +69,8 @@ def _live_source(slug: str, source: str, end: str) -> str:
         source = source.replace(old, new)
     for q in ('"', "'"):
         source = source.replace(f"{q}{RESEARCH_END}{q}", f"{q}{e:%Y-%m-%d}{q}")
-        source = source.replace(f"{q}2026-10-24{q}", f"{q}{e + pd.Timedelta(days=1):%Y-%m-%d}{q}")
+        day_after = pd.Timestamp(RESEARCH_END) + pd.Timedelta(days=1)
+        source = source.replace(f"{q}{day_after:%Y-%m-%d}{q}", f"{q}{e + pd.Timedelta(days=1):%Y-%m-%d}{q}")
     return source
 
 
@@ -81,10 +83,11 @@ def _move_shared_end(end: str) -> None:
     research = str(ROOT / "research")
     own = str(Path(__file__).resolve().parent)  # never rewrite this package's own constants
     longrun = str(ROOT / "research" / "longrun")  # nor the long-run runner's
+    dates_py = str(ROOT / "research" / "dates.py")  # nor the named research dates themselves
     for name, m in list(sys.modules.items()):
         path = getattr(m, "__file__", None) or ""
         if (not path.startswith(research) or path.startswith(own) or path.startswith(longrun)
-                or name.startswith("paper_")):
+                or path == dates_py or name.startswith("paper_")):
             continue
         for attr, value in list(vars(m).items()):
             key = (name, attr)

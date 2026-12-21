@@ -1,7 +1,10 @@
+import { withBase } from "@/lib/base-path";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { StrategyCatalog } from "@/components/strategy-catalog";
 import { Pill } from "@/components/ui";
 import { catalogCounts, researchStrategyCount } from "@/lib/research-count";
+import { defaultWindowText, longDate } from "@/lib/manifest";
+import { loadManifest } from "@/lib/manifest.server";
 
 // Built once and refreshed every 5 minutes, instead of rendered on every request.
 export const revalidate = 300;
@@ -9,6 +12,7 @@ export const revalidate = 300;
 export default function Page() {
   const researchCount = researchStrategyCount();
   const { total, adjustable } = catalogCounts();
+  const manifest = loadManifest();
   return (
     <div className="min-h-screen">
       <div className="pointer-events-none fixed inset-0 grid-lines opacity-40" />
@@ -27,8 +31,8 @@ export default function Page() {
                 <span className="text-emerald-200">library.</span>
               </h1>
               <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-zinc-400">
-                One catalog of {total} strategies, {researchCount} of them on a common
-                2016-10-07 to 2026-11-27 record, with the full 1999 long-run stress test still
+                One catalog of {total} strategies, {researchCount} of them on a common{" "}
+                {defaultWindowText(manifest)} record, with the full {manifest.longStart.slice(0, 4)} long-run stress test still
                 available. Open any strategy for its results, rules, code and a $100 custom-window
                 chart, or open the all-strategies view to compare them.
               </p>
@@ -36,7 +40,7 @@ export default function Page() {
             <div className="flex flex-col gap-3 lg:items-end">
               <div className="flex items-center gap-2 text-[11px] text-zinc-500">
                 <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-300" />
-                Research data through Nov 27, 2026
+                Research data through {longDate(manifest.asOf)}
               </div>
               <div className="flex flex-wrap gap-2 lg:justify-end">
                 <Pill>{total} strategies</Pill>
@@ -45,19 +49,19 @@ export default function Page() {
               </div>
               <div className="flex flex-wrap gap-2 lg:justify-end">
                 <a
-                  href="/compare"
+                  href={withBase("/compare")}
                   className="inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-[11px] font-semibold text-zinc-300 transition hover:border-white/20 hover:text-zinc-50"
                 >
                   All-strategy chart
                 </a>
                 <a
-                  href="/strategies/"
+                  href={withBase("/strategies/")}
                   className="inline-flex items-center justify-center rounded-full border border-emerald-300/25 bg-emerald-300/[0.06] px-4 py-2 text-[11px] font-semibold text-emerald-100 transition hover:border-emerald-300/40 hover:bg-emerald-300/[0.10]"
                 >
                   Strategy library
                 </a>
                 <a
-                  href="/lab"
+                  href={withBase("/lab")}
                   className="inline-flex items-center justify-center rounded-full bg-emerald-300 px-4 py-2 text-[11px] font-semibold text-[#07110a] transition hover:bg-emerald-200"
                 >
                   Open backtest lab →

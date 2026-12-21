@@ -1,7 +1,7 @@
 "use client";
 
 import type { SeriesPoint } from "@/lib/types";
-import { parseSeriesDate } from "@/lib/format";
+import { parseSeriesDate, rebaseSeries } from "@/lib/format";
 
 export type SeriesRange = "all" | "5y" | "3y" | "1y";
 
@@ -17,7 +17,9 @@ export function filterSeries(series: SeriesPoint[], range: SeriesRange) {
   const years = range === "5y" ? 5 : range === "3y" ? 3 : 1;
   const last = parseSeriesDate(series[series.length - 1].date);
   last.setUTCFullYear(last.getUTCFullYear() - years);
-  return series.filter((point) => parseSeriesDate(point.date) >= last);
+  // A shorter view starts at 100 and measures drawdown from peaks inside the view,
+  // not from peaks before it.
+  return rebaseSeries(series.filter((point) => parseSeriesDate(point.date) >= last));
 }
 
 function downloadCsv(

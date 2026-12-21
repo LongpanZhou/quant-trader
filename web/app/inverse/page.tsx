@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base-path";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import fs from "node:fs";
@@ -45,11 +46,19 @@ type Payload = {
   improved: Row[];
 };
 
-export const metadata: Metadata = {
-  title: "Inversion test - quant-trader",
-  description:
-    "Every strategy inverted on the site's default 2016-10-07 to 2026-11-27 window, compared with TQQQ and QQQ.",
-};
+export function generateMetadata(): Metadata {
+  // The window the inversion results were computed on (results.json), not a constant.
+  let window = "default";
+  try {
+    window = load().window.replace("..", " to ");
+  } catch {
+    // keep the generic wording
+  }
+  return {
+    title: "Inversion test - quant-trader",
+    description: `Every strategy inverted on the site's default ${window} window, compared with TQQQ and QQQ.`,
+  };
+}
 
 function load(): Payload {
   const file = path.join(process.cwd(), "public", "data", "inverse", "results.json");
@@ -137,7 +146,7 @@ export default function InversionPage() {
               artifact.
             </p>
             <a
-              href={`/strategies/${data.inverse_winners[0].slug}`}
+              href={withBase(`/strategies/${data.inverse_winners[0].slug}`)}
               className="mt-3 inline-flex rounded-full border border-emerald-300/25 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-emerald-100 transition hover:border-emerald-300/50"
             >
               Open the original strategy →
@@ -168,7 +177,7 @@ export default function InversionPage() {
                 {data.below_tqqq.map((row) => (
                   <tr key={row.slug} className="border-t border-white/[0.06]">
                     <td className="px-3 py-2 text-zinc-200">
-                      <a href={`/strategies/${row.slug}`} className="hover:text-emerald-200">
+                      <a href={withBase(`/strategies/${row.slug}`)} className="hover:text-emerald-200">
                         {row.name}
                       </a>
                       <span className="ml-2 text-[9px] uppercase tracking-[0.1em] text-zinc-600">
@@ -220,7 +229,7 @@ export default function InversionPage() {
                 {data.above_tqqq.map((row) => (
                   <tr key={row.slug} className="border-t border-white/[0.06]">
                     <td className="px-3 py-2 text-zinc-200">
-                      <a href={`/strategies/${row.slug}`} className="hover:text-emerald-200">
+                      <a href={withBase(`/strategies/${row.slug}`)} className="hover:text-emerald-200">
                         {row.name}
                       </a>
                     </td>
@@ -284,7 +293,7 @@ export default function InversionPage() {
 
         <div className="mt-8 flex flex-wrap gap-2">
           <a
-            href="/strategies"
+            href={withBase("/strategies")}
             className="rounded-full border border-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
           >
             ← Strategy library

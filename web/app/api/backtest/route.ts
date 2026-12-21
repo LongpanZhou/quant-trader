@@ -5,7 +5,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { BOT_STRATEGIES, WINDOW_DAYS, END_DATE, type BotSettings } from "@/lib/bot-strategies";
+import { BOT_STRATEGIES, WINDOW_DAYS, type BotSettings } from "@/lib/bot-strategies";
+import { loadManifest } from "@/lib/manifest.server";
 import type { WindowId } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -33,7 +34,7 @@ function tomlString(value: string) {
   return JSON.stringify(value);
 }
 
-function buildConfig(botId: string, body: RequestBody) {
+function buildConfig(botId: string, body: RequestBody, endDate: string) {
   const bot = BOT_STRATEGIES[botId];
   if (!bot) throw new Error(`'${botId}' has no adjustable settings`);
   const window = body.window ?? bot.windows[0];
@@ -87,7 +88,8 @@ function buildConfig(botId: string, body: RequestBody) {
     `slippage_bps = ${slippage}`,
     "",
     "[backtest]",
-    `end_date = ${tomlString(END_DATE)}`,
+    // The published data end. The Rust engine also clamps the end to today.
+    `end_date = ${tomlString(endDate)}`,
     `days = ${WINDOW_DAYS[window]}`,
     `benchmark = ${tomlString(benchmark)}`,
     "lag_bars = 1",
@@ -130,9 +132,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "slug is required" }, { status: 400 });
   }
 
+  const manifest = loadManifest();
   let config: ReturnType<typeof buildConfig>;
   try {
-    config = buildConfig(body.slug, body);
+    config = buildConfig(body.slug, body, manifest.asOf);
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Invalid backtest request" },
@@ -152,14 +155,15 @@ export async function POST(request: Request) {
     );
   }
 
+  // The key covers the whole generated config (settings and end date), the data
+  // publish and the engine build, so a new publish or a rebuilt binary reruns.
   const key = createHash("sha256")
     .update(
       JSON.stringify({
         slug: body.slug,
-        window: config.window,
-        benchmark: config.benchmark,
-        strategy: config.strategy,
-        slippage: config.slippage,
+        config: config.text,
+        dataVersion: manifest.version,
+        engine: fs.statSync(exe).mtimeMs,
       }),
     )
     .digest("hex")

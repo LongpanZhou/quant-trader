@@ -1,12 +1,15 @@
 "use client";
 
+import { STATIC_EXPORT, STATIC_RERUN_NOTE, withBase } from "@/lib/base-path";
+
 import { useEffect, useMemo, useState } from "react";
 import { DrawdownChart } from "@/components/drawdown-chart";
 import { EquityChart } from "@/components/equity-chart";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill, StatCard } from "@/components/ui";
 import { multiple, num, pct } from "@/lib/format";
-import { DATA_START, DEFAULT_START } from "@/lib/research-range";
+import { useManifest } from "@/components/manifest-provider";
+import { versioned } from "@/lib/manifest";
 import type { SeriesPoint } from "@/lib/types";
 
 type StrategyRow = {
@@ -45,13 +48,14 @@ type ResearchResult = {
   benchmark_curve: { dates: string[]; values: number[] };
 };
 
-// Common window by default; the range picker still reaches 1999.
-const START = DEFAULT_START;
-const MIN_START = DATA_START;
-const END = "2026-11-27";
 const HIDE_KEYS = new Set(["smaDays", "sma_days", "ma"]);
 
 export default function LabPage() {
+  // Common window by default (manifest defaultStart .. asOf); the range picker still reaches longStart.
+  const manifest = useManifest();
+  const START = manifest.defaultStart;
+  const MIN_START = manifest.longStart;
+  const END = manifest.asOf;
   const [strategies, setStrategies] = useState<StrategyRow[]>([]);
   const [schema, setSchema] = useState<ParamsFile>({ strategies: {} });
   const [slug, setSlug] = useState("family-regime-switch");
@@ -76,7 +80,7 @@ export default function LabPage() {
   }, []);
 
   useEffect(() => {
-    fetch("/data/research/rebuild.json")
+    fetch(withBase("/data/research/rebuild.json"))
       .then((r) => r.json())
       .then((d: { strategies: StrategyRow[] }) => {
         setStrategies(d.strategies);
@@ -85,13 +89,13 @@ export default function LabPage() {
         }
       })
       .catch(() => setStrategies([]));
-    fetch("/data/compare/long/index.json?v=2026-11-28-now")
+    fetch(versioned("/data/compare/long/index.json", manifest))
       .then((r) => r.json())
       .then((d: { strategies: { slug: string; start: string }[] }) =>
         setFirstDay(Object.fromEntries(d.strategies.map((s) => [s.slug, s.start]))),
       )
       .catch(() => setFirstDay({}));
-    fetch("/data/research/params.json")
+    fetch(withBase("/data/research/params.json"))
       .then((r) => r.json())
       .then((d: ParamsFile) => setSchema(d))
       .catch(() => setSchema({ strategies: {} }));
@@ -153,6 +157,8 @@ export default function LabPage() {
   );
 
   const run = async () => {
+    // The static (GitHub Pages) build has no /api routes; the button is disabled there.
+    if (STATIC_EXPORT) return;
     setRunning(true);
     setError(null);
     try {
@@ -245,7 +251,7 @@ export default function LabPage() {
             <p className="mt-2 text-[10px] leading-relaxed text-zinc-600">
               Data from {minStart} to {END}.
               {minStart > MIN_START ? " This strategy reads a series that started later, so it starts a year after it." : ""}{" "}
-              Inside 2016-01-04 to 2026-10-23 the run is exactly the published one; earlier years are
+              Inside {manifest.realMinutesStart} to {manifest.researchFreeze} the run is exactly the published one; earlier years are
               an approximation.
             </p>
 
@@ -322,15 +328,21 @@ export default function LabPage() {
 
             <button
               onClick={() => void run()}
-              disabled={running || !slug || !start || !end}
-              className="mt-5 w-full rounded-lg bg-emerald-300 px-4 py-2.5 text-[12px] font-semibold text-[#07110a] transition hover:bg-emerald-200 disabled:cursor-wait disabled:opacity-60"
+              disabled={STATIC_EXPORT || running || !slug || !start || !end}
+              className={`mt-5 w-full rounded-lg bg-emerald-300 px-4 py-2.5 text-[12px] font-semibold text-[#07110a] transition hover:bg-emerald-200 disabled:opacity-60 ${
+                STATIC_EXPORT ? "disabled:cursor-not-allowed" : "disabled:cursor-wait"
+              }`}
             >
               {running ? "Running Python backtest…" : "Run backtest"}
             </button>
-            <p className="mt-3 text-[10px] leading-relaxed text-zinc-600">
-              The first run loads the 1-minute panel and can take several seconds. Results are
-              cached by strategy, dates and parameters.
-            </p>
+            {STATIC_EXPORT ? (
+              <p className="mt-3 text-[10px] leading-relaxed text-amber-200/80">{STATIC_RERUN_NOTE}</p>
+            ) : (
+              <p className="mt-3 text-[10px] leading-relaxed text-zinc-600">
+                The first run loads the 1-minute panel and can take several seconds. Results are
+                cached by strategy, dates and parameters.
+              </p>
+            )}
             {error ? (
               <div className="mt-3 max-h-40 overflow-auto rounded-lg border border-rose-300/20 bg-rose-300/[0.05] p-3 text-[10px] leading-relaxed text-rose-200">
                 {error}
@@ -365,7 +377,7 @@ export default function LabPage() {
                     </div>
                   </div>
                   <a
-                    href={`/strategies/${result.slug}/`}
+                    href={withBase(`/strategies/${result.slug}/`)}
                     className="text-[10px] uppercase tracking-[0.1em] text-zinc-500 transition hover:text-zinc-200"
                   >
                     Open research page ↗

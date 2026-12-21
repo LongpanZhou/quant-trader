@@ -3,12 +3,16 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import date
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "research"))
+from dates import RESEARCH_FREEZE, RESEARCH_START  # noqa: E402
+
 HERE = ROOT / "research" / "strategies"
 CURVES = HERE / "curves"
 NEW = HERE
@@ -21,7 +25,8 @@ FAMILY_WINNERS = {
     s["slug"] for s in LIBRARY["strategies"] if s.get("family_winner")
 }
 OUT = ROOT / "web" / "public" / "data" / "compare" / "all.json"
-START, END = "2016-01-04", "2026-10-23"
+# The frozen published record: every curve here ends at the research freeze.
+START, END = RESEARCH_START, RESEARCH_FREEZE
 
 NAMES = {
     "daily-regime-minute-entry": "Crash-continuation short",
@@ -88,7 +93,6 @@ def main():
         )
     print("strategies", len(curves))
 
-    sys.path.insert(0, str(ROOT / "research"))
     import bt
     ts, _, cl = bt.panel(("QQQ", "TQQQ", "BIL"), START, END, "1min", warmup_days=0)
     for key, col, name in (("tqqq", 1, "TQQQ buy & hold"), ("qqq", 0, "QQQ buy & hold")):
@@ -142,7 +146,7 @@ def main():
         })
     metrics.sort(key=lambda m: (m["benchmark"], -m["cagr"]))
     OUT.write_text(json.dumps({
-        "generated": "2026-11-27",
+        "generated": str(date.today()),
         "start": START,
         "end": END,
         "window": "2016-2026",

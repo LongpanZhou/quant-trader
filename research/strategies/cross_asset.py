@@ -31,10 +31,11 @@ if str(ROOT / "research") not in sys.path:
     sys.path.insert(0, str(ROOT / "research"))
 import bt  # noqa: E402
 import external  # noqa: E402
+from dates import DEV_END as _DEV_END, RESEARCH_FREEZE, RESEARCH_START  # noqa: E402
 
-START = "2016-01-04"
-END = "2023-12-29"
-FULL_END = "2026-10-23"
+START = RESEARCH_START
+END = _DEV_END
+FULL_END = RESEARCH_FREEZE
 DEV_END = pd.Timestamp(END)
 BARS_PER_YEAR = 252 * 390
 BAND = 0.02
@@ -115,7 +116,7 @@ def daily_frame(ts, symbols: list[str]) -> pd.DataFrame:
             s = cal
         else:
             s = _filtered_external(sym, end)
-        s = s.reindex(cal.index).ffill()
+        s = external.fill_to_sessions(s, cal.index, sym)
         if s.isna().any():
             raise ValueError(f"{sym}: NaN inside the daily signal frame")
         out[sym] = s

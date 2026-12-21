@@ -1,4 +1,6 @@
-"""Daily QQQ / TQQQ / BIL from QQQ's first trading day (1999-03-10) to 2026-10-23.
+"""Daily QQQ / TQQQ / BIL from QQQ's first trading day (1999-03-10) to the end of
+the frozen research files (2026-10-23 today; read from data/intraday-hf, not
+written here). research/longrun/build_data.py appends the live sessions after it.
 
 The funds themselves, plus one explicit synthetic series:
 
@@ -39,6 +41,7 @@ Writes data/history/{QQQ,TQQQ,BIL}-1d-1999.parquet and calibration-1999.json.
 from __future__ import annotations
 
 import json
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -49,7 +52,18 @@ ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "history" / "raw"
 OUT = ROOT / "data" / "history"
 FROZEN = ROOT / "data" / "intraday-hf"
-START, FROZEN_START, END = "1999-03-10", "2015-01-02", "2026-10-23"
+sys.path.insert(0, str(ROOT / "research"))
+from dates import LONG_START  # noqa: E402
+
+
+def _frozen_end() -> str:
+    """Last session in the frozen QQQ daily file: the output is copied from it from
+    2015 on, so it ends there too (no hard-coded date)."""
+    d = pd.read_parquet(FROZEN / "QQQ-1d-yahoo.parquet", columns=["date"])["date"]
+    return str(pd.to_datetime(d).max().date())
+
+
+START, FROZEN_START, END = LONG_START, "2015-01-02", _frozen_end()
 TQQQ_START, BIL_START = "2010-02-11", "2007-05-30"
 LEVERAGE, TQQQ_FEE, BIL_FEE, QQQ_FEE = 3.0, 0.0094, 0.001352, 0.0018
 # Fixed all-in financing spread on the borrowed 2x (swap spread + rebalancing

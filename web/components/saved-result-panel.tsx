@@ -1,5 +1,7 @@
 "use client";
 
+import { withBase } from "@/lib/base-path";
+
 import { memo } from "react";
 import { pct } from "@/lib/format";
 import { CurveChart } from "./research-detail";
@@ -47,7 +49,7 @@ export const SavedResultPanel = memo(function SavedResultPanel({ item }: { item:
         </div>
 
         <a
-          href={`/strategies/${item.slug}/`}
+          href={withBase(`/strategies/${item.slug}/`)}
           className="mt-5 inline-flex rounded-full bg-emerald-300 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#07110a] transition hover:bg-emerald-200"
         >
           Open strategy page →
@@ -61,7 +63,7 @@ export const SavedResultPanel = memo(function SavedResultPanel({ item }: { item:
               <div className="eyebrow">Selected strategy</div>
               <h2 className="mt-1 text-lg font-semibold text-zinc-100">{item.name}</h2>
             </div>
-            <a href="/strategies/" className="text-[10px] text-zinc-500 transition hover:text-zinc-200">
+            <a href={withBase("/strategies/")} className="text-[10px] text-zinc-500 transition hover:text-zinc-200">
               Browse all →
             </a>
           </div>

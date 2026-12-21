@@ -16,9 +16,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import sys
+
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "research"))
+from dates import RESEARCH_FREEZE, RESEARCH_START  # noqa: E402
 HERE = ROOT / "research" / "strategies"
 CURVES = HERE / "curves"
 META = {s["slug"] for s in json.loads((HERE / "META.json").read_text(encoding="utf-8"))["strategies"]
@@ -92,7 +96,7 @@ print(f"all.json: {len(dates)} days, {len(series)} curves, {len(metrics)} metric
       f"{all_data.get('start')}..{all_data.get('end')}")
 if len(dates) != 2718:
     errors.append(f"expected 2718 days, got {len(dates)}")
-if dates and (dates[0] != "2016-01-04" or dates[-1] != "2026-10-23"):
+if dates and (dates[0] != RESEARCH_START or dates[-1] != RESEARCH_FREEZE):
     errors.append(f"unexpected date range {dates[0]}..{dates[-1]}")
 
 by_id = {s["id"]: s for s in series}

@@ -1,7 +1,11 @@
 "use client";
 
+import { withBase } from "@/lib/base-path";
+
 import { useEffect, useMemo, useState } from "react";
 import { pct } from "@/lib/format";
+import { versioned } from "@/lib/manifest";
+import { useManifest } from "./manifest-provider";
 import { Pill } from "./ui";
 
 type CatalogItem = {
@@ -41,13 +45,14 @@ const TONE: Record<string, "green" | "blue" | "amber" | "red" | "neutral"> = {
 export function StrategyCatalog() {
   const [items, setItems] = useState<CatalogItem[] | null>(null);
   const [filter, setFilter] = useState<Filter>("All");
+  const manifest = useManifest();
 
   useEffect(() => {
-    fetch("/data/catalog/strategies.json?v=2026-11-28-long")
+    fetch(versioned("/data/catalog/strategies.json", manifest))
       .then((response) => response.json() as Promise<{ strategies: CatalogItem[] }>)
       .then((payload) => setItems(payload.strategies))
       .catch(() => setItems([]));
-  }, []);
+  }, [manifest]);
 
   const filtered = useMemo(() => {
     if (!items) return [];
@@ -88,7 +93,7 @@ export function StrategyCatalog() {
         {filtered.map((item) => (
           <a
             key={item.id}
-            href={item.href}
+            href={withBase(item.href)}
             className="group panel flex flex-col overflow-hidden transition hover:border-white/20"
           >
             <div className="flex flex-1 flex-col p-5">

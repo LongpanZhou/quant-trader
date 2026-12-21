@@ -1,0 +1,29 @@
+name: Keep scheduled workflows enabled
+
+# GitHub disables scheduled workflows in a public repository after 60 days without
+# repository activity. Once a month, re-enable the daily update (and this workflow,
+# which is scheduled too and so subject to the same rule).
+#
+# The REST endpoint is used instead of `gh workflow enable`, which errors on a
+# workflow that is already enabled; PUT .../enable is a no-op then.
+on:
+  schedule:
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Re-enable the scheduled workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in daily-update.yml keepalive.yml; do
+            gh api --method PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/${wf}/enable"
+            echo "enabled ${wf}"
+          done
