@@ -14,7 +14,7 @@ failure (exit code 1), so CI never deploys a half-built or suspicious dataset.
   website       README step 2 (export_compare_full .. export_param_schema/manifest)
   gates         final_check.py, check_all_holdouts.py and the publish gate below
   r2_upload     (--r2-sync) push changed archive files, and web/public/data as
-                results/<asOf>/ and results/latest/
+                snapshots/<asOf>/ (kept 30 days by an R2 lifecycle rule) and results/latest/
 
 The R2 archive (archive/data/ mirrors data/) holds what cannot be cheaply or
 reproducibly refetched:
@@ -74,6 +74,13 @@ ARCHIVE_GLOBS = (
 ARCHIVE_PREFIX = "archive/data/"
 ARCHIVE_DIRS = tuple(g.split("/")[0] + "/" for g in ARCHIVE_GLOBS)
 RESULTS_PREFIX = "results/"
+# Dated copies of web/public/data (~30 MB each). An R2 lifecycle rule deletes them after
+# 30 days, so they never accumulate past the 10 GB free tier. Keep them out of results/:
+# results/latest/ skips unchanged files, so an age rule there would delete live data.
+SNAPSHOT_PREFIX = "snapshots/"
+# Stay inside the R2 free tier (10 GB-month): warn early, fail before it is reached.
+R2_WARN_BYTES = 6 * 10**9
+R2_FAIL_BYTES = 9 * 10**9
 
 # Gate settings.
 # Wiped out in its 1999 long run: the site shows its frozen published curve
@@ -521,8 +528,24 @@ def step_r2_upload(ctx: Ctx) -> None:
     upload_tree(ctx, files, ARCHIVE_PREFIX)
     asof = manifest_asof() or "unknown"
     web = [(p, p.relative_to(WEB_DATA).as_posix()) for p in sorted(WEB_DATA.rglob("*")) if p.is_file()]
-    upload_tree(ctx, web, f"{RESULTS_PREFIX}{asof}/")
+    upload_tree(ctx, web, f"{SNAPSHOT_PREFIX}{asof}/")
     upload_tree(ctx, web, f"{RESULTS_PREFIX}latest/", mirror=True)
+    check_r2_usage(ctx)
+
+
+def check_r2_usage(ctx: Ctx) -> None:
+    """Total bucket size against the free tier. Listing costs one Class A operation per
+    1,000 objects, far inside the 1M free monthly operations."""
+    if ctx.dry_run:
+        log(f"    [dry-run] check bucket size (warn > {R2_WARN_BYTES / 1e9:.0f} GB, fail > {R2_FAIL_BYTES / 1e9:.0f} GB)")
+        return
+    total = sum(size for size, _ in remote_index(ctx, "").values())
+    log(f"    r2://{bucket()}: {total / 1e9:.2f} GB stored (free tier 10 GB)")
+    if total > R2_FAIL_BYTES:
+        raise StepError(f"R2 bucket holds {total / 1e9:.2f} GB, close to the 10 GB free tier: "
+                        "delete old snapshots/ or results before the next run")
+    if total > R2_WARN_BYTES:
+        ctx.warn(f"R2 bucket holds {total / 1e9:.2f} GB of the 10 GB free tier")
 
 
 def step_r2_latest(ctx: Ctx) -> None:

@@ -1,10 +1,10 @@
 # External daily series
 
-First downloaded from Yahoo Finance chart API on 2026-11-28 for the new-family
-programme; re-downloaded with `--refresh` on 2026-12-21.  Each file contains
-`date, open, high, low, close, adjclose, volume` daily rows from 2015-01-02
-through the latest session (some symbols end earlier).  The daily job refreshes
-them before every run.  `adjclose` is used for total-return signals; the TQQQ execution
+First downloaded from the Yahoo Finance chart API on 2026-11-28 for the
+new-family programme, and refreshed with `fetch_external.py --refresh` on
+2026-12-21. Each file contains `date, open, high, low, close, adjclose,
+volume` daily rows from 2015-01-02 through the refresh date (some symbols end
+earlier); the daily job refreshes them again on every run.  `adjclose` is used for total-return signals; the TQQQ execution
 panel remains the local 1-minute QQQ/TQQQ/BIL archive.
 
 Symbols: `^VIX`, `^VIX3M`, `^TNX`, `^IRX`, `^TYX`, `^FVX`, `^MOVE`, `^SKEW`,
@@ -32,8 +32,7 @@ signal reading these files therefore saw each value one session early.
 The fetch script now dates crypto (`-USD`) and FX (`=X`) bars by the calendar
 day in their own exchange timezone (Yahoo `meta.exchangeTimezoneName`, UTC if
 absent); equity, ETF and index symbols are unchanged. The files here were
-re-downloaded on 2026-12-21 and are now dated correctly.
-To re-download them:
+re-downloaded with the fixed script on 2026-12-21. To refresh them again:
 
     python research/fetch_external.py --refresh
 
@@ -41,14 +40,15 @@ To re-download them:
 (without it, existing files are kept). After a refresh, also rerun
 `python research/paper/live_data.py` so `data/live/` is rebuilt on the fixed
 files. Expect `family-crypto-risk-appetite` and `family-yen-carry` to change
-slightly on the next rerun: their signals become genuinely lagged by one session.
+on rerun: their signals are now genuinely lagged by one session
+(`family-crypto-risk-appetite` fell from about 48% to about 40% CAGR on the
+default window).
 
 ## Staleness guard
 
 `research/external.py` forward-fills a series onto the QQQ session calendar for
 at most 5 sessions (holidays and calendar mismatches), and raises an error
 naming the symbol and both dates when a series ends more than 5 sessions before
-the panel does, so refresh the files (`--refresh`) before a run that extends
-past their last date. Runs that reproduce the frozen published record (which
-carried the 2026-09-21 values forward to 2026-10-23) set
-`QT_ALLOW_STALE_EXTERNAL=1`.
+the panel does, so a rerun needs files refreshed through the newest session.
+Runs that reproduce the published record (which carried the 2026-09-21 values
+forward to 2026-10-23) set `QT_ALLOW_STALE_EXTERNAL=1`.

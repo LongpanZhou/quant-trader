@@ -14,7 +14,7 @@ R2 archive ──► daily job (GitHub Actions, scripts/daily_update.py)
                             │                                         │ fail: stop, no deploy
                             ▼                                         ▼ pass
                   R2 upload (changed files only)          build:static → GitHub Pages
-                  archive/data/**, results/<asOf>/, results/latest/
+                  archive/data/**, snapshots/<asOf>/, results/latest/
 ```
 
 - **R2 bucket** (default `quant-trader-data`):
@@ -22,15 +22,16 @@ R2 archive ──► daily job (GitHub Actions, scripts/daily_update.py)
     minute archive is `data/live/store/*-1m.parquet`), `data/history/` and
     `data/round3/`. `data/external/` is committed and refetched;
     `data/longrun/` and `data/cache/` are derived and never synced.
-  - `results/<asOf>/` is a dated snapshot of `web/public/data/`;
+  - `snapshots/<asOf>/` is a dated copy of `web/public/data/` (about 30 MB),
+    deleted after 30 days by the bucket's `expire-snapshots` lifecycle rule;
     `results/latest/` is the current one.
 - **`.github/workflows/daily-update.yml`**: weekdays at 21:40 UTC (16:40 New
   York in winter, 17:40 in summer) and on demand. Job `update` builds
   `research/simcore`, runs `python scripts/daily_update.py --r2-sync` and uploads
   `web/public/data` as an artifact. Job `deploy` builds the static site from
   that artifact (`npm run build:static`) and deploys it to Pages.
-- **`.github/workflows/deploy-pages.yml`**: on a push to `main` that touches
-  `web/**`, or on demand. It rebuilds the site from the committed data, or from
+- **`.github/workflows/deploy-pages.yml`**: on every push to `main`, or on
+  demand; on a pull request it only builds the site (no deploy) as a check. It rebuilds the site from the committed data, or from
   R2 `results/latest/` when that is newer, so a push never rolls the data back.
 - **`.github/workflows/keepalive.yml`**: monthly. It re-enables the scheduled
   workflows, since GitHub disables them after 60 days without repository
