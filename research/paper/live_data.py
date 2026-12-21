@@ -162,12 +162,12 @@ def tip_time(now: pd.Timestamp | None = None) -> pd.Timestamp:
 
 
 def session_close(day) -> pd.Timestamp:
-    """16:00 New York, or 13:00 on the NYSE half days bt knows about."""
+    """16:00 New York, or 13:00 on NYSE half days (bt.HALF_DAYS, or by rule for any year)."""
     import bt
+    import dates
 
     day = pd.Timestamp(day).tz_convert(NY) if pd.Timestamp(day).tzinfo else pd.Timestamp(day, tz=NY)
-    early = day.date() in bt.HALF_DAYS or day.date() in {pd.Timestamp("2026-11-27").date(),
-                                                           pd.Timestamp("2026-12-24").date()}
+    early = day.date() in bt.HALF_DAYS or dates.is_half_day(day.date())
     return day.normalize() + pd.Timedelta(hours=13 if early else 16)
 
 
@@ -209,13 +209,16 @@ def publish(tip: dict | None = None) -> None:
 
 
 def _daily(symbol: str, date_kind: str) -> pd.DataFrame:
+    import fetch_external
+
     r = _chart(symbol, "1d", 1420070400, int(time.time()) + 86400)  # from 2015-01-01
     if r is None:
         raise RuntimeError(f"no daily data for {symbol}")
-    ts = pd.to_datetime(r["timestamp"], unit="s", utc=True).tz_convert(NY)
     q = r["indicators"]["quote"][0]
     adj = r["indicators"].get("adjclose", [{}])[0].get("adjclose", q["close"])
-    dates = ts.tz_localize(None).normalize()
+    # New York session dates; crypto/FX bars keep their own calendar day (a
+    # UTC/London midnight bar converted to New York lands on the previous day).
+    dates = fetch_external.bar_dates(symbol, r)
     df = pd.DataFrame({
         "date": dates.date if date_kind == "date" else dates,
         "open": q["open"], "high": q["high"], "low": q["low"],
@@ -274,6 +277,8 @@ def refresh_events() -> dict[str, dict]:
 
 def refresh_daily() -> dict[str, str]:
     """Re-download every daily file into data/live/ (same relative path and columns)."""
+    import fetch_external
+
     report = {}
     for frozen, symbol in _daily_targets():
         out = LIVE / frozen.relative_to(DATA)
@@ -293,6 +298,11 @@ def refresh_daily() -> dict[str, str]:
             last = old["date"].max()
             overlap = old.merge(df, on="date", suffixes=("", "_y")).tail(5)
             ratio = float((overlap["adjclose"] / overlap["adjclose_y"]).mean()) if len(overlap) else 1.0
+            if fetch_external.own_calendar(symbol):
+                # Crypto/FX pay no dividends (adjclose = close), and frozen files
+                # downloaded before the date fix are labelled a day early, so an
+                # overlap ratio would compare different days.
+                ratio = 1.0
             fresh = df[df["date"] > last].copy()
             fresh["adjclose"] = fresh["adjclose"] * ratio
             df = pd.concat([old, fresh], ignore_index=True)
@@ -338,8 +348,9 @@ def use_live_data() -> None:
         blocker.write_text("bt.panel disk cache is disabled for live data (research/paper/live_data.py)\n")
     bt.CACHE_DIR = blocker
     pd.read_parquet = _live_read_parquet
-    # 2026 half days (13:00 close) the frozen list did not need yet.
-    bt.HALF_DAYS |= {pd.Timestamp("2026-11-27").date(), pd.Timestamp("2026-12-24").date()}
+    # Half days (13:00 close) after the frozen data, by rule for any year.
+    import dates
+    bt.HALF_DAYS |= dates.nyse_half_days(2016, pd.Timestamp.now(tz=NY).year + 1)
 
 
 def last_session_end() -> str:

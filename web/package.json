@@ -8,6 +8,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/split-compare.mjs",
     "build": "next build",
+    "build:static": "node scripts/build-static.mjs",
     "start": "next start",
     "lint": "next lint"
   },

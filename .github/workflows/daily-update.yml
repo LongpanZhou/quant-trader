@@ -1,0 +1,114 @@
+name: Daily data update
+
+# After the US close, Monday to Friday. Cron is UTC: 21:40 UTC is 16:40 New York
+# time in winter (EST) and 17:40 in summer (EDT), so the job always starts at least
+# 40 minutes after the 16:00 close, past Alpaca's 15-minute free-plan delay.
+# GitHub may start scheduled runs some minutes late.
+on:
+  schedule:
+    - cron: "40 21 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      max_new_sessions:
+        description: "Gate: most sessions one run may add (raise it after a long pause)"
+        required: false
+        default: "10"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/requirements-daily.txt
+
+      - name: Install Python dependencies
+        run: pip install -r scripts/requirements-daily.txt
+
+      # research/bt.py loads research/simcore (Rust, via ctypes) when it is built;
+      # without it the backtests fall back to a ~100x slower Python loop.
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache the simcore build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            research/simcore/target
+          key: simcore-${{ runner.os }}-${{ hashFiles('research/simcore/Cargo.toml', 'research/simcore/Cargo.lock', 'research/simcore/src/**') }}
+
+      - name: Build research/simcore
+        run: cargo build --release --manifest-path research/simcore/Cargo.toml
+
+      - name: Update, rebuild and gate the data
+        env:
+          APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
+          APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ vars.R2_BUCKET || 'quant-trader-data' }}
+        run: >-
+          python scripts/daily_update.py --r2-sync
+          --max-new-sessions "${{ inputs.max_new_sessions || '10' }}"
+
+      - name: Upload the site data
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-data
+          path: web/public/data
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Clear the committed site data
+        run: rm -rf web/public/data
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-data
+          path: web/public/data
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Build the static site
+        working-directory: web
+        run: npm run build:static
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/out
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

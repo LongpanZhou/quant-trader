@@ -19,6 +19,7 @@ reconstruction exists, so the grade says how far to trust the long-run curve:
 from __future__ import annotations
 
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -26,6 +27,9 @@ import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "research"))
+from dates import LONG_START  # noqa: E402
+
 RESULTS = ROOT / "data" / "longrun" / "results"
 WEB = ROOT / "web" / "public" / "data" / "compare"
 OUT = WEB / "long"
@@ -72,7 +76,7 @@ def write_compare(index: list[dict]) -> None:
     looks = {x["id"]: x for x in base["series"]}
     daily = {s: pd.read_parquet(ROOT / "data" / "longrun" / "hybrid" / "intraday-hf" / f"{s}-1d-yahoo.parquet")
              for s in ("QQQ", "TQQQ")}
-    cal = [str(d) for d in pd.to_datetime(daily["QQQ"]["date"]).dt.strftime("%Y-%m-%d") if d >= "1999-03-10"]
+    cal = [str(d) for d in pd.to_datetime(daily["QQQ"]["date"]).dt.strftime("%Y-%m-%d") if d >= LONG_START]
     pos = {d: i for i, d in enumerate(cal)}
     series, metrics = [], []
     for row in index:

@@ -1,8 +1,11 @@
 "use client";
 
+import { withBase } from "@/lib/base-path";
+
 import { useEffect, useMemo, useState } from "react";
 import { pct } from "@/lib/format";
-import { DEFAULT_START } from "@/lib/research-range";
+import { versioned } from "@/lib/manifest";
+import { useManifest } from "./manifest-provider";
 
 type Strategy = {
   slug: string;
@@ -16,13 +19,22 @@ type Strategy = {
 
 type LibraryPayload = { generated: string; window: string; strategies: Strategy[] };
 
-type Curve = { id: string; values: (number | null)[] };
+type Curve = { id: string; values: (number | null)[]; default_values?: (number | null)[] };
+
+type CompareMetric = {
+  id: string;
+  cagr: number;
+  dd: number;
+  sharpe: number;
+  ruin?: { date: string; last_positive: string } | null;
+};
 
 type ComparePayload = {
   start: string;
   end: string;
   dates: string[];
   series: Curve[];
+  metrics?: CompareMetric[];
 };
 
 export function ResearchLibrary() {
@@ -31,14 +43,16 @@ export function ResearchLibrary() {
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const manifest = useManifest();
+  const defaultStart = manifest.defaultStart;
 
   useEffect(() => {
     Promise.all([
-      fetch("/data/research/rebuild.json?v=2026-11-28-47").then((response) => {
+      fetch(versioned("/data/research/rebuild.json", manifest)).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<LibraryPayload>;
       }),
-      fetch("/data/compare/all-long.min.json?v=2026-11-28-now").then((response) => {
+      fetch(versioned("/data/compare/all-long.min.json", manifest)).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<ComparePayload>;
       }),
@@ -47,14 +61,14 @@ export function ResearchLibrary() {
         setData(library);
         setCompare(curves);
         setStart(
-          curves.start < DEFAULT_START && curves.end >= DEFAULT_START
-            ? DEFAULT_START
+          curves.start < defaultStart && curves.end >= defaultStart
+            ? defaultStart
             : curves.start,
         );
         setEnd(curves.end);
       })
       .catch((reason) => setError(String(reason)));
-  }, []);
+  }, [manifest, defaultStart]);
 
   const range = useMemo(() => {
     if (!compare) return null;
@@ -73,11 +87,20 @@ export function ResearchLibrary() {
     if (!data) return [];
     if (!compare || !range) return data.strategies;
     const curves = new Map(compare.series.map((curve) => [curve.id, curve]));
+    const metrics = new Map((compare.metrics ?? []).map((metric) => [metric.id, metric]));
     return data.strategies.map((strategy) => {
       const curve = curves.get(strategy.slug);
       if (!curve) return strategy;
-      const picked = range.indices.filter((index) => (curve.values[index] ?? 0) > 0);
-      const values = picked.map((index) => curve.values[index] as number);
+      // Same rules as the compare page (all-strategies-chart.tsx): the published
+      // curve (default_values) from the default start on, and a strategy wiped out
+      // inside the range shows its full-period -100% result.
+      const metric = metrics.get(strategy.slug);
+      if (metric?.ruin && range.lo <= metric.ruin.date) {
+        return { ...strategy, cagr: metric.cagr, dd: metric.dd, sharpe: metric.sharpe };
+      }
+      const source = range.lo >= defaultStart && curve.default_values ? curve.default_values : curve.values;
+      const picked = range.indices.filter((index) => (source[index] ?? 0) > 0);
+      const values = picked.map((index) => source[index] as number);
       if (values.length < 2) return strategy;
       // Measured over the curve's own span inside the range (it may start later).
       const years =
@@ -102,7 +125,7 @@ export function ResearchLibrary() {
         sharpe: sd > 0 ? (mean / sd) * Math.sqrt(252) : 0,
       };
     });
-  }, [data, compare, range]);
+  }, [data, compare, range, defaultStart]);
 
   if (error) {
     return <div className="panel p-6 text-[12px] text-rose-200">Could not load strategies: {error}</div>;
@@ -148,7 +171,7 @@ export function ResearchLibrary() {
           </div>
         </div>
         <a
-          href="/compare"
+          href={withBase("/compare")}
           className="rounded-full border border-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
         >
           Open all-strategies view
@@ -159,7 +182,7 @@ export function ResearchLibrary() {
         {strategies.map((strategy) => (
           <a
             key={strategy.slug}
-            href={`/strategies/${strategy.slug}`}
+            href={withBase(`/strategies/${strategy.slug}`)}
             className="group panel flex flex-col overflow-hidden transition hover:border-white/20"
           >
             <div className="flex flex-1 flex-col p-5">

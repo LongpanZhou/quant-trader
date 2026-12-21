@@ -2,6 +2,9 @@
 
 A research library and paper-trading system for leveraged Nasdaq strategies.
 
+**Live site:** https://longpanzhou.github.io/quant-trader/ (updated after every US
+trading day; see [docs/deploy.md](docs/deploy.md)).
+
 - **Research library** (Python): 46 strategies, each with its own code, report,
   provenance and backtest curve.
 - **Paper-trading engine** (Rust): runs strategies from TOML configs against
@@ -22,30 +25,50 @@ signals only. One extra bot strategy, `sp500-2x-trend`, trades SPY, SSO and SHY.
 |---|---:|
 | Research strategies | **46** |
 | Curves on the compare page (46 strategies + TQQQ + QQQ) | **48** |
-| Default comparison window | **2016-10-07 → 2026-11-27** |
-| Strategies above TQQQ on that window (TQQQ: 33.92% CAGR) | **19** |
-| Strategies above QQQ on that window | **35** |
+| Default comparison window | **2016-10-07 → newest session** (2026-12-21 for the figures below) |
+| Strategies above TQQQ on that window (TQQQ: 35.04% CAGR) | **18** |
+| Strategies above QQQ on that window (QQQ: 19.43% CAGR) | **34** |
 
 ### Top strategies on the default window
 
-Daily close, 1 bp cost.
+Daily close, 1 bp cost, 2016-10-07 → 2026-12-21. The site recomputes these every
+trading day, so they will drift from this snapshot. † = 2024-2026 holdout is
+in-sample (see [Holdout status](#holdout-status)).
 
 | Strategy | CAGR | Max DD | Sharpe |
 |---|---:|---:|---:|
-| `ratio-froth` | 65.14% | 36.65% | 1.44 |
-| `family-regime-switch` ⚠️ | **64.18%** | **31.22%** | **1.57** |
-| `vol-scaled-crash-stop` | 53.57% | 37.88% | 1.31 |
-| `family-session-timing` | 49.30% | 41.37% | 1.18 |
-| `fomc-opex-window` | 48.52% | 40.64% | 1.19 |
-| `family-crypto-risk-appetite` | 48.31% | 52.02% | 1.17 |
-| `fast-trend-vol` | 45.48% | 44.56% | 1.07 |
-| `family-change-point` | 45.17% | 54.10% | 1.12 |
-| `vol-term-structure` | 44.68% | 35.80% | 1.18 |
+| `ratio-froth` † | **64.99%** | 36.65% | 1.44 |
+| `family-regime-switch` † ⚠️ | 64.36% | **31.22%** | **1.57** |
+| `vol-scaled-crash-stop` † | 54.39% | 38.71% | 1.33 |
+| `family-session-timing` | 50.48% | 41.45% | 1.22 |
+| `fomc-opex-window` | 50.33% | 37.30% | 1.21 |
+| `family-short-reversal` | 45.78% | 66.46% | 0.92 |
+| `fast-trend-vol` | 45.07% | 45.71% | 1.06 |
+| `family-change-point` | 44.71% | 54.10% | 1.12 |
+| `vol-term-structure` † | 44.34% | 35.82% | 1.18 |
 
 > ⚠️ **`family-regime-switch` depends on the period tested.** It has the best
-> Sharpe and drawdown here, but it lags `ratio-froth` recently: the 2024-2026
-> holdout returned 38.70% vs 65.40%, and 2026 YTD returned 0.79% vs 29.83%.
-> Treat it as a research overlay, not a live edge.
+> Sharpe and drawdown here, but it lagged `ratio-froth` in 2024-2026 (38.70% vs
+> 65.40% in the published record, both in-sample) and in 2026 to the research
+> freeze (0.79% vs 29.83%). Treat it as a research overlay, not a live edge.
+
+### Holdout status
+
+2024-2026 was meant as a one-shot holdout, but the strategies' own reports show
+that these parameters were chosen on windows that include it, so their 2024-2026
+results are **in-sample**, not out-of-sample evidence:
+
+| Strategy | What was tuned on data including 2024-2026 |
+|---|---|
+| `ratio-froth` | the 200-day / 0.18 froth overlay (35-point grid scored on 2017-2026 and 2021-2026) and the base rule (165-day SMA, 20-day arm, +1% buffer, 4% stop) |
+| `vol-scaled-crash-stop` | `ATR_MULT = 0.70` and the 2.5% floor / 4% cap (0.45-0.95x ATR sweep on 2017-2026) |
+| `nasdaq-leveraged-trend` | the 165-day SMA and 40% volatility target (5-year sweep ending 2026-10) |
+| `vol-term-structure` | inherits the 165-day trend length from that sweep (partly in-sample) |
+| `family-regime-switch` | built to beat `ratio-froth` on the full window, holdout included, and the best cell of a 3x3 grid; also inherits `ratio-froth`'s parameters |
+
+The other strategies' holdouts stand as documented. For every strategy, the
+sessions after the 2026-10-23 research freeze are genuinely out-of-sample: no
+code or parameter was chosen with them.
 
 ---
 
@@ -90,8 +113,8 @@ A dark research portal built with Next.js and Recharts.
 | Backtest lab | `/lab` | Rerun any research strategy's Python code with your own dates and parameters |
 | Inversion test | `/inverse` | Every strategy's signal flipped on the default window, to see which weak strategies improve and which strong ones lose their edge |
 
-Every chart opens on 2016-10-07 → 2026-11-27, and the date pickers reach back
-to 1999-03-10.
+Every chart opens on 2016-10-07 → the newest session (read from
+`web/public/data/manifest.json`), and the date pickers reach back to 1999-03-10.
 
 ### Screenshots
 
@@ -125,7 +148,15 @@ docs/                   notes, methodology and screenshots
 ## Data
 
 - **Minute data is not committed.** The 1-minute QQQ/TQQQ/BIL panel lives in
-  `data/`, which is gitignored.
+  `data/`, which is gitignored. Rebuild it from Alpaca's SIP feed (free plan,
+  1-minute bars from 2016) with `python research/fetch_alpaca_minutes.py`
+  (keys in `APCA_API_KEY_ID` / `APCA_API_SECRET_KEY`). It writes the frozen
+  research files in `data/intraday-hf/` (2016-01-04 → 2026-10-23, plus the
+  Yahoo daily files) and the live copy in `data/live/store/` through the newest
+  complete session. Rerun it daily to append new sessions, then run
+  `python research/paper/live_data.py` to extend the daily files in `data/live/`.
+  The daily history cache in `data/history/raw/` comes from
+  `python research/history/build_long_history.py --refresh`.
 - **Daily cross-asset series are committed** in `data/external/`. Their sources
   are in `data/external/SOURCE.md`, and `research/fetch_external.py` fetches them.
 - **Pre-inception history is synthetic.** TQQQ is real from 2010-02-11 and a 3x
@@ -138,14 +169,16 @@ docs/                   notes, methodology and screenshots
 
 - **Published record:** 2016-01-04 → 2026-10-23, daily-close equity,
   long-only, with a 1 bp cost.
-- **Default window:** 2016-10-07 → 2026-11-27, the default for every chart on
-  the site. Each curve is the strategy's own code run from 1999 on real minute
+- **Default window:** 2016-10-07 → the newest session, the default for every
+  chart on the site. Each curve is the strategy's own code run from 1999 on real minute
   data from 2016 and on minutes rebuilt from daily bars before that, so it can
   differ slightly from the published record. One exception:
   `family-intraday-microstructure-day` goes to zero in its 1999 run, so the site
   shows its published curve instead.
-- **Validation:** 2016-2023 is used for development and 2024-2026 is a one-shot
-  holdout. No parameters are tuned on the holdout.
+- **Validation:** 2016-2023 is used for development and 2024-2026 was intended as
+  a one-shot holdout. For five strategies it is in-sample (see
+  [Holdout status](#holdout-status)). Everything after the 2026-10-23 research
+  freeze is out-of-sample for every strategy.
 - **Execution:** signals use data up to the prior session's close, and orders
   fill at the next QQQ open. A position is only resized when it is more than 2%
   of the portfolio away from its target. Costs are 1 bp, with 5 bp and 10 bp
@@ -170,25 +203,46 @@ docs/                   notes, methodology and screenshots
 
 The site reads precomputed JSON from `web/public/data/`. After changing the
 research library, regenerate it in this order. You need `numpy`, `pandas` and
-`pyarrow`, plus the minute data in `data/`.
+`pyarrow`, plus the minute data in `data/`. Fixed research dates (the
+2026-10-23 research freeze, the holdout, the 2016-10-07 default start) live in
+`research/dates.py`; the end of the data is read from the data itself
+(`data/live/` when present), so a rerun extends to the newest session.
+
+`scripts/daily_update.py` runs all of this in order (plus the checks) and is what
+the daily GitHub Actions job uses; see [docs/deploy.md](docs/deploy.md).
 
 ```bash
+# -1. Append new 1-minute sessions from Alpaca (keys in APCA_API_KEY_ID / APCA_API_SECRET_KEY)
+python research/fetch_alpaca_minutes.py
+
+# 0. Re-download the cross-asset series through today
+#    (needed for a rerun past 2026-09-21; also fixes the BTC-USD / JPY=X dates, see data/external/SOURCE.md)
+#    (also fixes the BTC-USD / JPY=X dates, see data/external/SOURCE.md)
+python research/fetch_external.py --refresh
+
 # 1. Long-run (1999 → now) data and results
 python research/history/build_from_1999.py
 python research/longrun/build_data.py
 python research/longrun/run.py                     # ~15 min
-python research/longrun/inverse_check.py <slug...>
-python research/longrun/inverse_default.py
+python research/longrun/inverse_check.py <slug...>  # every slug in data/longrun/results/hybrid/
+                                                   # except family-close-location and
+                                                   # family-intraday-microstructure-day (~13 min)
 python research/longrun/export_web.py
 python research/longrun/earliest.py
+python research/longrun/inverse_default.py         # after export_web: it reads the end date from all-long.min.json
 
 # 2. Website data
 python research/export_compare_full.py
 python research/export_research_rebuild.py
 python research/export_web_catalog.py
 python research/export_research_detail.py
-python research/export_param_schema.py
+python research/export_param_schema.py          # ends by writing manifest.json
 ```
+
+The last step also runs `python research/write_manifest.py`, which writes
+`web/public/data/manifest.json` (the newest published session as `asOf`, the
+fixed research dates and a consistency check). It reads only
+`web/public/data/`, so it can be rerun on its own.
 
 `npm run dev` and `npm run build` split the compare data into per-strategy files
 automatically.
@@ -201,6 +255,8 @@ automatically.
   grid, and its lead depends on the period tested (see above).
 - **Turnover is high:** about 35,000x for the regime-switch overlay. Its CAGR
   falls to 53.87% at 10 bp costs.
+- **In-sample holdouts:** the 2024-2026 results of five strategies are in-sample
+  (see [Holdout status](#holdout-status)).
 - **Many strategies trail TQQQ:** several are below the TQQQ bar and some have
   large drawdowns. They are kept as research records, not recommendations.
 - **Short custom ranges are noisy.** Use them to inspect a strategy, not in

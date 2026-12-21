@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { ManifestProvider } from "@/components/manifest-provider";
+import { loadManifest } from "@/lib/manifest.server";
 
 export const metadata: Metadata = {
   title: "Strategy lab — systematic strategy research",
@@ -10,7 +12,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <ManifestProvider manifest={loadManifest()}>{children}</ManifestProvider>
+      </body>
     </html>
   );
 }

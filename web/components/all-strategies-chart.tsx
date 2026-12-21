@@ -22,7 +22,8 @@ import {
   YAxis,
 } from "recharts";
 import { downsampleKeeping, formatSeriesDate, pct } from "@/lib/format";
-import { DEFAULT_START } from "@/lib/research-range";
+import { versioned } from "@/lib/manifest";
+import { useManifest } from "./manifest-provider";
 
 type Curve = {
   id: string;
@@ -682,21 +683,23 @@ export function AllStrategiesChart() {
   const search = useSearchParams();
   const queryStart = search.get("start") ?? "";
   const queryEnd = search.get("end") ?? "";
+  const manifest = useManifest();
+  const defaultStart = manifest.defaultStart;
 
   useEffect(() => {
-    fetch("/data/compare/all-long.min.json?v=2026-11-28-now")
+    fetch(versioned("/data/compare/all-long.min.json", manifest))
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       })
       .then((payload: Payload) => setData(payload))
       .catch((reason) => setError(String(reason)));
-  }, []);
+  }, [manifest]);
 
   useEffect(() => {
     if (data) {
       const fallbackStart =
-        data.start < DEFAULT_START && data.end >= DEFAULT_START ? DEFAULT_START : data.start;
+        data.start < defaultStart && data.end >= defaultStart ? defaultStart : data.start;
       const start =
         queryStart && queryStart >= data.start && queryStart <= data.end
           ? queryStart
@@ -705,7 +708,7 @@ export function AllStrategiesChart() {
       setRangeStart(start);
       setRangeEnd(end);
     }
-  }, [data, queryStart, queryEnd]);
+  }, [data, queryStart, queryEnd, defaultStart]);
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -718,7 +721,7 @@ export function AllStrategiesChart() {
     const dates = idx.map((item) => item.date);
     const series = data.series.map((curve) => {
       const source =
-        start >= "2016-10-07" && curve.default_values ? curve.default_values : curve.values;
+        start >= defaultStart && curve.default_values ? curve.default_values : curve.values;
       const raw = idx.map((item) => source[item.index]);
       // A strategy can lose everything ($0); a log axis cannot draw 0, and one such
       // point blanks the whole chart. Rebase from the first positive value and leave
@@ -768,7 +771,7 @@ export function AllStrategiesChart() {
       };
     });
     return { dates, series, metrics, start, end };
-  }, [data, rangeStart, rangeEnd]);
+  }, [data, rangeStart, rangeEnd, defaultStart]);
 
   const events = useMemo(() => {
     if (!view) return [] as MarketEvent[];
@@ -1280,7 +1283,7 @@ export function AllStrategiesChart() {
                             {metric.benchmark
                               ? "benchmark"
                               : `${metric.family ?? "other"}${
-                                  metric.data_from && metric.data_from > "1999-03-10"
+                                  metric.data_from && metric.data_from > manifest.longStart
                                     ? ` · data ${metric.data_from}`
                                     : ""
                                 }${metric.hasData === false ? " · no data in window" : ""}${

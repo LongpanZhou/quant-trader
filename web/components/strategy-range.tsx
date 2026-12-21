@@ -1,12 +1,10 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { DATA_START, DEFAULT_END, DEFAULT_START } from "@/lib/research-range";
+import { useManifest } from "./manifest-provider";
 
-// Default: the common 2016-10-07..2026-11-27 window. The date picker still
-// allows the full 1999 long-run stress test.
-export const RANGE_START = DEFAULT_START;
-export const RANGE_END = DEFAULT_END;
+// Default: the common window (manifest defaultStart .. asOf). The date picker still
+// allows the full long-run stress test from manifest longStart.
 
 type StrategyRange = {
   start: string;
@@ -24,11 +22,12 @@ const StrategyRangeContext = createContext<StrategyRange | null>(null);
  * and the inline growth-of-$100 chart read the same dates.
  */
 export function StrategyRangeProvider({ children }: { children: ReactNode }) {
-  const [start, setStart] = useState(RANGE_START);
-  const [end, setEnd] = useState(RANGE_END);
+  const manifest = useManifest();
+  const [start, setStart] = useState(manifest.defaultStart);
+  const [end, setEnd] = useState(manifest.asOf);
   const value = useMemo(
-    () => ({ start, end, setStart, setEnd, min: DATA_START, max: RANGE_END }),
-    [start, end],
+    () => ({ start, end, setStart, setEnd, min: manifest.longStart, max: manifest.asOf }),
+    [start, end, manifest.longStart, manifest.asOf],
   );
   return <StrategyRangeContext.Provider value={value}>{children}</StrategyRangeContext.Provider>;
 }

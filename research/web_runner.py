@@ -13,6 +13,7 @@ import argparse
 import importlib.util
 import inspect
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -27,9 +28,15 @@ import bt  # noqa: E402
 import run_holdout as R  # noqa: E402
 from minute_marks import to_minutes  # noqa: E402
 
+from dates import RESEARCH_FREEZE, RESEARCH_START  # noqa: E402
+import external  # noqa: E402
+
 SYMBOLS = ("QQQ", "TQQQ", "BIL")
-DATA_START = "2016-01-04"
-DATA_END = "2026-10-23"
+DATA_START = RESEARCH_START
+DATA_END = RESEARCH_FREEZE
+# Lab runs inside the research window reproduce the published record, which
+# carried the frozen cross-asset values (ending 2026-09-21) forward to DATA_END.
+os.environ.setdefault(external.ALLOW_STALE_ENV, "1")
 BARS_PER_YEAR = 252 * 390
 SPECIAL = {"ratio-pairs", "time-of-day", "family-ml-microstructure",
            "ml-classifier", "ml-crash-overlay-winner"}

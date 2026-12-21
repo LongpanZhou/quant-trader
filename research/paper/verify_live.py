@@ -15,6 +15,7 @@ For each strategy, in its own process:
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import warnings
@@ -36,9 +37,15 @@ def check(slug: str) -> dict:
     mode = json.loads((HERE / "registry.json").read_text(encoding="utf-8"))[slug]["mode"]
     research_end = compute.RESEARCH_END
 
+    # The frozen run reproduces research, which carried the frozen cross-asset
+    # values (ending 2026-09-21) forward to the research end; the live runs below
+    # use the bounded forward fill.
+    import external
+    os.environ[external.ALLOW_STALE_ENV] = "1"
     minute, daily = compute.panels(research_end, need_daily=(mode == "daily"))
     w_res = compute.weights(slug, compute.load(slug, research_end), mode, research_end, minute, daily)
     ts_res = minute[0]
+    os.environ.pop(external.ALLOW_STALE_ENV, None)
 
     live_data.use_live_data()
     live_end = live_data.last_session_end()

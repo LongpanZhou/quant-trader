@@ -110,6 +110,9 @@ def main() -> None:
         print(f"{slug:38s} fields={len(fields):2d} editable={sum(1 for f in fields if f['editable'])}")
     OUT.write_text(json.dumps({"strategies": out}, indent=1), encoding="utf-8")
     print("wrote", OUT)
+    # Last export step: record what the published data covers (manifest.json).
+    import write_manifest
+    write_manifest.main()
 
 
 if __name__ == "__main__":

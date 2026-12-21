@@ -25,9 +25,7 @@ import pandas as pd
 ROOT = Path(r"C:\Users\27175\Desktop\quant-trader-research")
 sys.path.insert(0, str(ROOT / "research"))
 import bt  # noqa: E402
-
-DEV_END = "2023-12-29"
-FULL_END = "2026-10-23"
+from dates import DEV_END, RESEARCH_FREEZE as FULL_END  # noqa: E402
 slug = sys.argv[1]
 flags = sys.argv[2:]
 force = "--force" in flags
@@ -85,14 +83,12 @@ if out.exists() and not force:
 # (2023-12-30) and/or a monthly-refit schedule (2023-12-01).  Replacing only
 # the main end date silently freezes a model or truncates the curve, so map
 # all three forms used by the rebuilds.
-FULL_DATES = {
-    '"2023-12-29"': '"2026-10-23"',
-    '"2023-12-30"': '"2026-10-24"',
-    '"2023-12-01"': '"2026-10-01"',
-    "'2023-12-29'": "'2026-10-23'",
-    "'2023-12-30'": "'2026-10-24'",
-    "'2023-12-01'": "'2026-10-01'",
-}
+_dev, _full = pd.Timestamp(DEV_END), pd.Timestamp(FULL_END)
+FULL_DATES = {}
+for _q in ('"', "'"):
+    FULL_DATES[f"{_q}{_dev:%Y-%m-%d}{_q}"] = f"{_q}{_full:%Y-%m-%d}{_q}"
+    FULL_DATES[f"{_q}{_dev + pd.Timedelta(days=1):%Y-%m-%d}{_q}"] = f"{_q}{_full + pd.Timedelta(days=1):%Y-%m-%d}{_q}"
+    FULL_DATES[f"{_q}{_dev:%Y-%m}-01{_q}"] = f"{_q}{_full:%Y-%m}-01{_q}"
 for old, new in FULL_DATES.items():
     source = source.replace(old, new)
 tmp.write_text(source, encoding="utf-8")

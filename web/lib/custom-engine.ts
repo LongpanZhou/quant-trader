@@ -552,10 +552,14 @@ export function runCustomBacktest(input: CustomRunInput): CustomRunOutput {
     });
   }
 
+  // Each year is measured from the previous year's last value (the first year
+  // from the starting value, 100), so the year's first-day move is included.
   const yearlyMap = new Map<
     number,
-    { firstStrategy: number; lastStrategy: number; firstBenchmark: number; lastBenchmark: number; days: number }
+    { baseStrategy: number; lastStrategy: number; baseBenchmark: number; lastBenchmark: number; days: number }
   >();
+  let previousStrategy = 100;
+  let previousBenchmark = 100;
   for (let index = 0; index < bars; index += 1) {
     const year = Number(calendar[index].slice(0, 4));
     const strategyValue = (equityCurve[index] / startEquity) * 100;
@@ -563,9 +567,9 @@ export function runCustomBacktest(input: CustomRunInput): CustomRunOutput {
     const row = yearlyMap.get(year);
     if (!row) {
       yearlyMap.set(year, {
-        firstStrategy: strategyValue,
+        baseStrategy: previousStrategy,
         lastStrategy: strategyValue,
-        firstBenchmark: benchmarkValue,
+        baseBenchmark: previousBenchmark,
         lastBenchmark: benchmarkValue,
         days: 1,
       });
@@ -574,12 +578,14 @@ export function runCustomBacktest(input: CustomRunInput): CustomRunOutput {
       row.lastBenchmark = benchmarkValue;
       row.days += 1;
     }
+    previousStrategy = strategyValue;
+    previousBenchmark = benchmarkValue;
   }
   const yearly: YearRow[] = Array.from(yearlyMap.entries())
     .sort((a, b) => a[0] - b[0])
     .map(([year, row]) => {
-      const strategy = row.lastStrategy / row.firstStrategy - 1;
-      const qqq = row.lastBenchmark / row.firstBenchmark - 1;
+      const strategy = row.lastStrategy / row.baseStrategy - 1;
+      const qqq = row.lastBenchmark / row.baseBenchmark - 1;
       return {
         year,
         strategy: round(strategy, 6),

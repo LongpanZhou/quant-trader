@@ -9,9 +9,38 @@ The catalog and each strategy portal read static JSON from
 `public/data/strategies.json`. No database is required for the portals.
 
 The Backtest Lab is different: it is a local Next.js server route that builds a
-TOML config, runs the repository's Rust binary and returns the report JSON. The
-site is therefore no longer a static export; run it with `bun run start` after a
-build.
+TOML config, runs the repository's Rust binary and returns the report JSON. Run
+the full site with `npm run dev`, or `npm run start` after a build. The public
+GitHub Pages copy is a static export without those routes (see below).
+
+## Static export (GitHub Pages)
+
+```bash
+npm run build:static     # -> web/out/, served under /quant-trader/
+```
+
+- `scripts/build-static.mjs` copies `web/` to a temporary directory **without
+  `app/api/`**, links `node_modules` into it, and runs `next build` there with
+  `STATIC_EXPORT=1`. Then it copies the result to `web/out/` (gitignored).
+  `output: "export"` cannot build route handlers, and Next has no per-mode
+  switch to leave a route out: renaming files, `pageExtensions` and
+  `force-static` all change the server build too. The copy leaves the real tree
+  and a running `next dev` (and its `.next/`) untouched. In the copy, a page's
+  `dynamic = "force-dynamic"` becomes `"force-static"`, since export rejects it.
+- `next.config.mjs` in static mode sets `output: "export"`, `basePath` (from
+  `NEXT_BASE_PATH`, default `/quant-trader`; set it to `""` for a root
+  deploy), `trailingSlash` and unoptimized images, and drops `redirects()`.
+  The old `/research/...` links are client-side redirect pages
+  (`app/research/**`) in that build. It refuses `STATIC_EXPORT=1` outside the
+  build script, because Next 14 always writes its build files to `.next/` in
+  export mode.
+- Raw paths into `public/` (`fetch("/data/...")`, plain `<a href="/...">`) go
+  through `withBase()` from `lib/base-path.ts`; `versioned()` applies it to
+  data URLs. Use it for any new absolute path that is not a `next/link`.
+- `NEXT_PUBLIC_STATIC_EXPORT` is `"1"` in that build. The lab's run buttons
+  are disabled there and say that reruns need the local site.
+
+Deployment and the daily data job: `../docs/deploy.md`.
 
 ## Run
 

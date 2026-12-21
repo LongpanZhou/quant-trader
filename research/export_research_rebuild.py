@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +44,7 @@ def main():
         })
     rows.sort(key=lambda r: -r["cagr"])
     OUT.write_text(json.dumps({
-        "generated": "2026-11-27",
+        "generated": str(date.today()),
         "window": "2016-2026",
         "strategies": rows,
     }, indent=1), encoding="utf-8")

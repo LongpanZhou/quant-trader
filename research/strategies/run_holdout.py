@@ -24,8 +24,7 @@ NEW = ROOT / "research" / "strategies"
 CURVES = NEW / "curves"
 sys.path.insert(0, str(ROOT / "research"))
 import bt  # noqa: E402
-
-START, DEV_END, END = "2016-01-04", "2023-12-29", "2026-10-23"
+from dates import DEV_END, HOLDOUT_START, RESEARCH_FREEZE as END, RESEARCH_START as START  # noqa: E402,F401
 TEN, FIVE = "2017-01-03", "2021-10-25"
 
 
@@ -260,7 +259,7 @@ def main() -> None:
     tqqq, qqq = bench(1), bench(0)
     windows = {
         "dev": (START, DEV_END),
-        "holdout": ("2024-01-02", END),
+        "holdout": (HOLDOUT_START, END),
         "full": (START, END),
         "10y": (TEN, END),
         "5y": (FIVE, END),
@@ -276,7 +275,7 @@ def main() -> None:
         "benchmarks": {
             sym: {
                 "dev": daily_stats(curve, START, DEV_END),
-                "holdout": daily_stats(curve, "2024-01-02", END),
+                "holdout": daily_stats(curve, HOLDOUT_START, END),
                 "full": daily_stats(curve, START, END),
                 "10y": daily_stats(curve, TEN, END),
                 "5y": daily_stats(curve, FIVE, END),

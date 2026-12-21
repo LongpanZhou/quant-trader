@@ -1,7 +1,11 @@
 "use client";
 
+import { withBase } from "@/lib/base-path";
+
 import { useEffect, useState } from "react";
 import { pct } from "@/lib/format";
+import { versioned } from "@/lib/manifest";
+import { useManifest } from "./manifest-provider";
 import { Pill } from "./ui";
 
 type Strategy = {
@@ -24,13 +28,14 @@ const TONE: Record<string, "green" | "blue" | "amber" | "red" | "neutral"> = {
 
 export function ResearchHighlights() {
   const [strategies, setStrategies] = useState<Strategy[] | null>(null);
+  const manifest = useManifest();
 
   useEffect(() => {
-    fetch("/data/research/strategies.json?v=2026-11-28-44c")
+    fetch(versioned("/data/research/strategies.json", manifest))
       .then((response) => response.json() as Promise<{ strategies: Strategy[] }>)
       .then((payload) => setStrategies(payload.strategies.slice(0, 6)))
       .catch(() => setStrategies([]));
-  }, []);
+  }, [manifest]);
 
   if (!strategies) {
     return <div className="h-[220px] animate-pulse rounded-2xl bg-white/[0.02]" />;
@@ -50,7 +55,7 @@ export function ResearchHighlights() {
           </p>
         </div>
         <a
-          href="/strategies/"
+          href={withBase("/strategies/")}
           className="rounded-full border border-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
         >
           Browse all →
@@ -60,7 +65,7 @@ export function ResearchHighlights() {
         {strategies.map((strategy) => (
           <a
             key={strategy.slug}
-            href={`/strategies/${strategy.slug}`}
+            href={withBase(`/strategies/${strategy.slug}`)}
             className="group panel flex flex-col p-5 transition hover:border-white/20"
           >
             <div className="flex items-center justify-between gap-2">

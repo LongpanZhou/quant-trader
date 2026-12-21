@@ -34,26 +34,21 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from dates import RESEARCH_FREEZE, nyse_half_days
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data" / "intraday-hf"
 CACHE_DIR = ROOT / "data" / "cache" / "research_panels"
 DEFAULT_START = "2021-10-25"
-DEFAULT_END = "2026-10-23"
+DEFAULT_END = RESEARCH_FREEZE
 START_EQUITY = 100_000.0
 
 _PANEL_CACHE: dict = {}
 
 # NYSE half-days: keep bars through 13:00 and discard after-hours prints that
-# leaked into the 2016-2020 files.
-HALF_DAYS = {
-    date(2016, 11, 25), date(2017, 7, 3), date(2017, 11, 24),
-    date(2018, 7, 3), date(2018, 11, 23), date(2018, 12, 24),
-    date(2019, 7, 3), date(2019, 11, 29), date(2019, 12, 24),
-    date(2020, 11, 27), date(2020, 12, 24), date(2021, 11, 26),
-    date(2022, 11, 25), date(2023, 7, 3), date(2023, 11, 24),
-    date(2024, 7, 3), date(2024, 11, 29), date(2024, 12, 24),
-    date(2025, 7, 3), date(2025, 11, 28), date(2025, 12, 24),
-}
+# leaked into the 2016-2020 files. Computed by rule (research/dates.py) from
+# 2016 to next year; 2016-2025 is the same 21 dates the list used to spell out.
+HALF_DAYS = nyse_half_days(2016, date.today().year + 1)
 
 
 _LOAD_1M_CACHE: dict = {}
@@ -138,9 +133,10 @@ def panel(
 ) -> tuple[pd.DatetimeIndex, np.ndarray, np.ndarray]:
     """Aligned opens/closes for `symbols`, including pre-start warmup.
 
-    QQQ is the base calendar: every other symbol is reindexed to it and
-    forward-filled. This avoids dropping most minutes because BIL did not
-    trade in a given minute.
+    QQQ is the base calendar: every other symbol is reindexed to it. A bar a
+    symbol did not trade in (BIL often skips minutes) is flat at its previous
+    close: open = high = low = close = previous close, volume 0. Only bars
+    before a symbol's first trade are back-filled from that first bar.
 
     The returned frame starts `warmup_days` before `start` so indicators can
     warm up. Slice it with `bt.start_index(ts, start)` or use `bt.run`.
@@ -153,7 +149,9 @@ def panel(
     for symbol in symbols:
         path = DATA_DIR / f"{symbol}-1m.parquet"
         mtimes.append(int(path.stat().st_mtime) if path.exists() else 0)
-    key_src = f"{symbols}|{start}|{end}|{rule}|{warmup_days}|{mtimes}"
+    # "fill=close": missing bars are flat at the previous close (older cache
+    # files used the previous bar's open and must not be reused).
+    key_src = f"{symbols}|{start}|{end}|{rule}|{warmup_days}|{mtimes}|fill=close"
     key = hashlib.md5(key_src.encode("utf-8")).hexdigest()[:16]
     cache_path = CACHE_DIR / f"panel_{key}.npz"
     if key in _PANEL_CACHE:
@@ -182,7 +180,7 @@ def panel(
     opens = []
     closes = []
     for symbol in symbols:
-        f = frames[symbol].reindex(base).ffill().bfill()
+        f = flat_fill(frames[symbol].reindex(base))
         opens.append(f["open"].to_numpy())
         closes.append(f["close"].to_numpy())
     ts = base
@@ -197,6 +195,21 @@ def panel(
     _PANEL_CACHE.clear()
     _PANEL_CACHE[key] = (ts, opens_arr, closes_arr)
     return ts, opens_arr, closes_arr
+
+
+def flat_fill(f: pd.DataFrame) -> pd.DataFrame:
+    """Fill bars missing after reindexing (all-NaN rows) without look-back to an
+    earlier bar's open: each becomes open = high = low = close = the previous
+    close, volume 0. Rows before the first real bar are back-filled from it."""
+    f = f.copy()
+    missing = f["close"].isna()
+    f["close"] = f["close"].ffill()
+    for column in ("open", "high", "low"):
+        if column in f:
+            f[column] = f[column].where(~missing, f["close"])
+    if "volume" in f:
+        f["volume"] = f["volume"].where(~missing | f["close"].isna(), 0.0)
+    return f.bfill()
 
 
 def start_index(ts: pd.DatetimeIndex, start: str) -> int:

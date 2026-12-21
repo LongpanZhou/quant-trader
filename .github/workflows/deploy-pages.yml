@@ -1,0 +1,84 @@
+name: Deploy site
+
+# Every push to main rebuilds the static site and deploys it to
+# https://longpanzhou.github.io/quant-trader/ (the daily-update workflow also
+# deploys after each trading day). Pull requests only build it, as a check.
+# The data is the newest of: web/public/data as committed, or R2 results/latest
+# (the daily job's last published data, when the R2 secrets are set), so a push
+# never rolls the site back to older data.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      R2_BUCKET: ${{ vars.R2_BUCKET || 'quant-trader-data' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        if: env.R2_ACCOUNT_ID != ''
+        with:
+          python-version: "3.13"
+
+      - name: Use the latest published data from R2 if it is newer
+        if: env.R2_ACCOUNT_ID != ''
+        run: |
+          pip install "boto3>=1.36"
+          python scripts/daily_update.py --r2-sync --only r2_latest
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Build the static site
+        working-directory: web
+        run: npm run build:static
+
+      - name: Check the build output
+        run: |
+          test -f web/out/index.html
+          test -f web/out/compare/index.html
+          test -f web/out/data/manifest.json
+          python3 -c "import json; m = json.load(open('web/out/data/manifest.json')); print('site data asOf', m['asOf'])"
+
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: web/out
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

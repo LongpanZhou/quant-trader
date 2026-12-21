@@ -11,8 +11,8 @@ and the published curves do (research/paper/compute.py), with:
           A strategy that needs a series that started later (HYG in 2007, MTUM in
           2013, ...) starts one year after its latest series begins, the same
           one-year warm-up the research used before 2016.
-  pseudo  the research window 2016-01-04..2026-10-23 exactly as published, but on
-          minutes reconstructed from daily bars. Compared with the published
+  pseudo  the research window 2016-01-04..2026-10-23 (dates.RESEARCH_FREEZE) exactly
+          as published, but on minutes reconstructed from daily bars. Compared with the published
           curve, this shows how much the reconstruction changes the strategy.
 
 Same simulator and costs as research (bt.run: 2% band, 1 bp slippage).
@@ -21,6 +21,7 @@ Results: data/longrun/results/<dataset>/<slug>.json, summary in data/longrun/res
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -35,8 +36,9 @@ OUT = ROOT / "data" / "longrun"
 RESULTS = OUT / "results"
 sys.path.insert(0, str(ROOT / "research"))
 sys.path.insert(0, str(ROOT / "research" / "strategies"))
-LONG_START, RESEARCH_START = "1999-03-10", "2016-01-04"
-PSEUDO_END = "2026-10-23"  # the accuracy check uses the published window
+from dates import LONG_START, RESEARCH_FREEZE, RESEARCH_START  # noqa: E402
+
+PSEUDO_END = RESEARCH_FREEZE  # the accuracy check uses the published window
 
 
 def hybrid_end() -> str:
@@ -103,7 +105,7 @@ READS: list = []
 
 def load_long(slug: str, start: str, warm: str, end: str):
     """Import a strategy for a long run: its 2016-01-04 start (and 2015 warm-up) moved
-    to `start` / `warm`, its 2026-10-23 end moved to `end` (as the paper trader does
+    to `start` / `warm`, its RESEARCH_FREEZE end moved to `end` (as the paper trader does
     live), in the strategy file and the shared helpers. Call use_dataset() first."""
     import pandas as pd
     sys.path.insert(0, str(ROOT / "research" / "paper"))
@@ -116,9 +118,10 @@ def load_long(slug: str, start: str, warm: str, end: str):
             pass
     for name, m in list(sys.modules.items()):  # shared helpers keep the start in constants
         file = getattr(m, "__file__", None) or ""
-        # Never this runner or the paper package: they hold RESEARCH_START itself.
+        # Never this runner, the paper package or research/dates.py: they hold RESEARCH_START itself.
         if (not file.startswith(str(ROOT / "research")) or file.startswith(str(HERE))
-                or file.startswith(str(ROOT / "research" / "paper"))):
+                or file.startswith(str(ROOT / "research" / "paper"))
+                or file == str(ROOT / "research" / "dates.py")):
             continue
         for attr, value in list(vars(m).items()):
             if isinstance(value, str) and value == RESEARCH_START:
@@ -176,6 +179,10 @@ def run_one(slug: str, dataset: str, start: str | None, warm: str | None) -> dic
         mod = load_long(slug, start, warm, end)
     else:
         start, end = RESEARCH_START, PSEUDO_END
+        # pseudo reproduces the published run, which carried the frozen
+        # cross-asset values (ending 2026-09-21) forward to the research end.
+        import external
+        os.environ[external.ALLOW_STALE_ENV] = "1"
         mod = compute.load(slug, end)
     minute, daily = compute.panels(end, need_daily=(mode == "daily"))
     w = compute.weights(slug, mod, mode, end, minute, daily)

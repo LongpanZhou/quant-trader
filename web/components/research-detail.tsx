@@ -1,5 +1,7 @@
 "use client";
 
+import { withBase } from "@/lib/base-path";
+
 import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   CartesianGrid,
@@ -11,7 +13,8 @@ import {
   YAxis,
 } from "recharts";
 import { downsampleKeeping, formatSeriesDate, money, pct } from "@/lib/format";
-import { DEFAULT_START } from "@/lib/research-range";
+import { versioned } from "@/lib/manifest";
+import { useManifest } from "./manifest-provider";
 import { Markdown } from "./markdown";
 import { useStrategyRange } from "./strategy-range";
 import { Pill } from "./ui";
@@ -79,6 +82,8 @@ type CurvePayload = {
   dates: string[];
   values: (number | null)[];
   tqqq: (number | null)[] | null;
+  /** Long-run files only: where the long run was wiped out, if it was. */
+  ruin?: { date: string; last_positive: string } | null;
 };
 
 type StatBlock = { cagr: number; dd: number; sharpe: number; multiple: number };
@@ -147,8 +152,10 @@ export const CurveChart = memo(function CurveChart({
   const [localStart, setLocalStart] = useState("");
   const [localEnd, setLocalEnd] = useState("");
   const [scale, setScale] = useState<"log" | "linear">("log");
+  const manifest = useManifest();
+  const defaultStart = manifest.defaultStart;
   const preferredStart = (start: string, end: string) =>
-    start < DEFAULT_START && end >= DEFAULT_START ? DEFAULT_START : start;
+    start < defaultStart && end >= defaultStart ? defaultStart : start;
 
   useEffect(() => {
     if (initial) {
@@ -164,13 +171,15 @@ export const CurveChart = memo(function CurveChart({
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json() as Promise<CurvePayload>;
       });
-    const longUrl = `/data/compare/long/${encodeURIComponent(slug)}.json?v=2026-11-28-now`;
-    const publishedUrl = `/data/compare/curves/${encodeURIComponent(slug)}.json?v=2026-11-28-47`;
+    const longUrl = versioned(`/data/compare/long/${encodeURIComponent(slug)}.json`, manifest);
+    const publishedUrl = versioned(`/data/compare/curves/${encodeURIComponent(slug)}.json`, manifest);
     const load = async () => {
       const long = await get(longUrl).catch(() => null);
-      // A strategy can be wiped out before 2016 in the 1999 long run. For the
-      // common 2016+ window use the published 2016-2026 curve instead.
-      if (shared?.start && shared.start >= "2016-01-04") {
+      // Same curve as the compare page: the long run, except for a strategy wiped
+      // out before the default window in the long run. The compare page draws that
+      // one from its published curve (all-long default_values) when the window
+      // starts on or after the default start, so do the same here.
+      if (shared?.start && shared.start >= defaultStart && (!long || long.ruin)) {
         const published = await get(publishedUrl).catch(() => null);
         return published ?? long;
       }
@@ -190,7 +199,7 @@ export const CurveChart = memo(function CurveChart({
         if (!controller.signal.aborted) setPayload(null);
       });
     return () => controller.abort();
-  }, [slug, initial, shared?.start]);
+  }, [slug, initial, shared?.start, defaultStart, manifest]);
 
   const start = shared?.start || localStart || payload?.start || "";
   const end = shared?.end || localEnd || payload?.end || "";
@@ -466,10 +475,11 @@ function seriesName(file: string) {
  */
 export function LongRunSection({ slug }: { slug: string }) {
   const [payload, setPayload] = useState<LongRunPayload | null | undefined>(undefined);
+  const manifest = useManifest();
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/data/compare/long/${encodeURIComponent(slug)}.json?v=2026-11-28-now`, {
+    fetch(versioned(`/data/compare/long/${encodeURIComponent(slug)}.json`, manifest), {
       signal: controller.signal,
     })
       .then((response) => (response.ok ? (response.json() as Promise<LongRunPayload>) : null))
@@ -478,7 +488,7 @@ export function LongRunSection({ slug }: { slug: string }) {
         if (!controller.signal.aborted) setPayload(null);
       });
     return () => controller.abort();
-  }, [slug]);
+  }, [slug, manifest]);
 
   if (payload === undefined) {
     return <div className="panel h-[320px] animate-pulse bg-white/[0.02]" />;
@@ -533,7 +543,8 @@ export function LongRunSection({ slug }: { slug: string }) {
         {payload.ruin ? (
           <p className="mt-3 max-w-3xl rounded-lg border border-rose-300/20 bg-rose-300/[0.05] px-3 py-2 text-[12px] leading-relaxed text-rose-100/90">
             Equity reached $0 on {payload.ruin.date}. The chart stops at{" "}
-            {payload.ruin.last_positive}; the -100% metric is the full 1999-2026 result.
+            {payload.ruin.last_positive}; the -100% metric is the full{" "}
+            {payload.start.slice(0, 4)}-{payload.end.slice(0, 4)} result.
             {check?.grade === "unreliable"
               ? " The pre-2016 path is reconstructed from daily OHLC, so this curve is an artifact, not a tradable result."
               : ""}
@@ -623,7 +634,7 @@ function CodePanel({
           </button>
           {codeUrl ? (
             <a
-              href={codeUrl}
+              href={withBase(codeUrl)}
               target="_blank"
               rel="noreferrer"
               className="rounded-full border border-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
@@ -955,6 +966,7 @@ function PaperPanel({ detail }: { detail: Detail }) {
  * `embedded` drops the page header so it can sit under a strategy dashboard.
  */
 export function ResearchDetail({ detail, embedded = false }: { detail: Detail; embedded?: boolean }) {
+  const manifest = useManifest();
   return (
     <div className="space-y-6">
       {embedded ? (
@@ -971,13 +983,13 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
       ) : null}
       <div className={`flex flex-wrap items-center justify-between gap-3 ${embedded ? "hidden" : ""}`}>
         <a
-          href="/strategies/"
+          href={withBase("/strategies/")}
           className="inline-flex text-[11px] text-zinc-500 transition hover:text-zinc-200"
         >
           ← Strategy library
         </a>
         <a
-          href="/compare"
+          href={withBase("/compare")}
           className={`rounded-full border border-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100 ${
             detail.archive ? "hidden" : ""
           }`}
@@ -1019,7 +1031,7 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
       </section>
       <p className="text-[10px] leading-relaxed text-zinc-500">
         These four cards are the published {detail.window ?? "2016-2026"} record. The chart below
-        and the strategy library default to the common 2016-10-07 to 2026-11-27 window.
+        and the strategy library default to the common {manifest.defaultStart} to {manifest.asOf} window.
       </p>
 
       {detail.brief?.caveat ? (

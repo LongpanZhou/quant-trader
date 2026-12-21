@@ -1,5 +1,7 @@
 "use client";
 
+import { withBase } from "@/lib/base-path";
+
 import { usePathname } from "next/navigation";
 import { LogoMark } from "./ui";
 
@@ -25,7 +27,7 @@ export function SiteHeader({
   return (
     <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#08090b]/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between px-5 lg:px-8">
-        <a href="/" className="flex min-w-0 items-center gap-2.5">
+        <a href={withBase("/")} className="flex min-w-0 items-center gap-2.5">
           <LogoMark className="h-7 w-7" />
           <span className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-200">
             quant-trader
@@ -38,7 +40,7 @@ export function SiteHeader({
           {LINKS.map((link) => (
             <a
               key={link.href}
-              href={link.href}
+              href={withBase(link.href)}
               className={`transition ${
                 isActive(link.href)
                   ? "text-zinc-100"

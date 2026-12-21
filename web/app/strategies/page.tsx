@@ -3,6 +3,8 @@ import { ResearchLibrary } from "@/components/research-library";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
 import { researchStrategyCount } from "@/lib/research-count";
+import { defaultWindowText } from "@/lib/manifest";
+import { loadManifest } from "@/lib/manifest.server";
 
 export const metadata: Metadata = {
   title: "Strategy library  -  quant-trader",
@@ -15,6 +17,9 @@ export const revalidate = 300;
 
 export default function StrategyLibraryPage() {
   const researchCount = researchStrategyCount();
+  const manifest = loadManifest();
+  const devYears = `${manifest.realMinutesStart.slice(0, 4)}-${Number(manifest.holdout.start.slice(0, 4)) - 1}`;
+  const holdoutYears = `${manifest.holdout.start.slice(0, 4)}-${manifest.holdout.end.slice(0, 4)}`;
   return (
     <div className="min-h-screen">
       <div className="pointer-events-none fixed inset-0 grid-lines opacity-40" />
@@ -66,11 +71,11 @@ export default function StrategyLibraryPage() {
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <MethodCard
               title="Published record"
-              text="The default comparison window is 2016-10-07 to 2026-11-27, the first date every strategy has actual data. The original published research record remains 2016-01-04 to 2026-10-23; the 1999 long-run stress test is still available from the date picker."
+              text={`The default comparison window is ${defaultWindowText(manifest)}, the first date every strategy has actual data. The original published research record remains ${manifest.realMinutesStart} to ${manifest.researchFreeze}; the ${manifest.longStart.slice(0, 4)} long-run stress test is still available from the date picker.`}
             />
             <MethodCard
               title="Validation split"
-              text="2016-2023 is the development window; 2024-2026 is the one-shot holdout for the original research. Parameters are not tuned on the holdout."
+              text={`${devYears} is the development window; ${holdoutYears} is the one-shot holdout for the original research. Parameters are not tuned on the holdout.`}
             />
             <MethodCard
               title="Custom ranges"

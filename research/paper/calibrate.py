@@ -12,6 +12,7 @@ research/paper/registry.json, with the compute time.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -20,7 +21,13 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REGISTRY = HERE / "registry.json"
-RESEARCH_END = "2026-10-23"
+sys.path.insert(0, str(HERE.parent))
+from dates import RESEARCH_FREEZE as RESEARCH_END  # noqa: E402
+import external  # noqa: E402
+
+# Calibration reproduces the published record, which carried the frozen
+# cross-asset values (ending 2026-09-21) forward to 2026-10-23.
+os.environ.setdefault(external.ALLOW_STALE_ENV, "1")
 
 
 def check_one(slug: str) -> dict:

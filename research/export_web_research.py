@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import re
 import shutil
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -545,7 +546,7 @@ def main():
     records.sort(key=lambda r: (order.get(r["status"], 9), -r["metrics"]["cagr10"]))
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
-        "generated": "2026-11-25",
+        "generated": str(date.today()),
         "strategies": records,
     }, indent=1), encoding="utf-8")
     print(f"wrote {OUT} ({OUT.stat().st_size/1024:.0f} KB) with {len(records)} strategies")

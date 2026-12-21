@@ -2,14 +2,17 @@
 
 Minute bars only exist from 2016. Before that, each day's minutes are
 reconstructed from its daily open, high, low and close: a straight-line path
-open -> low -> high -> close on up days (open -> high -> low -> close on down
-days), turning at 1/3 and 2/3 of the session. The daily open, high, low and
-close are exact; everything inside the day is made up. Strategies that read
-intraday patterns therefore see fake intraday data before 2016.
+open -> low -> high -> close or open -> high -> low -> close, turning at 1/3
+and 2/3 of the session. Which of the two a day gets is a fixed pseudo-random
+choice from a hash of its date (`low_first`), never from its prices: picking
+low-first on up days, as earlier builds did, told the path the day's direction
+before the close. The daily open, high, low and close are exact; everything
+inside the day is made up. Strategies that read intraday patterns therefore see
+fake intraday data before 2016.
 
 Two datasets, each laid out like data/ so the research code runs unchanged:
 
-  data/longrun/hybrid/   1999-03-10 .. 2026-10-23
+  data/longrun/hybrid/   1999-03-10 .. the newest session (data/live/ when present)
       intraday-hf/{QQQ,TQQQ,BIL}-1m.parquet  reconstructed minutes before 2016, real minutes from 2016
       intraday-hf/{QQQ,TQQQ,BIL}-1d-yahoo.parquet  data/history/*-1d-1999.parquet (synthetic TQQQ
                                                     before 2010-02-11, synthetic BIL before 2007-05-30)
@@ -17,7 +20,7 @@ Two datasets, each laid out like data/ so the research code runs unchanged:
             Yahoo daily from each symbol's first day; from 2015 the same rows as
             data/live/ (the frozen files, extended with real values after 2026-09-21)
 
-  data/longrun/pseudo/   2016-01-04 .. 2026-10-23, the accuracy check
+  data/longrun/pseudo/   2016-01-04 .. 2026-10-23 (dates.RESEARCH_FREEZE), the accuracy check
       intraday-hf/*-1m.parquet  reconstructed from the frozen daily bars, for every day
       intraday-hf/*-1d-yahoo.parquet  the frozen files
 
@@ -30,13 +33,14 @@ curve measures how much the reconstruction changes that strategy.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import shutil
 import sys
 import time
 import urllib.parse
 import urllib.request
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -45,37 +49,43 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "research"))
 import bt  # noqa: E402
+import fetch_external  # noqa: E402
+from dates import LONG_START, REAL_MINUTES_START as REAL_MINUTES, RESEARCH_FREEZE as END, nyse_half_days  # noqa: E402
 
 OUT = ROOT / "data" / "longrun"
 RAW = OUT / "raw"
-LONG_START, REAL_MINUTES, END = "1999-03-10", "2016-01-04", "2026-10-23"
+PATH_SEED = "longrun-minute-path-v1"  # changing it reshuffles every rebuilt day's path order
 SYMBOLS = ("QQQ", "TQQQ", "BIL")
 NY = "America/New_York"
 BIL_SPLIT = date(2017, 11, 30)  # bt.load_1m doubles raw BIL minutes before this
 
 
 def half_days(days: list[date]) -> set[date]:
-    """bt.HALF_DAYS, plus the usual 13:00 closes before 2016 (the day after
-    Thanksgiving, July 3 and December 24 when they were trading days)."""
-    out = set(bt.HALF_DAYS) | {date(2026, 11, 27), date(2026, 12, 24)}  # as research/paper/live_data.py
+    """bt.HALF_DAYS, plus the NYSE 13:00 closes by rule (dates.nyse_half_days: the
+    day after Thanksgiving, July 3 and December 24) for every year of `days`,
+    where they were trading days."""
+    out = set(bt.HALF_DAYS)
     trading = set(days)
-    for y in range(1999, 2016):
-        nov1 = date(y, 11, 1)
-        thanksgiving = nov1 + timedelta(days=(3 - nov1.weekday()) % 7 + 21)
-        for d in (thanksgiving + timedelta(days=1), date(y, 7, 3), date(y, 12, 24)):
-            if d in trading:
-                out.add(d)
+    if trading:
+        out |= nyse_half_days(min(trading).year, max(trading).year) & trading
     return out
+
+
+def low_first(d: date) -> bool:
+    """Path order for a rebuilt day: True for open -> low -> high -> close.
+
+    A fixed coin flip from a hash of the date (and PATH_SEED), so builds are
+    reproducible and the order says nothing about the day's own prices."""
+    return hashlib.sha256(f"{PATH_SEED}:{d}".encode("ascii")).digest()[0] < 128
 
 
 def reconstruct(daily: dict[str, pd.DataFrame], days: list[date], halves: set[date]) -> dict[str, pd.DataFrame]:
     """Minute bars for `days` from daily bars, raw like the 1m files (BIL halved before its split).
-    All three symbols turn at the same minutes, in QQQ's order for that day."""
+    All three symbols turn at the same minutes, in the same order (`low_first`)."""
     rows = {s: [] for s in SYMBOLS}
-    q = daily["QQQ"]
     for d in days:
         n = 210 if d in halves else 390
-        up = q.loc[d, "close"] >= q.loc[d, "open"]
+        lo_first = low_first(d)  # not from the day's close: that would leak its direction
         x = [0.0, n / 3, 2 * n / 3, float(n)]
         start = pd.Timestamp(f"{d} 09:30", tz=NY).tz_convert("UTC")
         ts = start + pd.to_timedelta(np.arange(n), unit="min")
@@ -83,7 +93,7 @@ def reconstruct(daily: dict[str, pd.DataFrame], days: list[date], halves: set[da
             b = daily[s].loc[d]
             o, h, lo, c = (float(b[k]) for k in ("open", "high", "low", "close"))
             h, lo = max(h, o, c), min(lo, o, c)
-            y = [o, lo, h, c] if up else [o, h, lo, c]
+            y = [o, lo, h, c] if lo_first else [o, h, lo, c]
             p = np.interp(np.arange(n + 1), x, y)
             scale = 0.5 if (s == "BIL" and d < BIL_SPLIT) else 1.0
             opens, closes = p[:-1] * scale, p[1:] * scale
@@ -147,7 +157,7 @@ def extend_external(frozen_path: Path, live_path: Path, symbol: str, refresh: bo
     q = r["indicators"]["quote"][0]
     adj = r["indicators"].get("adjclose", [{}])[0].get("adjclose", q["close"])
     y = pd.DataFrame({
-        "date": pd.to_datetime(r["timestamp"], unit="s", utc=True).tz_convert(NY).tz_localize(None).normalize(),
+        "date": fetch_external.bar_dates(symbol, r),  # FX/crypto: the bar's own calendar day
         "open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adjclose": adj,
         "volume": q["volume"]}).dropna(subset=["close"]).drop_duplicates("date", keep="last")
     first = base_dates.iloc[0]
