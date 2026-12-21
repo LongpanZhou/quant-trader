@@ -22,9 +22,9 @@ signals only. One extra bot strategy, `sp500-2x-trend`, trades SPY, SSO and SHY.
 |---|---:|
 | Research strategies | **46** |
 | Curves on the compare page (46 strategies + TQQQ + QQQ) | **48** |
-| Default comparison window | **2016-10-07 → 2026-11-27** |
-| Strategies above TQQQ on that window (TQQQ: 33.92% CAGR) | **19** |
-| Strategies above QQQ on that window | **35** |
+| Default comparison window | **2016-10-07 → latest session** (2026-12-21 for the figures below) |
+| Strategies above TQQQ on that window (TQQQ: 35.04% CAGR) | **18** |
+| Strategies above QQQ on that window (QQQ: 19.43% CAGR) | **34** |
 
 ### Top strategies on the default window
 
@@ -32,19 +32,23 @@ Daily close, 1 bp cost.
 
 | Strategy | CAGR | Max DD | Sharpe |
 |---|---:|---:|---:|
-| `ratio-froth` | 65.14% | 36.65% | 1.44 |
-| `family-regime-switch` ⚠️ | **64.18%** | **31.22%** | **1.57** |
-| `vol-scaled-crash-stop` | 53.57% | 37.88% | 1.31 |
-| `family-session-timing` | 49.30% | 41.37% | 1.18 |
-| `fomc-opex-window` | 48.52% | 40.64% | 1.19 |
-| `family-crypto-risk-appetite` | 48.31% | 52.02% | 1.17 |
-| `fast-trend-vol` | 45.48% | 44.56% | 1.07 |
-| `family-change-point` | 45.17% | 54.10% | 1.12 |
-| `vol-term-structure` | 44.68% | 35.80% | 1.18 |
+| `ratio-froth` | 64.99% | 36.65% | 1.44 |
+| `family-regime-switch` ⚠️ | **64.36%** | **31.22%** | **1.57** |
+| `vol-scaled-crash-stop` | 54.39% | 38.71% | 1.33 |
+| `family-session-timing` | 50.48% | 41.45% | 1.22 |
+| `fomc-opex-window` | 50.33% | 37.30% | 1.21 |
+| `family-short-reversal` | 45.78% | 66.46% | 0.92 |
+| `fast-trend-vol` | 45.07% | 45.71% | 1.06 |
+| `family-change-point` | 44.71% | 54.10% | 1.12 |
+| `vol-term-structure` | 44.34% | 35.82% | 1.18 |
+
+Figures as of 2026-12-21. The site itself always shows the latest session.
+`family-crypto-risk-appetite` left this table (now about 40%) after a fix to
+the BTC-USD dates removed a few hours of after-close look-ahead from its signal.
 
 > ⚠️ **`family-regime-switch` depends on the period tested.** It has the best
 > Sharpe and drawdown here, but it lags `ratio-froth` recently: the 2024-2026
-> holdout returned 38.70% vs 65.40%, and 2026 YTD returned 0.79% vs 29.83%.
+> holdout returned 38.70% vs 65.40%, and 2026 YTD (to 2026-12-21) returned 6.00% vs 15.18%.
 > Treat it as a research overlay, not a live edge.
 
 ---
@@ -90,7 +94,7 @@ A dark research portal built with Next.js and Recharts.
 | Backtest lab | `/lab` | Rerun any research strategy's Python code with your own dates and parameters |
 | Inversion test | `/inverse` | Every strategy's signal flipped on the default window, to see which weak strategies improve and which strong ones lose their edge |
 
-Every chart opens on 2016-10-07 → 2026-11-27, and the date pickers reach back
+Every chart opens on 2016-10-07 → the latest session, and the date pickers reach back
 to 1999-03-10.
 
 ### Screenshots
@@ -125,7 +129,15 @@ docs/                   notes, methodology and screenshots
 ## Data
 
 - **Minute data is not committed.** The 1-minute QQQ/TQQQ/BIL panel lives in
-  `data/`, which is gitignored.
+  `data/`, which is gitignored. Rebuild it from Alpaca's SIP feed (free plan,
+  1-minute bars from 2016) with `python research/fetch_alpaca_minutes.py`
+  (keys in `APCA_API_KEY_ID` / `APCA_API_SECRET_KEY`). It writes the frozen
+  research files in `data/intraday-hf/` (2016-01-04 → 2026-10-23, plus the
+  Yahoo daily files) and the live copy in `data/live/store/` through the newest
+  complete session. Rerun it daily to append new sessions, then run
+  `python research/paper/live_data.py` to extend the daily files in `data/live/`.
+  The daily history cache in `data/history/raw/` comes from
+  `python research/history/build_long_history.py --refresh`.
 - **Daily cross-asset series are committed** in `data/external/`. Their sources
   are in `data/external/SOURCE.md`, and `research/fetch_external.py` fetches them.
 - **Pre-inception history is synthetic.** TQQQ is real from 2010-02-11 and a 3x
@@ -138,7 +150,7 @@ docs/                   notes, methodology and screenshots
 
 - **Published record:** 2016-01-04 → 2026-10-23, daily-close equity,
   long-only, with a 1 bp cost.
-- **Default window:** 2016-10-07 → 2026-11-27, the default for every chart on
+- **Default window:** 2016-10-07 → the latest session, the default for every chart on
   the site. Each curve is the strategy's own code run from 1999 on real minute
   data from 2016 and on minutes rebuilt from daily bars before that, so it can
   differ slightly from the published record. One exception:
@@ -170,28 +182,50 @@ docs/                   notes, methodology and screenshots
 
 The site reads precomputed JSON from `web/public/data/`. After changing the
 research library, regenerate it in this order. You need `numpy`, `pandas` and
-`pyarrow`, plus the minute data in `data/`.
+`pyarrow`, plus the minute data in `data/`. Fixed research dates (the
+2026-10-23 research freeze, the holdout, the 2016-10-07 default start) live in
+`research/dates.py`; the end of the data is read from the data itself
+(`data/live/` when present), so a rerun extends to the newest session.
 
 ```bash
+# -1. Append new 1-minute sessions from Alpaca (needs APCA_API_KEY_ID / APCA_API_SECRET_KEY)
+python research/fetch_alpaca_minutes.py
+
+# 0. Re-download the cross-asset series through today
+#    (also fixes the BTC-USD / JPY=X dates, see data/external/SOURCE.md)
+python research/fetch_external.py --refresh
+
 # 1. Long-run (1999 → now) data and results
 python research/history/build_from_1999.py
 python research/longrun/build_data.py
 python research/longrun/run.py                     # ~15 min
-python research/longrun/inverse_check.py <slug...>
-python research/longrun/inverse_default.py
+python research/longrun/inverse_check.py <slug...>    # pass every hybrid slug except family-close-location
+                                                   # and family-intraday-microstructure-day (no args runs only 4)
 python research/longrun/export_web.py
 python research/longrun/earliest.py
+python research/longrun/inverse_default.py         # after export_web: it reads the end date from all-long.min.json
 
 # 2. Website data
 python research/export_compare_full.py
 python research/export_research_rebuild.py
 python research/export_web_catalog.py
 python research/export_research_detail.py
-python research/export_param_schema.py
+python research/export_param_schema.py          # ends by writing manifest.json
 ```
+
+The last step also runs `python research/write_manifest.py`, which writes
+`web/public/data/manifest.json` (the newest published session as `asOf`, the
+fixed research dates and a consistency check). It reads only
+`web/public/data/`, so it can be rerun on its own.
 
 `npm run dev` and `npm run build` split the compare data into per-strategy files
 automatically.
+
+---
+
+`python scripts/daily_update.py` runs all of the above in order with checks;
+`docs/deploy.md` describes the daily GitHub Actions job that publishes the site to
+https://longpanzhou.github.io/quant-trader/.
 
 ---
 
