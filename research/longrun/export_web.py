@@ -71,7 +71,9 @@ def grade(real: dict, approx: dict, corr: float) -> str:
 def write_compare(index: list[dict]) -> None:
     """compare/all-long.min.json: every long-run curve plus TQQQ and QQQ buy & hold on one
     1999-to-now calendar, in the all.min.json format (null before a strategy starts)."""
-    base = json.loads((WEB / "all.min.json").read_text(encoding="utf-8"))
+    # all.json is the committed source; all.min.json is derived from it by
+    # web/scripts/split-compare.mjs at build time and is not in git (absent in CI).
+    base = json.loads((WEB / "all.json").read_text(encoding="utf-8"))
     meta = {m["id"]: m for m in base["metrics"]}
     looks = {x["id"]: x for x in base["series"]}
     daily = {s: pd.read_parquet(ROOT / "data" / "longrun" / "hybrid" / "intraday-hf" / f"{s}-1d-yahoo.parquet")
