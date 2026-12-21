@@ -54,6 +54,21 @@ jobs:
       - name: Build research/simcore
         run: cargo build --release --manifest-path research/simcore/Cargo.toml
 
+      # Yesterday's data archive, so the R2 step below downloads only files whose
+      # checksum changed instead of the whole ~200 MB archive. Saved only when the
+      # job succeeds; R2 stays the source of truth (every file is checked against it).
+      # data/external is in git and is extended in place, so it is not cached.
+      - name: Restore the data archive cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/intraday-hf
+            data/live
+            data/history
+            data/round3
+          key: data-archive-${{ github.run_id }}
+          restore-keys: data-archive-
+
       - name: Update, rebuild and gate the data
         env:
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}

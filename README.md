@@ -215,10 +215,10 @@ the daily GitHub Actions job uses; see [docs/deploy.md](docs/deploy.md).
 # -1. Append new 1-minute sessions from Alpaca (keys in APCA_API_KEY_ID / APCA_API_SECRET_KEY)
 python research/fetch_alpaca_minutes.py
 
-# 0. Re-download the cross-asset series through today
-#    (needed for a rerun past 2026-09-21; also fixes the BTC-USD / JPY=X dates, see data/external/SOURCE.md)
-#    (also fixes the BTC-USD / JPY=X dates, see data/external/SOURCE.md)
-python research/fetch_external.py --refresh
+# 0. Append the newest sessions to the cross-asset series (a short download per symbol;
+#    a symbol whose recent prices no longer match, e.g. after a split, is downloaded in full).
+#    --refresh downloads every series again from 2015.
+python research/fetch_external.py --update
 
 # 1. Long-run (1999 → now) data and results
 python research/history/build_from_1999.py

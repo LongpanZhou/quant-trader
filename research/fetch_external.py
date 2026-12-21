@@ -4,7 +4,15 @@ Writes `data/external/<symbol>.parquet` with date/open/high/low/close/adjclose/v
 The TQQQ execution panel remains the local 1-minute QQQ/TQQQ/BIL data.
 
     python research/fetch_external.py            # missing files only (existing ones are kept)
+    python research/fetch_external.py --update   # append the sessions since each file's last date
     python research/fetch_external.py --refresh  # download every file again, through today
+
+--update (the daily job) downloads only the last OVERLAP_DAYS of each symbol.
+The overlap must agree with the stored file (raw closes within SPLIT_TOL),
+otherwise the symbol is downloaded in full: a split or a restatement changes
+past prices, and appending to the old file would leave a jump in the series.
+Stored rows are never rewritten; new adjusted closes are scaled to continue
+the stored ones (Yahoo restates past adjusted closes after each dividend).
 
 Dates: an equity, ETF or index bar is dated by its New York session. A 24/7
 crypto bar (BTC-USD, any "-USD") or an FX bar ("=X") is dated by the calendar
@@ -36,6 +44,8 @@ SYMBOLS = [
     "SSO",  # 2x S&P 500; traded asset for the S&P 500 2x Trend strategy
 ]
 P1 = 1420070400  # 2015-01-01; the end is "now" at fetch time
+OVERLAP_DAYS = 14  # calendar days re-downloaded before a file's last date (~9 sessions)
+SPLIT_TOL = 0.005  # largest relative raw-close difference accepted on the overlap
 
 
 def own_calendar(symbol: str) -> bool:
@@ -59,11 +69,11 @@ def bar_dates(symbol: str, result: dict) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(ts.tz_convert(tz).tz_localize(None).normalize())
 
 
-def fetch(symbol: str, period2: int | None = None) -> pd.DataFrame:
+def fetch(symbol: str, period2: int | None = None, period1: int = P1) -> pd.DataFrame:
     q = urllib.parse.quote(symbol)
     p2 = period2 or int(time.time()) + 86400
     url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{q}"
-           f"?period1={P1}&period2={p2}&interval=1d&events=div%2Csplits")
+           f"?period1={period1}&period2={p2}&interval=1d&events=div%2Csplits")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         payload = json.load(r)
@@ -78,23 +88,71 @@ def fetch(symbol: str, period2: int | None = None) -> pd.DataFrame:
     return df
 
 
+def since(last) -> int:
+    """period1 for an incremental download: OVERLAP_DAYS before the last stored date."""
+    return int((pd.Timestamp(last) - pd.Timedelta(days=OVERLAP_DAYS)).tz_localize(None).timestamp())
+
+
+def append_new(old: pd.DataFrame, new: pd.DataFrame, symbol: str) -> pd.DataFrame | None:
+    """`old` extended with the rows of `new` from old's last date on (that day is
+    replaced: a 24/7 bar stored mid-day was incomplete). Columns and dtypes of `old`.
+
+    None when the two disagree before that date (a split or restatement: download
+    the whole series again) or when they share no date to check."""
+    od = pd.to_datetime(old["date"])
+    nd = pd.to_datetime(new["date"])
+    last = od.max()
+    a = pd.DataFrame({"date": od, "close": old["close"].to_numpy(float), "adj": old["adjclose"].to_numpy(float)})
+    b = pd.DataFrame({"date": nd, "close_n": new["close"].to_numpy(float), "adj_n": new["adjclose"].to_numpy(float)})
+    ov = a.merge(b, on="date")
+    ov = ov[ov["date"] < last]
+    if ov.empty:
+        return None
+    if float((ov["close_n"] / ov["close"] - 1).abs().max()) > SPLIT_TOL:
+        return None
+    take = (nd >= last).to_numpy()
+    if not take.any():
+        return old  # nothing new served (yet)
+    ratio = 1.0 if own_calendar(symbol) else float((ov["adj"] / ov["adj_n"]).tail(5).mean())
+    fresh = new[take].copy()
+    fresh["adjclose"] = fresh["adjclose"].astype(float) * ratio
+    fresh = fresh[list(old.columns)]
+    for col, dtype in old.dtypes.items():
+        if col == "date":
+            if dtype.kind == "M":
+                fresh[col] = pd.to_datetime(fresh[col]).astype(dtype)
+            continue
+        fresh[col] = fresh[col].fillna(0).astype(dtype) if dtype.kind in "iu" else fresh[col].astype(dtype)
+    return pd.concat([old[(od < last).to_numpy()], fresh], ignore_index=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--refresh", action="store_true",
                     help="download every symbol again (through today) and overwrite its file")
+    ap.add_argument("--update", action="store_true",
+                    help="append the newest sessions to each existing file (full download only on a mismatch)")
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     for symbol in SYMBOLS:
         path = OUT / f"{symbol.replace('^', '').replace('=', '_')}.parquet"
-        if path.exists() and not args.refresh:
+        if path.exists() and not (args.refresh or args.update):
             print(f"{symbol}: cached")
             continue
         try:
-            df = fetch(symbol)
+            how = "full"
+            df = None
+            if path.exists() and args.update:
+                old = pd.read_parquet(path)
+                df = append_new(old, fetch(symbol, period1=since(pd.to_datetime(old["date"]).max())), symbol)
+                how = "appended" if df is not None else "full (the overlap disagreed with the stored file)"
+            if df is None:
+                df = fetch(symbol)
             tmp = path.with_suffix(".tmp")
             df.to_parquet(tmp, index=False)
             tmp.replace(path)
-            print(f"{symbol}: {len(df)} rows {df.date.min().date()}..{df.date.max().date()}")
+            d = pd.to_datetime(df["date"])
+            print(f"{symbol}: {how}, {len(df)} rows {d.min().date()}..{d.max().date()}")
         except Exception as exc:
             print(f"{symbol}: FAILED {exc}")
         time.sleep(0.5)

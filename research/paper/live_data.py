@@ -208,10 +208,10 @@ def publish(tip: dict | None = None) -> None:
         tmp.replace(out_dir / f"{sym}-1m.parquet")
 
 
-def _daily(symbol: str, date_kind: str) -> pd.DataFrame:
+def _daily(symbol: str, date_kind: str, period1: int = 1420070400) -> pd.DataFrame:
     import fetch_external
 
-    r = _chart(symbol, "1d", 1420070400, int(time.time()) + 86400)  # from 2015-01-01
+    r = _chart(symbol, "1d", period1, int(time.time()) + 86400)  # default: from 2015-01-01
     if r is None:
         raise RuntimeError(f"no daily data for {symbol}")
     q = r["indicators"]["quote"][0]
@@ -276,7 +276,12 @@ def refresh_events() -> dict[str, dict]:
 
 
 def refresh_daily() -> dict[str, str]:
-    """Re-download every daily file into data/live/ (same relative path and columns)."""
+    """Extend every daily file in data/live/ (same relative path and columns).
+
+    Incremental: the live copy (or, the first time, the frozen file) gets the
+    sessions since its last date, from a short download. If the overlap
+    disagrees (a split), the series is rebuilt from the frozen file and a full
+    download, as before."""
     import fetch_external
 
     report = {}
@@ -286,6 +291,16 @@ def refresh_daily() -> dict[str, str]:
         old = pd.read_parquet(frozen)
         kind = "date" if old["date"].dtype == object else "timestamp"
         try:
+            if out.exists():
+                cur = pd.read_parquet(out)
+                if list(cur.columns) == list(old.columns) and \
+                        pd.to_datetime(cur["date"]).max() >= pd.to_datetime(old["date"]).max():
+                    last = pd.to_datetime(cur["date"]).max()
+                    ext = fetch_external.append_new(cur, _daily(symbol, kind, fetch_external.since(last)), symbol)
+                    if ext is not None:
+                        _write_parquet(ext, out)
+                        report[symbol] = f"{pd.Timestamp(ext['date'].iloc[-1]):%Y-%m-%d}"
+                        continue
             df = _daily(symbol, kind)
             for col, dtype in old.dtypes.items():
                 if col != "date" and col in df:
@@ -306,15 +321,19 @@ def refresh_daily() -> dict[str, str]:
             fresh = df[df["date"] > last].copy()
             fresh["adjclose"] = fresh["adjclose"] * ratio
             df = pd.concat([old, fresh], ignore_index=True)
-            tmp = out.with_suffix(".tmp")
-            df.to_parquet(tmp, index=False)
-            tmp.replace(out)
+            _write_parquet(df, out)
             report[symbol] = f"{pd.Timestamp(df['date'].iloc[-1]):%Y-%m-%d}"
         except Exception as exc:  # noqa: BLE001 - keep the previous live copy
             if not out.exists():
                 shutil.copy2(frozen, out)
             report[symbol] = f"FAILED ({exc}); using previous copy"
     return report
+
+
+def _write_parquet(df: pd.DataFrame, out: Path) -> None:
+    tmp = out.with_suffix(".tmp")
+    df.to_parquet(tmp, index=False)
+    tmp.replace(out)
 
 
 _ORIGINAL_READ_PARQUET = pd.read_parquet
