@@ -8,7 +8,7 @@ failure (exit code 1), so CI never deploys a half-built or suspicious dataset.
   r2_download   (--r2-sync) pull the data archive from Cloudflare R2 into data/
   simcore       make sure the Rust simulator research/simcore is built (100x faster)
   alpaca        append new 1-minute sessions: research/fetch_alpaca_minutes.py
-  refresh       daily/external data: fetch_external.py --refresh, live_data daily
+  refresh       daily/external data: fetch_external.py --update, live_data daily (both append only new sessions)
                 files, history/build_from_1999.py
   longrun       README "Rebuilding the site data" step 1 (build_data .. earliest)
   website       README step 2 (export_compare_full .. export_param_schema/manifest)
@@ -349,7 +349,7 @@ LIVE_DAILY = (
 
 
 def step_refresh(ctx: Ctx) -> None:
-    lines = run(ctx, py("research/fetch_external.py", "--refresh"))
+    lines = run(ctx, py("research/fetch_external.py", "--update"))
     failed = [ln for ln in lines if "FAILED" in ln]
     if failed:
         msg = f"fetch_external: {len(failed)} symbol(s) failed: " + "; ".join(ln.strip()[:120] for ln in failed)
