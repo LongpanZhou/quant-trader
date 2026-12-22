@@ -88,14 +88,16 @@ def write_compare(index: list[dict]) -> None:
             if d in pos:
                 vals[pos[d]] = round(float(v), 4)
         look = looks.get(row["slug"], {})
+        # The default (2016-10-07+) view uses the run that starts 2016-01-04 on real
+        # minutes only (run.py --dataset real), so it never depends on minutes
+        # rebuilt from daily bars or on state learned from them before 2016.
         default_vals = None
-        if row["slug"] == "family-intraday-microstructure-day":
-            # This strategy is wiped out before 2016 in the 1999 long run. Its
-            # published 2016-2026 curve is the valid one for the common window.
-            pub = published(row["slug"])
-            if pub:
-                pmap = dict(zip(pub[0], pub[1]))
-                default_vals = [pmap.get(d) for d in cal]
+        real_path = RESULTS / "real" / f"{row['slug']}.json"
+        if real_path.exists():
+            rc = json.loads(real_path.read_text(encoding="utf-8"))
+            if rc.get("ok", True) and rc.get("values"):
+                rmap = dict(zip(rc["dates"], rc["values"]))
+                default_vals = [None if rmap.get(d) is None else round(float(rmap[d]), 4) for d in cal]
         series.append({"id": row["slug"], "name": look.get("name", row["slug"]), "color": look.get("color", "#9ae6a5"),
                        "values": vals, **({"default_values": default_vals} if default_vals else {})})
         m = dict(meta.get(row["slug"], {"id": row["slug"], "name": look.get("name", row["slug"]), "benchmark": False}))

@@ -655,7 +655,7 @@
    "name": "Ratio froth",
    "family": "trend-vol",
    "tagline": "The legacy round-1 leader: a 165-day QQQ trend base with a 4% stop and a TQQQ/QQQ ratio-froth overlay.",
-   "summary": "Holds TQQQ while QQQ is above its 165-day SMA, with a 4% intraday stop and a ratio-froth downgrade. The overlay alone earns 60.15% CAGR with a 53.31% drawdown, so the base and stop do most of the work and the ratio threshold was chosen post hoc.",
+   "summary": "Holds TQQQ while QQQ is above its 165-day SMA, with a 4% intraday stop (TQQQ 4% below its open; armed only on days QQQ's first minute closes below 1.01x its prior 20-day average) and a ratio-froth downgrade. The overlay alone earns 60.15% CAGR with a 53.31% drawdown, so the base and stop do most of the work and the ratio threshold was chosen post hoc.",
    "dev": null,
    "full": {
     "cagr": 0.622138,
@@ -1071,7 +1071,7 @@
    "name": "Opening-drive intraday",
    "family": "intraday-microstructure",
    "tagline": "Buys TQQQ on a strong opening drive and exits at the close; flat overnight.",
-   "summary": "At 09:35, a positive gap plus a positive first five minutes, or at 10:00 a first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
+   "summary": "At 09:35, a TQQQ gap above 0.25% plus a positive first five minutes, or at 10:00 a TQQQ first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
    "dev": {
     "cagr": 0.44122804103959434,
     "max_dd": 0.467171084501513,
@@ -1443,7 +1443,7 @@
    "name": "Developed-market relative",
    "family": "efa-spy",
    "tagline": "EFA/SPY developed-market leadership",
-   "summary": "When developed markets lag the US (EFA/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL.",
+   "summary": "When developed markets lead the US (EFA/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "dev": {
     "cagr": 0.35536761817677376,
     "max_dd": 0.5021639516208377,
@@ -1467,7 +1467,7 @@
    "name": "Quality factor leadership",
    "family": "qual-spy",
    "tagline": "QUAL/SPY quality-factor leadership",
-   "summary": "When the quality factor lags the broad market (QUAL/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL.",
+   "summary": "When the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "dev": {
     "cagr": 0.44790044964991527,
     "max_dd": 0.5426421549492829,
@@ -1491,7 +1491,7 @@
    "name": "Credit-equity risk appetite",
    "family": "hyg-spy",
    "tagline": "HYG/SPY high-yield credit leadership",
-   "summary": "When high-yield credit leads equities (HYG/SPY 20-session change in its top half), buy TQQQ; otherwise BIL.",
+   "summary": "When high-yield credit lags equities (HYG/SPY 20-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "dev": {
     "cagr": 0.21787013266454136,
     "max_dd": 0.7799808326851819,
@@ -1515,7 +1515,7 @@
    "name": "Momentum factor leadership",
    "family": "mtum-spy",
    "tagline": "MTUM/SPY 60-session momentum-factor leadership",
-   "summary": "When the momentum factor leads the broad market (MTUM/SPY 60-session change in its top half), buy TQQQ; otherwise BIL.",
+   "summary": "When the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "dev": {
     "cagr": 0.3823749730259143,
     "max_dd": 0.579655793549277,

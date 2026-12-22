@@ -271,6 +271,18 @@ def build() -> dict:
     raw_ndx = raw_ndx.ffill().bfill()
     for k in ("open", "high", "low"):
         raw_ndx[k] = raw_ndx[k].fillna(raw_ndx["close"])
+    # Yahoo's ^NDX open/high/low are stale before ~2001 (the open equals the
+    # previous close on 54% of 1999 days and 15% of 2000 days, while real QQQ
+    # gaps). The intraday legs come from QQQ's own open/high/low relative to its
+    # previous close instead (QQQ tracks NDX; its ex-dividend drop is offset by
+    # `div`, added in leveraged()). The close return stays NDX's.
+    q_prev = qqq["close"].shift(1).to_numpy()
+    n_prev = raw_ndx["close"].shift(1).to_numpy()
+    for k in ("open", "high", "low"):
+        legs = n_prev * (qqq[k].to_numpy() / q_prev)
+        raw_ndx[k] = np.where(np.isfinite(legs), legs, raw_ndx[k].to_numpy())
+    raw_ndx["high"] = np.maximum.reduce([raw_ndx["high"], raw_ndx["open"], raw_ndx["close"]])
+    raw_ndx["low"] = np.minimum.reduce([raw_ndx["low"], raw_ndx["open"], raw_ndx["close"]])
     div = ndx_total_return(qqq)
     rate = tbill(cal)
     report["NDX"] = {"missing_qqq_dates_filled": missing, "dividend_yield_mean": float(div.mean() * 252),

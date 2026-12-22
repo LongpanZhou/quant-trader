@@ -404,12 +404,16 @@ pub fn simulate(
     } else {
         0.0
     };
+    // The benchmark starts where the strategy does: at the first tested bar's
+    // open (the strategy's first fill), not its close, so day 1 counts for both.
+    let bench_start = |b: &Bar| if b.open > 0.0 { b.open } else { b.close };
     let benchmark_return = match bench.iter().find(|x| x.ts >= trade_from) {
-        Some(first) => bench.last().map(|l| l.close / first.close - 1.0),
+        Some(first) => bench.last().map(|l| l.close / bench_start(first) - 1.0),
         None => None,
     };
-    let benchmark_drawdown = bench.iter().any(|x| x.ts >= trade_from).then(|| {
-        let closes: Vec<f64> = bench.iter().filter(|x| x.ts >= trade_from).map(|x| x.close).collect();
+    let benchmark_drawdown = bench.iter().find(|x| x.ts >= trade_from).map(|first| {
+        let mut closes = vec![bench_start(first)];
+        closes.extend(bench.iter().filter(|x| x.ts >= trade_from).map(|x| x.close));
         drawdown(&closes)
     });
     let bars = curve.len().max(1) as f64;
@@ -419,7 +423,7 @@ pub fn simulate(
     let year_of = |ts: i64| chrono::DateTime::from_timestamp(ts, 0).map(|d| d.year()).unwrap_or(0);
     let bench: Vec<&Bar> = bench.iter().filter(|x| x.ts >= trade_from).collect();
     let mut yearly = Vec::new();
-    let (mut prev_eq, mut prev_bench) = (cfg.sim.starting_cash, bench.first().map(|b| b.close));
+    let (mut prev_eq, mut prev_bench) = (cfg.sim.starting_cash, bench.first().map(|b| bench_start(b)));
     let mut days_in_year = 0usize;
     for i in 0..curve.len() {
         if i == 0 || year_of(curve_ts[i]) != year_of(curve_ts[i - 1]) {

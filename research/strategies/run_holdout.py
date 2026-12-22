@@ -130,7 +130,9 @@ def expand_daily_weights(wd, tsd: pd.DatetimeIndex, ts1: pd.DatetimeIndex) -> np
         raise RuntimeError("daily and minute session calendars do not align")
     target = np.zeros_like(wd)
     target[1:] = wd[:-1]
-    return np.repeat(target[idx], counts, axis=0)
+    out = np.repeat(target[idx], counts, axis=0)
+    out[last] = wd[idx]  # fills at session k+1's 09:30 open (bt fills at the next bar)
+    return out
 
 
 def build_daily(mod, tsd, od, cd, ts1, end: str = END) -> np.ndarray:

@@ -35,7 +35,7 @@ def _state(kind, d, look, enter, exit):
         x = d["JPY=X"] / d["JPY=X"].shift(look) - 1.0
         # risk-on when USDJPY stable/rising; risk-off on sharp yen strength
         s = np.zeros(len(x))
-        prev = 1.0
+        prev = 0.0  # BIL until the signal gives its first reading
         for i, v in enumerate(x.to_numpy()):
             if np.isfinite(v):
                 if v > enter:
@@ -48,7 +48,7 @@ def _state(kind, d, look, enter, exit):
     rel = np.log(d[left] / d[right])
     x = rel - rel.shift(look)
     s = np.zeros(len(x))
-    prev = 1.0
+    prev = 0.0  # BIL until the signal gives its first reading
     for i, v in enumerate(x.to_numpy()):
         if np.isfinite(v):
             if v > enter:

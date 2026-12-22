@@ -32,3 +32,9 @@ synthetic_symbol = "TQQQ"
 synthetic_index = "QQQ"
 synthetic_leverage = 3.0
 synthetic_fee_pct = 0.0095
+# The index is dividend-adjusted QQQ, so 3x includes 3x QQQ's dividends, which real
+# TQQQ does not earn in full (it also pays swap spreads over T-bills). 0.55%/yr
+# makes buy-and-hold synthetic TQQQ match real TQQQ's CAGR over 2010-02-11..2026-10-23
+# (both 8-year halves within 1 pp). Without it the synthetic fund beat real TQQQ by
+# ~1.5-2 pp a year.
+synthetic_spread_pct = 0.0055

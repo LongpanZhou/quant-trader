@@ -6,7 +6,7 @@
 
 ## Rules
 
-When the momentum factor leads the broad market (MTUM/SPY 60-session change in its top half), trend persistence supports TQQQ; otherwise BIL.
+When the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.
 
 ## Why it is distinct
 

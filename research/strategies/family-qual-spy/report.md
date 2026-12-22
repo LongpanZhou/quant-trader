@@ -6,7 +6,7 @@
 
 ## Rules
 
-When the quality factor lags the broad market (QUAL/SPY 60-session change in its bottom half), risk appetite favours high-beta growth; buy TQQQ. Otherwise BIL.
+When the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.
 
 ## Why it is distinct
 

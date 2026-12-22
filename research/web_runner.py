@@ -34,9 +34,6 @@ import external  # noqa: E402
 SYMBOLS = ("QQQ", "TQQQ", "BIL")
 DATA_START = RESEARCH_START
 DATA_END = RESEARCH_FREEZE
-# Lab runs inside the research window reproduce the published record, which
-# carried the frozen cross-asset values (ending 2026-09-21) forward to DATA_END.
-os.environ.setdefault(external.ALLOW_STALE_ENV, "1")
 BARS_PER_YEAR = 252 * 390
 SPECIAL = {"ratio-pairs", "time-of-day", "family-ml-microstructure",
            "ml-classifier", "ml-crash-overlay-winner"}

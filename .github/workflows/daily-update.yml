@@ -28,9 +28,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
           cache: pip
@@ -44,7 +44,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Cache the simcore build
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -59,7 +59,7 @@ jobs:
       # job succeeds; R2 stays the source of truth (every file is checked against it).
       # data/external is in git and is extended in place, so it is not cached.
       - name: Restore the data archive cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             data/intraday-hf
@@ -82,7 +82,7 @@ jobs:
           --max-new-sessions "${{ inputs.max_new_sessions || '10' }}"
 
       - name: Upload the site data
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: site-data
           path: web/public/data
@@ -97,17 +97,17 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Clear the committed site data
         run: rm -rf web/public/data
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: site-data
           path: web/public/data
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -121,9 +121,9 @@ jobs:
         working-directory: web
         run: npm run build:static
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: web/out
 
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

@@ -1,6 +1,6 @@
 """Ratio-froth: frozen wrapper around the legacy ratio-pairs strategy.
 
-Base: QQQ close > 165-day SMA -> TQQQ, else BIL; 4% intraday stop.
+Base: QQQ close > 165-day SMA -> TQQQ, else BIL; 4% intraday stop (TQQQ 4% below its open; armed only on days QQQ's first minute closes below 1.01x its prior 20-day average).
 Overlay: hold QQQ instead of TQQQ while the prior close's log(TQQQ/QQQ ratio /
 200-day MA) > 0.18.  The wrapper exists so the shared holdout/audit runner can
 load the frozen strategy from `research/agents2/ratio-pairs/strategy.py`.

@@ -12,10 +12,12 @@
 # is exactly the condition under which daily-reset leveraged funds compound
 # instead of decay.
 #
-# 5-year test (Nov 2021 - Nov 2026, daily bars, 1 bp slippage, live-parity
-# fills): 26.4% a year against QQQ's 9.5%, i.e. +16.9 percentage points a
-# year, with a maximum drawdown of 29.4% versus QQQ's 35.1%. Every complete
-# calendar year 2022-2026 beat QQQ, by 7 to 36 points. See
+# 5-year test (Dec 2021 - 2026-12-21, daily bars, 1 bp slippage, live-parity
+# fills): 26.4% a year against QQQ's 11.9%, i.e. +14.5 percentage points a
+# year, with a maximum drawdown of 29.4% versus QQQ's 35.1%. 2022-2025 each beat
+# QQQ, by 7 to 36 points; 2026 to date trails it by 3.5 points. (Figures before
+# 2026-12-22 started the QQQ benchmark at the first day's close instead of its
+# open and quoted +16.9 points on a window ending in November.) See
 # docs/nasdaq_leveraged_trend.md for the full study and
 # docs/live_readiness_audit.md for the tracking-error, retry and data checks.
 #
