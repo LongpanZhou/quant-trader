@@ -11,6 +11,9 @@ and the published curves do (research/paper/compute.py), with:
           A strategy that needs a series that started later (HYG in 2007, MTUM in
           2013, ...) starts one year after its latest series begins, the same
           one-year warm-up the research used before 2016.
+  real    2016-01-04 .. the newest session on real minutes only (data/live/): the
+          research setup extended. The site's 2016-10-07+ view uses this curve, so it
+          never depends on minutes rebuilt from daily bars.
   pseudo  the research window 2016-01-04..2026-10-23 (dates.RESEARCH_FREEZE) exactly
           as published, but on minutes reconstructed from daily bars. Compared with the published
           curve, this shows how much the reconstruction changes the strategy.
@@ -167,7 +170,14 @@ def run_one(slug: str, dataset: str, start: str | None, warm: str | None) -> dic
 
     sys.path.insert(0, str(ROOT / "research" / "paper"))
     reads = READS
-    use_dataset(dataset, reads)
+    if dataset == "real":
+        # The research setup on real data only: minutes from 2016-01-04 (data/live/,
+        # the frozen files extended to the newest session), nothing rebuilt.
+        sys.path.insert(0, str(ROOT / "research" / "paper"))
+        import live_data
+        live_data.use_live_data()
+    else:
+        use_dataset(dataset, reads)
     import compute
 
     mode = json.loads((ROOT / "research" / "paper" / "registry.json").read_text(encoding="utf-8"))[slug]["mode"]
@@ -177,12 +187,11 @@ def run_one(slug: str, dataset: str, start: str | None, warm: str | None) -> dic
         warm = warm or start
         end = hybrid_end()
         mod = load_long(slug, start, warm, end)
+    elif dataset == "real":
+        start, end = RESEARCH_START, hybrid_end()
+        mod = compute.load(slug, end)
     else:
         start, end = RESEARCH_START, PSEUDO_END
-        # pseudo reproduces the published run, which carried the frozen
-        # cross-asset values (ending 2026-09-21) forward to the research end.
-        import external
-        os.environ[external.ALLOW_STALE_ENV] = "1"
         mod = compute.load(slug, end)
     minute, daily = compute.panels(end, need_daily=(mode == "daily"))
     w = compute.weights(slug, mod, mode, end, minute, daily)
@@ -198,7 +207,7 @@ def run_one(slug: str, dataset: str, start: str | None, warm: str | None) -> dic
     pre_invested = float((pre[:, :2].sum(axis=1) > 1e-9).mean()) if len(pre) else None
     return {"slug": slug, "dataset": dataset, "mode": mode, "start": str(curve.index[0]), "warm": warm,
             "end": str(curve.index[-1]), "seconds": round(time.time() - t0, 1),
-            "inputs": first_dates(reads, dataset),
+            "inputs": first_dates(reads, dataset) if dataset != "real" else {},
             "avg_weights": [round(float(x), 4) for x in held.mean(axis=0)],
             "pre2016_invested": pre_invested,
             "dates": [str(d) for d in curve.index], "values": [round(float(v), 6) for v in curve.to_numpy()]}
@@ -270,7 +279,7 @@ def main() -> None:
         child(sys.argv[2], sys.argv[3], sys.argv[4] or None, sys.argv[5] or None)
         return
     args = sys.argv[1:]
-    datasets = ["hybrid", "pseudo"]
+    datasets = ["hybrid", "pseudo", "real"]
     if "--dataset" in args:
         i = args.index("--dataset")
         datasets = [args[i + 1]]

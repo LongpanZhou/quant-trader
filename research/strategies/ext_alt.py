@@ -3,13 +3,17 @@
   skew-change      : 20-session change in CBOE SKEW (tail-risk pricing)
   vvix-ratio       : VVIX / VIX (vol-of-vol premium)
   sector-dispersion: cross-sectional dispersion of 10 sector ETFs
-  breakeven        : 60-session TIP/IEF change (inflation compensation)
+  breakeven        : 10-session TIP/IEF change (inflation compensation)
 
 Signals use a 252-session percentile rank shifted one session, then fill at the
-next QQQ open.  Primary directions are pre-registered from the economics:
-  - rising tail-risk pricing / vol-of-vol panic -> contrarian TQQQ
-  - low sector dispersion (broad macro move) -> TQQQ
-  - rising TIP/IEF (easier real rates) -> TQQQ
+next QQQ open.  Each kind's direction is the `flip` flag in KINDS: flip=False holds
+TQQQ when the rank is low (< `low`), flip=True when it is high (> `high`).
+
+The directions were NOT all pre-registered. For efa_spy, hyg_spy, mtum_spy and
+qual_spy (and skew_change) the coded direction is the one that did best on the
+2016-2023 development window; the opposite direction lost money there, and for
+qual_spy and skew_change it did better on the 2024-2026 holdout. Treat their
+development results as in-sample. Before the rank exists the state is BIL.
 """
 from __future__ import annotations
 
@@ -98,15 +102,21 @@ def state_from_signal(x, low, high, flip):
     pct = (pd.Series(x).rolling(252, min_periods=120).rank(pct=True).shift(1)
            .to_numpy())
     state = np.zeros(len(pct))
-    prev = 1.0
+    seen = np.zeros(len(pct), dtype=bool)
+    prev, started = 1.0, False
     for i, v in enumerate(pct):
         if np.isfinite(v):
             if v < low:
-                prev = 1.0
+                prev, started = 1.0, True
             elif v > high:
-                prev = 0.0
+                prev, started = 0.0, True
         state[i] = prev
-    return 1.0 - state if flip else state
+        seen[i] = started
+    out = 1.0 - state if flip else state
+    # BIL until the signal has given its first reading (the 252-session rank
+    # needs 120 sessions): no TQQQ exposure that no signal asked for.
+    out[~seen] = 0.0
+    return out
 
 
 def make_weights(ts, o, c, kind, params=None):

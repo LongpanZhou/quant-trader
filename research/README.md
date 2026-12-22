@@ -47,7 +47,7 @@ TQQQ buy-and-hold, daily bars, same windows (the harness computes it exactly):
 | Window | TQQQ CAGR | TQQQ max DD | TQQQ Sharpe |
 |---|---:|---:|---:|
 | 10y (2017-01-03 → 2026-10-23) | **39.28%** | **81.68%** | 0.83 |
-| 5y (2021-10-25 → 2026-10-23) | **13.47%** | **81.68%** | 0.53 |
+| 5y (2021-10-25 → 2026-10-23) | **13.88%** | **81.68%** | 0.53 |
 
 A passing strategy must have, on **both** windows:
 

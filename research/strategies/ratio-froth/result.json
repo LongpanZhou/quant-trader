@@ -11,7 +11,7 @@
    }
   }
  },
- "rules": "QQQ close > 165-day SMA -> TQQQ, else BIL; 4% intraday stop; hold QQQ instead of TQQQ while the prior close's log(TQQQ/QQQ ratio / 200-day MA) > 0.18.",
+ "rules": "QQQ close > 165-day SMA -> TQQQ, else BIL; 4% intraday stop (TQQQ 4% below its open; armed only on days QQQ's first minute closes below 1.01x its prior 20-day average); hold QQQ instead of TQQQ while the prior close's log(TQQQ/QQQ ratio / 200-day MA) > 0.18.",
  "notes": {
   "provenance": "Legacy ratio-pairs strategy, frozen wrapper in research/strategies/ratio-froth.",
   "status": "reverified on the full 2016-2026 window with a clean 2024-2026 holdout."

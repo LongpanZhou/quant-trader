@@ -3,17 +3,24 @@
 ## Hypothesis
 
 TQQQ's intraday opening drive carries information about the rest of the
-session. When QQQ gaps up and the first five minutes extend the move, or when
+session. When TQQQ gaps up and the first five minutes extend the move, or when
 the first 30 minutes are strongly positive, the leveraged ETF tends to continue
 into the close. Holding only during that session avoids the overnight gap and
 keeps the strategy in the intraday-microstructure family.
 
 ## Exact rules
 
-- At 09:35 ET: if QQQ opened above the prior close by more than 0.25% and the
-  first five-minute return is positive, buy TQQQ at the 09:35 open.
-- Otherwise at 10:00 ET: if the first 30-minute QQQ return is above 0.50%, buy
-  TQQQ at the 10:00 open.
+- At 09:35 ET: if TQQQ opened above its prior close by more than 0.25% and its
+  first five-minute return is positive, buy TQQQ at the 09:36 open.
+- Otherwise at 10:00 ET: if TQQQ's first 30-minute return is above 0.50%, buy
+  TQQQ at the 10:01 open.
+
+All three measurements are on TQQQ itself (the code's signal columns), not QQQ:
+a 0.25% / 0.50% TQQQ move is about a third of that move in QQQ, so the filter
+fires on 928 of 2,012 development sessions (504 with QQQ thresholds). Measured on
+QQQ the rule makes about 22% a year on 2016-2023 instead of about 42%. Its
+full-window pass also depends on the 2024-2026 holdout, which was used to keep
+it, so that period is in-sample for this strategy.
 - Exit on an 8% close-based trailing stop, or at the 15:59 open otherwise.
 - Flat overnight; BIL when no signal.
 

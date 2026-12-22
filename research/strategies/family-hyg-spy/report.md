@@ -6,7 +6,7 @@
 
 ## Rules
 
-When high-yield credit leads equities (HYG/SPY 20-session change in its top half), credit risk appetite supports TQQQ. Otherwise BIL.
+When high-yield credit lags equities (HYG/SPY 20-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.
 
 ## Why it is distinct
 

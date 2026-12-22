@@ -52,3 +52,9 @@ naming the symbol and both dates when a series ends more than 5 sessions before
 the panel does, so a rerun needs files refreshed through the newest session.
 Runs that reproduce the published record (which carried the 2026-09-21 values
 forward to 2026-10-23) set `QT_ALLOW_STALE_EXTERNAL=1`.
+
+**JPY=X timing (deliberately conservative).** A JPY=X bar dated d moves with QQQ's
+session d-1 more than with session d (lag correlation +0.13 vs -0.02), so the
+London-dated value is about one session staler than it could be. Strategies use it
+one session late; they never see it early. Re-dating it earlier would depend on
+Yahoo's exact bar cut-off and could introduce look-ahead, so it is left as is.

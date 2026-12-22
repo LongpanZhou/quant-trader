@@ -236,7 +236,11 @@ def _build_full(mod, ts, o, c, end: str):
 
 
 def expand_daily_weights(wd, tsd: pd.DatetimeIndex, ts1: pd.DatetimeIndex) -> np.ndarray:
-    """Daily row k (set at session k's close) is held during session k+1."""
+    """Daily row k (set at session k's close) is held during session k+1.
+
+    bt fills weights[i] at bar i+1's open, so row k is written on session k's last
+    bar as well: it fills at session k+1's first open (09:30), the "next open"
+    the strategies describe, not at 09:31."""
     wd = np.asarray(wd, dtype=float)
     if wd.ndim != 2 or wd.shape[1] != 3 or len(wd) != len(tsd):
         raise ValueError(f"daily weights {wd.shape} do not match {len(tsd)} sessions")
@@ -250,7 +254,9 @@ def expand_daily_weights(wd, tsd: pd.DatetimeIndex, ts1: pd.DatetimeIndex) -> np
         raise RuntimeError("daily and minute session calendars do not align")
     target = np.zeros_like(wd)
     target[1:] = wd[:-1]
-    return np.repeat(target[idx], counts, axis=0)
+    out = np.repeat(target[idx], counts, axis=0)
+    out[last] = wd[idx]
+    return out
 
 
 def _build_daily(mod, tsd, od, cd, ts1, end: str) -> np.ndarray:

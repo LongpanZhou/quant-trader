@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21",
+ "generated": "2026-12-22",
  "window": "2016-2026",
  "strategies": [
   {
@@ -123,7 +123,7 @@
    "slug": "family-intraday-microstructure-day",
    "name": "Opening-drive intraday",
    "tagline": "Buys TQQQ on a strong opening drive and exits at the close; flat overnight.",
-   "summary": "At 09:35, a positive gap plus a positive first five minutes, or at 10:00 a first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
+   "summary": "At 09:35, a TQQQ gap above 0.25% plus a positive first five minutes, or at 10:00 a TQQQ first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
    "cagr": 0.4097402402080119,
    "dd": 0.47421582898762205,
    "sharpe": 1.0544340411353903
@@ -168,7 +168,7 @@
    "slug": "family-efa-spy",
    "name": "Developed-market relative",
    "tagline": "EFA/SPY developed-market leadership",
-   "summary": "When developed markets lag the US (EFA/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL.",
+   "summary": "When developed markets lead the US (EFA/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "cagr": 0.35587502103742064,
    "dd": 0.5922345837615999,
    "sharpe": 0.9139778904400119
@@ -186,7 +186,7 @@
    "slug": "family-qual-spy",
    "name": "Quality factor leadership",
    "tagline": "QUAL/SPY quality-factor leadership",
-   "summary": "When the quality factor lags the broad market (QUAL/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL.",
+   "summary": "When the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "cagr": 0.35033441703925594,
    "dd": 0.5426421549492829,
    "sharpe": 0.9052321346774828
@@ -213,7 +213,7 @@
    "slug": "family-mtum-spy",
    "name": "Momentum factor leadership",
    "tagline": "MTUM/SPY 60-session momentum-factor leadership",
-   "summary": "When the momentum factor leads the broad market (MTUM/SPY 60-session change in its top half), buy TQQQ; otherwise BIL.",
+   "summary": "When the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "cagr": 0.34062227056316474,
    "dd": 0.579655793549277,
    "sharpe": 0.883185939327871
@@ -312,7 +312,7 @@
    "slug": "family-hyg-spy",
    "name": "Credit-equity risk appetite",
    "tagline": "HYG/SPY high-yield credit leadership",
-   "summary": "When high-yield credit leads equities (HYG/SPY 20-session change in its top half), buy TQQQ; otherwise BIL.",
+   "summary": "When high-yield credit lags equities (HYG/SPY 20-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "cagr": 0.1936833465856398,
    "dd": 0.7799808326851819,
    "sharpe": 0.6496437015470999

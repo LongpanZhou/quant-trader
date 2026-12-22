@@ -243,9 +243,13 @@ def build_weights(tsd: pd.DatetimeIndex, features: pd.DataFrame, od: np.ndarray,
     w[:, 2] = 1.0  # BIL until the first valid fit
     info = {"refits": [], "switches": 0, "assets": []}
 
-    # First trading day of each month, 2017-01 through 2023-12.
-    month_starts = pd.date_range("2017-01-01", "2023-12-01", freq="MS",
-                                 tz="America/New_York")
+    # First trading day of each month from 2017-01 through the end of the data.
+    # (Until 2026-12 the end was hard-coded to 2023-12, so 2024 onward reused
+    # the December 2023 model instead of refitting monthly.)
+    last = pd.Timestamp(tsd[-1])
+    last = last.tz_convert("America/New_York") if last.tzinfo else last.tz_localize("America/New_York")
+    month_starts = pd.date_range(pd.Timestamp("2017-01-01").tz_localize("America/New_York"),
+                                 last.normalize(), freq="MS")
     refit_idx = []
     for m in month_starts:
         j = int(tsd.searchsorted(m))

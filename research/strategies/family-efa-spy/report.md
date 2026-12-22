@@ -6,7 +6,7 @@
 
 ## Rules
 
-When developed markets lag the US (EFA/SPY 60-session change in its bottom half), US growth leadership supports TQQQ. Otherwise hold BIL.
+When developed markets lead the US (EFA/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.
 
 ## Why it is distinct
 

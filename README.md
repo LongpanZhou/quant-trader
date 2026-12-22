@@ -26,7 +26,7 @@ signals only. One extra bot strategy, `sp500-2x-trend`, trades SPY, SSO and SHY.
 | Research strategies | **46** |
 | Curves on the compare page (46 strategies + TQQQ + QQQ) | **48** |
 | Default comparison window | **2016-10-07 → newest session** (2026-12-21 for the figures below) |
-| Strategies above TQQQ on that window (TQQQ: 35.04% CAGR) | **18** |
+| Strategies above TQQQ on that window (TQQQ: 35.04% CAGR) | **19** |
 | Strategies above QQQ on that window (QQQ: 19.43% CAGR) | **34** |
 
 ### Top strategies on the default window
@@ -42,10 +42,10 @@ in-sample (see [Holdout status](#holdout-status)).
 | `vol-scaled-crash-stop` † | 54.39% | 38.71% | 1.33 |
 | `family-session-timing` | 50.48% | 41.45% | 1.22 |
 | `fomc-opex-window` | 50.33% | 37.30% | 1.21 |
+| `family-hurst-persistence` | 46.77% | 56.25% | 1.08 |
 | `family-short-reversal` | 45.78% | 66.46% | 0.92 |
 | `fast-trend-vol` | 45.07% | 45.71% | 1.06 |
 | `family-change-point` | 44.71% | 54.10% | 1.12 |
-| `vol-term-structure` † | 44.34% | 35.82% | 1.18 |
 
 > ⚠️ **`family-regime-switch` depends on the period tested.** It has the best
 > Sharpe and drawdown here, but it lagged `ratio-froth` in 2024-2026 (38.70% vs
@@ -65,6 +65,8 @@ results are **in-sample**, not out-of-sample evidence:
 | `nasdaq-leveraged-trend` | the 165-day SMA and 40% volatility target (5-year sweep ending 2026-10) |
 | `vol-term-structure` | inherits the 165-day trend length from that sweep (partly in-sample) |
 | `family-regime-switch` | built to beat `ratio-froth` on the full window, holdout included, and the best cell of a 3x3 grid; also inherits `ratio-froth`'s parameters |
+| `family-intraday-microstructure-day` | kept as a winner because its full-window result passes, which its own report says depends on 2024-2026 |
+| `ml-classifier` | not tuned on it, but until 2026-12 its monthly refits stopped at 2023-12, so 2024-2026 used a frozen model; now refit monthly through the newest session |
 
 The other strategies' holdouts stand as documented. For every strategy, the
 sessions after the 2026-10-23 research freeze are genuinely out-of-sample: no
@@ -170,13 +172,12 @@ docs/                   notes, methodology and screenshots
 - **Published record:** 2016-01-04 → 2026-10-23, daily-close equity,
   long-only, with a 1 bp cost.
 - **Default window:** 2016-10-07 → the newest session, the default for every
-  chart on the site. Each curve is the strategy's own code run from 1999 on real minute
-  data from 2016 and on minutes rebuilt from daily bars before that, so it can
-  differ slightly from the published record. One exception:
-  `family-intraday-microstructure-day` goes to zero in its 1999 run, so the site
-  shows its published curve instead.
+  chart on the site. Each curve is the strategy's own code run from 2016-01-04 on
+  real minute data only (the research setup, extended to the newest session), so
+  it never depends on minutes rebuilt from daily bars. Windows that start before
+  2016-10-07 use the 1999 run (real minutes from 2016, rebuilt before).
 - **Validation:** 2016-2023 is used for development and 2024-2026 was intended as
-  a one-shot holdout. For five strategies it is in-sample (see
+  a one-shot holdout. For seven strategies it is in-sample (see
   [Holdout status](#holdout-status)). Everything after the 2026-10-23 research
   freeze is out-of-sample for every strategy.
 - **Execution:** signals use data up to the prior session's close, and orders
@@ -186,10 +187,21 @@ docs/                   notes, methodology and screenshots
 - **Custom date ranges** cut a section out of the verified daily curve, start it
   at $100, and recompute the metrics. This is a diagnostic, not a new backtest.
   The lab is the exception: it reruns the actual Python strategy.
-- **1999 stress test:** before 2016, minute data is rebuilt from daily bars. Each
+- **1999 stress test:** before 2016, minute data is rebuilt from daily bars. A
+  rebuilt day is flat at its open and its last minute carries the day's high, low
+  and close, so nothing about the day leaks to intraday rules before the close
+  (an earlier straight-line path did leak the day's range). Intraday rules
+  therefore show only their daily layer before 2016. Each
   strategy is graded *close*, *rough* or *not reliable* by rebuilding 2016-2026
   the same way and comparing the result with the real run. Details are in
   `research/longrun/README.md` and `research/longrun/RESULTS.md`.
+- **Metrics:** CAGR uses calendar years. Sharpe and Sortino are computed on raw
+  returns (risk-free rate 0), so time parked in BIL counts as return; with T-bill
+  yields of 0-5% this flatters low-volatility strategies by up to ~0.1 Sharpe.
+- **Signal directions:** for `family-efa-spy`, `family-hyg-spy`,
+  `family-mtum-spy`, `family-qual-spy` and `family-skew-change` the direction
+  of the signal (lead vs lag) was chosen on the 2016-2023 development data, where
+  the opposite direction lost money. Their development results are in-sample.
 - **Winner policy:** one verified above-TQQQ winner per strategy category. Ties
   go to the higher Sharpe, then the lower drawdown.
 - **Provenance:** 32 strategy pages link external papers. All 46 have source

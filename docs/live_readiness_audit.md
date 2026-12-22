@@ -1,5 +1,14 @@
 # Live-readiness audit
 
+> **Correction (2026-12-22).** Figures below predate two engine fixes. (1) The
+> synthetic TQQQ used for the 20- and 26-year runs earned 3x QQQ's dividends with no
+> swap spread, beating real TQQQ by ~1.5-2 pp a year; it now pays a 0.55% spread
+> (calibrated to real TQQQ 2010-2026), which lowers this preset's 20-year result from
+> 26.99% to 26.34% a year and the 2000-2026 run from 20.36% to 19.65%. (2) The QQQ
+> benchmark started at the first day's close rather than its open. Current figures:
+> `web/public/data/nasdaq-leveraged-trend/*.json` and `config.toml`.
+
+
 Scope: the paper-trading paths (`broker = "sim"` and Alpaca paper), the daily
 Nasdaq strategy, and the gap between the backtest and what the live loop
 actually does. Research was done before each change; sources are at the end.

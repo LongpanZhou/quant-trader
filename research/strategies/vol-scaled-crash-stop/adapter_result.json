@@ -1,7 +1,7 @@
 {
  "slug": "vol-scaled-crash-stop",
  "family": "vol-crash",
- "window": {"dev": ["2016-01-04", "2023-12-29"], "holdout": "not loaded"},
+ "window": {"dev": ["2016-01-04", "2023-12-29"], "holdout": "loaded", "note": "Mislabelled: the metrics under 'dev' are the full 2016-01-04..2026-10-23 run, holdout included (research/archive/revisit/audit/curve_integrity.md). The development-only CAGR is about 51.5%."},
  "windows": {
   "dev": {
    "1bp": {
