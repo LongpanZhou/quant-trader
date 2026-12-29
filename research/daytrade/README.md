@@ -1,0 +1,73 @@
+# Day-trade research: Nasdaq-100 stocks, 1-minute bars, flat every night
+
+Ten intraday rules: eight on the stocks that were in the Nasdaq-100 on each day, two on QQQ. Development 2016-2023; one holdout run on
+2024-01-02 to 2026-10-23 after the rules were frozen in git (commit `86c4cd1`).
+
+| Strategy | Verdict | 2016-2023 CAGR / Sharpe | 2024-2026 CAGR / Sharpe | 2024-2026 max drawdown | Breakeven per side, 2016-2023 |
+|---|---|---:|---:|---:|---:|
+| `noise-area-momentum` | marginal | 3.6% / 0.45 | 2.5% / 0.33 | 14.8% | 2.89 bp |
+| `gap-and-go` | fails | -3.7% / -0.94 | -0.5% / -0.08 | 11.2% | none |
+| `orb-stocks-in-play` | fails | -2.7% / -0.76 | -3.0% / -0.77 | 10.5% | 1.13 bp |
+| `vwap-trend-stocks` | fails | -9.6% / -1.15 | -8.7% / -1.03 | 24.0% | 0.05 bp |
+| `vwap-reversion` | fails | -4.4% / -1.06 | -4.5% / -1.06 | 15.9% | 0.52 bp |
+| `gap-fade` | fails | -5.9% / -0.87 | -12.2% / -1.48 | 33.6% | none |
+| `relative-reversal` | fails | -9.9% / -2.13 | -10.3% / -1.48 | 29.2% | none |
+| `capitulation-bounce` | fails | -1.0% / -0.56 | -2.9% / -1.49 | 8.6% | none |
+| `first-half-hour-reversal` | fails | -8.6% / -1.20 | -17.8% / -2.03 | 43.0% | 0.27 bp |
+| `last-half-hour-momentum` | fails | -9.5% / -1.63 | -9.5% / -2.31 | 25.3% | 0.06 bp |
+
+All at 2 bp per side, no leverage. **None passes.** Nine lose money after costs in at least one period. The exception,
+`noise-area-momentum` on QQQ, is marginal: it made money at 2 bp in both periods but loses at 5 bp, and with
+74 variants tried across the programme its deflated-Sharpe probability is 0.12 against a bar of 0.95.
+Holding QQQ made 18.0% a year in 2016-2023 and 21.8% in 2024-2026 (price only), with a deeper drawdown.
+
+The site shows the same results at `/daytrade`, one page per strategy, and a lab to rerun them.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `membership.py`, `ndx_members.csv` | point-in-time index membership, from Wikipedia's dated change log |
+| `build_data.py`, `data_quality.json` | downloads and cleans the minute panel into `data/daytrade/` (gitignored, about 6 GB) |
+| `engine.py` | orders, simulator, statistics. The docstring is the execution model |
+| `features.py` | causal building blocks |
+| `check.py` | look-ahead test: reruns a strategy on panels cut mid-session |
+| `evaluate.py` | the common evaluation and the verdict rule, fixed before any strategy was run |
+| `export.py`, `run.py` | website data, and the lab's backend |
+| `test_engine.py` | hand-computed simulator tests |
+| `strategies/<slug>/` | `strategy.py`, `report.md` (development only), `result_dev.json`, `result.json` (with holdout) |
+| `BRIEF.md` | rules the researchers worked under |
+| `AUDIT.md`, `AUDIT_STRATEGIES.md` | independent audits, written before the data fixes below |
+
+## Run it
+
+```bash
+uv venv --python 3.13 data/.venv
+uv pip install --python data/.venv/bin/python -r scripts/requirements-daily.txt numba
+P=data/.venv/bin/python
+$P research/daytrade/build_data.py                    # download (about 2.5 GB) and build
+$P research/daytrade/test_engine.py
+$P research/daytrade/check.py noise-area-momentum
+$P research/daytrade/evaluate.py noise-area-momentum  # development only
+$P research/daytrade/export.py                        # website data
+cd web && npm ci && npm run dev                       # http://localhost:3000/daytrade
+```
+
+A new strategy is a folder in `strategies/`. The 2024-2026 holdout has now been seen, so for any new
+idea it is no longer a clean test: only sessions after 2026-10-23 are.
+
+## What the audits changed
+
+The audits found no simulator error (10,169 random trades matched a second implementation). They did find
+data errors, all fixed before the freeze and the holdout run: volume not adjusted for splits, days
+rejected using their own close, and prices shown before a stock's first trade. Checking the rebuilt panel
+turned up more: sessions where the source flips split convention part-way (CRWD 2026, EXC 2021) and single
+bad prints. `capitulation-bounce` did not follow its own written rule and was corrected, which made it worse.
+
+## Limits
+
+* Usable prices cover 82% of 2016-2023 member-days (73% in 2016) and 97% of 2024-2026. Most missing names were
+  later acquired or delisted, so the early results lean towards survivors. The size of that bias is unknown.
+* A few 10-20% bad prints on 2026-05-26 (CSX, CTSH, EXC, KHC, PYPL) are below the 15% clipping threshold or only partly clipped.
+* No halts, short locates, short-sale restriction, market impact or taxes. Cash earns nothing.
+* The panel ends 2026-10-23 and is not part of the daily update job.

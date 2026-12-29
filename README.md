@@ -9,6 +9,8 @@ trading day; see [docs/deploy.md](docs/deploy.md)).
   provenance and backtest curve.
 - **Paper-trading engine** (Rust): runs strategies from TOML configs against
   Alpaca's *paper* endpoint only.
+- **Day-trade research** (Python): ten intraday rules on Nasdaq-100 stocks with
+  1-minute bars. None passed; see [research/daytrade](research/daytrade/README.md).
 - **Research portal** (Next.js): compare, inspect and rerun every strategy.
 
 Research strategies trade only **QQQ**, **TQQQ** (3x daily Nasdaq-100) and
@@ -113,6 +115,7 @@ A dark research portal built with Next.js and Recharts.
 | Strategy library | `/strategies` | A card per strategy with CAGR, max drawdown and Sharpe for the selected range, plus a [Methodology](#methodology) section |
 | Strategy page | `/strategies/<slug>` | Research brief, provenance, metrics, a custom-range chart, the audit, the full report and the code. Old `/research/...` links redirect here. |
 | Backtest lab | `/lab` | Rerun any research strategy's Python code with your own dates and parameters |
+| Day trading | `/daytrade` | Intraday rules on Nasdaq-100 stocks: development vs holdout, costs, robustness tests, and a lab to rerun them |
 | Inversion test | `/inverse` | Every strategy's signal flipped on the default window, to see which weak strategies improve and which strong ones lose their edge |
 
 Every chart opens on 2016-10-07 → the newest session (read from
@@ -136,6 +139,7 @@ web/                    Next.js research portal
 research/
   strategies/           one folder per strategy, plus the shared harness, curves, holdouts and audits
                         (strategies the Rust bot can trade also have a bot.toml)
+  daytrade/             intraday rules on Nasdaq-100 stocks, with their own data, simulator and audits
   paper/                paper-trade any strategy on live prices (fake money, no broker)
   history/              daily QQQ/TQQQ/BIL back to 1999
   longrun/              every strategy rerun from 1999 and graded

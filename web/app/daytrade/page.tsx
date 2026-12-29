@@ -221,6 +221,12 @@ export default function DaytradePage() {
                 ))}
               </ul>
               <p className="mt-2 text-[11px] text-zinc-500">The number is the sessions each one spent in the index.</p>
+              <h3 className="mt-5 text-[14px] font-semibold text-zinc-200">Repairs</h3>
+              <p className="mt-2 text-[12px] leading-relaxed text-zinc-400">
+                The free source adjusts stock splits inconsistently, sometimes within a single day, and contains bad
+                prints. Prices and volume are matched to Yahoo&apos;s daily figures, and one-minute spikes that vanish at
+                once are clipped. Two independent audits checked the data and the simulator before the holdout run.
+              </p>
             </div>
           </div>
         </Section>
