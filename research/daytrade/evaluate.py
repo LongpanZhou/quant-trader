@@ -8,6 +8,9 @@ Verdict, fixed before any strategy was run:
              and a deflated-Sharpe probability >= 0.95 on development data
   marginal   net profit at 2 bp in both periods, but misses one of the other tests
   fails      anything else
+
+beats_qqq (round 2, fixed before any round-2 strategy was run) is separate: higher return and higher
+Sharpe than holding QQQ with no deeper drawdown, after 2 bp per side, judged in each period.
 """
 from __future__ import annotations
 
@@ -48,7 +51,7 @@ def take(o: Orders, **change) -> Orders:
     return Orders(**{f.name: change.get(f.name, getattr(o, f.name)) for f in fields(Orders)})
 
 
-def placebo(panel, o: Orders, draws: int = 20) -> dict:
+def placebo(panel, o: Orders, draws: int = 20, max_gross: float = 1.0) -> dict:
     """Same times, same sizes, no information. `random_side`: a coin flip decides long or
     short, stop and target mirrored. `random_stock`: another tradable stock that day, stop
     and target at the same percentage distance (skipped for strategies on ETFs)."""
@@ -72,7 +75,7 @@ def placebo(panel, o: Orders, draws: int = 20) -> dict:
         p = take(o, sym=sym, side=side, trail=o.trail / ref * new, **moved)
         k = np.flatnonzero(ok)
         p = Orders(**{f.name: getattr(p, f.name)[k] for f in fields(Orders)})
-        r = stats(simulate(panel, p, bars=bars))
+        r = stats(simulate(panel, p, max_gross=max_gross, bars=bars))
         return r["sharpe"], r["avg_gross_bp"]
 
     runs = {"random_side": lambda: shot(o.sym, rng.choice((-1, 1), len(o)))}
@@ -123,18 +126,18 @@ def breakdown(panel, res: dict) -> dict:
 
 def evaluate(slug: str, holdout: bool) -> dict:
     s = registry.load(slug)
-    trials = sum(registry.load(x).VARIANTS_TRIED for x in registry.slugs())  # the whole programme
+    trials = sum(registry.load(x).VARIANTS_TRIED for x in registry.all_slugs())  # the whole programme
     panel = load_panel(HOLDOUT[1] if holdout else DEV[1])
     orders = s.signals(panel, **s.PARAMS)
     bars = load_bars(panel, orders)
     spans = {"dev": DEV} | ({"holdout": HOLDOUT, "full": FULL} if holdout else {})
     runs = {}
-    out = {"slug": slug, "meta": s.META, "params": s.PARAMS, "variants_tried": s.VARIANTS_TRIED,
+    out = {"slug": slug, "meta": s.META, "params": s.PARAMS, "variants_tried": s.VARIANTS_TRIED, "max_gross": s.MAX_GROSS,
            "trials_deflated": trials, "headline_cost_bps": HEADLINE_COST, "periods": {}, "benchmarks": {}}
     for name, (a, b) in spans.items():
         out["periods"][name] = {"start": a, "end": b, "costs": {}}
         for c in COSTS:
-            runs[name, c] = simulate(panel, orders, a, b, c, bars=bars)
+            runs[name, c] = simulate(panel, orders, a, b, c, s.MAX_GROSS, bars=bars)
             out["periods"][name]["costs"][f"{c:g}"] = stats(runs[name, c])
         out["benchmarks"][name] = {x: stats(buy_hold(panel, x, a, b)) for x in ("QQQ", "TQQQ")}
     dev = runs["dev", HEADLINE_COST]
@@ -142,19 +145,20 @@ def evaluate(slug: str, holdout: bool) -> dict:
     out["tests"] = {"bootstrap_p": round(block_bootstrap_p(dev["ret"]), 4),
                     "deflated_sharpe": round(deflated_sharpe(dev["ret"], trials), 4),
                     "corr_qqq": round(float(np.corrcoef(dev["ret"], qqq)[0, 1]), 3) if dev["ret"].std() > 0 else 0.0,
-                    "breakeven_cost_bps": breakeven(dev), "placebo": placebo(panel_dev(panel), only(orders, panel, DEV[1]))}
-    out["subperiods"] = {k: stats(simulate(panel, orders, a, b, bars=bars)) for k, (a, b) in SUBPERIODS.items()}
+                    "breakeven_cost_bps": breakeven(dev), "placebo": placebo(panel_dev(panel), only(orders, panel, DEV[1]), max_gross=s.MAX_GROSS)}
+    out["subperiods"] = {k: stats(simulate(panel, orders, a, b, max_gross=s.MAX_GROSS, bars=bars)) for k, (a, b) in SUBPERIODS.items()}
     out["neighbours"] = []
     dev_panel = panel_dev(panel)
     for param, values in s.NEIGHBOURS.items():
         for v in values:
-            r = stats(simulate(dev_panel, s.signals(dev_panel, **{**s.PARAMS, param: v})))
+            r = stats(simulate(dev_panel, s.signals(dev_panel, **{**s.PARAMS, param: v}), max_gross=s.MAX_GROSS))
             out["neighbours"].append({"param": param, "value": v, "chosen": v == s.PARAMS[param],
                                       **{k: r.get(k) for k in ("cagr", "sharpe", "max_dd", "trades", "avg_net_bp")}})
     main = runs["full" if holdout else "dev", HEADLINE_COST]
     out["yearly"] = yearly(main)
     out["breakdown"] = breakdown(panel, main)
     out["curve"] = {"dates": main["dates"].tolist(), "equity": [round(float(x), 5) for x in main["equity"]]}
+    out["beats_qqq"] = {p: beats_qqq(out, p) for p in spans}
     out["verdict"] = verdict(out) if holdout else "holdout not run"
     # result_dev.json stays as the development record the reports quote; the site reads result.json.
     for name in ("result.json",) if holdout else ("result.json", "result_dev.json"):
@@ -177,6 +181,12 @@ def breakeven(res: dict) -> float | None:
     if not len(t["day"]):
         return None
     return round(float((t["gross"] * t["weight"]).sum() / (2 * t["weight"].sum()) * 1e4), 2)
+
+
+def beats_qqq(o: dict, period: str) -> bool:
+    """Higher return AND higher Sharpe than holding QQQ, with no deeper drawdown, at the headline cost."""
+    r, q = o["periods"][period]["costs"][f"{HEADLINE_COST:g}"], o["benchmarks"][period]["QQQ"]
+    return r["cagr"] > q["cagr"] and r["sharpe"] > q["sharpe"] and r["max_dd"] <= q["max_dd"]
 
 
 def verdict(o: dict) -> str:

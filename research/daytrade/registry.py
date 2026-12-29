@@ -2,6 +2,7 @@
 
 Each module defines META (name, tagline, family, hypothesis, rules, sources), PARAMS
 (defaults), NEIGHBOURS ({param: [values]}), VARIANTS_TRIED and signals(panel, **params).
+Optional MAX_GROSS: the intraday leverage cap, as a multiple of equity (default 1.0, at most 4.0).
 """
 from __future__ import annotations
 
@@ -13,16 +14,38 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 STRATEGIES = HERE / "strategies"
 
+# Switched off: not on the website or in the lab. Comment a line out to bring that strategy back,
+# then run export.py. Their variants still count as trials in the deflated Sharpe ratio.
+PAUSED = {
+    "capitulation-bounce",
+    "first-half-hour-reversal",
+    "gap-and-go",
+    "gap-fade",
+    "last-half-hour-momentum",
+    "noise-area-momentum",
+    "orb-stocks-in-play",
+    "relative-reversal",
+    "vwap-reversion",
+    "vwap-trend-stocks",
+}
+
+
+def all_slugs() -> list[str]:
+    return sorted(p.parent.name for p in STRATEGIES.glob("*/strategy.py"))
+
 
 def slugs() -> list[str]:
-    return sorted(p.parent.name for p in STRATEGIES.glob("*/strategy.py"))
+    return [s for s in all_slugs() if s not in PAUSED]
 
 
 def load(slug: str):
     path = STRATEGIES / slug / "strategy.py"
-    if not path.is_file() or slug not in slugs():
+    if not path.is_file() or slug not in all_slugs():
         raise SystemExit(f"unknown strategy {slug!r}; have {', '.join(slugs())}")
     spec = importlib.util.spec_from_file_location("daytrade_" + slug.replace("-", "_"), path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    module.MAX_GROSS = float(getattr(module, "MAX_GROSS", 1.0))
+    if not 0 < module.MAX_GROSS <= 4:
+        raise SystemExit(f"{slug}: MAX_GROSS must be above 0 and at most 4")
     return module

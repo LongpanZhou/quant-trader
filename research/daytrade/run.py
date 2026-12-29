@@ -29,7 +29,7 @@ def main() -> dict:
         raise ValueError(f"unknown parameter(s): {', '.join(sorted(unknown))}")
     params = {k: type(v)(given.get(k, v)) for k, v in s.PARAMS.items()}
     panel = load_panel(min(a.end, FULL[1]))
-    res = simulate(panel, s.signals(panel, **params), a.start, a.end, a.cost)
+    res = simulate(panel, s.signals(panel, **params), a.start, a.end, a.cost, s.MAX_GROSS)
     if len(res["dates"]) < 2:
         raise ValueError("the window needs at least two sessions")
     q = buy_hold(panel, "QQQ", a.start, a.end)
