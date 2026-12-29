@@ -20,7 +20,7 @@ META = {
     "hypothesis": "A large move away from VWAP without unusual volume is a temporary order imbalance, not news, "
                   "so the price drifts back towards VWAP.",
     "rules": [
-        "From 10:00 to 15:00, watch each index member's distance from its session VWAP in units of its 14-day ATR.",
+        "From 10:01 to 15:01 (12:01 on half days), watch each index member's distance from its session VWAP in units of its 14-day ATR.",
         "Signal: the first 1-minute close at least 0.5 ATR from VWAP while volume so far is at most 1.2x its 14-day average for that time of day.",
         "Enter against the stretch at the next minute's open; one trade per stock per day.",
         "Target the VWAP seen at the signal; stop 0.25 ATR beyond the signal price; otherwise exit after 90 minutes.",

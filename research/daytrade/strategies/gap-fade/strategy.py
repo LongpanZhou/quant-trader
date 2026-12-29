@@ -47,7 +47,7 @@ def signals(panel, minutes: int, min_gap_vol: float, max_rel_volume: float, top:
         size = np.abs(gap) / daily_vol(panel)
     rows = []
     for d in range(len(panel.dates)):
-        # rel > 0: the stock has traded. Before its first trade the panel back-fills the open from the future.
+        # rel > 0: the stock has traded today (minutes before its first trade are NaN).
         picks = np.flatnonzero(panel.tradable[d] & (size[d] >= min_gap_vol) & (rel[d] > 0) & (rel[d] < max_rel_volume))
         if not len(picks):
             continue
