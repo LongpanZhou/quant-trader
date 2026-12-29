@@ -27,7 +27,8 @@ stocks or those three ETFs. Bar 0 is 9:30. Half days have 210 bars (`panel.nbars
 2. **Write the hypothesis first** (in META), with the published source if there is one. Use a real,
    checked URL or none; never invent a citation.
 3. **Few variants.** Start from the published parameters. At most 12 variants per strategy, and count every
-   one you looked at in `VARIANTS_TRIED`, including the ones you rejected. Choose from a plateau, not a peak.
+   one you looked at in `VARIANTS_TRIED`, including the ones you rejected
+   and the NEIGHBOURS runs. Choose from a plateau, not a peak.
 4. **No look-ahead.** Row d of a daily array is known only after day d closes. Within the day use
    columns up to the signal bar only.
 5. **Do not edit shared files** (anything outside your own strategy folders). If you find a bug in the

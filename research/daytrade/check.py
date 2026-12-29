@@ -17,7 +17,8 @@ import registry
 from engine import DEV, load_panel
 
 CUTS = (("2017-03-08", 45), ("2018-02-05", 200), ("2020-03-12", 97), ("2021-01-27", 5),
-        ("2021-11-26", 120), ("2022-09-13", 330), ("2023-05-25", 31))
+        ("2021-11-26", 120), ("2022-09-13", 330), ("2023-05-25", 31),
+        ("2019-08-14", 365), ("2018-11-23", 185))  # late signals: a full day and a half day
 
 
 def rows(o, day: int, bar: int, first_day: int) -> dict:

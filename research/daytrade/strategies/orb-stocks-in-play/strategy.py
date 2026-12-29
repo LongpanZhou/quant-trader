@@ -4,7 +4,8 @@ After Zarattini, Barbon & Aziz (2024). The first five minutes set the direction;
 stocks with the most unusual opening volume are traded once a day in that direction when
 price leaves the opening range, with a tight ATR stop, and closed at the end of the day.
 Difference from the paper: their entry is a resting stop order at the range edge. Here the
-break must be seen on a closed 1-minute bar and fills at the next open.
+break must be seen on a closed 1-minute bar and fills at the next open. The paper also risks
+1% of equity per position with up to 4x leverage; here positions are equal and unlevered.
 """
 from __future__ import annotations
 
@@ -23,14 +24,14 @@ META = {
         "Long only if the first 5 minutes closed up, short only if they closed down.",
         "Enter at the next minute's open after a 1-minute close beyond the opening range.",
         "Stop 10% of the 14-day ATR from the signal price; no target; close at the end of the day.",
-        "Risk 1% of equity per trade split over the 20 slots, at most 1/20 of equity each, no leverage.",
+        "1/20 of equity per trade, less only when the stop is more than 1% away; no leverage.",
     ],
     "sources": [{"title": "Zarattini, Barbon & Aziz (2024), A Profitable Day Trading Strategy For The U.S. Equity Market",
                  "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4729284"}],
 }
 PARAMS = {"minutes": 5, "top": 20, "stop_atr": 0.10, "min_rel_volume": 1.0}
 NEIGHBOURS = {"minutes": [5, 15, 30], "top": [10, 20, 30], "stop_atr": [0.05, 0.10, 0.20]}
-VARIANTS_TRIED = 1  # the published rule; nothing was tuned
+VARIANTS_TRIED = 7  # the published rule (kept) and the six NEIGHBOURS runs
 
 
 def signals(panel, minutes: int, top: int, stop_atr: float, min_rel_volume: float) -> Orders:

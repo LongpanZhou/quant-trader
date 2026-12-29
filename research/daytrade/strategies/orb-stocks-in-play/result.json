@@ -25,8 +25,8 @@
   "stop_atr": 0.1,
   "min_rel_volume": 1.0
  },
- "variants_tried": 1,
- "trials_deflated": 1,
+ "variants_tried": 7,
+ "trials_deflated": 7,
  "headline_cost_bps": 2.0,
  "periods": {
   "dev": {
@@ -161,7 +161,7 @@
  },
  "tests": {
   "bootstrap_p": 0.976,
-  "deflated_sharpe": 0.0321,
+  "deflated_sharpe": 0.0008,
   "corr_qqq": -0.001,
   "breakeven_cost_bps": 1.19,
   "placebo": {
