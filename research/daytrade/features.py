@@ -56,6 +56,7 @@ def day_bars(panel, d: int) -> dict[str, np.ndarray]:
 def vwap(bars: dict[str, np.ndarray]) -> np.ndarray:
     """Running session VWAP; column t uses bars 0..t."""
     typical = (bars["high"] + bars["low"] + bars["close"]) / 3
+    typical_volume = np.nan_to_num(typical) * bars["volume"]  # NaN before the first trade
     v = np.cumsum(bars["volume"], axis=1)
     with np.errstate(all="ignore"):
-        return np.where(v > 0, np.cumsum(typical * bars["volume"], axis=1) / v, typical)
+        return np.where(v > 0, np.cumsum(typical_volume, axis=1) / v, typical)

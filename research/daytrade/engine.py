@@ -11,6 +11,9 @@ Execution model (deliberately pessimistic where the bars are ambiguous)
 * Stops fill at the stop price, or at the bar's open if the bar opens beyond it.
   If one bar touches both the stop and the target, the stop is assumed to fill first.
   Stop and target are live from the entry bar on.
+  An order whose fill is already beyond its stop is skipped, as is one whose exit_bar is
+  not after its signal_bar.
+* A minute without a trade fills at the previous close (rare: under 2% of trades).
 * `exit_bar` is a decision bar like `signal_bar`: the exit fills at the next open.
   Everything still open is closed at the last bar's close. Nothing is held overnight.
 * `weight` is a fraction of equity at the start of the day. Gross exposure is capped at
@@ -196,7 +199,7 @@ def load_panel(end: str = DEV[1]) -> Panel:
     p = Panel(m["dates"], m["symbols"], m["member"], m["valid"], m["nbars"],
               *(Bars(store, i, n) for i in range(len(FIELDS))))
     totals = PANEL_DIR / "daily.npz"
-    if not totals.exists() or totals.stat().st_mtime < (PANEL_DIR / "meta.npz").stat().st_mtime:
+    if not totals.exists() or totals.stat().st_mtime < (PANEL_DIR / "bars.npy").stat().st_mtime:
         tmp = PANEL_DIR / f"daily.{os.getpid()}.npz"
         np.savez(tmp, **{f: p.daily(f) for f in FIELDS})
         tmp.replace(totals)

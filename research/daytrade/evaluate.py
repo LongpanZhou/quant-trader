@@ -48,7 +48,7 @@ def take(o: Orders, **change) -> Orders:
     return Orders(**{f.name: change.get(f.name, getattr(o, f.name)) for f in fields(Orders)})
 
 
-def placebo(panel, o: Orders, draws: int = 10) -> dict:
+def placebo(panel, o: Orders, draws: int = 20) -> dict:
     """Same times, same sizes, no information. `random_side`: a coin flip decides long or
     short, stop and target mirrored. `random_stock`: another tradable stock that day, stop
     and target at the same percentage distance (skipped for strategies on ETFs)."""
@@ -72,7 +72,8 @@ def placebo(panel, o: Orders, draws: int = 10) -> dict:
         p = take(o, sym=sym, side=side, trail=o.trail / ref * new, **moved)
         k = np.flatnonzero(ok)
         p = Orders(**{f.name: getattr(p, f.name)[k] for f in fields(Orders)})
-        return stats(simulate(panel, p, bars=bars))["sharpe"]
+        r = stats(simulate(panel, p, bars=bars))
+        return r["sharpe"], r["avg_gross_bp"]
 
     runs = {"random_side": lambda: shot(o.sym, rng.choice((-1, 1), len(o)))}
     if not np.isin(panel.symbols[o.sym], BENCH).any():
@@ -80,7 +81,9 @@ def placebo(panel, o: Orders, draws: int = 10) -> dict:
         runs["random_stock"] = lambda: shot(np.array([rng.choice(pool[int(d)]) for d in o.day]), o.side)
     for name, f in runs.items():
         x = np.array([f() for _ in range(draws)])
-        out[name] = {"draws": draws, "mean_sharpe": round(float(x.mean()), 3), "max_sharpe": round(float(x.max()), 3)}
+        out[name] = {"draws": draws, "mean_sharpe": round(float(x[:, 0].mean()), 3),
+                     "max_sharpe": round(float(x[:, 0].max()), 3), "mean_gross_bp": round(float(x[:, 1].mean()), 2),
+                     "sd_gross_bp": round(float(x[:, 1].std(ddof=1)), 2)}
     return out
 
 
@@ -118,9 +121,9 @@ def breakdown(panel, res: dict) -> dict:
             "ret_without_best_10_days": round(float(np.prod(1 + best_days[10:]) - 1), 5)}
 
 
-def evaluate(slug: str, holdout: bool, trials: int | None = None) -> dict:
+def evaluate(slug: str, holdout: bool) -> dict:
     s = registry.load(slug)
-    trials = trials or s.VARIANTS_TRIED
+    trials = sum(registry.load(x).VARIANTS_TRIED for x in registry.slugs())  # the whole programme
     panel = load_panel(HOLDOUT[1] if holdout else DEV[1])
     orders = s.signals(panel, **s.PARAMS)
     bars = load_bars(panel, orders)
@@ -153,8 +156,9 @@ def evaluate(slug: str, holdout: bool, trials: int | None = None) -> dict:
     out["breakdown"] = breakdown(panel, main)
     out["curve"] = {"dates": main["dates"].tolist(), "equity": [round(float(x), 5) for x in main["equity"]]}
     out["verdict"] = verdict(out) if holdout else "holdout not run"
-    path = registry.STRATEGIES / slug / "result.json"
-    path.write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
+    # result_dev.json stays as the development record the reports quote; the site reads result.json.
+    for name in ("result.json",) if holdout else ("result.json", "result_dev.json"):
+        (registry.STRATEGIES / slug / name).write_text(json.dumps(out, indent=1) + "\n", encoding="utf-8")
     return out
 
 
@@ -188,10 +192,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("slug", nargs="+")
     ap.add_argument("--holdout", action="store_true")
-    ap.add_argument("--trials", type=int, help="variants tried across the whole programme, for the deflated Sharpe")
     a = ap.parse_args()
     for slug in a.slug:
-        r = evaluate(slug, a.holdout, a.trials)
+        r = evaluate(slug, a.holdout)
         print(f"\n{slug}: {r['verdict']}  {json.dumps(r['tests'])}")
         for p, x in r["periods"].items():
             for c, m in x["costs"].items():

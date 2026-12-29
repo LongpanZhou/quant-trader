@@ -10,17 +10,20 @@ data/daytrade/ (gitignored) and are not redistributed.
 Output, data/daytrade/panel/: bars.npy, float32 of shape (day, symbol, field, 390) with the
 fields open, high, low, close, volume, regular session only, plus meta.npz (dates,
 symbols, member, valid, nbars). A minute without a trade is flat at the previous close
-with volume 0. Minutes after an early close are NaN.
+with volume 0. Minutes before a stock's first trade and after an early close are NaN.
 
-Cleaning, all reported in quality.json:
-* Splits: the source adjusts some splits and not others. Each session's last price is
-  compared with Yahoo's split-adjusted close. A ratio within 3% of 1 is left alone;
-  otherwise the session is rescaled when the ratio matches a product of the stock's
-  own split factors, and marked invalid when it does not.
+Cleaning, all reported in quality.json. Yahoo's split-adjusted daily close and volume are
+the reference. Apart from the split factor, ratios are 11-session medians, so no single
+day's own close or volume decides whether that day is used.
+* Price: the source adjusts some splits and not others. Each session gets the nearest product
+  of the stock's split factors; a steady remaining gap over 3% (dividend-adjusted source) is
+  scaled out as well. Unsteady stretches, and days over 10% off, are invalid.
+* Minutes: sessions that switch split convention part-way are rescaled minute by minute, and
+  single prints over 15% away from the surrounding minutes are clipped.
+* Volume: the source covers a varying share of the market and often leaves volume unadjusted
+  for splits, so each session is scaled by the smoothed ratio to Yahoo's volume.
 * A stock-day is valid when its price reconciles and at least 80% of the minutes of the
   PREVIOUS session traded (today's own bar count is not known until the close).
-* Volume: the source's venue coverage changes over the years, so raw share counts are
-  not comparable across years. Use only volume relative to the stock's own last days.
 """
 from __future__ import annotations
 
@@ -48,6 +51,7 @@ YAHOO = ROOT / "data" / "daytrade" / "yahoo"
 PANEL = ROOT / "data" / "daytrade" / "panel"
 BENCH = ("QQQ", "TQQQ", "SPY")
 START = "2016-01-04"
+NO_YAHOO = {"WBD"}  # Yahoo's WBD history now starts after the 2026 merger; the source's prices have no split to repair
 FIELDS = ("open", "high", "low", "close", "volume")
 HF = "https://huggingface.co/datasets/syncster-data/historical-market-data/resolve/main/data/stocks/1m/{}/{}.parquet"
 CHART = ("https://query1.finance.yahoo.com/v8/finance/chart/{}?period1=1420070400&period2=1798761600"
@@ -88,37 +92,88 @@ def download(symbols: list[str]) -> None:
         list(pool.map(one, symbols))
 
 
-def yahoo_daily(symbol: str) -> tuple[pd.Series, list[float]] | None:
+def yahoo_daily(symbol: str) -> tuple[pd.DataFrame, list[float]] | None:
     path = YAHOO / f"{symbol}.json"
-    if not path.exists():
+    if not path.exists() or symbol in NO_YAHOO:
         return None
     res = (json.loads(path.read_text())["chart"]["result"] or [None])[0]
     if not res or "timestamp" not in res:
         return None
     day = pd.to_datetime(res["timestamp"], unit="s", utc=True).tz_convert("America/New_York").strftime("%Y-%m-%d")
-    close = pd.Series(res["indicators"]["quote"][0]["close"], index=day, dtype=float)
+    quote = res["indicators"]["quote"][0]
+    daily = pd.DataFrame({"close": quote["close"], "volume": quote["volume"]}, index=day, dtype=float)
     splits = res.get("events", {}).get("splits", {}).values()
-    return close[~close.index.duplicated()], [x["numerator"] / x["denominator"] for x in splits]
+    return daily[~daily.index.duplicated()], [x["numerator"] / x["denominator"] for x in splits]
 
 
-def split_factors(session_close: pd.Series, symbol: str) -> tuple[pd.Series, dict]:
-    """Price multiplier per session (NaN = cannot be reconciled with Yahoo)."""
+def smooth(x: pd.Series) -> pd.Series:
+    """Median of the surrounding 11 sessions: keeps a step on its exact date, ignores one odd day."""
+    return x.rolling(11, center=True, min_periods=6).median()
+
+
+def adjustments(session_close: pd.Series, session_volume: pd.Series, symbol: str) -> tuple[pd.Series, pd.Series, dict]:
+    """Price and volume multipliers per session (price NaN = cannot be reconciled with Yahoo)."""
     y = yahoo_daily(symbol)
     if y is None:
-        jump = session_close.pct_change().abs()
-        return pd.Series(1.0, index=session_close.index), {"yahoo": False, "moves_over_40pct": int((jump > 0.4).sum())}
-    close, splits = y
-    ratio = close.reindex(session_close.index) / session_close
+        one = pd.Series(1.0, index=session_close.index)
+        return one, one, {"yahoo": False, "moves_over_40pct": int((session_close.pct_change().abs() > 0.4).sum())}
+    daily, splits = y
+    ratio = daily["close"].reindex(session_close.index) / session_close
     products = {float(np.prod(c)) for n in range(1, len(splits) + 1) for c in itertools.combinations(splits, n)}
     options = np.array([1.0] + [1 / p for p in products] + list(products))
+    # The split factor is picked day by day: the source sometimes flips convention from one
+    # session to the next. Everything else is judged on the surrounding stretch.
     nearest = options[np.abs(np.log(ratio.to_numpy()[:, None] / options[None, :])).argmin(axis=1)]
-    error = np.abs(ratio.to_numpy() / nearest - 1)
-    factor = pd.Series(np.where(error <= 0.03, nearest, np.nan), index=ratio.index)
-    factor[ratio.isna()] = np.nan
-    return factor, {"yahoo": True, "rescaled_days": int((factor.notna() & (factor != 1)).sum()),
-                    "unreconciled_days": int((ratio.notna() & factor.isna()).sum()),
-                    "no_yahoo_close": int(ratio.isna().sum()),
-                    "median_close_error_bp": round(float(np.nanmedian(error)) * 1e4, 2)}
+    rest = ratio / nearest
+    level = smooth(rest)
+    steady = smooth((rest / level - 1).abs()) <= 0.01
+    exact = (level - 1).abs() <= 0.03
+    price = (nearest * level.where(~exact, 1.0)).where(steady & ratio.notna() & ((rest / level - 1).abs() < 0.10))
+    volume = smooth((daily["volume"].reindex(session_close.index) / session_volume).where(lambda v: (v > 0) & np.isfinite(v)))
+    volume = volume.ffill().bfill().fillna(1.0)
+    return price, volume, {"yahoo": True, "rescaled_days": int((price.notna() & (price != 1)).sum()),
+                           "drifting_days": int((price.notna() & ~exact).sum()),
+                           "unreconciled_days": int((ratio.notna() & price.isna()).sum()),
+                           "no_yahoo_close": int(ratio.isna().sum()),
+                           "median_close_error_bp": round(float((ratio / price - 1).abs().median()) * 1e4, 2)}
+
+
+def repair_flips(grid: dict, days: np.ndarray, symbol: str) -> int:
+    """Rescale minutes inside sessions that switch split convention part-way. Only sessions
+    with a minute-to-minute jump matching one of the stock's own split factors are touched.
+    `grid` holds (session, minute) arrays for the sessions `days`."""
+    y = yahoo_daily(symbol)
+    big = [f for f in y[1] if abs(np.log(f)) > 0.25] if y else []
+    if not big:
+        return 0
+    c = pd.DataFrame(grid["close"]).ffill(axis=1).to_numpy()
+    jump = np.abs(np.log(c[:, 1:] / c[:, :-1]))
+    hit = np.zeros(len(c), dtype=bool)
+    for f in big:
+        hit |= (np.abs(jump - abs(np.log(f))) < 0.02).any(axis=1)
+    options = np.array([1.0, *big, *(1 / f for f in big)])
+    ref = y[0]["close"].reindex(days).to_numpy()
+    for i in np.flatnonzero(hit & ~np.isnan(ref)):
+        k = options[np.abs(np.log(ref[i] / grid["close"][i][:, None] / options[None, :])).argmin(axis=1)]
+        for f in ("open", "high", "low", "close"):
+            grid[f][i] = grid[f][i] * k
+    return int(hit.sum())
+
+
+def repair_prints(grid: dict) -> int:
+    """Clip prices more than 15% away from the median close of the surrounding five minutes
+    (bad prints that vanish at once; a real jump moves the median with it)."""
+    c = pd.DataFrame(grid["close"])
+    middle = c.T.rolling(5, center=True, min_periods=1).median().T.to_numpy()
+    bad = np.zeros(c.shape, dtype=bool)
+    for f in ("open", "high", "low", "close"):
+        with np.errstate(all="ignore"):
+            off = np.abs(np.log(grid[f] / middle)) > 0.15
+        bad |= off
+        grid[f] = np.where(off, middle, grid[f])
+    grid["high"] = np.fmax(grid["high"], np.fmax(grid["open"], grid["close"]))
+    grid["low"] = np.fmin(grid["low"], np.fmin(grid["open"], grid["close"]))
+    return int(bad.sum())
 
 
 def session_frame(symbol: str) -> pd.DataFrame:
@@ -153,17 +208,22 @@ def build(symbols: list[str]) -> None:
             grid[f][rows, mins] = df[f].to_numpy()
         traded = ~np.isnan(grid["close"])
         count = traded.sum(axis=1)
-        close = pd.DataFrame(grid["close"]).ffill(axis=1).to_numpy()
         has = count > 0
-        factor, q = split_factors(pd.Series(close[has, -1], index=np.array(dates)[has]), s)
-        mult = np.full(n, np.nan)
-        mult[has] = factor.to_numpy()
-        # Flat-fill untraded minutes; minutes before the first trade take its open.
-        first_open = np.where(has, grid["open"][np.arange(n), traded.argmax(axis=1)], np.nan)
-        prev = np.where(np.isnan(close), first_open[:, None], close)
+        day_index = np.array(dates)[has]
+        part = {f: grid[f][has] for f in FIELDS}
+        flips = repair_flips(part, day_index, s)
+        prints = repair_prints(part)
+        for f in FIELDS:
+            grid[f][has] = part[f]
+        close = pd.DataFrame(grid["close"]).ffill(axis=1).to_numpy()
+        total = np.nansum(grid["volume"][has], axis=1)
+        price, volume, q = adjustments(pd.Series(close[has, -1], index=day_index), pd.Series(total, index=day_index), s)
+        mult, vmult = np.full(n, np.nan), np.full(n, np.nan)
+        mult[has], vmult[has] = price.to_numpy(), volume.to_numpy()
+        # Untraded minutes are flat at the previous close; minutes before the first trade stay NaN.
         for f in ("open", "high", "low", "close"):
-            grid[f] = np.where(traded, grid[f], prev)
-        grid["volume"] = np.where(traded, grid["volume"], 0.0) / mult[:, None]
+            grid[f] = np.where(traded, grid[f], close)
+        grid["volume"] = np.where(traded, grid["volume"], 0.0) * vmult[:, None]
         for i, f in enumerate(FIELDS):
             g = grid[f] if f == "volume" else grid[f] * mult[:, None]
             g[late] = np.nan
@@ -172,9 +232,10 @@ def build(symbols: list[str]) -> None:
         # Known before the open: yesterday's activity decides whether today is tradable.
         liquid = np.r_[False, (count >= 0.8 * nbars)[:-1]]
         valid[:, j] = has & liquid & ~np.isnan(mult)
-        quality[s] = {**q, "sessions": int(has.sum()), "valid": int(valid[:, j].sum())}
+        quality[s] = {**q, "flipped_sessions": flips, "bad_print_minutes": prints, "sessions": int(has.sum()), "valid": int(valid[:, j].sum())}
         print(f"  {j + 1}/{k} {s}: {quality[s]}", flush=True)
     out.flush()
+    (PANEL / "daily.npz").unlink(missing_ok=True)  # cache written by engine.load_panel
 
     member = np.zeros((n, k), dtype=bool)
     member_days = np.zeros(n)
