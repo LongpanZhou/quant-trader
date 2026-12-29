@@ -578,7 +578,7 @@ function RangeMetric({ label, value, tone }: { label: string; value: string; ton
   );
 }
 
-function CodePanel({
+export function CodePanel({
   code,
   codeUrl,
   path,

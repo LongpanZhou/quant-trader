@@ -38,14 +38,14 @@ export const YearlyChart = memo(function YearlyChart({ yearly, benchmark }: { ye
       </div>
       <div className="h-[270px] w-full min-w-0">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 8, right: 8, bottom: 8, left: -14 }} barGap={2}>
+          <BarChart data={data} margin={{ top: 8, right: 8, bottom: 8, left: -4 }} barGap={2}>
             <CartesianGrid stroke="#22262c" strokeDasharray="4 6" vertical={false} />
             <XAxis
               dataKey="label"
               tick={{ fill: "#6f7680", fontSize: 10 }}
               axisLine={{ stroke: "#2a3037" }}
               tickLine={false}
-              interval={data.length > 20 ? 2 : data.length > 12 ? 1 : 0}
+              interval={data.length > 20 ? 2 : data.length > 12 ? 1 : "preserveStart"}
               angle={data.length > 12 ? -45 : 0}
               textAnchor={data.length > 12 ? "end" : "middle"}
               height={data.length > 12 ? 48 : 30}

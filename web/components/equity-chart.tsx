@@ -26,6 +26,7 @@ export const EquityChart = memo(function EquityChart({
   benchmark,
   accent,
   timeframe = "1d",
+  marker,
 }: {
   series: SeriesPoint[];
   start: string;
@@ -33,6 +34,8 @@ export const EquityChart = memo(function EquityChart({
   benchmark: string;
   accent: string;
   timeframe?: string;
+  /** A labelled vertical line at the first point on or after `date`. */
+  marker?: { date: string; label: string };
 }) {
   const [scale, setScale] = useState<"linear" | "log">("log");
   const sampled = useMemo(() => downsample(series, 1500), [series]);
@@ -67,6 +70,8 @@ export const EquityChart = memo(function EquityChart({
     const step = Math.ceil(filtered.length / 7);
     return filtered.filter((_, index) => index % step === 0);
   }, [scale, minValue, maxValue]);
+
+  const markerDate = marker && data.find((point) => point.date >= marker.date)?.date;
 
   const tickFormatter = (value: string) => xTickLabel(value, timeframe, data);
 
@@ -115,7 +120,7 @@ export const EquityChart = memo(function EquityChart({
             <XAxis
               dataKey="date"
               ticks={ticks}
-              interval={0}
+              interval="preserveStart"
               tickFormatter={tickFormatter}
               tick={{ fill: "#6f7680", fontSize: 10 }}
               axisLine={{ stroke: "#2a3037" }}
@@ -140,6 +145,14 @@ export const EquityChart = memo(function EquityChart({
               }
             />
             <ReferenceLine y={100} stroke="#2a3037" strokeDasharray="4 4" />
+            {marker && markerDate ? (
+              <ReferenceLine
+                x={markerDate}
+                stroke="#a1a1aa"
+                strokeDasharray="3 3"
+                label={{ value: marker.label, position: "insideTopRight", fill: "#d4d4d8", fontSize: 11 }}
+              />
+            ) : null}
             <Area
               type="linear"
               dataKey="strategy"

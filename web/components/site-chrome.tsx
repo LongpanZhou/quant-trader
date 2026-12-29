@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/compare", label: "All strategies" },
   { href: "/strategies", label: "Strategy library" },
   { href: "/lab", label: "Backtest lab" },
+  { href: "/daytrade", label: "Day trading" },
   { href: "/inverse", label: "Inversion test" },
 ];
 
@@ -31,12 +32,12 @@ export function SiteHeader({
           <LogoMark className="h-7 w-7" />
           <span className="text-[13px] font-semibold tracking-[-0.01em] text-zinc-200">
             quant-trader
-            <span className="ml-2 hidden text-[11px] font-normal text-zinc-600 sm:inline">
+            <span className="ml-2 hidden text-[11px] font-normal text-zinc-600 sm:inline md:hidden lg:inline">
               research portal
             </span>
           </span>
         </a>
-        <nav className="hidden items-center gap-6 text-[11px] md:flex">
+        <nav className="hidden items-center gap-3 whitespace-nowrap text-[11px] md:flex lg:gap-6">
           {LINKS.map((link) => (
             <a
               key={link.href}

@@ -89,6 +89,15 @@ The adjustable-strategy lab stays daily: 165/200-day trend filters need several 
 history. Intraday results are shown as window returns rather than annualised
 CAGR, because annualising a two-day sample is not meaningful.
 
+## Day trading
+
+- `/daytrade`, `/daytrade/<slug>` and `/daytrade/lab` are generated from
+  `public/data/daytrade/*.json`, which `research/daytrade/export.py` writes. New
+  strategies need an export and a site rebuild, no page changes.
+- The lab posts to `/api/daytrade-backtest`, which runs `research/daytrade/run.py`
+  with `RESEARCH_PYTHON`, else `data/.venv/bin/python`, else `python`. Until a
+  strategy has holdout results, dates after the development period are refused.
+
 ## Local data limits
 
 - Yahoo adjusted prices embed splits and dividends. For daily bars, adjusted

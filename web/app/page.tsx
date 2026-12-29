@@ -61,6 +61,12 @@ export default function Page() {
                   Strategy library
                 </a>
                 <a
+                  href={withBase("/daytrade")}
+                  className="inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-[11px] font-semibold text-zinc-300 transition hover:border-white/20 hover:text-zinc-50"
+                >
+                  Day trading
+                </a>
+                <a
                   href={withBase("/lab")}
                   className="inline-flex items-center justify-center rounded-full bg-emerald-300 px-4 py-2 text-[11px] font-semibold text-[#07110a] transition hover:bg-emerald-200"
                 >
