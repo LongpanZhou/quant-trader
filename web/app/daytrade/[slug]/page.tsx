@@ -230,7 +230,7 @@ export default function Page({ params }: { params: { slug: string } }) {
                 <Th>Strategy</Th>
                 <Th>QQQ</Th>
                 <Th>Sharpe</Th>
-                <Th>Max DD, daily closes</Th>
+                <Th>Daily DD</Th>
               </tr>
             </thead>
             <tbody>
