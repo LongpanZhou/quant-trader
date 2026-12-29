@@ -26,7 +26,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
     # Paused strategies are not published, but their variants were tried and they carry the same benchmarks.
-    trials = sum(registry.load(s).VARIANTS_TRIED for s in registry.all_slugs())
+    trials = registry.trials()
     base = json.loads((registry.STRATEGIES / (registry.slugs() or registry.all_slugs())[0] / "result.json").read_text(encoding="utf-8"))
     qqq, dates = base["benchmarks"], base["curve"]["dates"]
     panel = load_panel(FULL[1])

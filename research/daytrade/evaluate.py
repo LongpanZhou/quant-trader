@@ -126,7 +126,7 @@ def breakdown(panel, res: dict) -> dict:
 
 def evaluate(slug: str, holdout: bool) -> dict:
     s = registry.load(slug)
-    trials = sum(registry.load(x).VARIANTS_TRIED for x in registry.all_slugs())  # the whole programme
+    trials = registry.trials()  # the whole programme
     panel = load_panel(HOLDOUT[1] if holdout else DEV[1])
     orders = s.signals(panel, **s.PARAMS)
     bars = load_bars(panel, orders)

@@ -30,12 +30,24 @@ PAUSED = {
 }
 
 
+# Round-2 ideas rejected before they became a strategy folder. They were tried, so they count.
+EXTRA_TRIALS = {
+    "index rules: fewer noise-area trades, opening-range breakout, last half hour": 15,
+    "timing rules: volatility, sell-offs, gaps, macro days, month-end, and 4 control tests": 48,
+}
+
+
 def all_slugs() -> list[str]:
     return sorted(p.parent.name for p in STRATEGIES.glob("*/strategy.py"))
 
 
 def slugs() -> list[str]:
     return [s for s in all_slugs() if s not in PAUSED]
+
+
+def trials() -> int:
+    """Every variant tried in the whole programme, published or not."""
+    return sum(load(s).VARIANTS_TRIED for s in all_slugs()) + sum(EXTRA_TRIALS.values())
 
 
 def load(slug: str):
