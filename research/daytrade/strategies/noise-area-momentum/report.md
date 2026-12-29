@@ -1,6 +1,6 @@
 # Noise-area momentum (QQQ)
 
-**Development data only, 2016-2023.** The rule makes a little money at 2 bp per side and loses at 5 bp. The evidence is too weak to call it an edge.
+**Development data only, 2016-2023.** The rule makes a little money at 2 bp per side and loses at 5 bp. The evidence is too weak to call it an edge after costs. Source of all results: `result_dev.json`.
 
 ## Hypothesis
 A move from the open that is larger than usual for that time of day shows a real imbalance between buyers and sellers, and tends to continue. Smaller moves are noise. Source: [Zarattini, Aziz & Barbon (2024), "Beat the Market"](https://ssrn.com/abstract=4824172), who tested SPY.
@@ -23,15 +23,17 @@ We changed two things from the paper: QQQ replaces SPY, and position size is fix
 
 There were 1,721 trades on 1,182 of 2,012 days, held 116 minutes on average. The average trade earns 5.79 bp before costs, so it breaks even at 2.89 bp per side.
 
+The panel was rebuilt after an audit. The results at each cost did not change for this strategy. The placebo now uses 20 draws, and the deflated Sharpe now counts every variant in the programme.
+
 ## Why it works, as far as it does
-- **The direction carries information.** With a random side at the same times, the mean Sharpe over 10 draws is -1.11 and the best is -0.56, against 0.45 for the rule.
-- **It is a trend-day payoff.** The 591 trades held to the close average +48.35 bp net; the 1,130 stopped by the band or VWAP average -22.56 bp. Only 36% of trades win.
+- **The direction carries information before costs.** The rule earns 5.79 bp gross per trade. Random sides at the same times average -0.04 bp over 20 draws, with a standard deviation of 1.39 bp, so the gap is well outside the spread.
+- **It is a trend-day payoff.** The 591 trades held to the close average +48.35 bp net; the 1,130 stopped by the band or VWAP average -22.56 bp. Only 36% of trades win at 2 bp.
 - **Longs and shorts both contribute** (2.18 and 1.34 bp net), and the correlation with QQQ is -0.04.
 
 ## Why we do not trust it
 - **Costs take most of it.** CAGR drops from 12.9% at 0 bp to 3.6% at 2 bp.
 - **A few days make the profit.** Without the best 10 days the total return is -2.8% instead of +32.1%. 2018 alone returned 25.9%; 2016, 2017 and 2019 lost money.
-- **It is not statistically significant.** The bootstrap p-value is 0.06, and the deflated Sharpe probability is 0.43 where 0.95 is the bar.
+- **It is not statistically significant after costs.** The bootstrap p-value is 0.06. The deflated Sharpe probability is 0.12 against a bar of 0.95, allowing for all 74 variants tried in the programme.
 
 ## Variants
 We looked at 8: the published rule, its 6 neighbours below, and the paper's simpler exit at the opposite band.
@@ -48,7 +50,7 @@ We looked at 8: the published rule, its 6 neighbours below, and the paper's simp
 | every | 30 (chosen) | 3.6% | 0.45 | 1,721 |
 | every | 60 | 5.1% | 0.68 | 1,249 |
 
-Lookback and band width form a plateau. Turnover matters more: 15-minute checks lose money and hourly checks do better. The opposite-band exit also beat the chosen rule at 2 bp, with fewer trades and a deeper drawdown, but still lost at 5 bp. We kept the published settings instead of switching to the best result seen here.
+Every lookback and band width tested stays positive at 2 bp. Turnover matters more: 15-minute checks lose money and hourly checks do better. Before the data fix, the opposite-band exit also beat the chosen rule at 2 bp but lost at 5 bp; it was not rerun. We kept the published settings instead of switching to the best result seen here.
 
 ## Limits
-One instrument and one 8-year sample. QQQ's real spread is usually below 2 bp, so the headline cost may be harsh for this ETF, but a full-equity order at a fixed clock time can slip. Checks happen only every 30 minutes, so a sharp reversal between checks is taken in full.
+One instrument and one 8-year sample. QQQ's real spread is usually below 2 bp, so the headline cost may be harsh for this ETF, but a full-equity order at a fixed clock time can slip. Checks happen only every 30 minutes, so a sharp reversal between checks is taken in full. The simulator fills an order in a minute without a trade at the previous close, which would be unrealistic in a halt; the audit, run before the data fix, found no such fill in this strategy.
