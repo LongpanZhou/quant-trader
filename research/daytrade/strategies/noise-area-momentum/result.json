@@ -25,7 +25,7 @@
   "every": 30
  },
  "variants_tried": 8,
- "trials_deflated": 8,
+ "trials_deflated": 74,
  "headline_cost_bps": 2.0,
  "periods": {
   "dev": {
@@ -160,14 +160,16 @@
  },
  "tests": {
   "bootstrap_p": 0.06,
-  "deflated_sharpe": 0.4254,
+  "deflated_sharpe": 0.1238,
   "corr_qqq": -0.04,
   "breakeven_cost_bps": 2.89,
   "placebo": {
    "random_side": {
-    "draws": 10,
-    "mean_sharpe": -1.105,
-    "max_sharpe": -0.562
+    "draws": 20,
+    "mean_sharpe": -1.011,
+    "max_sharpe": -0.454,
+    "mean_gross_bp": -0.04,
+    "sd_gross_bp": 1.39
    }
   }
  },

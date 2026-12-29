@@ -23,7 +23,7 @@
   "min_move": 0.0
  },
  "variants_tried": 9,
- "trials_deflated": 9,
+ "trials_deflated": 74,
  "headline_cost_bps": 2.0,
  "periods": {
   "dev": {
@@ -163,9 +163,11 @@
   "breakeven_cost_bps": 0.06,
   "placebo": {
    "random_side": {
-    "draws": 10,
-    "mean_sharpe": -1.803,
-    "max_sharpe": -1.303
+    "draws": 20,
+    "mean_sharpe": -1.713,
+    "max_sharpe": -0.996,
+    "mean_gross_bp": -0.08,
+    "sd_gross_bp": 1.02
    }
   }
  },

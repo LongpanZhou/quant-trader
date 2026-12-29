@@ -172,9 +172,9 @@
    },
    "random_stock": {
     "draws": 20,
-    "mean_sharpe": -2.601,
-    "max_sharpe": -2.092,
-    "mean_gross_bp": -0.32,
+    "mean_sharpe": -2.599,
+    "max_sharpe": -2.085,
+    "mean_gross_bp": -0.31,
     "sd_gross_bp": 0.5
    }
   }
@@ -211,7 +211,7 @@
    "trades": 10100,
    "win_day": 0.423762,
    "win_rate": 0.489703,
-   "avg_gross_bp": -2.705748,
+   "avg_gross_bp": -2.705749,
    "avg_net_bp": -6.705925,
    "profit_factor": 0.909447,
    "avg_hold_min": 357.930693,
@@ -263,11 +263,11 @@
    "param": "names",
    "value": 20,
    "chosen": false,
-   "cagr": -0.086366,
-   "sharpe": -1.647812,
-   "max_dd": 0.547172,
+   "cagr": -0.086345,
+   "sharpe": -1.647368,
+   "max_dd": 0.54709,
    "trades": 80440,
-   "avg_net_bp": -3.527748
+   "avg_net_bp": -3.526847
   },
   {
    "param": "exit_minute",
@@ -2609,7 +2609,7 @@
    1.09216,
    1.09554,
    1.0923,
-   1.09072,
+   1.09071,
    1.09238,
    1.09133,
    1.09457,
