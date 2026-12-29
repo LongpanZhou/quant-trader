@@ -38,7 +38,7 @@ export type DayTests = {
   deflated_sharpe: number;
   corr_qqq: number;
   breakeven_cost_bps: number | null;
-  placebo: Record<string, { draws: number; mean_sharpe: number; max_sharpe: number }>;
+  placebo: Record<string, { draws: number; mean_sharpe: number; max_sharpe: number; mean_gross_bp: number; sd_gross_bp: number }>;
 };
 
 type Benchmarks = Partial<Record<PeriodId, Record<string, DayStats>>>;

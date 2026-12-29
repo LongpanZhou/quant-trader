@@ -16,7 +16,7 @@ Ten intraday rules: eight on the stocks that were in the Nasdaq-100 on each day,
 | `first-half-hour-reversal` | fails | -8.6% / -1.20 | -17.8% / -2.03 | 43.0% | 0.27 bp |
 | `last-half-hour-momentum` | fails | -9.5% / -1.63 | -9.5% / -2.31 | 25.3% | 0.06 bp |
 
-All at 2 bp per side, no leverage. **None passes.** Nine lose money after costs in at least one period. The exception,
+All at 2 bp per side, no leverage. **None passes.** Nine lose money after costs in both periods. The exception,
 `noise-area-momentum` on QQQ, is marginal: it made money at 2 bp in both periods but loses at 5 bp, and with
 74 variants tried across the programme its deflated-Sharpe probability is 0.12 against a bar of 0.95.
 Holding QQQ made 18.0% a year in 2016-2023 and 21.8% in 2024-2026 (price only), with a deeper drawdown.

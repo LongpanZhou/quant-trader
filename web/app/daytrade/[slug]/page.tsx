@@ -82,7 +82,7 @@ export default function Page({ params }: { params: { slug: string } }) {
   const mainId = detail.periods.full ? "full" : "dev";
   const main = detail.periods[mainId]!;
   const stats = main.costs[cost];
-  const devSharpe = detail.periods.dev?.costs[cost].sharpe ?? 0;
+  const devGross = detail.periods.dev?.costs[cost].avg_gross_bp;
   const span = `${main.start.slice(0, 4)}–${main.end.slice(0, 4)}, ${detail.headline_cost_bps} bp`;
   const qqq = detail.benchmarks[mainId]?.QQQ;
   const years = yearRows(detail);
@@ -338,30 +338,31 @@ export default function Page({ params }: { params: { slug: string } }) {
 
           <h3 className="mt-6 text-[14px] font-semibold text-zinc-200">Placebo: the same trades without the signal</h3>
           <p className="mt-1 max-w-4xl text-[12px] leading-relaxed text-zinc-500">
-            If random versions do as well as the rule, the signal adds nothing.
+            Average profit per trade before costs. If random versions do about as well as the rule, the signal adds
+            nothing; a gap under two spreads can easily be chance.
           </p>
           <div className="mt-3">
             <DataTable label="Placebo tests" minWidth="min-w-[480px]">
               <thead>
                 <tr>
                   <Th left>Version</Th>
-                  <Th>Mean Sharpe</Th>
-                  <Th>Best Sharpe</Th>
+                  <Th>Gross per trade</Th>
+                  <Th>Spread (1 s.d.)</Th>
                   <Th>Draws</Th>
                 </tr>
               </thead>
               <tbody>
                 <tr className="border-t border-white/[0.06]">
                   <RowHead>The rule itself</RowHead>
-                  <Td className="font-medium text-zinc-100">{num(devSharpe, 2)}</Td>
+                  <Td className="font-medium text-zinc-100">{devGross === undefined ? "—" : bp(devGross)}</Td>
                   <Td>—</Td>
                   <Td>—</Td>
                 </tr>
                 {Object.entries(tests.placebo).map(([key, row]) => (
                   <tr key={key} className="border-t border-white/[0.06]">
                     <RowHead>{PLACEBO[key] ?? paramLabel(key)}</RowHead>
-                    <Td>{num(row.mean_sharpe, 2)}</Td>
-                    <Td>{num(row.max_sharpe, 2)}</Td>
+                    <Td>{bp(row.mean_gross_bp)}</Td>
+                    <Td>{bp(row.sd_gross_bp)}</Td>
                     <Td>{row.draws}</Td>
                   </tr>
                 ))}

@@ -173,7 +173,7 @@ export default function DaytradePage() {
           id="data"
           eyebrow="Data"
           title={`${pct(data.member_day_coverage)} of index members are covered`}
-          note={`${num(data.sessions)} sessions and ${data.symbols_with_prices} symbols with 1-minute prices. Membership is point in time: a stock can be traded only on days it was in the index. Coverage is the share of member-days with usable prices.`}
+          note={`${num(data.sessions)} sessions and ${data.symbols_with_prices} symbols with 1-minute prices from a public Hugging Face dataset (syncster-data). Membership is point in time: a stock can be traded only on days it was in the index. Coverage is the share of member-days with usable prices.`}
         >
           <div className="grid gap-5 lg:grid-cols-2">
             <DataTable label="Coverage by year">
