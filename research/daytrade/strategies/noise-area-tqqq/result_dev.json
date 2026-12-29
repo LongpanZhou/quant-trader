@@ -36,7 +36,7 @@
  },
  "variants_tried": 12,
  "max_gross": 1.3333333333333333,
- "trials_deflated": 86,
+ "trials_deflated": 195,
  "headline_cost_bps": 2.0,
  "periods": {
   "dev": {
@@ -171,7 +171,7 @@
  },
  "tests": {
   "bootstrap_p": 0.0002,
-  "deflated_sharpe": 0.9295,
+  "deflated_sharpe": 0.8781,
   "corr_qqq": -0.079,
   "breakeven_cost_bps": 9.46,
   "placebo": {

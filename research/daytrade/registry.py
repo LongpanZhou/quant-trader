@@ -34,6 +34,7 @@ PAUSED = {
 EXTRA_TRIALS = {
     "index rules: fewer noise-area trades, opening-range breakout, last half hour": 15,
     "timing rules: volatility, sell-offs, gaps, macro days, month-end, and 4 control tests": 48,
+    "stock rules: overnight/intraday persistence, gaps, periodicity, reversal, lead-lag, 1 baseline": 32,
 }
 
 
