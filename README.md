@@ -9,8 +9,8 @@ trading day; see [docs/deploy.md](docs/deploy.md)).
   provenance and backtest curve.
 - **Paper-trading engine** (Rust): runs strategies from TOML configs against
   Alpaca's *paper* endpoint only.
-- **Day-trade research** (Python): ten intraday rules on Nasdaq-100 stocks with
-  1-minute bars. None passed; see [research/daytrade](research/daytrade/README.md).
+- **Day-trade research** (Python): twelve intraday rules on Nasdaq-100 stocks and ETFs with
+  1-minute bars. None beat holding QQQ out of sample; see [research/daytrade](research/daytrade/README.md).
 - **Research portal** (Next.js): compare, inspect and rerun every strategy.
 
 Research strategies trade only **QQQ**, **TQQQ** (3x daily Nasdaq-100) and

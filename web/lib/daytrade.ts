@@ -48,6 +48,8 @@ export type DayRow = {
   name: string;
   tagline: string;
   family: string;
+  /** Higher return and Sharpe than holding QQQ with no deeper drawdown, per period, at the headline cost. */
+  beats_qqq: Partial<Record<PeriodId, boolean>>;
   verdict: string;
   periods: Partial<Record<PeriodId, CostStats>>;
   tests: DayTests;
@@ -92,6 +94,8 @@ export type DayDetail = {
   params: Record<string, number>;
   variants_tried: number;
   trials_deflated: number;
+  max_gross: number;
+  beats_qqq: Partial<Record<PeriodId, boolean>>;
   headline_cost_bps: number;
   periods: Partial<Record<PeriodId, { start: string; end: string; costs: CostStats }>>;
   benchmarks: Benchmarks;

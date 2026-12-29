@@ -42,7 +42,7 @@ def main() -> None:
         r["report"] = report.read_text(encoding="utf-8") if report.exists() else ""
         r["code"] = (folder / "strategy.py").read_text(encoding="utf-8")
         (OUT / f"{slug}.json").write_text(json.dumps(r, separators=(",", ":")), encoding="utf-8")
-        rows.append({"slug": slug, **{k: r["meta"][k] for k in ("name", "tagline", "family")}, "verdict": r["verdict"],
+        rows.append({"slug": slug, **{k: r["meta"][k] for k in ("name", "tagline", "family")}, "verdict": r["verdict"], "beats_qqq": r["beats_qqq"],
                      "periods": {p: x["costs"] for p, x in r["periods"].items()}, "tests": r["tests"],
                      "spark": sample(r["curve"]["equity"])})
     if len(curves) != 1:

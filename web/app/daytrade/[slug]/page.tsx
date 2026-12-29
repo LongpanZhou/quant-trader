@@ -57,6 +57,18 @@ function criteria(detail: DayDetail) {
   ];
 }
 
+/** Did it beat holding QQQ? The holdout decides; the full record contains the years the rule was built on. */
+function versusQqq(detail: DayDetail): string {
+  const line = (id: "dev" | "holdout", label: string) => {
+    const own = detail.periods[id]?.costs[String(detail.headline_cost_bps)];
+    const qqq = detail.benchmarks[id]?.QQQ;
+    if (!own || !qqq) return "";
+    return `${label} it ${detail.beats_qqq[id] ? "beat" : "did not beat"} holding QQQ: ${pct(own.cagr)} a year against ${pct(qqq.cagr)}, Sharpe ${num(own.sharpe, 2)} against ${num(qqq.sharpe, 2)}, worst drop ${pct(own.max_dd)} against ${pct(qqq.max_dd)}.`;
+  };
+  const leverage = detail.max_gross > 1 ? ` It borrows during the day: positions reach ${num(detail.max_gross, 2)}x the account.` : "";
+  return `${line("holdout", "In the holdout")} ${line("dev", "In development")}${leverage}`.trim();
+}
+
 /** Calendar-year returns next to QQQ's, which are read off the daily curve. */
 function yearRows(detail: DayDetail): YearRow[] {
   const { dates, qqq } = detail.curve;
@@ -135,6 +147,9 @@ export default function Page({ params }: { params: { slug: string } }) {
           }
           note="Survives needs all six. Marginal needs a profit at 2 bp in both periods. Anything else fails."
         >
+          <p className="mb-4 max-w-4xl text-[13px] leading-relaxed text-zinc-200">
+            {versusQqq(detail)}
+          </p>
           <ul className="grid gap-2 md:grid-cols-2">
             {criteria(detail).map((item) => (
               <li

@@ -1,5 +1,7 @@
 # Day-trade research: Nasdaq-100 stocks, 1-minute bars, flat every night
 
+## Round 1 (paused, not on the site)
+
 Ten intraday rules: eight on the stocks that were in the Nasdaq-100 on each day, two on QQQ. Development 2016-2023; one holdout run on
 2024-01-02 to 2026-10-23 after the rules were frozen in git (commit `86c4cd1`).
 
@@ -21,7 +23,26 @@ All at 2 bp per side, no leverage. **None passes.** Nine lose money after costs 
 74 variants tried across the programme its deflated-Sharpe probability is 0.12 against a bar of 0.95.
 Holding QQQ made 18.0% a year in 2016-2023 and 21.8% in 2024-2026 (price only), with a deeper drawdown.
 
-The site shows the same results at `/daytrade`, one page per strategy, and a lab to rerun them.
+These ten are listed in `PAUSED` in `registry.py`. Comment a line out and rerun `export.py` to publish one again.
+
+## Round 2: rules that beat holding QQQ
+
+Target, fixed first (`BRIEF_ROUND2.md`): after 2 bp per side, higher CAGR and Sharpe than QQQ with no deeper
+drawdown. Intraday leverage up to 4x was allowed. Three researchers tried 121 more variants (195 in the programme) of index trend
+rules, stock selection and market timing. Two rules became strategies, frozen in `20fddbe` before their holdout run.
+
+| | Verdict | 2016-2023 CAGR / Sharpe / max DD | 2024-2026 CAGR / Sharpe / max DD |
+|---|---|---:|---:|
+| `noise-area-tqqq` | marginal | 27.1% / 1.35 / 24.2% | 6.9% / 0.42 / 33.5% |
+| `expiry-morning-reversal` | fails | 1.5% / 0.65 / 2.8% | -0.5% / -0.19 / 4.6% |
+| Holding QQQ | | 18.0% / 0.84 / 35.6% | 21.8% / 1.06 / 22.9% |
+
+**None beats QQQ out of sample.** `noise-area-tqqq` did in development, but not in the holdout, and it loses money there at
+5 bp. Its 2016-2026 total still beats QQQ, only because that includes the years it was built on. The holdout had
+already been used in round 1, so it is a weaker test than fresh data. About half of QQQ's 2016-2023 return came
+overnight (8.8% a year overnight, 8.4% in the session, before costs), which a rule that is flat at night gives up.
+
+The site shows the published rules at `/daytrade`, one page per strategy, and a lab to rerun them.
 
 ## Files
 

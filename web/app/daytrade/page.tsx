@@ -49,7 +49,11 @@ function headline(index: DayIndex) {
   const development = `In development (${index.dev[0].slice(0, 4)}–${index.dev[1].slice(0, 4)}), ${profitable("0")} of ${total} made money before costs, ${profitable(
     cost,
   )} of ${total} after ${cost} bp per side, and ${beatQqq} of ${total} had a higher Sharpe ratio than holding QQQ.`;
-  return { title, verdicts, development };
+  const beat = rows.filter((row) => row.beats_qqq.holdout).length;
+  const holdout = pending
+    ? ""
+    : ` ${beat === 0 ? "None" : beat} beat holding QQQ in the ${index.holdout[0].slice(0, 4)}–${index.holdout[1].slice(0, 4)} holdout.`;
+  return { title, verdicts: verdicts + holdout, development };
 }
 
 export default function DaytradePage() {
@@ -154,13 +158,14 @@ export default function DaytradePage() {
               A stop fills at its price, or at the open if the bar opens beyond it. If one bar touches both the stop and
               the target, the stop is assumed to have filled first.
             </Card>
-            <Card title="No leverage, no overnight">
-              Positions never add up to more than the account. Whatever is still open is sold or covered at the last
+            <Card title="Nothing overnight">
+              Positions add up to no more than the account, unless a strategy&apos;s page says it borrows during the day. Whatever is still open is sold or covered at the last
               bar&apos;s close. Cash earns nothing.
             </Card>
             <Card title="Development, then one holdout run">
               Rules are built on {longDate(index.dev[0])} to {longDate(index.dev[1])}. Data from {longDate(index.holdout[0])}{" "}
-              to {longDate(index.holdout[1])} is held back and run once, after every rule is frozen. So far{" "}
+              to {longDate(index.holdout[1])} is held back and run once per rule, after it is frozen. An earlier round of ten rules used the same holdout, so it
+              is a weaker test than fresh data. So far{" "}
               {plural(index.variants_tried, "variant")} {index.variants_tried === 1 ? "has" : "have"} been tried in total.
             </Card>
           </div>
