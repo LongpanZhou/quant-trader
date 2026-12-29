@@ -14,12 +14,15 @@ exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper 
   first check of the day is left over from a crash and is closed.
 * Live bars come from IEX, the free real-time feed, with about 2-3% of US volume. The backtest used all exchanges,
   so VWAP, and now and then a signal, can differ. Every fill is logged next to the price the backtest assumes.
+* On a Mac it keeps the machine from idling to sleep while it runs. Closing the lid still puts it to sleep.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import subprocess
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -108,9 +111,10 @@ class Alpaca:
         return {x["date"]: minutes(x["close"]) - minutes(x["open"])
                 for x in self.call("GET", f"{TRADE}/calendar?start={start}&end={end}")}
 
-    def bars(self, symbol: str, start: datetime, end: datetime, feed: str) -> list[dict]:
-        q = {"timeframe": "1Min", "start": start.isoformat(), "end": end.isoformat(), "feed": feed,
-             "adjustment": "split", "limit": 10000, "sort": "asc"}
+    def bars(self, symbol: str, start: datetime, end: datetime, feed: str, timeframe: str = "1Min",
+             adjustment: str = "split") -> list[dict]:
+        q = {"timeframe": timeframe, "start": start.isoformat(), "end": end.isoformat(), "feed": feed,
+             "adjustment": adjustment, "limit": 10000, "sort": "asc"}
         out = []
         while True:
             r = self.call("GET", BARS.format(symbol) + "?" + urllib.parse.urlencode(q))
@@ -281,14 +285,24 @@ def session(api, sent: bool) -> None:
     log(sent=sent, event="day", date=today.isoformat(), equity=api.equity(), qqq=today_bars("QQQ", minutes)[-1, 3])
 
 
-def report() -> None:
+def qqq_with_dividends(api, dates: list[str]) -> np.ndarray:
+    """QQQ closes adjusted for dividends: the account receives them, so the benchmark must too."""
+    start = datetime.fromisoformat(dates[0]).replace(tzinfo=NY)
+    end = min(datetime.fromisoformat(dates[-1]).replace(tzinfo=NY) + timedelta(days=1), now() - timedelta(minutes=16))
+    close = {b["t"][:10]: b["c"] for b in api.bars("QQQ", start, end, "sip", "1Day", "all")}
+    if gone := [d for d in dates if d not in close]:
+        raise SystemExit(f"no QQQ close yet for {', '.join(gone)}: try again later")
+    return np.array([close[d] for d in dates])
+
+
+def report(api) -> None:
     rows = [json.loads(x) for x in LOG.read_text(encoding="utf-8").splitlines()] if LOG.exists() else []
     days = [r for r in rows if r["event"] == "day"]
     if len(days) < 2:
         print(f"{len(days)} finished sessions: nothing to compare yet")
         return
-    for name, key in (("QQQ + rule", "equity"), ("QQQ", "qqq")):
-        x = np.array([r[key] for r in days])
+    held = qqq_with_dividends(api, [r["date"] for r in days])
+    for name, x in (("QQQ + rule", np.array([r["equity"] for r in days])), ("QQQ", held)):
         r = x[1:] / x[:-1] - 1
         print(f"{name:11s} total {x[-1] / x[0] - 1:7.2%}  Sharpe {r.mean() / r.std() * 252**0.5:5.2f}  "
               f"max drawdown {(1 - x / np.maximum.accumulate(x)).max():.2%}")
@@ -303,4 +317,10 @@ if __name__ == "__main__":
     ap.add_argument("--send", action="store_true", help="send orders to the paper account")
     ap.add_argument("--report", action="store_true")
     a = ap.parse_args()
-    report() if a.report else session(Alpaca() if a.send else DryRun(), a.send)
+    if a.report:
+        report(Alpaca())
+    else:
+        api = Alpaca() if a.send else DryRun()
+        if sys.platform == "darwin":
+            subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])  # ends with this program
+        session(api, a.send)

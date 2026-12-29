@@ -1,6 +1,11 @@
 """paper.py against the backtest: replays saved sessions through the live loop with a fake broker and clock.
 Run: python research/daytrade/test_paper.py"""
+import contextlib
+import io
+import json
+import tempfile
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 
@@ -126,6 +131,27 @@ def test_closed_day_and_foreign_positions():
     except SystemExit:
         return
     raise AssertionError("traded in a shared account")
+
+
+def test_report_compares_with_dividends_included():
+    class Daily:
+        def bars(self, symbol, start, end, feed, timeframe, adjustment):
+            assert (symbol, timeframe, adjustment) == ("QQQ", "1Day", "all")
+            return [{"t": f"2027-01-0{d}T05:00:00Z", "c": c} for d, c in ((4, 100.0), (5, 110.0), (6, 99.0))]
+
+    clock[0] = datetime(2027, 1, 7, 9, tzinfo=paper.NY)
+    days = [{"event": "day", "date": f"2027-01-0{d}", "equity": e, "qqq": 1.0} for d, e in ((4, 100), (5, 120), (6, 108))]
+    fills = [{"event": "fill", "symbol": "TQQQ", "slippage_bp": x} for x in (1.0, 3.0)]
+    out, log = io.StringIO(), paper.LOG
+    with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(out):
+        paper.LOG = Path(t) / "paper.jsonl"
+        paper.LOG.write_text("\n".join(map(json.dumps, days + fills)))
+        paper.report(Daily())
+    paper.LOG = log
+    rule, qqq, last = out.getvalue().splitlines()
+    assert "8.00%" in rule and "10.00%" in rule, rule      # up 20%, down 10%
+    assert "-1.00%" in qqq and "10.00%" in qqq, qqq
+    assert "average slippage 2.00 bp" in last, last
 
 
 if __name__ == "__main__":

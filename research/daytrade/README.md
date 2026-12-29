@@ -71,7 +71,7 @@ data/.venv/bin/python research/daytrade/paper.py --report
 ```
 
 How it will be judged, fixed before the first session: after 250 sessions, higher return and Sharpe than QQQ with no deeper
-drawdown, and average TQQQ slippage of at most 2 bp per side. No parameter changes on the way; a change restarts the count.
+drawdown (dividends counted on both sides), and average TQQQ slippage of at most 2 bp per side. No parameter changes on the way; a change restarts the count.
 Stop early if slippage averages over 5 bp after 100 fills, because the rule loses money at that cost in 2024-2026. A pass
 after 250 sessions is encouraging, not proof: one year is short, and paper fills ignore our effect on the price.
 
