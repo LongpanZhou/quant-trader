@@ -40,7 +40,13 @@ export default function DaytradeLabPage() {
             looked at.
           </p>
         </section>
-        <DaytradeLab strategies={strategies} firstDate={index.full[0]} headlineCost={index.headline_cost_bps} />
+        {strategies.length ? (
+          <DaytradeLab strategies={strategies} firstDate={index.full[0]} headlineCost={index.headline_cost_bps} />
+        ) : (
+          <p className="panel mt-8 p-5 text-[13px] text-zinc-400">
+            There is nothing to rerun: no day-trading strategy is published right now.
+          </p>
+        )}
       </main>
       <SiteFooter />
     </div>

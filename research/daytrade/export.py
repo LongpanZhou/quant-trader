@@ -24,10 +24,13 @@ def sample(x: list) -> list:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    rows, qqq = [], None
-    trials = 0
+    rows = []
+    # Paused strategies are not published, but their variants were tried and they carry the same benchmarks.
+    trials = sum(registry.load(s).VARIANTS_TRIED for s in registry.all_slugs())
+    base = json.loads((registry.STRATEGIES / (registry.slugs() or registry.all_slugs())[0] / "result.json").read_text(encoding="utf-8"))
+    qqq, dates = base["benchmarks"], base["curve"]["dates"]
     panel = load_panel(FULL[1])
-    curves = {}
+    curves = {dates[-1]: [round(float(x), 5) for x in buy_hold(panel, "QQQ", dates[0], dates[-1])["equity"]]}
     for slug in registry.slugs():
         folder = registry.STRATEGIES / slug
         r = json.loads((folder / "result.json").read_text(encoding="utf-8"))
@@ -39,8 +42,6 @@ def main() -> None:
         r["report"] = report.read_text(encoding="utf-8") if report.exists() else ""
         r["code"] = (folder / "strategy.py").read_text(encoding="utf-8")
         (OUT / f"{slug}.json").write_text(json.dumps(r, separators=(",", ":")), encoding="utf-8")
-        trials += r["variants_tried"]
-        qqq = r["benchmarks"]
         rows.append({"slug": slug, **{k: r["meta"][k] for k in ("name", "tagline", "family")}, "verdict": r["verdict"],
                      "periods": {p: x["costs"] for p, x in r["periods"].items()}, "tests": r["tests"],
                      "spark": sample(r["curve"]["equity"])})

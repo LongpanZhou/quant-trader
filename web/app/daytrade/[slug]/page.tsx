@@ -17,7 +17,9 @@ import type { YearRow } from "@/lib/types";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return loadDayIndex().strategies.map(({ slug }) => ({ slug }));
+  const slugs = loadDayIndex().strategies.map(({ slug }) => ({ slug }));
+  // The static export refuses an empty list; an unknown slug renders the 404 page.
+  return slugs.length ? slugs : [{ slug: "none" }];
 }
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {

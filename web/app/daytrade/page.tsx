@@ -21,6 +21,13 @@ const plural = (count: number, word: string) => `${count} ${word}${count === 1 ?
 function headline(index: DayIndex) {
   const rows = index.strategies;
   const total = rows.length;
+  if (total === 0) {
+    return {
+      title: "No strategies published right now.",
+      verdicts: "The first round of rules did not beat holding QQQ, so it has been taken down.",
+      development: "New rules are being researched.",
+    };
+  }
   const count = (verdict: string) => rows.filter((row) => row.verdict === verdict).length;
   const pending = count(HOLDOUT_NOT_RUN);
   const survives = count("survives");
@@ -67,7 +74,7 @@ export default function DaytradePage() {
             Does day trading Nasdaq-100 stocks make money?
           </h1>
           <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-zinc-400">
-            We tested {index.strategies.length === 1 ? "one intraday rule" : `${index.strategies.length} intraday rules`} on
+            We test {index.strategies.length === 0 ? "intraday rules" : plural(index.strategies.length, "intraday rule")} on
             the stocks in the Nasdaq-100, minute by minute, from {longDate(data.first)} to {longDate(data.last)}. Every
             position is closed before the bell, so nothing is held overnight. Every fill pays a cost:{" "}
             {headlineCost} bp per side ({pct(headlineCost / 10_000, 2)} of the amount traded) in the main results, and{" "}
@@ -81,12 +88,14 @@ export default function DaytradePage() {
             </p>
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            <a
-              href={withBase("/daytrade/lab/")}
-              className="inline-flex items-center justify-center rounded-full bg-emerald-300 px-4 py-2 text-[11px] font-semibold text-[#07110a] transition hover:bg-emerald-200"
-            >
-              Rerun a strategy →
-            </a>
+            {index.strategies.length ? (
+              <a
+                href={withBase("/daytrade/lab/")}
+                className="inline-flex items-center justify-center rounded-full bg-emerald-300 px-4 py-2 text-[11px] font-semibold text-[#07110a] transition hover:bg-emerald-200"
+              >
+                Rerun a strategy →
+              </a>
+            ) : null}
             <a
               href="#method"
               className="inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-[11px] font-semibold text-zinc-300 transition hover:border-white/20 hover:text-zinc-50"
@@ -102,29 +111,33 @@ export default function DaytradePage() {
           </div>
         </section>
 
-        <DaytradeComparison
-          index={{
-            costs: index.costs,
-            headline_cost_bps: index.headline_cost_bps,
-            dev: index.dev,
-            holdout: index.holdout,
-            benchmarks: index.benchmarks,
-            strategies: index.strategies.map((row) => ({ ...row, spark: [] })),
-          }}
-        />
+        {index.strategies.length ? (
+          <>
+            <DaytradeComparison
+              index={{
+                costs: index.costs,
+                headline_cost_bps: index.headline_cost_bps,
+                dev: index.dev,
+                holdout: index.holdout,
+                benchmarks: index.benchmarks,
+                strategies: index.strategies.map((row) => ({ ...row, spark: [] })),
+              }}
+            />
 
-        <DaytradeGrowth
-          index={{
-            headline_cost_bps: index.headline_cost_bps,
-            main_period: index.main_period,
-            dev: index.dev,
-            holdout: index.holdout,
-            full: index.full,
-            spark_dates: index.spark_dates,
-            spark_qqq: index.spark_qqq,
-            strategies: index.strategies.map(({ slug, name, spark }) => ({ slug, name, spark })),
-          }}
-        />
+            <DaytradeGrowth
+              index={{
+                headline_cost_bps: index.headline_cost_bps,
+                main_period: index.main_period,
+                dev: index.dev,
+                holdout: index.holdout,
+                full: index.full,
+                spark_dates: index.spark_dates,
+                spark_qqq: index.spark_qqq,
+                strategies: index.strategies.map(({ slug, name, spark }) => ({ slug, name, spark })),
+              }}
+            />
+          </>
+        ) : null}
 
         <Section
           id="method"
