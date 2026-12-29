@@ -575,6 +575,9 @@ def step_r2_latest(ctx: Ctx) -> None:
             raise StepError(f"refusing to write outside web/public/data: {key}")
         path.parent.mkdir(parents=True, exist_ok=True)
         client.download_file(bucket(), key, str(path))
+    # Day-trade results are committed, not rebuilt by the daily job: the checkout's copy wins.
+    if (WEB_DATA / "daytrade").is_dir():
+        shutil.copytree(WEB_DATA / "daytrade", staging / "daytrade", dirs_exist_ok=True)
     shutil.rmtree(WEB_DATA)
     staging.replace(WEB_DATA)
     log(f"    web/public/data replaced with R2 results/latest ({len(remote)} files, asOf {latest}, was {local})")
