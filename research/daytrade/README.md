@@ -42,6 +42,21 @@ rules, stock selection and market timing. Two rules became strategies, frozen in
 already been used in round 1, so it is a weaker test than fresh data. About half of QQQ's 2016-2023 return came
 overnight (8.8% a year overnight, 8.4% in the session, before costs), which a rule that is flat at night gives up.
 
+### QQQ held, plus the rule on top (`overlay.py`)
+
+100% QQQ day and night plus `noise-area-tqqq` at half size, fixed in `4df6550` before its first run. This holds overnight,
+so it is no longer pure day trading. Arithmetic on saved daily returns, drawdowns on daily closes.
+
+| | 2016-2023 CAGR / Sharpe / max DD | 2024-2026 CAGR / Sharpe / max DD |
+|---|---:|---:|
+| QQQ + rule | 33.8% / 1.34 / 26.6% | 26.4% / 1.15 / 23.6% |
+| Holding QQQ | 18.0% / 0.84 / 35.6% | 21.4% / 1.04 / 22.9% |
+
+**It misses the target in 2024-2026**: better return and Sharpe, but a slightly deeper drawdown. The gain there is one good
+year: 2024 was 23 points ahead of QQQ and 2025 was 9 behind. The rule's 2024-2026 result was known beforehand, so this is
+not a clean test. It is a candidate for paper trading, not a finding. Rows can differ by a few tenths of a point from the
+tables above, which start each period at the first open and count calendar years.
+
 The site shows the published rules at `/daytrade`, one page per strategy, and a lab to rerun them.
 
 ## Files
