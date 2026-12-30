@@ -38,6 +38,7 @@ EXTRA_TRIALS = {
     "overlay.py: QQQ held plus noise-area-tqqq at half size": 1,
     "futures.py: noise-area-momentum at futures costs, 1x, 2x, on QQQ, on the trend core": 4,
     "multi.py: VWAP, opening range and first-half-hour rules on QQQ, and the rule on TQQQ": 4,
+    "round4.py: late day, rebound and month-end rules at itemised costs, noise area on eight markets": 4,
 }
 
 

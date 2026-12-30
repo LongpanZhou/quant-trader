@@ -116,6 +116,12 @@ export function DaytradeOverlay({ overlay }: { overlay: Overlay }) {
           </tbody>
         </DataTable>
       </div>
+      <p className="mt-3 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
+        A later round looked for a second, different rule. Following big moves into the close, buying after a 3% fall, and
+        trading against the month&apos;s move at month end all passed on 2016–2023, then were run once on 2024–2026. The first two
+        lost money. The month-end rule raised QQQ&apos;s return and Sharpe ratio but deepened its drawdown, so it also missed. The
+        noise-area rule on eight other markets failed on 2016–2023.
+      </p>
     </Section>
   );
 }

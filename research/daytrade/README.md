@@ -105,6 +105,22 @@ Limits: all the winners rest on ONE rule, so this is one finding, not several. T
 already known, and is -0.1% without its best 10 days. TQQQ + rule at full size is at or beyond usual broker margin (3x funds are
 commonly margined at 75%) and still fell 78%, so treat it as arithmetic, not a plan.
 
+### Round 4: looking for a second, different rule (`round4.py`)
+
+Fixed in `3a60f5c` before its first run. Three rules chosen on 2016-2023 by the round-2 timing researcher had never been run on 2024-2026,
+so for them it is a clean test. Costs itemised as in round 3.
+
+| Rule alone | 2016-2023 CAGR / Sharpe | 2024-2026 CAGR / Sharpe | QQQ + rule against QQQ, 2024-2026 |
+|---|---:|---:|---|
+| `late`: follow a 1% day into the close when volatility is high | 3.2% / 0.69 | -1.6% / -0.69 | worse on all three |
+| `rebound`: buy the day after -3% | 2.6% / 0.60 | -0.5% / -0.11 | worse on all three |
+| `month`: last 4 days, against SPY's month | 4.2% / 0.53 | 3.4% / 0.59 | 26.0% against 22.0%, Sharpe 1.15 against 1.06, but drawdown 28.0% against 22.8% |
+| `markets`: noise area on SPY, IWM, DIA, SMH, XLE, GLD, TLT, EEM | -3.5% / -0.86 | not run | |
+
+**No second rule meets the target.** `month` is the nearest: it raised return and Sharpe in both periods and deepened the drawdown in both
+(40.5% against 35.1% in 2017-2023); its own 2024-2026 result has t = 1.0. Noise area works on QQQ, and is not a general effect.
+The search stops here: 208 variants have been tried, and 2024-2026 is now used up for these rules too.
+
 ### Paper trading it (`paper.py`)
 
 `paper.py` trades **QQQ held + rule 1x** with QQQ shares only: the normal position N overnight, 2N after an upward breakout,
