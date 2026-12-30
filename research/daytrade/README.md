@@ -3,7 +3,7 @@
 ## Round 1 (paused, not on the site)
 
 Ten intraday rules: eight on the stocks that were in the Nasdaq-100 on each day, two on QQQ. Development 2016-2023; one holdout run on
-2024-01-02 to 2026-10-23 after the rules were frozen in git (commit `86c4cd1`).
+2024-01-02 to 2026-10-23 after the rules were frozen in git (commit `4f39b32`).
 
 | Strategy | Verdict | 2016-2023 CAGR / Sharpe | 2024-2026 CAGR / Sharpe | 2024-2026 max drawdown | Breakeven per side, 2016-2023 |
 |---|---|---:|---:|---:|---:|
@@ -29,7 +29,7 @@ These ten are listed in `PAUSED` in `registry.py`. Comment a line out and rerun 
 
 Target, fixed first (`BRIEF_ROUND2.md`): after 2 bp per side, higher CAGR and Sharpe than QQQ with no deeper
 drawdown. Intraday leverage up to 4x was allowed. Three researchers tried 121 more variants (195 in the programme) of index trend
-rules, stock selection and market timing. Two rules became strategies, frozen in `20fddbe` before their holdout run.
+rules, stock selection and market timing. Two rules became strategies, frozen in `3279dc0` before their holdout run.
 
 | | Verdict | 2016-2023 CAGR / Sharpe / max DD | 2024-2026 CAGR / Sharpe / max DD |
 |---|---|---:|---:|
@@ -44,7 +44,7 @@ overnight (8.8% a year overnight, 8.4% in the session, before costs), which a ru
 
 ### QQQ held, plus the rule on top (`overlay.py`)
 
-100% QQQ day and night plus `noise-area-tqqq` at half size, fixed in `4df6550` before its first run. This holds overnight,
+100% QQQ day and night plus `noise-area-tqqq` at half size, fixed in `aa93fb4` before its first run. This holds overnight,
 so it is no longer pure day trading. Arithmetic on saved daily returns, drawdowns on daily closes.
 
 | | 2016-2023 CAGR / Sharpe / max DD | 2024-2026 CAGR / Sharpe / max DD |
@@ -60,7 +60,7 @@ tables above, which start each period at the first open and count calendar years
 ### The same rule at lower cost (`futures.py`)
 
 The frozen round-1 rule `noise-area-momentum` (no volatility sizing, no 90-day lookback) at 1 bp per side, roughly an upper
-bound for micro Nasdaq futures. Fixed in `52c00c0` before its first run. From 2016-12-28, QQQ with dividends, drawdowns on daily closes.
+bound for micro Nasdaq futures. Fixed in `59ba9f0` before its first run. From 2016-12-28, QQQ with dividends, drawdowns on daily closes.
 "Core" is the repo's `nasdaq-leveraged-trend`.
 
 | 1 bp per side | 2017-2023 CAGR / Sharpe / max DD | 2024-2026 CAGR / Sharpe / max DD | Beats QQQ in both |
@@ -81,7 +81,7 @@ filters but failed on seven other markets. The data here starts in 2016, so it m
 
 ### Round 3: more rules, itemised costs (`multi.py`)
 
-Four published QQQ rules at 1x, fixed in `3d499c3` before the first run. Each fill pays half a one-cent spread, the same again for
+Four published QQQ rules at 1x, fixed in `10ab905` before the first run. Each fill pays half a one-cent spread, the same again for
 slippage, and the SEC and FINRA fees on sales: 1.04 bp per side in 2016, 0.29 bp in 2026, because QQQ's price rose sixfold.
 
 | Rule alone, 2016-2023 | CAGR / Sharpe / max DD | At double costs | Used |
@@ -107,7 +107,7 @@ commonly margined at 75%) and still fell 78%, so treat it as arithmetic, not a p
 
 ### Round 4: looking for a second, different rule (`round4.py`)
 
-Fixed in `3a60f5c` before its first run. Three rules chosen on 2016-2023 by the round-2 timing researcher had never been run on 2024-2026,
+Fixed in `0a6c515` before its first run. Three rules chosen on 2016-2023 by the round-2 timing researcher had never been run on 2024-2026,
 so for them it is a clean test. Costs itemised as in round 3.
 
 | Rule alone | 2016-2023 CAGR / Sharpe | 2024-2026 CAGR / Sharpe | QQQ + rule against QQQ, 2024-2026 |
@@ -124,7 +124,7 @@ so for them it is a clean test. Costs itemised as in round 3.
 ### Round 5: own the index at night, day-trade the session (`round5.py`)
 
 Researched like the main library: one mechanism per family, tuned on 2016-2023 only (`families.py`, `families_switch.py`), the middle of a
-good area fixed in `e02d72a`, then one run on 2024-2026. The finding behind the shape: owning TQQQ only during the session lost 5.9% a year
+good area fixed in `8339c89`, then one run on 2024-2026. The finding behind the shape: owning TQQQ only during the session lost 5.9% a year
 in 2016-2023 while holding it made 38.7%, so a book that is flat every night starts far behind. Here the index is held every night and the
 rule sets the session: 0 or 2 times QQQ, or 0 or 1 times TQQQ (no borrowing).
 
@@ -158,7 +158,7 @@ was not completely unseen. The blend's own margin over QQQ in 2024-2026 is small
 ### Round 6: published mechanisms (`families6.py`, `round6.py`)
 
 Ten mechanisms, 59 cells on 2016-2023. A cell went forward if it beat QQQ and the median Sharpe of the cells next to it did too: three did,
-fixed in `4eea5d8` before one run on 2024-2026. Gap trading, turn of the month, CPI days, market breadth, VIX level, VIX term structure, morning
+fixed in `bf29a42` before one run on 2024-2026. Gap trading, turn of the month, CPI days, market breadth, VIX level, VIX term structure, morning
 volatility and yesterday's range did not go forward.
 
 ### The realistic assessment (`fills.py`, `realistic.py`, `records.py`)
@@ -166,7 +166,7 @@ volatility and yesterday's range did not go forward.
 QQQ held plus the rule, $100,000. Orders arrive 10 seconds late, take at most 5% of the volume and move the price by the square-root law.
 Half-spread and slippage are half a cent each and widen with the last five minutes' price range. Nothing fills during a halt (the data shows
 the four of March 2020), stock is capped at 4x the account, 1 order in 50 is a minute late and 1 in 200 is lost; those odds are guesses.
-Assumptions were committed in `0f1dd78` before the run. CAGR / Sharpe / max drawdown:
+Assumptions were committed in `0f2e025` before the run. CAGR / Sharpe / max drawdown:
 
 | | 2017-2023 | 2024-2026 | Beats QQQ in both |
 |---|---:|---:|---|
@@ -187,7 +187,7 @@ Assumptions were committed in `0f1dd78` before the run. CAGR / Sharpe / max draw
 * Taxes: at 37% a year against QQQ sold once at 20%, 2017-2023 after tax is 16.8% for QQQ, 15.7% `relvol`, 18.4% `noise`, 17.5% `blend`;
   2024-2026 is 17.6%, 28.5%, 19.5%, 14.5%. In a tax-free account this does not apply.
 * Buying power: a broker that lends only 2x changes no result by more than 0.2 points.
-* TQQQ (`tqqq.py`, same model, no borrowing, fixed in `4e58c42` before the run). `noise` and `relvol` only step aside there. TQQQ itself:
+* TQQQ (`tqqq.py`, same model, no borrowing, fixed in `0080e7d` before the run). `noise` and `relvol` only step aside there. TQQQ itself:
   38.2% / 0.82 / 81.8%, then 40.9% / 0.86 / 58.3%. **`relvol` beats it in both periods: 48.5% / 0.95 / 73.3%, then 79.7% / 1.29 / 48.9%**, though the
   return it adds has t of only 0.25 and 1.53. The others fail on 2017-2023 and were not run further: `noise` 49.9% / 0.94 / 82.9% (drawdown),
   `blend` 34.1% / 0.83 / 65.1%, `semis` 17.8% / 0.58, `drive` 15.9% / 0.55. This replaces round 5's TQQQ wins for `drive` and `blend`.
