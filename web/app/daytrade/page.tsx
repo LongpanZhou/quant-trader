@@ -82,7 +82,8 @@ export default function DaytradePage() {
           <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-zinc-400">
             We test {index.strategies.length === 0 ? "intraday rules" : plural(index.strategies.length, "intraday rule")} on
             the stocks in the Nasdaq-100, minute by minute, from {longDate(data.first)} to {longDate(data.last)}. Every
-            position is closed before the bell, so nothing is held overnight. Every fill pays a cost:{" "}
+            position in these tests is closed before the bell. The session switches and combinations below are different: they hold
+            an index overnight and day-trade around it. Every fill pays a cost:{" "}
             {headlineCost} bp per side ({pct(headlineCost / 10_000, 2)} of the amount traded) in the main results, and{" "}
             {index.costs.join(", ")} bp for comparison. Rules that lose money are listed the same way as rules that do not.
           </p>
