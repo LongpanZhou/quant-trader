@@ -57,7 +57,32 @@ year: 2024 was 23 points ahead of QQQ and 2025 was 9 behind. The rule's 2024-202
 not a clean test. It is a candidate for paper trading, not a finding. Rows can differ by a few tenths of a point from the
 tables above, which start each period at the first open and count calendar years.
 
+### The same rule at lower cost (`futures.py`)
+
+The frozen round-1 rule `noise-area-momentum` (no volatility sizing, no 90-day lookback) at 1 bp per side, roughly an upper
+bound for micro Nasdaq futures. Fixed in `52c00c0` before its first run. From 2016-12-28, QQQ with dividends, drawdowns on daily closes.
+"Core" is the repo's `nasdaq-leveraged-trend`.
+
+| 1 bp per side | 2017-2023 CAGR / Sharpe / max DD | 2024-2026 CAGR / Sharpe / max DD | Beats QQQ in both |
+|---|---:|---:|---|
+| Holding QQQ | 19.9% / 0.89 / 35.1% | 22.0% / 1.06 / 22.8% | |
+| Rule alone, 1x | 10.0% / 1.12 / 10.7% | 6.9% / 0.82 / 9.9% | no |
+| Rule alone, 2x | 20.0% / 1.12 / 20.9% | 13.5% / 0.82 / 19.1% | no |
+| **QQQ held + rule 1x** | 32.1% / 1.25 / 29.9% | 30.4% / 1.27 / 21.3% | **yes**, also at 0.5 and 2 bp |
+| Core alone | 42.0% / 1.16 / 38.4% | 27.5% / 0.81 / 29.4% | no |
+| Core + rule 1x | 57.0% / 1.45 / 34.0% | 37.0% / 0.99 / 29.9% | no: Sharpe and drawdown miss in 2024-2026 |
+
+Why to be careful: the rule's and the core's 2024-2026 results were known when this was written; the rule alone has a 2024-2026 Sharpe
+of 0.82 over 2.8 years, which is not significant; the core's settings were chosen on these years; at 2 bp the margin over
+QQQ in 2024-2026 is thin (Sharpe 1.08 against 1.06). Outside tests on real Nasdaq futures disagree:
+[one](https://edgelabtrading.com/blog/zarattini-intraday-momentum-nasdaq/) with a different stop lost 3.1% a year (our estimate) in 2010-2017 and
+made 6.1% after; [another](https://github.com/dylbryant28/futures-strategy-research) stayed profitable in 2010-2014 with extra
+filters but failed on seven other markets. The data here starts in 2016, so it misses the weak years.
+
 ### Paper trading it (`paper.py`)
+
+This trades the TQQQ version from `overlay.py`, not the lower-cost version above.
+
 
 `paper.py` trades that combination on an Alpaca **paper** account; the paper address is hard-wired, so it cannot place live
 orders. `test_paper.py` replays saved sessions through the same loop and gets the backtest's trades. It has not yet
