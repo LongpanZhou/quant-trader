@@ -279,7 +279,8 @@ bad prints. `capitulation-bounce` did not follow its own written rule and was co
   needs about a year to stand out from noise, at its 2017-2023 pace far longer.
 * Volume errors (`relvol_noise.py`): relvol with readings 10% off gives 23.6% / 0.97 / 37.7% and 40.9% / 1.49 / 20.8% (CAGR / Sharpe / drawdown),
   so it misses the drawdown condition in 2017-2023. Without the volume filter it is 23.2% / 0.89 / 39.2% and 39.0% / 1.36 / 18.3%. The free live
-  feed (IEX) sees 2-3% of the volume; its real error is not measured yet.
+  feed (IEX) sees 2-3% of the volume; `iex_volume.py`, run by
+  `update.command`, measures its real error.
 * A first look at unseen days (Yahoo 1-minute bars, 2026-12-03 to 12-30, 19 sessions, not on the site): every rule stayed inside its chance
   range. Yahoo's minute volume has errors of up to 80% of a day's volume, so the volume rules cannot be judged on it.
 * The panel ends 2026-10-23 and is not part of the daily update job. The nine session switches are: `scripts/daily_update.py` has a

@@ -16,15 +16,21 @@ from overlay import stats
 SIZES, DRAWS = (0.1, 0.2, 0.3, 0.5), 40
 
 
-def main() -> None:
+def setup():
+    """The data, QQQ's daily return, and what the rule adds on each day if its volume filter is on (off, it just holds QQQ)."""
     D = G.Data(FULL[1])
     N, vol, usual = len(D.dates), np.array([b[4].sum() for b in D.q]), fills.usual_range(D)
     h = np.r_[0, np.diff([b[3, -1] for b in D.q]) / D.prev[1:]]
-    # What each day adds when the filter is on. Off, the rule just holds QQQ.
     on = np.zeros(N)
     for d in range(253, N):
         way = np.sign(D.q[d][3, 14] / D.open[d] - 1)
         on[d] = fills.day(D.q[d], G.after(D, d, 15, 1 + way, 1.0) - 1, 1e5, D.vol[20][d] / 252**0.5, vol[d - 20: d].mean(), D.prev[d], usual[d], 4.0)[0]
+    return D, h, on
+
+
+def main() -> None:
+    D, h, on = setup()
+    N = len(h)
     true, rng = D.relvol > 1, np.random.default_rng(0)
     for name, k in {"2017-2023": (D.dates >= "2017") & (D.dates < "2024"), "2024-2026": D.dates >= "2024"}.items():
         s = lambda use: stats((h + np.where(use, on, 0))[k])
