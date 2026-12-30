@@ -60,7 +60,8 @@ export function DaytradeOverlay({ overlay }: { overlay: Overlay }) {
       <p className="mt-3 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
         &quot;Beats&quot; means a higher return and Sharpe ratio with no deeper drawdown, in both periods. This is a lead, not
         proof: the later period had already been used to test this rule, and without its ten best days the rule made nothing in
-        2024–2026. It borrows during the day, and TQQQ with the rule at full size is at or beyond what brokers usually lend.
+        2024–2026. This older table uses a
+        simpler cost model than the strategies above. It borrows during the day, and TQQQ with the rule at full size is at or beyond what brokers usually lend.
       </p>
       <h3 className="mt-6 text-[14px] font-semibold text-zinc-200">Year by year</h3>
       <div className="mt-3">

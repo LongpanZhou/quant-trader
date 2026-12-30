@@ -187,8 +187,10 @@ Assumptions were committed in `0f1dd78` before the run. CAGR / Sharpe / max draw
 * Taxes: at 37% a year against QQQ sold once at 20%, 2017-2023 after tax is 16.8% for QQQ, 15.7% `relvol`, 18.4% `noise`, 17.5% `blend`;
   2024-2026 is 17.6%, 28.5%, 19.5%, 14.5%. In a tax-free account this does not apply.
 * Buying power: a broker that lends only 2x changes no result by more than 0.2 points.
-* Around TQQQ the return `drive` adds has t of -0.31 and 0.34: its higher CAGR there came from lower volatility. TQQQ has not been put through
-  this fill model, so round 5's TQQQ results are optimistic.
+* TQQQ (`tqqq.py`, same model, no borrowing, fixed in `4e58c42` before the run). `noise` and `relvol` only step aside there. TQQQ itself:
+  38.2% / 0.82 / 81.8%, then 40.9% / 0.86 / 58.3%. **`relvol` beats it in both periods: 48.5% / 0.95 / 73.3%, then 79.7% / 1.29 / 48.9%**, though the
+  return it adds has t of only 0.25 and 1.53. The others fail on 2017-2023 and were not run further: `noise` 49.9% / 0.94 / 82.9% (drawdown),
+  `blend` 34.1% / 0.83 / 65.1%, `semis` 17.8% / 0.58, `drive` 15.9% / 0.55. This replaces round 5's TQQQ wins for `drive` and `blend`.
 * Not in the data: the real past bid and ask, order-book depth, and how often this broker rejects orders. Only `quotes.py` and paper trading can tell.
 
 An independent review recomputed the round-5 returns within 0.1 points of CAGR and found no look-ahead. It found seven bugs in `paper.py`, since fixed.

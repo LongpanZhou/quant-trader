@@ -58,7 +58,8 @@ RECORDS = {
                         "Ratios of 0.8 to 1.25 all beat QQQ's Sharpe in both periods; 1.5 does not in 2017-2023.")],
         "caveat": "The drawdown condition was met by a hair in 2017-2023 (35.5% against 35.6%), and unlucky draws of delayed orders miss it. After a 37% "
                   "short-term tax it trailed QQQ in those years, and without its ten best days it added nothing in them. 2024-2026 is much stronger. "
-                  "It borrows up to 1x during the session."},
+                  "It borrows up to 1x during the session. Around TQQQ, without borrowing, it beat holding TQQQ in both periods: 48.5% against 38.2% a "
+                  "year, then 79.7% against 40.9%, with worst drops of 73.3% and 48.9%."},
     "drive": {
         "name": "Opening drive", "tagline": "Own QQQ for the day only after a strong first 15 minutes",
         "origin": "Opening-range papers buy a strong open. The main library's opening-drive strategy uses the same idea in TQQQ, flat overnight. "
