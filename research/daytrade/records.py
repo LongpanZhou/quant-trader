@@ -71,7 +71,7 @@ RECORDS = {
                     src(GAO, "supports", "The first half hour predicts later returns", "Predicts the last half hour only."),
                     src(RANGE, "supports", "Moves a set distance from the open tend to continue", "Crude oil futures."),
                     own("15 minutes and 0.15%", "Middle of a good area among 12 settings on 2016-2023; 30 and 60 minutes are clearly worse.")],
-        "caveat": "Beat QQQ in both periods with a fixed one-cent spread, and in 2024-2026 with every assumption tried. It fails in 2017-2023 once the spread "
+        "caveat": "Beat QQQ in both periods with a fixed one-cent spread, but not at a flat 2 bp per side. It also fails in 2017-2023 once the spread "
                   "widens with the jumpy prices just after the open, when it trades. Whether it really widened that much needs historical quotes."},
     "semis": {
         "name": "Semiconductor lead", "tagline": "Let chip stocks' first 15 minutes decide the day",
