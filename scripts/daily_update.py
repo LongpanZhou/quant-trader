@@ -400,6 +400,9 @@ def step_daytrade(ctx: Ctx) -> None:
         if not ctx.args.skip_download:
             run(ctx, py("research/fetch_alpaca_minutes.py", "--symbols", "SMH", "--no-publish"))
         run(ctx, py("research/daytrade/live.py"))
+        last = daytrade_version(WEB_DATA / "daytrade")[1]
+        if not ctx.dry_run and last != manifest_asof():
+            ctx.warn(f"day-trade pages end {last or 'nowhere'}, the main site {manifest_asof()}")
     except StepError as exc:
         ctx.warn(f"day-trade update failed, its pages keep the last committed data: {exc}")
 

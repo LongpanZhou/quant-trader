@@ -273,6 +273,10 @@ bad prints. `capitulation-bounce` did not follow its own written rule and was co
   later acquired or delisted, so the early results lean towards survivors. The size of that bias is unknown.
 * A few 10-20% bad prints on 2026-05-26 (CSX, CTSH, EXC, KHC, PYPL) are below the 15% clipping threshold or only partly clipped.
 * No halts, short locates, short-sale restriction, market impact or taxes. Cash earns nothing.
+* Luck (`luck.py`, White's reality check over the nine session switches): the chance that the best of nine worthless rules adds this much is
+  4.7% for relvol, 27.7% for noise and 92.5% for blend in 2024-2026; in 2017-2023, where rules were tuned, 63.6%, 1.7% and 7.7%. No rule is
+  convincing in both periods. It does not correct for the other variants tried. New sessions need patience: at its 2024-2026 pace relvol
+  needs about a year to stand out from noise, at its 2017-2023 pace far longer.
 * The panel ends 2026-10-23 and is not part of the daily update job. The nine session switches are: `scripts/daily_update.py` has a
   `daytrade` step that downloads SMH minutes and runs `live.py`, which adds each new session to `web/public/data/daytrade/switch.json`.
   - `switch_base.json` is the frozen record (written by `records.py`); every run rebuilds the site's file from it, so a missed day repairs itself.

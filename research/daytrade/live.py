@@ -44,7 +44,9 @@ class Data(G.Data):
         count = ts.dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d").value_counts().sort_index()
         self.dates = count.index.to_numpy(dtype=str)
         self.n = np.array([210 if is_half_day(pd.Timestamp(d).date()) else 390 for d in self.dates])
-        self.count = count.to_numpy()
+        other = pd.to_datetime(pd.read_parquet(folder / name.format("SMH"), columns=["ts"])["ts"], utc=True)
+        other = other.dt.tz_convert("America/New_York").dt.strftime("%Y-%m-%d").value_counts().reindex(count.index, fill_value=0)
+        self.count = np.minimum(count.to_numpy(), other.to_numpy())     # minutes both funds have
         self.t = [np.ones((2, n)) for n in self.n]
         self.q = etf_bars("QQQ", self.dates, self.n, folder, name)
         if gone := [d for d, b in zip(self.dates, self.q) if b is None]:
@@ -101,6 +103,8 @@ def extend(base: dict, D) -> dict:
     days = [] if D is None else [d for d in range(len(D.dates)) if D.dates[d] > last]
     if days and (short := [str(D.dates[d]) for d in days if D.count[d] < MIN_BARS[int(D.n[d])]]):
         raise SystemExit(f"incomplete sessions: {', '.join(short)}")
+    if days and str(D.dates[days[-1]])[:4] > max(G.LATER_FOMC)[:4]:
+        raise SystemExit("the Fed calendar has run out: add the new year's dates to LATER_FOMC in families6.py")
     out = {**base, "asOf": str(D.dates[days[-1]]) if days else last, "research_end": last, "rows": []}
     x, want = added(D, days) if days else ({}, {})
     for row in base["rows"]:

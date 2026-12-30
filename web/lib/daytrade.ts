@@ -78,6 +78,8 @@ export type SwitchPeriod = {
   after_tax: number;
   qqq_after_tax: number;
   chance: number;
+  /** Chance that the best of all the rules, if none worked, would add as much. */
+  luck: number;
   t_added: number;
   exposure: number;
   without_best_10: number;

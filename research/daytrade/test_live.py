@@ -53,15 +53,26 @@ def test_bad_data_stops_the_update():
     short = copy.copy(D)
     short.count = D.count.copy()
     short.count[-1] = 300
+    late = copy.copy(D)
+    late.dates = np.append(D.dates[:-1], "2028-01-03")
     wrong = copy.copy(D)
     wrong.q = [b * np.array([[1.01], [1.01], [1.01], [1.01], [1]]) if d == "2026-10-20" else b for d, b in zip(D.dates, D.q)]
-    for f in (lambda: live.extend(cut_base(), short), lambda: live.check(wrong)):
+    for f in (lambda: live.extend(cut_base(), short), lambda: live.extend(cut_base(), late), lambda: live.check(wrong)):
         try:
             f()
         except SystemExit as e:
             print("   stopped:", e)
             continue
         raise AssertionError("bad data was published")
+
+
+def test_missing_smh_minutes_count_as_incomplete():
+    import pandas as pd
+    part = Path(tempfile.mkdtemp())
+    (part / "QQQ-1m.parquet").symlink_to(ROOT / "data" / "daytrade" / "raw" / "QQQ.parquet")
+    x = pd.read_parquet(ROOT / "data" / "daytrade" / "etf" / "SMH.parquet")
+    x[x["ts"] < "2026-10-23 15:00+00:00"].to_parquet(part / "SMH-1m.parquet")
+    assert live.Data(part).count[-1] < 200
 
 
 if __name__ == "__main__":

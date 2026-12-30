@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { rangeStart, SWITCH_RANGES, type SwitchCurve, type SwitchRangeId } from "@/lib/daytrade";
 import { num, pct } from "@/lib/format";
+import { longDate } from "@/lib/manifest";
 import type { SeriesPoint } from "@/lib/types";
 import { DataTable, RowHead, Section, signTone, Td, Th } from "./daytrade-ui";
 import { DrawdownChart } from "./drawdown-chart";
@@ -105,12 +106,13 @@ export function DaytradeSwitchExplorer({ curve, researchEnd }: { curve: SwitchCu
       note={`${NOTES[range]} Account of $100,000, all modelled costs, no taxes or dividends.`}
       right={<RangeButtons value={range} onChange={setRange} hasNew={hasNew} />}
     >
-      <DataTable label="Results in the chosen range" minWidth="min-w-[560px]">
+      <p className="mb-2 text-[12px] text-zinc-400">
+        {longDate(series[0].date)} to {longDate(series[series.length - 1].date)}
+      </p>
+      <DataTable label="Results in the chosen range" minWidth="min-w-0">
         <thead>
           <tr>
-            <Th left>
-              {series[0].date} to {series[series.length - 1].date}
-            </Th>
+            <Th left> </Th>
             <Th>Total</Th>
             <Th>CAGR</Th>
             <Th>Sharpe</Th>

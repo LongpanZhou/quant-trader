@@ -10,6 +10,7 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
   const { rows } = index;
   const periods = Object.keys(rows[0].periods);
   const held = rows[0].periods;
+  const finalPeriod = periods[periods.length - 1];
   const { dates, qqq } = rows[0].curve;
   // Daily points for the last year, one in five before that: enough for the chart and a much smaller page.
   // The first point of each range stays, so its totals match the strategy's own page.
@@ -24,21 +25,23 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
       title={`${rows.filter((r) => r.beats).length} of ${rows.length} day-trade rules beat holding QQQ in both periods`}
       note={`Each one holds QQQ every night and moves between nothing and double during the session. Settings were chosen on 2016–2023; 2024–2026 was run afterwards. Results are for a $${num(index.account)} account and include spread, slippage, SEC and FINRA fees, a spread that widens when prices jump, trading halts, late and lost orders, and the price impact of the order. Dividends and taxes are not in this table.`}
     >
-      <DataTable label="Session switches against holding QQQ" minWidth="min-w-[820px]">
+      <DataTable label="Session switches against holding QQQ" minWidth="min-w-[900px]">
         <thead>
           <tr>
             <Th left> </Th>
+            <Th>Beats QQQ</Th>
             {periods.map((p) => [
               <Th key={`${p}c`}>{p} CAGR</Th>,
               <Th key={`${p}s`}>Sharpe</Th>,
               <Th key={`${p}d`}>Max DD</Th>,
             ])}
-            <Th>Beats QQQ in both</Th>
+            <Th>Luck, {finalPeriod}</Th>
           </tr>
         </thead>
         <tbody>
           <tr className="border-t border-white/[0.06]">
             <RowHead>Holding QQQ</RowHead>
+            <Td> </Td>
             {periods.map((p) => [
               <Td key={`${p}c`}>{pct(held[p].qqq.cagr)}</Td>,
               <Td key={`${p}s`}>{num(held[p].qqq.sharpe, 2)}</Td>,
@@ -53,6 +56,7 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
                   {row.name}
                 </a>
               </RowHead>
+              <Td className={row.beats ? "text-emerald-200" : "text-zinc-400"}>{row.beats ? "yes" : "no"}</Td>
               {periods.map((p) => [
                 <Td key={`${p}c`} className={signTone(row.periods[p].main.cagr)}>
                   {pct(row.periods[p].main.cagr)}
@@ -60,13 +64,14 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
                 <Td key={`${p}s`}>{num(row.periods[p].main.sharpe, 2)}</Td>,
                 <Td key={`${p}d`}>{pct(-row.periods[p].main.max_dd)}</Td>,
               ])}
-              <Td>{row.beats ? "yes" : "no"}</Td>
+              <Td>{pct(row.periods[finalPeriod].luck)}</Td>
             </tr>
           ))}
         </tbody>
       </DataTable>
       <p className="mt-3 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
-        &quot;Beats&quot; means a higher return and Sharpe ratio with no deeper drawdown. {num(index.variants_tried)} variants have been
+        &quot;Beats&quot; means a higher return and Sharpe ratio with no deeper drawdown. &quot;Luck&quot; is the chance that the best of nine worthless
+        rules would add this much; under 5% is a good sign. {num(index.variants_tried)} variants have been
         tried in this project, so some of these leads may be luck. Doubling needs a margin account. Around TQQQ, without
         borrowing, only opening volume beat holding TQQQ in both periods. None has traded live.
       </p>

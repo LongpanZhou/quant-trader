@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 
 import live
+import luck
 import realistic
 import registry
 
@@ -155,7 +156,7 @@ def main() -> None:
         rows.append({"slug": slug, **r, "sources": r["sources"] + SHAPE, **results[slug]})
     rows.sort(key=lambda x: (not x["beats"], -x["periods"]["2024-2026"]["main"]["sharpe"]))
     trim = lambda v: round(v, 5) if isinstance(v, float) else {k: trim(x) for k, x in v.items()} if isinstance(v, dict) else [trim(x) for x in v] if isinstance(v, list) else v
-    base = {"variants_tried": registry.trials(), "account": live.ACCOUNT, "rows": trim(rows)}
+    base = luck.add({"variants_tried": registry.trials(), "account": live.ACCOUNT, "rows": trim(rows)})
     live.BASE.write_text(json.dumps(base, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     live.write(live.extend(base, None))
 

@@ -63,6 +63,18 @@ export function SiteHeader({
           <span aria-hidden="true">↗</span>
         </a>
       </div>
+      <nav aria-label="Pages" className="flex gap-5 overflow-x-auto whitespace-nowrap px-5 pb-3 text-[12px] md:hidden">
+        {LINKS.map((link) => (
+          <a
+            key={link.href}
+            href={withBase(link.href)}
+            className={isActive(link.href) ? "text-zinc-100" : "text-zinc-400"}
+            aria-current={isActive(link.href) ? "page" : undefined}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
     </header>
   );
 }
