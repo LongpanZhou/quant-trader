@@ -176,6 +176,8 @@ round after seeing that (12 cells): none either. Two equal-weight mixes, fixed i
 orders, after tax, and with volume readings up to 50% off. Its added return has t = 2.5 in both periods. Against it: both halves were known to do well
 in 2024-2026 before they were put together, so this is hindsight, not a test. Only sessions after 2026-10-23 can confirm it. Around TQQQ without
 borrowing: 53.5% / 1.00 / 78.0%, then 70.9% / 1.22 / 47.4%, better than TQQQ in both, with t of only 0.84 and 1.58.
+A second version written from the rule text alone, from the raw minute file and with none of this code, gives 24.9% / 1.04 / 31.9% and
+34.0% / 1.37 / 19.2% at a flat 2 bp per side, against 25.0% / 1.05 / 31.8% and 33.0% / 1.33 / 19.2% here.
 `paper.py --rule pair` trades it; `test_paper.py` gets the backtest's positions.
 
 ### The realistic assessment (`fills.py`, `realistic.py`, `records.py`)
