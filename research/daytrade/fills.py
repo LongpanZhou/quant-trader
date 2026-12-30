@@ -27,6 +27,7 @@ from engine import DEV, FULL, HOLDOUT, load_panel
 from overlay import stats
 
 DELAY, PART = 10 / 60, 0.05
+OPENING = 2.5  # the first minute trades 2.5 times as much as the next five (median, 2016-2026)
 phi = lambda x: 0.5 * math.erfc(-x / 2**0.5)
 
 
@@ -57,9 +58,9 @@ def day(b, extra, account, sigma, volume, prev):
             T = q / (PART * max(b[4, -6:-1].mean(), 1))
             start = max(n - DELAY - T, 0)
             t0 = start - DELAY if T > 1 else n - 1
-            p = average_price(b, max(t0, 0), max(T, 1e-6)) if T > 1 else b[3, -1]
+            p = average_price(b, max(t0, 0), max(T, 1e-6))   # sent in the last minute, as paper.py does
         else:
-            T = q / (PART * max(b[4, max(0, t - 5):t].mean(), 1))
+            T = q / (PART * max(b[4, max(0, t - 5):t].mean() / (OPENING if t == 1 else 1), 1))
             p = average_price(b, t, max(T, 1e-6))
         took.append(T)
         way = np.sign(x)

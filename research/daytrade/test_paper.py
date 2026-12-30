@@ -30,13 +30,15 @@ def day_bars(d):
 
 class Fake:
     def __init__(self, held=None):
-        self.held, self.fail = dict(held or {}), 0
+        self.held, self.fail, self.power, self.dark = dict(held or {}), 0, 1e9, None
 
     def hours(self, start, end):
         return {str(x): int(n) for x, n in zip(P.dates, P.nbars) if start.isoformat() <= x <= end.isoformat()}
 
     def bars(self, symbol, start, end, feed):
         assert symbol == "QQQ" and end <= clock[0], "asked for bars from the future"
+        if self.dark and feed == "iex" and self.dark[0] <= f"{clock[0]:%H:%M}" < self.dark[1]:
+            raise paper.Rejected("no data")
         out = []
         for d in np.flatnonzero((P.dates >= start.date().isoformat()) & (P.dates <= end.date().isoformat())):
             o = datetime.fromisoformat(str(P.dates[d])).replace(tzinfo=paper.NY) + timedelta(minutes=570)
@@ -60,14 +62,20 @@ class Fake:
         assert self.held[symbol] >= 0, "short"
         if not self.held[symbol]:
             del self.held[symbol]
-        return 400.0
+        return qty, 400.0
+
+    def buying_power(self):
+        return self.power
+
+    def open_orders(self):
+        return 0
 
 
-def play(d, held=None, start="09:00", fail=0, rule="noise"):
+def play(d, held=None, start="09:00", fail=0, rule="noise", power=1e9, dark=None):
     rows.clear()
     clock[0] = datetime.fromisoformat(f"{P.dates[d]}T{start}").replace(tzinfo=paper.NY)
     api = Fake(held)
-    api.fail = fail
+    api.fail, api.power, api.dark = fail, power, dark
     paper.session(api, True, rule)
     return api, [r for r in rows if r["event"] == "fill"]
 
@@ -165,6 +173,82 @@ def test_closed_day_and_foreign_positions():
     raise AssertionError("traded in a shared account")
 
 
+def drive_day():
+    """A recent session on which the drive wants the double position."""
+    minutes, move = paper.RULES["drive"][1]
+    return next(d for d in range(LAST, 0, -1) if day_bars(d)[minutes - 1, 3] / day_bars(d)[0, 0] - 1 > move)
+
+
+def test_price_outage_at_the_close_does_not_block_the_order():
+    d = drive_day()
+    api, fills = play(d, {"QQQ": shares(d)}, rule="drive", dark=("15:58", "16:30"))
+    assert api.held == {"QQQ": shares(d)} and fills[-1]["why"] == "close" and fills[-1]["cost_bp"] is None
+
+
+def test_drive_order_is_retried_and_limited_to_buying_power():
+    d = drive_day()
+    n = shares(d)
+    rows.clear()
+    clock[0] = datetime.fromisoformat(f"{P.dates[d]}T09:00").replace(tzinfo=paper.NY)
+    api = Fake({"QQQ": n})
+    place, bad = api.order, [2]
+
+    def order(symbol, qty):
+        if qty > n and bad[0]:
+            bad[0] -= 1
+            raise paper.Rejected("busy")
+        return place(symbol, qty)
+
+    api.order = order
+    paper.session(api, True, "drive")
+    assert max(np.cumsum([n] + [r["qty"] for r in rows if r["event"] == "fill"])) == 2 * n
+    api, fills = play(d, {"QQQ": n}, rule="drive", power=1.5 * n * day_bars(d)[14, 3])
+    assert n < fills[1]["qty"] < 1.5 * n and api.held == {"QQQ": n}
+
+
+def test_old_prices_are_refused():
+    api = Fake({"QQQ": shares(LAST)})
+    whole = api.bars
+    api.bars = lambda s, a, b, feed: whole(s, a, b, feed)[: 9 if feed == "iex" and f"{clock[0]:%H:%M}" < "10:00" else None]
+    rows.clear()
+    clock[0] = datetime.fromisoformat(f"{P.dates[LAST]}T09:00").replace(tzinfo=paper.NY)
+    paper.session(api, True, "drive")
+    assert not [r for r in rows if r["event"] == "check"] and api.held == {"QQQ": shares(LAST)}
+
+
+def broker(script):
+    """Alpaca with a fake connection: script[method] is a list of answers; an exception is raised."""
+    api, calls = object.__new__(paper.Alpaca), []
+
+    def call(method, url, body=None):
+        calls.append((method, url))
+        x = script[method].pop(0) if len(script[method]) > 1 else script[method][0]
+        if isinstance(x, Exception):
+            raise x
+        return x
+
+    api.call = call
+    return api, calls
+
+
+def test_order_states():
+    paper.time.sleep, sleep = (lambda s: None), paper.time.sleep
+    order = lambda status, q=0: {"id": "1", "status": status, "filled_qty": str(q), "filled_avg_price": "400"}
+    api, calls = broker({"POST": [paper.Rejected("422 duplicate")], "GET": [order("filled", 7)]})
+    assert api.order("QQQ", -7) == (-7, 400.0) and "client_order_id=dt-QQQ" in calls[1][1]     # lost answer
+    api, calls = broker({"POST": [order("new")], "GET": [order("partially_filled", 3)] * 20 + [order("canceled", 3)], "DELETE": [None]})
+    assert api.order("QQQ", 7) == (3, 400.0) and sum(m == "DELETE" for m, _ in calls) == 1     # partial fill is reported
+    api, calls = broker({"POST": [order("new")], "GET": [order("new")] * 19 + [order("filled", 7)]})
+    assert api.order("QQQ", 7) == (7, 400.0) and not any(m == "DELETE" for m, _ in calls)      # filled on the last look
+    api, _ = broker({"POST": [order("rejected")], "GET": [order("rejected")]})
+    try:
+        api.order("QQQ", 7)
+    except paper.Rejected:
+        paper.time.sleep = sleep
+        return
+    raise AssertionError("a rejected order passed as filled")
+
+
 def test_fees():
     assert paper.fees(100, 600.0) == 0.01                 # 100 x 0.000008, rounded up
     assert paper.fees(-100, 600.0) == 1.26                # 60,000 x 0.0000206 + 0.0195 + 0.0008 = 1.2563
@@ -174,7 +258,7 @@ def test_fees():
 def test_practice_account_buys_at_the_ask_and_sells_at_the_bid():
     api = object.__new__(paper.DryRun)
     api.call = lambda method, url: {"quote": {"bp": 99.0, "ap": 101.0}}
-    assert api.order("QQQ", 10) == 101.0 and api.order("QQQ", -10) == 99.0
+    assert api.order("QQQ", 10) == (10, 101.0) and api.order("QQQ", -10) == (-10, 99.0)
     assert api.equity() == 100_000 - 20 and api.positions() == {}
     api.call = lambda method, url: {"quote": {"bp": 99.0, "ap": 0}}
     try:

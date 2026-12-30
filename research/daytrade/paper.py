@@ -17,6 +17,8 @@ exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper 
 * Costs: a buy pays the ask and a sell gets the bid. Alpaca's paper account fills orders that way (best quote of all
   exchanges); the practice run uses the IEX quote, which can be wider. The paper account charges no fees, so
   `fees` works them out and the report deducts them. It pays no dividends either, so QQQ is compared without them.
+* Failed steps are retried: two minutes for a signal, until the bell for the return to N. If the program itself fails it starts the
+  session again. Nothing covers a dead laptop or a lost connection through the close: then check the account by hand.
 * A restart during the session reads the position from the account; with no QQQ at all, noise buys N first.
   drive makes its one decision at 9:45: started later, it leaves the position alone until the close.
 * Live bars come from IEX, the free real-time feed, with about 2-3% of US volume. The backtest used all exchanges,
@@ -26,6 +28,9 @@ exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper 
 from __future__ import annotations
 
 import argparse
+import fcntl
+import hashlib
+import http.client
 import json
 import math
 import os
@@ -122,7 +127,7 @@ class Alpaca:
             except urllib.error.HTTPError as e:
                 if e.code != 429 and e.code < 500:
                     raise Rejected(f"HTTP {e.code}: {e.read()[:300]!r}") from None
-            except (urllib.error.URLError, TimeoutError, ConnectionError):
+            except (OSError, http.client.HTTPException, ValueError):  # no connection, cut off, or not JSON
                 pass
             time.sleep(2 * (attempt + 1))  # retrying an order is safe: client_order_id is unique
         raise Rejected(f"no answer from {url.split('?')[0]}")
@@ -151,21 +156,40 @@ class Alpaca:
     def positions(self) -> dict[str, int]:
         return {p["symbol"]: int(float(p["qty"])) for p in self.call("GET", f"{TRADE}/positions")}
 
-    def order(self, symbol: str, qty: int) -> float:
-        """Market order for `qty` shares (negative = sell). Returns the average fill price."""
-        o = self.call("POST", f"{TRADE}/orders", {
-            "symbol": symbol, "qty": str(abs(qty)), "side": "buy" if qty > 0 else "sell", "type": "market",
-            "time_in_force": "day", "client_order_id": f"dt-{symbol}-{time.time_ns()}"})
-        for _ in range(30):
-            if o["status"] == "filled":
-                return float(o["filled_avg_price"])
-            if o["status"] in ("canceled", "expired", "rejected"):
-                break
-            time.sleep(1)
-            o = self.call("GET", f"{TRADE}/orders/{o['id']}")
-        else:
-            self.call("DELETE", f"{TRADE}/orders/{o['id']}")  # must not fill later and double up
-        raise Rejected(f"{symbol} order for {qty} shares not filled: {o['status']}")
+    def buying_power(self) -> float:
+        return float(self.call("GET", f"{TRADE}/account")["buying_power"])
+
+    def open_orders(self) -> int:
+        return len(self.call("GET", f"{TRADE}/orders?status=open"))
+
+    def order(self, symbol: str, qty: int) -> tuple[int, float]:
+        """Market order for `qty` shares (negative = sell). Returns the shares that really traded and their average price."""
+        name = f"dt-{symbol}-{time.time_ns()}"
+        final = ("filled", "canceled", "expired", "rejected")
+        try:
+            o = self.call("POST", f"{TRADE}/orders", {
+                "symbol": symbol, "qty": str(abs(qty)), "side": "buy" if qty > 0 else "sell", "type": "market",
+                "time_in_force": "day", "client_order_id": name})
+        except Rejected as e:  # the order may exist although its answer was lost
+            try:
+                o = self.call("GET", f"{TRADE}/orders:by_client_order_id?client_order_id={name}")
+            except Rejected:
+                raise e from None
+        for cancel in (True, False):
+            for _ in range(20):
+                if o["status"] in final:
+                    break
+                time.sleep(1)
+                o = self.call("GET", f"{TRADE}/orders/{o['id']}")
+            if o["status"] not in final and cancel:
+                try:
+                    self.call("DELETE", f"{TRADE}/orders/{o['id']}")  # must not fill later and double up
+                except Rejected:
+                    pass  # it filled in the meantime; the next look says so
+        done = int(float(o.get("filled_qty") or 0))
+        if not done:
+            raise Rejected(f"{symbol} order for {qty} shares not filled: {o['status']}")
+        return (done if qty > 0 else -done), float(o["filled_avg_price"])
 
 
 class DryRun(Alpaca):
@@ -184,12 +208,18 @@ class DryRun(Alpaca):
     def positions(self):
         return {"QQQ": self.shares} if self.shares else {}
 
+    def buying_power(self):  # four times the account during the day, as a US margin account has
+        return max(4 * self.equity() - self.shares * self.quote()[1], 0)
+
+    def open_orders(self):
+        return 0
+
     def order(self, symbol, qty):
         bid, ask = self.quote()
         price = ask if qty > 0 else bid
         self.cash -= qty * price
         self.shares += qty
-        return price
+        return qty, price
 
 
 # ------------------------------------------------------------------ one session
@@ -250,69 +280,131 @@ def session(api, sent: bool, rule: str = "noise") -> None:
         return
     past = prepare(days)
     opened = datetime.combine(today, datetime.min.time(), NY) + timedelta(minutes=570)
-    if now() >= opened + timedelta(minutes=minutes - 1):
+    if now() >= opened + timedelta(minutes=minutes, seconds=-20):
         print("Today's session is over.")
         return
     if other := set(api.positions()) - {"QQQ"}:
         raise SystemExit(f"use a paper account of its own; this one also holds {', '.join(sorted(other))}")
 
+    if api.open_orders():
+        raise SystemExit("this account has unfinished orders; cancel them first")
+
     def today_bars(m: int) -> np.ndarray:
-        """The first m minutes of the session."""
-        return grid(api.bars("QQQ", opened, opened + timedelta(minutes=m - 1), "iex"), today.isoformat(), m)
+        """The first m minutes of the session. Refuses prices that stopped more than a minute ago."""
+        raw = api.bars("QQQ", opened, opened + timedelta(minutes=m - 1), "iex")
+        last = datetime.fromisoformat(raw[-1]["t"].replace("Z", "+00:00")) if raw else opened - timedelta(minutes=9)
+        if last < opened + timedelta(minutes=m - 2 if m > 1 else 0):
+            raise Rejected(f"no price yet for minute {m - 1}")
+        return grid(raw, today.isoformat(), m)
 
     def held() -> int:
         return api.positions().get("QQQ", 0)
 
-    def move_to(target: int, why: str, expected: float) -> None:
-        """Trade to `target` shares. `cost_bp` is everything against the price the backtest decides on."""
-        if not (qty := target - held()):
-            return
-        price = api.order("QQQ", qty)
-        fee = fees(qty, price)
-        log(sent=sent, event="fill", why=why, qty=qty, expected=round(expected, 4), price=price, fee=fee,
-            cost_bp=round(((price / expected - 1) * np.sign(qty) + fee / abs(qty * price)) * 1e4, 2))
+    def position():
+        """For messages only."""
+        try:
+            return held()
+        except Rejected:
+            return "an unknown number of"
+
+    def move_to(target: int, why: str, expected) -> int:
+        """Trade towards `target` shares; returns the target, lowered if there is not enough buying power.
+        `expected` is the price the backtest decides on, or a function that looks it up after the order."""
+        before = held()
+        qty = target - before
+        if qty > 0 and target > n:
+            room = int(api.buying_power() / (guide * 1.01))
+            if room < qty:
+                log(sent=sent, event="error", error=f"buying power for {room} of {qty} shares")
+                qty, target = room, before + room
+        if not qty:
+            return target
+        done, price = api.order("QQQ", qty)
+        for _ in range(10):  # the position can lag the fill; deciding on an old one would trade twice
+            if held() == before + done:
+                break
+            time.sleep(1)
+        if callable(expected):
+            try:
+                expected = expected()
+            except Rejected:
+                expected = None
+        fee = fees(done, price)
+        log(sent=sent, event="fill", why=why, qty=done, expected=expected and round(expected, 4), price=price, fee=fee,
+            cost_bp=expected and round(((price / expected - 1) * np.sign(done) + fee / abs(done * price)) * 1e4, 2))
+        return target
+
+    def keep_trying(step, deadline: datetime, minute: int) -> bool:
+        """Repeat `step` every few seconds until it returns True or time is up."""
+        while True:
+            try:
+                if step():
+                    return True
+            except Rejected as e:
+                log(sent=sent, event="error", minute=minute, error=str(e))
+            if now() + timedelta(seconds=5) >= deadline:
+                return False
+            wait_until(now() + timedelta(seconds=5))
+
+    def reach(target: int, why: str, expected, deadline: datetime, minute: int) -> bool:
+        def step():
+            return held() == move_to(target, why, expected)
+        return keep_trying(step, deadline, minute)
 
     wait_until(opened + timedelta(minutes=1, seconds=5))
-    m = max(1, int((now() - opened).total_seconds() // 60))
-    price = today_bars(m)[-1, 3]
-    n = int(api.equity() / price)  # the normal position; stays fixed for the session
+    m = min(max(1, int((now() - opened).total_seconds() // 60)), minutes)
+    bell = opened + timedelta(minutes=minutes)
+    start = {}
+
+    def look() -> bool:
+        start.update(price=today_bars(m)[-1, 3], equity=api.equity(), held=held())
+        return True
+
+    if not keep_trying(look, min(now() + timedelta(minutes=5), bell - timedelta(seconds=20)), m):
+        raise Rejected("no prices or no account")  # main() starts the session again
+    price = guide = start["price"]
+    n = int(start["equity"] / price)  # the normal position; stays fixed for the session
     first = EVERY if rule == "noise" else DRIVE_MINUTES
-    if m < first or (rule == "noise" and not held()):
-        try:
-            move_to(n if rule == "noise" else 0, "core" if rule == "noise" else "signal", price)
-        except Rejected as e:  # the next check trades to the right size
-            log(sent=sent, event="error", minute=m, error=str(e))
+    if m < first or (rule == "noise" and not start["held"]):
+        target, why = (n, "core") if rule == "noise" else (0, "signal")
+        reach(target, why, price, min(now() + timedelta(minutes=5), bell - timedelta(seconds=20)), m)
 
     # The rule never decides on the last bar, as in the backtest.
-    side = int(np.clip(round(held() / n) - 1, -1, 1)) if m >= first else 0
+    side = int(np.clip(round(start["held"] / n) - 1, -1, 1)) if m >= first else 0
     for m in range(EVERY, minutes, EVERY) if rule == "noise" else [DRIVE_MINUTES]:
         at = opened + timedelta(minutes=m, seconds=5)  # the bar that ended at minute m has arrived
         if now() > at + timedelta(minutes=2):
             continue  # started late, or the laptop slept through this check
         wait_until(at)
-        try:
+        seen = {}
+
+        def decide() -> bool:
             bars = today_bars(m)
             if rule == "noise":
                 new = next_side(bars[0, 0], bars[:, 3], vwap(bars), past["noise"][m - 1], past["prev"], side)
             else:
                 new = 1 if bars[-1, 3] / bars[0, 0] - 1 > DRIVE_MOVE else -1
             log(sent=sent, event="check", minute=m, qqq=bars[-1, 3], side=side, new=new)
-            side = new
-            move_to(n * (1 + side), "signal", bars[-1, 3])
-        except Rejected as e:  # keep going: the next check trades to the right size
-            log(sent=sent, event="error", minute=m, error=str(e))
+            seen.update(new=new, price=bars[-1, 3])
+            return True
+
+        if keep_trying(decide, at + timedelta(minutes=2), m):
+            side, guide = seen["new"], seen["price"]
+            if not reach(n * (1 + side), "signal", guide, at + timedelta(minutes=2), m):
+                log(sent=sent, event="error", minute=m, error=f"holding {position()} instead of {n * (1 + side)}")
 
     wait_until(opened + timedelta(minutes=minutes - 1, seconds=2))
-    for attempt in range(5):
-        try:
-            move_to(n, "close", today_bars(minutes - 1)[-1, 3])
-            break
-        except Rejected as e:
-            log(sent=sent, event="error", minute=minutes - 1, error=str(e))
-    if held() != n:
-        log(sent=sent, event="error", error=f"HOLDING {held()} QQQ OVERNIGHT INSTEAD OF {n}: fix it by hand")
+    # Order first, look up the comparison price afterwards. Nothing is sent in the last seconds: Alpaca would keep a market order
+    # that arrives after the bell for the next morning.
+    if not reach(n, "close", lambda: today_bars(minutes - 1)[-1, 3], bell - timedelta(seconds=5), minutes - 1):
+        log(sent=sent, event="error", error=f"HOLDING {position()} QQQ OVERNIGHT INSTEAD OF {n}: fix it by hand")
     wait_until(opened + timedelta(minutes=minutes + 1))
-    log(sent=sent, event="day", date=today.isoformat(), equity=round(api.equity(), 2), qqq=today_bars(minutes)[-1, 3])
+
+    def finish() -> bool:
+        log(sent=sent, event="day", date=today.isoformat(), equity=round(api.equity(), 2), qqq=today_bars(minutes)[-1, 3])
+        return True
+
+    keep_trying(finish, bell + timedelta(minutes=10), minutes)
 
 
 def qqq_closes(api, dates: list[str]) -> np.ndarray:
@@ -341,7 +433,7 @@ def report(api) -> None:
         r = x[1:] / x[:-1] - 1
         print(f"{name:11s} total {x[-1] / x[0] - 1:7.2%}  Sharpe {r.mean() / r.std() * 252**0.5:5.2f}  "
               f"max drawdown {(1 - x / np.maximum.accumulate(x)).max():.2%}")
-    cost = [r["cost_bp"] for r in rows if r["event"] == "fill" and r["why"] != "core"]
+    cost = [r["cost_bp"] for r in rows if r["event"] == "fill" and r["why"] != "core" and r["cost_bp"] is not None]
     print(f"{len(days)} sessions from {days[0]['date']}, {len(cost)} rule fills, average cost "
           f"{np.mean(cost) if cost else 0:.2f} bp per side with spread and fees (backtest assumed 1), "
           f"${paid:.2f} fees, {sum(r['event'] == 'error' for r in rows)} errors")
@@ -360,4 +452,18 @@ if __name__ == "__main__":
         api = Alpaca() if a.send else DryRun()
         if sys.platform == "darwin":
             subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])  # ends with this program
-        session(api, a.send, a.rule)
+        if a.send:  # one program per account
+            name = hashlib.sha256(os.environ["APCA_API_KEY_ID"].encode()).hexdigest()[:12]
+            LOG.parent.mkdir(parents=True, exist_ok=True)
+            lock = (LOG.parent / f"paper-{name}.lock").open("w")
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise SystemExit("paper.py is already running with these keys") from None
+        while True:
+            try:
+                session(api, a.send, a.rule)
+                break
+            except Exception as e:  # a position may be open: carry on from the account's state
+                log(sent=a.send, event="error", error=f"{type(e).__name__}: {e}; starting the session again")
+                time.sleep(10)
