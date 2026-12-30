@@ -81,24 +81,24 @@ filters but failed on seven other markets. The data here starts in 2016, so it m
 
 ### Paper trading it (`paper.py`)
 
-This trades the TQQQ version from `overlay.py`, not the lower-cost version above.
+`paper.py` trades **QQQ held + rule 1x** with QQQ shares only: the normal position N overnight, 2N after an upward breakout,
+none after a downward one. It is never short. Orders go to an Alpaca **paper** account; the address is hard-wired, so it cannot
+place live orders. `test_paper.py` replays saved sessions through the same loop and gets the backtest's trades. Real prices and
+the practice mode have been tried against Alpaca with the earlier TQQQ version; sending orders has not.
 
-
-`paper.py` trades that combination on an Alpaca **paper** account; the paper address is hard-wired, so it cannot place live
-orders. `test_paper.py` replays saved sessions through the same loop and gets the backtest's trades. It has not yet
-run against Alpaca itself.
+Costs: buys pay the ask, sells get the bid, and commission (none at Alpaca), SEC, FINRA and CAT fees are deducted.
+The paper account charges no fees and pays no dividends, so the report takes fees off and compares with QQQ without dividends.
 
 ```bash
-export APCA_API_KEY_ID=... APCA_API_SECRET_KEY=...      # a paper account used for nothing else
-data/.venv/bin/python research/daytrade/paper.py         # dry run, no orders
-data/.venv/bin/python research/daytrade/paper.py --send  # before 9:31 New York, every trading day
+research/daytrade/paper.command          # asks for the keys; practice, no orders
+research/daytrade/paper.command --send   # before 9:31 New York, every trading day
 data/.venv/bin/python research/daytrade/paper.py --report
 ```
 
 How it will be judged, fixed before the first session: after 250 sessions, higher return and Sharpe than QQQ with no deeper
-drawdown (dividends counted on both sides), and average TQQQ slippage of at most 2 bp per side. No parameter changes on the way; a change restarts the count.
-Stop early if slippage averages over 5 bp after 100 fills, because the rule loses money at that cost in 2024-2026. A pass
-after 250 sessions is encouraging, not proof: one year is short, and paper fills ignore our effect on the price.
+drawdown, and an average cost of at most 1 bp per side with spread and fees. No parameter changes on the way; a change restarts
+the count. Stop early if the cost averages over 2 bp after 100 rule fills. A pass is encouraging, not proof: one year is short,
+and paper fills ignore our own effect on the price.
 
 The site shows the published rules at `/daytrade`, one page per strategy, and a lab to rerun them.
 
@@ -114,7 +114,7 @@ The site shows the published rules at `/daytrade`, one page per strategy, and a 
 | `evaluate.py` | the common evaluation and the verdict rule, fixed before any strategy was run |
 | `export.py`, `run.py` | website data, and the lab's backend |
 | `test_engine.py` | hand-computed simulator tests |
-| `overlay.py`, `paper.py`, `test_paper.py` | QQQ held plus the TQQQ rule: arithmetic on saved returns, the paper trader, its offline tests |
+| `overlay.py`, `futures.py`, `paper.py`, `test_paper.py` | QQQ held plus the TQQQ rule: arithmetic on saved returns; the paper trader for the lower-cost version; its offline tests |
 | `strategies/<slug>/` | `strategy.py`, `report.md` (development only), `result_dev.json`, `result.json` (with holdout) |
 | `BRIEF.md` | rules the researchers worked under |
 | `AUDIT.md`, `AUDIT_STRATEGIES.md` | independent audits, written before the data fixes below |

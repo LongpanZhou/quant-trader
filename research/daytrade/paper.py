@@ -1,25 +1,28 @@
-"""Paper trade "QQQ held + noise-area-tqqq at half size" (overlay.py) on an Alpaca PAPER account.
+"""Paper trade "QQQ held + noise-area-momentum" (futures.py) on an Alpaca PAPER account, with QQQ shares only.
 
-    python research/daytrade/paper.py            # dry run: real prices, no orders
+    python research/daytrade/paper.py            # practice: real quotes, pretend account, no orders
     python research/daytrade/paper.py --send     # sends orders to the paper account
     python research/daytrade/paper.py --report   # results so far against holding QQQ
 
 Start it before 9:31 New York on each trading day and leave it running: it trades that one session and
 exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper account used for nothing else.
 
-* 9:31: bring QQQ to 100% of equity (whole shares). It stays on overnight.
-* Every half hour from 10:00: the noise-area-tqqq rule, at half its size. All TQQQ is closed a minute
-  before the bell.
-* Restarting during the session is safe: the position is read from the account. TQQQ found before the
-  first check of the day is left over from a crash and is closed.
+* 9:31: hold N = equity / price shares of QQQ. That is the position overnight.
+* Every half hour from 10:00 the rule says up, down or nothing: hold 2N, 0 or N shares. Back to N a minute
+  before the bell. The account is never short; at 2N it borrows during the day only.
+* Costs: a buy pays the ask and a sell gets the bid. Alpaca's paper account fills orders that way (best quote of all
+  exchanges); the practice run uses the IEX quote, which can be wider. The paper account charges no fees, so
+  `fees` works them out and the report deducts them. It pays no dividends either, so QQQ is compared without them.
+* A restart during the session reads the position from the account; with no QQQ at all it buys N first.
 * Live bars come from IEX, the free real-time feed, with about 2-3% of US volume. The backtest used all exchanges,
-  so VWAP, and now and then a signal, can differ. Every fill is logged next to the price the backtest assumes.
+  so VWAP, and now and then a signal, can differ.
 * On a Mac it keeps the machine from idling to sleep while it runs. Closing the lid still puts it to sleep.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import subprocess
 import sys
@@ -40,9 +43,23 @@ TRADE = "https://paper-api.alpaca.markets/v2"
 BARS = "https://data.alpaca.markets/v2/stocks/{}/bars"
 NY = ZoneInfo("America/New_York")
 LOG = ROOT / "data" / "daytrade" / "paper.jsonl"
-SIZE = 0.5
-RULE = registry.load("noise-area-tqqq")
-LOOKBACK, BAND, EVERY, VOL_TARGET = (RULE.PARAMS[k] for k in ("lookback", "band", "every", "vol_target"))
+LOOKBACK, BAND, EVERY = (registry.load("noise-area-momentum").PARAMS[k] for k in ("lookback", "band", "every"))
+
+# US stock charges, checked 2026-12-30. Update when they change.
+COMMISSION = 0.0            # $ per share; Alpaca charges none
+SEC_FEE = 20.60 / 1e6       # of the amount sold
+TAF = 0.000195              # $ per share sold, at most TAF_CAP an order (waived to 2026-12-31, charged here anyway)
+TAF_CAP = 9.79
+CAT_FEE = 0.000008          # $ per share, both ways
+
+
+def fees(qty: int, price: float) -> float:
+    """Commission and regulatory fees of one order, rounded up to a cent. qty < 0 is a sale."""
+    n = abs(qty)
+    f = n * (COMMISSION + CAT_FEE)
+    if qty < 0:
+        f += n * price * SEC_FEE + min(n * TAF, TAF_CAP)
+    return math.ceil(f * 100 - 1e-9) / 100
 
 
 # ------------------------------------------------------------------ the rule
@@ -71,10 +88,7 @@ def prepare(days: list[np.ndarray]) -> dict:
     move = np.full((LOOKBACK, 390), np.nan)
     for i, d in enumerate(days[-LOOKBACK:]):
         move[i, : len(d)] = np.abs(d[:, 3] / d[0, 0] - 1)
-    close = np.array([d[-1, 3] for d in days[-15:]])
-    vol = float((close[1:] / close[:-1] - 1).std(ddof=1))
-    return {"noise": BAND * np.nanmean(move, axis=0), "prev": float(close[-1]),
-            "weight": SIZE * min(RULE.MAX_GROSS, VOL_TARGET / vol / RULE.LEVERAGE)}
+    return {"noise": BAND * np.nanmean(move, axis=0), "prev": float(days[-1][-1, 3])}
 
 
 # ------------------------------------------------------------------ Alpaca
@@ -147,20 +161,27 @@ class Alpaca:
 
 
 class DryRun(Alpaca):
-    """Real prices, pretend account."""
-    cash, held = 100_000.0, None
+    """Real quotes, pretend account: buys at the ask, sells at the bid."""
+    cash, shares = 100_000.0, 0
+
+    def quote(self) -> tuple[float, float]:
+        q = self.call("GET", BARS.format("QQQ").replace("/bars", "/quotes/latest") + "?feed=iex")["quote"]
+        if not 0 < q["bp"] <= q["ap"]:
+            raise Rejected(f"no usable quote: bid {q['bp']}, ask {q['ap']}")
+        return q["bp"], q["ap"]
 
     def equity(self):
-        return self.cash
+        return self.cash + (self.shares * self.quote()[0] if self.shares else 0)
 
     def positions(self):
-        return dict(self.held or {})
+        return {"QQQ": self.shares} if self.shares else {}
 
     def order(self, symbol, qty):
-        self.held = self.positions()
-        self.held[symbol] = self.held.get(symbol, 0) + qty
-        self.held = {s: q for s, q in self.held.items() if q}
-        return float("nan")
+        bid, ask = self.quote()
+        price = ask if qty > 0 else bid
+        self.cash -= qty * price
+        self.shares += qty
+        return price
 
 
 # ------------------------------------------------------------------ one session
@@ -204,19 +225,13 @@ def log(**row) -> None:
 def history(api, today) -> tuple[list[np.ndarray], int]:
     """Past QQQ sessions, and today's length in minutes (0 = closed)."""
     hours = api.hours(today - timedelta(days=LOOKBACK * 7 // 5 + 25), today)
-    past = [d for d in hours if d < today.isoformat()][-LOOKBACK - 1:]
+    past = [d for d in hours if d < today.isoformat()][-LOOKBACK:]
     start = datetime.fromisoformat(past[0]).replace(tzinfo=NY)
     by_day: dict[str, list] = {}
     for b in api.bars("QQQ", start, datetime.combine(today, datetime.min.time(), NY), "sip"):
         day = datetime.fromisoformat(b["t"].replace("Z", "+00:00")).astimezone(NY).date().isoformat()
         by_day.setdefault(day, []).append(b)
     return [grid(by_day.get(d, []), d, hours[d]) for d in past], hours.get(today.isoformat(), 0)
-
-
-def trade(api, sent: bool, why: str, symbol: str, qty: int, expected: float) -> None:
-    price = api.order(symbol, qty)
-    log(sent=sent, event="fill", why=why, symbol=symbol, qty=qty, expected=round(expected, 4), price=price,
-        slippage_bp=round((price / expected - 1) * np.sign(qty) * 1e4, 2) if sent else None)
 
 
 def session(api, sent: bool) -> None:
@@ -230,66 +245,69 @@ def session(api, sent: bool) -> None:
     if now() >= opened + timedelta(minutes=minutes - 1):
         print("Today's session is over.")
         return
-    if other := set(api.positions()) - {"QQQ", "TQQQ"}:
+    if other := set(api.positions()) - {"QQQ"}:
         raise SystemExit(f"use a paper account of its own; this one also holds {', '.join(sorted(other))}")
 
-    def today_bars(symbol: str, m: int) -> np.ndarray:
+    def today_bars(m: int) -> np.ndarray:
         """The first m minutes of the session."""
-        return grid(api.bars(symbol, opened, opened + timedelta(minutes=m - 1), "iex"), today.isoformat(), m)
+        return grid(api.bars("QQQ", opened, opened + timedelta(minutes=m - 1), "iex"), today.isoformat(), m)
 
-    def close_tqqq(why: str, m: int) -> None:
-        if qty := api.positions().get("TQQQ", 0):
-            trade(api, sent, why, "TQQQ", -qty, today_bars("TQQQ", m)[-1, 3])
+    def held() -> int:
+        return api.positions().get("QQQ", 0)
+
+    def move_to(target: int, why: str, expected: float) -> None:
+        """Trade to `target` shares. `cost_bp` is everything against the price the backtest decides on."""
+        if not (qty := target - held()):
+            return
+        price = api.order("QQQ", qty)
+        fee = fees(qty, price)
+        log(sent=sent, event="fill", why=why, qty=qty, expected=round(expected, 4), price=price, fee=fee,
+            cost_bp=round(((price / expected - 1) * np.sign(qty) + fee / abs(qty * price)) * 1e4, 2))
 
     wait_until(opened + timedelta(minutes=1, seconds=5))
-    if now() < opened + timedelta(minutes=EVERY):
+    m = max(1, int((now() - opened).total_seconds() // 60))
+    price = today_bars(m)[-1, 3]
+    n = int(api.equity() / price)  # the normal position; stays fixed for the session
+    if m < EVERY or not held():
         try:
-            close_tqqq("left over", 1)
-            price = today_bars("QQQ", 1)[-1, 3]
-            if change := int(api.equity() / price) - api.positions().get("QQQ", 0):
-                trade(api, sent, "core", "QQQ", change, price)
-        except Rejected as e:  # QQQ is put right tomorrow; the rule can still trade today
-            log(sent=sent, event="error", minute=1, error=str(e))
+            move_to(n, "core", price)
+        except Rejected as e:  # the next check trades to the right size
+            log(sent=sent, event="error", minute=m, error=str(e))
 
     # The rule never decides on the last bar, as in the backtest.
+    side = int(np.clip(round(held() / n) - 1, -1, 1)) if m >= EVERY else 0
     for m in range(EVERY, minutes, EVERY):
         at = opened + timedelta(minutes=m, seconds=5)  # the bar that ended at minute m has arrived
         if now() > at + timedelta(minutes=2):
             continue  # started late, or the laptop slept through this check
         wait_until(at)
         try:
-            bars = today_bars("QQQ", m)
-            qty = api.positions().get("TQQQ", 0)
-            side = int(np.sign(qty))
+            bars = today_bars(m)
             new = next_side(bars[0, 0], bars[:, 3], vwap(bars), past["noise"][m - 1], past["prev"], side)
             log(sent=sent, event="check", minute=m, qqq=bars[-1, 3], side=side, new=new)
-            if new != side:
-                if qty:
-                    close_tqqq("signal", m)
-                if new:
-                    price = today_bars("TQQQ", m)[-1, 3]
-                    trade(api, sent, "signal", "TQQQ", new * int(past["weight"] * api.equity() / price), price)
-        except Rejected as e:  # keep going: the next check reads the account again
+            side = new
+            move_to(n * (1 + side), "signal", bars[-1, 3])
+        except Rejected as e:  # keep going: the next check trades to the right size
             log(sent=sent, event="error", minute=m, error=str(e))
 
     wait_until(opened + timedelta(minutes=minutes - 1, seconds=2))
     for attempt in range(5):
         try:
-            close_tqqq("close", minutes - 1)
+            move_to(n, "close", today_bars(minutes - 1)[-1, 3])
             break
         except Rejected as e:
             log(sent=sent, event="error", minute=minutes - 1, error=str(e))
-    if left := api.positions().get("TQQQ", 0):
-        log(sent=sent, event="error", error=f"STILL HOLDING {left} TQQQ OVERNIGHT: close it by hand")
+    if held() != n:
+        log(sent=sent, event="error", error=f"HOLDING {held()} QQQ OVERNIGHT INSTEAD OF {n}: fix it by hand")
     wait_until(opened + timedelta(minutes=minutes + 1))
-    log(sent=sent, event="day", date=today.isoformat(), equity=api.equity(), qqq=today_bars("QQQ", minutes)[-1, 3])
+    log(sent=sent, event="day", date=today.isoformat(), equity=round(api.equity(), 2), qqq=today_bars(minutes)[-1, 3])
 
 
-def qqq_with_dividends(api, dates: list[str]) -> np.ndarray:
-    """QQQ closes adjusted for dividends: the account receives them, so the benchmark must too."""
+def qqq_closes(api, dates: list[str]) -> np.ndarray:
+    """Without dividends: the paper account does not receive them."""
     start = datetime.fromisoformat(dates[0]).replace(tzinfo=NY)
     end = min(datetime.fromisoformat(dates[-1]).replace(tzinfo=NY) + timedelta(days=1), now() - timedelta(minutes=16))
-    close = {b["t"][:10]: b["c"] for b in api.bars("QQQ", start, end, "sip", "1Day", "all")}
+    close = {b["t"][:10]: b["c"] for b in api.bars("QQQ", start, end, "sip", "1Day")}
     if gone := [d for d in dates if d not in close]:
         raise SystemExit(f"no QQQ close yet for {', '.join(gone)}: try again later")
     return np.array([close[d] for d in dates])
@@ -301,15 +319,20 @@ def report(api) -> None:
     if len(days) < 2:
         print(f"{len(days)} finished sessions: nothing to compare yet")
         return
-    held = qqq_with_dividends(api, [r["date"] for r in days])
-    for name, x in (("QQQ + rule", np.array([r["equity"] for r in days])), ("QQQ", held)):
+    paid, net = 0.0, []
+    for r in rows:  # the paper account charges no fees, so take them off here
+        if r["event"] == "fill":
+            paid += r["fee"]
+        elif r["event"] == "day":
+            net.append(r["equity"] - paid)
+    for name, x in (("QQQ + rule", np.array(net)), ("QQQ", qqq_closes(api, [r["date"] for r in days]))):
         r = x[1:] / x[:-1] - 1
         print(f"{name:11s} total {x[-1] / x[0] - 1:7.2%}  Sharpe {r.mean() / r.std() * 252**0.5:5.2f}  "
               f"max drawdown {(1 - x / np.maximum.accumulate(x)).max():.2%}")
-    slip = [r["slippage_bp"] for r in rows if r["event"] == "fill" and r["symbol"] == "TQQQ"]
-    print(f"{len(days)} sessions from {days[0]['date']}, {len(slip)} TQQQ fills, average slippage "
-          f"{np.mean(slip) if slip else 0:.2f} bp per side (backtest assumed 2), "
-          f"{sum(r['event'] == 'error' for r in rows)} errors")
+    cost = [r["cost_bp"] for r in rows if r["event"] == "fill" and r["why"] != "core"]
+    print(f"{len(days)} sessions from {days[0]['date']}, {len(cost)} rule fills, average cost "
+          f"{np.mean(cost) if cost else 0:.2f} bp per side with spread and fees (backtest assumed 1), "
+          f"${paid:.2f} fees, {sum(r['event'] == 'error' for r in rows)} errors")
 
 
 if __name__ == "__main__":
