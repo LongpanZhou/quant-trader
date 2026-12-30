@@ -163,30 +163,33 @@ volatility and yesterday's range did not go forward.
 
 ### The realistic assessment (`fills.py`, `realistic.py`, `records.py`)
 
-QQQ held plus the rule, $100,000: orders arrive 10 seconds late, take at most 5% of the volume and move the price by the square-root law, on top
-of spread, slippage and fees. CAGR / Sharpe / max drawdown:
+QQQ held plus the rule, $100,000. Orders arrive 10 seconds late, take at most 5% of the volume and move the price by the square-root law.
+Half-spread and slippage are half a cent each and widen with the last five minutes' price range. Nothing fills during a halt (the data shows
+the four of March 2020), stock is capped at 4x the account, 1 order in 50 is a minute late and 1 in 200 is lost; those odds are guesses.
+Assumptions were committed in `0f1dd78` before the run. CAGR / Sharpe / max drawdown:
 
-| | 2017-2023 | 2024-2026 | Beats QQQ in both | Flat 2 bp per side beats QQQ's Sharpe |
-|---|---:|---:|---|---|
-| QQQ | 19.4% / 0.87 / 35.6% | 21.4% / 1.04 / 22.9% | | |
-| `relvol` opening volume | 26.0% / 1.05 / 35.0% | 45.9% / 1.63 / 20.8% | **yes** | in both |
-| `drive` opening drive | 22.4% / 0.97 / 26.6% | 34.8% / 1.39 / 19.9% | **yes** | no |
-| `noise` noise area | 31.5% / 1.23 / 29.6% | 31.6% / 1.31 / 21.4% | **yes** | in both |
-| `semis` chip lead | 25.1% / 1.01 / 32.7% | 26.9% / 1.24 / 21.4% | **yes** | no |
-| `blend` of five | 30.4% / 1.27 / 23.6% | 23.8% / 1.10 / 18.6% | **yes** | 2017-2023 only |
-| `vwap`, `late`, `upvolume`, `fomc` | beat QQQ | do not | no | |
+| | 2017-2023 | 2024-2026 | Beats QQQ in both |
+|---|---:|---:|---|
+| QQQ | 19.4% / 0.87 / 35.6% | 21.4% / 1.04 / 22.9% | |
+| `relvol` opening volume | 24.7% / 1.01 / 35.5% | 45.2% / 1.61 / 20.9% | **yes** |
+| `noise` noise area | 29.0% / 1.15 / 30.6% | 31.0% / 1.29 / 21.7% | **yes** |
+| `blend` of five | 27.4% / 1.17 / 25.9% | 23.1% / 1.07 / 18.8% | **yes** |
+| `drive` opening drive | 17.7% / 0.80 / 31.1% | 32.8% / 1.33 / 20.5% | no: 2017-2023 |
+| `semis` chip lead | 18.7% / 0.80 / 34.6% | 26.5% / 1.22 / 21.0% | no: 2017-2023 |
+| `vwap`, `late`, `upvolume`, `fomc` | | | no: 2024-2026 |
 
-* `relvol` has the best evidence on the final period: added return t = 2.68, still +18% (sum) without its ten best days. A bootstrap puts the chance
-  of a Sharpe no better than QQQ's at 0.6%; for seven new rules run on that period, about 4%. In 2017-2023 the same chance is 16%, and without
-  its ten best days it added almost nothing.
-* Holding `drive`'s average amount of QQQ without timing gives 20.0% / 1.24 / 19.3% in 2024-2026: most of its smaller drawdown is owning less.
-* Taxes: at 37% a year against QQQ sold once at 20%, 2017-2023 after tax is 16.8% for QQQ, 16.6% `relvol`, 14.2% `drive`, 20.0% `noise`;
-  2024-2026 is 17.6%, 28.9%, 21.9%, 19.9%. In a tax-free account this does not apply.
-* Size: `drive` and `semis` no longer beat QQQ at $1 million.
-* Around TQQQ the return `drive` adds has t of -0.31 and 0.34: its higher CAGR comes from lower volatility, not from a higher average return.
-* Doubling needs a margin account with more than 2x intraday buying power; at a strict 2x, `drive`'s buy is slightly too large on most days.
-* Not modelled: trading halts, wider spreads in a panic, rejected orders. Historical bid and ask are not in the data; `quotes.py` can fetch them
-  from Alpaca for every past trade of `relvol`, `drive` and `noise` and replace the spread assumption.
+* `drive` and `semis` passed with a one-cent spread that never widens (22.4% / 0.97 and 25.1% / 1.01 in 2017-2023). They trade just after the open,
+  where the model widens it most. The widening is an assumption: `quotes.py` can replace it with the real bid and ask of every past trade.
+* `relvol` meets the drawdown condition by 0.1 points in 2017-2023 and misses it in the worst of ten draws of delayed and lost orders (37.4%).
+  In 2024-2026 its added return has t = 2.62. A bootstrap puts the chance of a Sharpe no better than QQQ's at 0.8% there (about 6% for the seven
+  new rules run on that period) and 23% in 2017-2023, where it added nothing without its ten best days.
+* `blend`: the same chance is 51% in 2024-2026, so its lead there is not evidence of anything.
+* Taxes: at 37% a year against QQQ sold once at 20%, 2017-2023 after tax is 16.8% for QQQ, 15.7% `relvol`, 18.4% `noise`, 17.5% `blend`;
+  2024-2026 is 17.6%, 28.5%, 19.5%, 14.5%. In a tax-free account this does not apply.
+* Buying power: a broker that lends only 2x changes no result by more than 0.2 points.
+* Around TQQQ the return `drive` adds has t of -0.31 and 0.34: its higher CAGR there came from lower volatility. TQQQ has not been put through
+  this fill model, so round 5's TQQQ results are optimistic.
+* Not in the data: the real past bid and ask, order-book depth, and how often this broker rejects orders. Only `quotes.py` and paper trading can tell.
 
 An independent review recomputed the round-5 returns within 0.1 points of CAGR and found no look-ahead. It found seven bugs in `paper.py`, since fixed.
 
@@ -215,7 +218,7 @@ and paper fills ignore our own effect on the price.
 
 `--rule drive` sells QQQ at 9:31, decides once at 9:45 (2N or nothing) and is back at N a minute before the close. `--rule relvol`
 stays at N until 9:45, then holds 2N, N or nothing. Both are judged by the same conditions on their own logs, except that `drive` stops at
-an average cost of 1.5 bp per side, because it no longer beats QQQ at 2. Neither has run against Alpaca yet. Live, `relvol` compares IEX
+an average cost of 1.5 bp per side, because it no longer beats QQQ at 2 (and it does not pass the realistic assessment). Neither has run against Alpaca yet. Live, `relvol` compares IEX
 volumes, not the whole market's.
 
 The site shows the published rules at `/daytrade`, one page per strategy, and a lab to rerun them.

@@ -13,7 +13,7 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
       id="switch"
       eyebrow="Strategies"
       title={`${rows.filter((r) => r.beats).length} of ${rows.length} day-trade rules beat holding QQQ in both periods`}
-      note={`Each one holds QQQ every night and moves between nothing and double during the session. Settings were chosen on 2016–2023; 2024–2026 was run afterwards. Results are for a $${num(index.account)} account and include spread, slippage, SEC and FINRA fees, orders that arrive late, and the price impact of the order. Dividends and taxes are not in this table.`}
+      note={`Each one holds QQQ every night and moves between nothing and double during the session. Settings were chosen on 2016–2023; 2024–2026 was run afterwards. Results are for a $${num(index.account)} account and include spread, slippage, SEC and FINRA fees, a spread that widens when prices jump, trading halts, late and lost orders, and the price impact of the order. Dividends and taxes are not in this table.`}
     >
       <DataTable label="Session switches against holding QQQ" minWidth="min-w-[820px]">
         <thead>

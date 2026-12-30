@@ -56,8 +56,9 @@ RECORDS = {
                     src(GAO, "supports", "The first half hour predicts later returns, more so on high-volume days", "Predicts the last half hour, not the whole session."),
                     own("Ratio of 1.0, 15 minutes, 1x on ordinary days", "Chosen on 2016-2023 from 6 settings. The other half, 0x on ordinary days, was worse. "
                         "Ratios of 0.8 to 1.25 all beat QQQ's Sharpe in both periods; 1.5 does not in 2017-2023.")],
-        "caveat": "The drawdown condition was met only narrowly in 2017-2023 (35.0% against 35.6%), and after a 37% short-term tax it roughly tied QQQ in "
-                  "those years. In 2017-2023 its gain came almost entirely from ten days. It borrows up to 1x during the session."},
+        "caveat": "The drawdown condition was met by a hair in 2017-2023 (35.5% against 35.6%), and unlucky draws of delayed orders miss it. After a 37% "
+                  "short-term tax it trailed QQQ in those years, and without its ten best days it added nothing in them. 2024-2026 is much stronger. "
+                  "It borrows up to 1x during the session."},
     "drive": {
         "name": "Opening drive", "tagline": "Own QQQ for the day only after a strong first 15 minutes",
         "origin": "Opening-range papers buy a strong open. The main library's opening-drive strategy uses the same idea in TQQQ, flat overnight. "
@@ -70,8 +71,8 @@ RECORDS = {
                     src(GAO, "supports", "The first half hour predicts later returns", "Predicts the last half hour only."),
                     src(RANGE, "supports", "Moves a set distance from the open tend to continue", "Crude oil futures."),
                     own("15 minutes and 0.15%", "Middle of a good area among 12 settings on 2016-2023; 30 and 60 minutes are clearly worse.")],
-        "caveat": "The most cost-sensitive of the winners: it fails at 2 bp per side and at $1 million. Much of its smaller drawdown comes from owning "
-                  "less, and without its ten best days it lost money against QQQ in both periods."},
+        "caveat": "Beat QQQ in both periods with a fixed one-cent spread, and in 2024-2026 with every assumption tried. It fails in 2017-2023 once the spread "
+                  "widens with the jumpy prices just after the open, when it trades. Whether it really widened that much needs historical quotes."},
     "semis": {
         "name": "Semiconductor lead", "tagline": "Let chip stocks' first 15 minutes decide the day",
         "origin": "Hong, Torous & Valkanov found that some industries lead the whole market. Chip makers are a large and early-moving part of the Nasdaq-100.",
@@ -81,7 +82,8 @@ RECORDS = {
         "falsify": ["A lower Sharpe than QQQ over 250 sessions.", "No advantage over the opening drive, which reads QQQ itself."],
         "sources": [src(LEAD, "inspired", "Industry returns lead the market", "Monthly returns, not minutes; semiconductors are not singled out."),
                     own("SMH, 15 minutes and 0.2%", "9 settings on 2016-2023. The 30-minute versions lose to QQQ, so the good area is narrow.")],
-        "caveat": "Overlaps with the opening drive (correlation 0.51) and is weaker. It fails at 2 bp per side and at $1 million."},
+        "caveat": "Passed with a fixed one-cent spread, but not in 2017-2023 once the spread widens after the open. It overlaps with the opening drive "
+                  "(correlation about 0.5) and is weaker."},
     "noise": {
         "name": "Noise-area momentum", "tagline": "Follow QQQ when it leaves its usual range for the time of day",
         "origin": "A direct application of Zarattini, Aziz & Barbon's SPY rule to QQQ, added to a QQQ holding.",
@@ -102,7 +104,8 @@ RECORDS = {
         "why": "The rules are wrong at different times, so their average swings less than any one of them.",
         "falsify": ["A lower Sharpe than QQQ over 250 sessions.", "Doing worse than holding the same average amount of QQQ."],
         "sources": [own("Equal weights, no selection", "Three of the five members failed on their own in 2024-2026 and were kept, because the blend was fixed beforehand.")],
-        "caveat": "Its 2024-2026 lead is small: chance alone gives a Sharpe no better than QQQ's 45% of the time, and it fails at 2 bp per side or after tax."},
+        "caveat": "Its 2024-2026 lead is small: a bootstrap finds its Sharpe no better than QQQ's half of the time, and it trails QQQ there at 2 bp per side, "
+                  "at $1 million and after tax."},
     "vwap": {
         "name": "VWAP trend", "tagline": "Hold only while QQQ trades above its average price of the day",
         "origin": "A slower, long-only version of Zarattini & Aziz's VWAP rule.",
@@ -111,7 +114,7 @@ RECORDS = {
         "why": "The price above its volume-weighted average means buyers have been paying up.",
         "falsify": ["A 2024-2026 result below QQQ. This happened."],
         "sources": [src(VWAP, "inspired", "The side of VWAP gives the day's trend", "Checked every minute, 2018-2023. That version lost money here after costs.")],
-        "caveat": "Failed: 4.0% a year in 2024-2026 against QQQ's 21.4%."},
+        "caveat": "Failed: 1.8% a year in 2024-2026 against QQQ's 21.4%."},
     "late": {
         "name": "Late strength", "tagline": "Double up for the last 90 minutes of a good day",
         "origin": "Market intraday momentum: the day's direction continues into the close.",
@@ -120,7 +123,7 @@ RECORDS = {
         "falsify": ["A 2024-2026 result below QQQ. This happened."],
         "sources": [src(HEDGE, "inspired", "Hedging demand pushes the last half hour in the day's direction", "Last 30 minutes, long and short, many markets."),
                     src(GAO, "supports", "Early returns predict the last half hour", "The 90-minute window is an own choice.")],
-        "caveat": "Failed: 18.7% a year in 2024-2026 against QQQ's 21.4%."},
+        "caveat": "Failed: 18.6% a year in 2024-2026 against QQQ's 21.4%."},
     "upvolume": {
         "name": "After heavy selling volume", "tagline": "Buy the session after a day dominated by selling",
         "origin": "Campbell, Grossman & Wang: price falls on heavy volume tend to reverse.",
@@ -130,7 +133,7 @@ RECORDS = {
         "falsify": ["A 2024-2026 result below QQQ. This happened."],
         "sources": [src(CGW, "supports", "Returns after high-volume days tend to reverse", "Daily data to 1988; the measure here is different."),
                     own("The direction of the rule", "The opposite direction was also tried and lost money, so the sign was picked on 2016-2023.")],
-        "caveat": "Failed: the best rule of 2017-2023 (35.4% a year) had a lower Sharpe and a deeper drawdown than QQQ in 2024-2026."},
+        "caveat": "Failed: 30.6% a year in 2017-2023, then a lower return and Sharpe and a deeper drawdown than QQQ in 2024-2026."},
     "fomc": {
         "name": "Fed mornings", "tagline": "Hold double before scheduled Fed decisions",
         "origin": "Lucca & Moench found that much of the stock market's yearly gain came in the hours before Fed announcements.",
