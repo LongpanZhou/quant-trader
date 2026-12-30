@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 
+import multi
 import registry
 from engine import COSTS, DEV, FULL, HEADLINE_COST, HOLDOUT, buy_hold, load_panel
 
@@ -54,7 +55,7 @@ def main() -> None:
                                  "coverage_by_year", "missing_member_days")}
     index = {"costs": list(COSTS), "headline_cost_bps": HEADLINE_COST, "dev": DEV, "holdout": HOLDOUT, "full": FULL,
              "main_period": main_period, "variants_tried": trials, "benchmarks": qqq, "data": quality, "strategies": rows,
-             "spark_dates": sample(dates), "spark_qqq": sample(curves[dates[-1]])}
+             "overlay": multi.main(), "spark_dates": sample(dates), "spark_qqq": sample(curves[dates[-1]])}
     (OUT / "index.json").write_text(json.dumps(index, separators=(",", ":")), encoding="utf-8")
     for old in OUT.glob("*.json"):
         if old.stem not in {"index", *registry.slugs()}:

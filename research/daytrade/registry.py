@@ -37,6 +37,7 @@ EXTRA_TRIALS = {
     "stock rules: overnight/intraday persistence, gaps, periodicity, reversal, lead-lag, 1 baseline": 32,
     "overlay.py: QQQ held plus noise-area-tqqq at half size": 1,
     "futures.py: noise-area-momentum at futures costs, 1x, 2x, on QQQ, on the trend core": 4,
+    "multi.py: VWAP, opening range and first-half-hour rules on QQQ, and the rule on TQQQ": 4,
 }
 
 

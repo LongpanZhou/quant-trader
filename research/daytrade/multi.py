@@ -79,7 +79,8 @@ def noise_sides(panel, s) -> dict[int, np.ndarray]:
     return out
 
 
-def main() -> None:
+def main() -> dict:
+    """Prints the results and returns what the website shows."""
     panel = load_panel(FULL[1])
     s, dates = panel.sym("QQQ"), panel.dates
     noise = noise_sides(panel, s)
@@ -99,11 +100,13 @@ def main() -> None:
 
     dev, hold = dates <= DEV[1], dates >= HOLDOUT[0]
     print("Development 2016-2023, each rule alone at 1x")
-    passed = []
+    passed, alone = [], []
     for r in rules:
         x, y, z = (stats(v[dev]) for v in (ret[r, 1], ret[r, 2], ret[r, 1]))
         ok = x["sharpe"] >= 0.5 and y["cagr"] > 0
         passed += [r] if ok else []
+        alone.append({"rule": r, "cagr": x["cagr"], "sharpe": x["sharpe"], "max_dd": x["max_dd"], "double_cost_cagr": y["cagr"],
+                      "sides_a_day": trades[r][dev].mean(), "passed": ok})
         print(f"  {r:6s} CAGR {x['cagr']:6.1%}  Sharpe {x['sharpe']:5.2f}  max drawdown {x['max_dd']:5.1%}  "
               f"double costs {y['cagr']:6.1%}  sides a day {trades[r][dev].mean():5.1f}  {'passes' if ok else 'fails'}")
 
@@ -129,6 +132,16 @@ def main() -> None:
     for name, x in table.items():
         won = [b for b in ("QQQ", "TQQQ") if b != name and beats(name, b)]
         print(f"{name:15s}" + "".join(f"{v['cagr']:22.1%} / {v['sharpe']:4.2f} / {v['max_dd']:5.1%}" for v in x.values()) + "   " + ", ".join(won))
+
+    days = dates[at]
+    years = [y for y in np.unique([d[:4] for d in days]) if np.char.startswith(days, y).sum() > 20]
+    shown = ("QQQ", "QQQ + noise", "TQQQ", "TQQQ + noise", "core", "core + noise")
+    clean = lambda x: {k: bool(v) if isinstance(v, (bool, np.bool_)) else round(float(v), 5) if not isinstance(v, str) else v for k, v in x.items()}
+    return {"start": str(days[0]), "end": str(days[-1]), "rules": [clean(x) for x in alone],
+            "rows": [{"name": n, "periods": {p: clean(v) for p, v in table[n].items()},
+                      "beats": [b for b in ("QQQ", "TQQQ") if b != n and beats(n, b)],
+                      "yearly": {str(y): round(float(np.prod(1 + rows[n][np.char.startswith(days, y)]) - 1), 5) for y in years}}
+                     for n in shown]}
 
 
 if __name__ == "__main__":

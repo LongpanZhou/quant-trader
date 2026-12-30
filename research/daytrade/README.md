@@ -79,6 +79,32 @@ QQQ in 2024-2026 is thin (Sharpe 1.08 against 1.06). Outside tests on real Nasda
 made 6.1% after; [another](https://github.com/dylbryant28/futures-strategy-research) stayed profitable in 2010-2014 with extra
 filters but failed on seven other markets. The data here starts in 2016, so it misses the weak years.
 
+### Round 3: more rules, itemised costs (`multi.py`)
+
+Four published QQQ rules at 1x, fixed in `3d499c3` before the first run. Each fill pays half a one-cent spread, the same again for
+slippage, and the SEC and FINRA fees on sales: 1.04 bp per side in 2016, 0.29 bp in 2026, because QQQ's price rose sixfold.
+
+| Rule alone, 2016-2023 | CAGR / Sharpe / max DD | At double costs | Used |
+|---|---:|---:|---|
+| `noise` (noise-area momentum) | 9.8% / 1.14 / 10.4% | 6.8% | yes |
+| `orb` (5-minute opening range) | 2.4% / 0.28 / 21.8% | -0.9% | no |
+| `gao` (first half hour into the last) | -3.1% / -0.50 / 28.6% | -6.2% | no |
+| `vwap` (VWAP trend, 33 fills a day) | -24.5% / -1.50 / 91.0% | -56.6% | no |
+
+| | 2017-2023 CAGR / Sharpe / max DD | 2024-2026 CAGR / Sharpe / max DD | Beats in both |
+|---|---:|---:|---|
+| Holding QQQ | 19.9% / 0.89 / 35.1% | 22.0% / 1.06 / 22.8% | |
+| **QQQ + rule** | 34.4% / 1.32 / 29.8% | 34.0% / 1.39 / 21.0% | **QQQ** |
+| Holding TQQQ (price only) | 36.9% / 0.81 / 81.8% | 40.9% / 0.86 / 58.3% | |
+| **TQQQ + rule** | 54.1% / 0.97 / 78.3% | 55.1% / 1.00 / 55.7% | **TQQQ** |
+| Trend core | 42.0% / 1.16 / 38.4% | 27.5% / 0.81 / 29.4% | |
+| Trend core + rule | 59.8% / 1.50 / 33.9% | 40.8% / 1.06 / 29.2% | neither: drawdown against QQQ, 0.1 points of CAGR against TQQQ |
+
+Both winners also hold at a flat 2 bp per side, and the rule added to QQQ's and TQQQ's return in every year from 2017 to 2026.
+Limits: all the winners rest on ONE rule, so this is one finding, not several. The rule's 2024-2026 result has t = 1.9, was
+already known, and is -0.1% without its best 10 days. TQQQ + rule at full size is at or beyond usual broker margin (3x funds are
+commonly margined at 75%) and still fell 78%, so treat it as arithmetic, not a plan.
+
 ### Paper trading it (`paper.py`)
 
 `paper.py` trades **QQQ held + rule 1x** with QQQ shares only: the normal position N overnight, 2N after an upward breakout,

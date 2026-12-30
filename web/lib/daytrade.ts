@@ -56,6 +56,15 @@ export type DayRow = {
   spark: number[];
 };
 
+type Growth = { cagr: number; sharpe: number; max_dd: number };
+
+export type Overlay = {
+  start: string;
+  end: string;
+  rules: (Growth & { rule: string; double_cost_cagr: number; sides_a_day: number; passed: boolean })[];
+  rows: { name: string; periods: Record<string, Growth>; beats: string[]; yearly: Record<string, number> }[];
+};
+
 export type DayIndex = {
   costs: number[];
   headline_cost_bps: number;
@@ -75,6 +84,8 @@ export type DayIndex = {
     missing_member_days: Record<string, number>;
   };
   strategies: DayRow[];
+  /** The day-trade rule added to something held around the clock (research/daytrade/multi.py). */
+  overlay: Overlay;
   spark_dates: string[];
   spark_qqq: number[];
 };
