@@ -8,6 +8,8 @@ Market orders (what paper.py sends). An order of Q shares decided on a minute's 
      its price is the average price over those T minutes, read from the real bars, so jumps against it are paid;
   3. pushes the price by the square-root law, sigma_day x sqrt(Q / V): sigma_day and V are the last 20 days' volatility and volume;
   4. still pays the half-spread, slippage and fees of multi.py.
+`day` can also widen the spread with the size of recent moves, stop fills during halts, cap the position at the account's buying
+power, and delay or lose orders at random. realistic.py uses all of them.
 Limit orders: a price `d` away is reached within T minutes with probability 2 x Phi(-d / (sigma x sqrt(T))), the first-passage
 formula for a random walk, sigma per minute from the last 15 minutes; half are reached within (d / (0.674 x sigma))^2 minutes.
 Reaching the price is not enough: the queue ahead must trade first, and the data has no order book. So the check below counts a
@@ -31,42 +33,73 @@ OPENING = 2.5  # the first minute trades 2.5 times as much as the next five (med
 phi = lambda x: 0.5 * math.erfc(-x / 2**0.5)
 
 
-def average_price(b, t, T):
-    """Mean price over the T minutes that start DELAY after minute t opens; each minute runs straight from open to close."""
-    at, left, total = t + DELAY, T, 0.0
+def average_price(b, start, T):
+    """Mean price over T minutes of trading from `start` (in minutes); each minute runs straight from open to close.
+    Minutes without any volume are a halt: nothing trades and the order waits."""
+    at, left, total, n = start, T, 0.0, b.shape[1]
     while left > 1e-12:
-        m = min(int(at), b.shape[1] - 1)          # still unfilled at the bell: finished at the last prices
-        f = min(at - m, 1.0)
-        step = min(left, 1 - f) if m < b.shape[1] - 1 or f < 1 else left
-        line = lambda x: b[0, m] + (b[3, m] - b[0, m]) * min(x, 1.0)
+        m = int(at)
+        if m >= n:                                  # still unfilled at the bell: the rest gets the last price
+            total += left * b[3, -1]
+            break
+        if b[4, m] <= 0:
+            at = m + 1
+            continue
+        f = at - m
+        step = min(left, 1 - f)
+        line = lambda x: b[0, m] + (b[3, m] - b[0, m]) * x
         total += step * (line(f) + line(f + step)) / 2
-        at, left = at + step, left - step
+        at, left = (m + 1 if step == 1 - f else at + step), left - step
     return total / T
 
 
-def day(b, extra, account, sigma, volume, prev):
-    """Return added to holding QQQ, on yesterday's close; and the minutes each order took."""
+def usual_range(D):
+    """Median one-minute high-low range of the past year, as a share of the price; known before the open."""
+    import pandas as pd
+    r = pd.Series([((b[1] - b[2]) / b[3])[b[4] > 0].mean() for b in D.q])
+    return r.rolling(252, min_periods=60).median().shift(1).to_numpy()
+
+
+def day(b, extra, account, sigma, volume, prev, usual=None, power=None, rng=None):
+    """Return added to holding QQQ, on yesterday's close; and the minutes each order took.
+    usual  scales the half-spread and slippage by the last 5 minutes' high-low range over the usual one, never below 1
+    power  the most stock that may be held, as a multiple of the account's value at that moment
+    rng    1 order in 50 arrives a minute late (rejected, then sent again), 1 in 200 is lost until the rule's next change;
+           the closing order is always repeated until it fills"""
     o, n = b[0], b.shape[1]
-    pos = np.r_[0.0, extra[:-1]]
-    trade = np.diff(np.r_[0.0, pos])
-    gain, took = 0.0, []
-    orders = [(t, trade[t]) for t in np.flatnonzero(trade)] + ([(None, -pos[-1])] if pos[-1] else [])
-    for t, x in orders:
+    goal = np.r_[0.0, extra[:-1]]
+    pos, cash, took = 0.0, 0.0, []
+
+    def send(t, x, start):
+        nonlocal pos, cash
         q = abs(x) * account / o[0]
-        push = sigma * (q / volume) ** 0.5
-        if t is None:                               # back to the normal size, timed to end with the bell
-            T = q / (PART * max(b[4, -6:-1].mean(), 1))
-            start = max(n - DELAY - T, 0)
-            t0 = start - DELAY if T > 1 else n - 1
-            p = average_price(b, max(t0, 0), max(T, 1e-6))   # sent in the last minute, as paper.py does
-        else:
-            T = q / (PART * max(b[4, max(0, t - 5):t].mean() / (OPENING if t == 1 else 1), 1))
-            p = average_price(b, t, max(T, 1e-6))
+        speed = PART * (b[4, -6:-1].mean() if t is None else b[4, max(0, t - 5):t].mean() / (OPENING if t == 1 else 1))
+        T = max(q / max(speed, 1), 1e-6)
+        if t is None:                               # back to the normal size: sent in the last minute, earlier if it needs longer
+            start = min(start, max(n - T, 0))
+        p = average_price(b, start, T)
         took.append(T)
-        way = np.sign(x)
-        gain -= x * p * (1 + way * push)
-        gain -= abs(x) * multi.TICKS + (abs(x) * (p * multi.SEC + multi.TAF) if x < 0 else 0)
-    return gain / prev, took
+        way, seen = np.sign(x), slice(max(0, min(int(start), n) - 5), max(1, min(int(start), n)))
+        wide = 1.0 if usual is None else max(1.0, ((b[1, seen] - b[2, seen]) / b[3, seen]).mean() / usual)
+        cash -= x * p * (1 + way * sigma * (q / volume) ** 0.5)
+        cash -= abs(x) * multi.TICKS * wide + (abs(x) * (p * multi.SEC + multi.TAF) if x < 0 else 0)
+        pos += x
+
+    for t in np.flatnonzero(np.diff(goal, prepend=0.0)):
+        x, start = goal[t] - pos, t + DELAY
+        if power is not None and x > 0:
+            worth = prev + (o[t] - prev) + cash + pos * o[t]          # one share held all along, plus the rule's own money
+            x = min(x, power * worth / o[t] - 1 - pos)
+        if rng is not None:
+            u = rng.random()
+            if u < 1 / 200:
+                continue
+            start += 1.0 if u < 1 / 200 + 1 / 50 else 0.0
+        if x:
+            send(int(t), x, start)
+    if abs(pos) > 1e-12:
+        send(None, -pos, n - 1 + DELAY)
+    return cash / prev, took
 
 
 def main() -> None:

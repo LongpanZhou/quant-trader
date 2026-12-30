@@ -70,6 +70,8 @@ export type SwitchPeriod = {
   "10k": Growth;
   "1m": Growth;
   same_exposure: Growth;
+  strict2x: Growth;
+  worst_seed: Growth;
   flat2: Growth;
   flat3: Growth;
   qqq: Growth;

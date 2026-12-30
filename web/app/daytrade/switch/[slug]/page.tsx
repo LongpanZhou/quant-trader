@@ -21,11 +21,13 @@ export function generateMetadata({ params }: { params: { slug: string } }): Meta
   return row ? { title: `${row.name} - day trading - quant-trader`, description: row.tagline } : { title: "Strategy not found" };
 }
 
-const TESTS: { key: "qqq" | "main" | "10k" | "1m" | "same_exposure" | "flat2" | "flat3"; label: string }[] = [
+const TESTS: { key: "qqq" | "main" | "10k" | "1m" | "same_exposure" | "flat2" | "flat3" | "strict2x" | "worst_seed"; label: string }[] = [
   { key: "qqq", label: "Holding QQQ" },
   { key: "main", label: "Strategy, $100,000 account" },
   { key: "10k", label: "Strategy, $10,000 account" },
   { key: "1m", label: "Strategy, $1 million account" },
+  { key: "strict2x", label: "Strategy, broker lends only up to 2x" },
+  { key: "worst_seed", label: "Strategy, worst of 10 draws of delayed and lost orders" },
   { key: "flat2", label: "Strategy, flat 2 bp per side" },
   { key: "flat3", label: "Strategy, flat 3 bp per side" },
   { key: "same_exposure", label: "Holding the same average amount of QQQ, no timing" },
@@ -125,7 +127,7 @@ export default function Page({ params }: { params: { slug: string } }) {
         <Section
           eyebrow="Reality checks"
           title="Does it survive real trading?"
-          note="The main result assumes the order arrives 10 seconds late, takes at most 5% of the volume and moves the price by the square-root law, on top of spread, slippage and fees."
+          note="The main result assumes the order arrives 10 seconds late, takes at most 5% of the volume and moves the price by the square-root law. The spread widens when prices jump, nothing fills while trading is halted, stock is capped at 4x the account, 1 order in 50 is a minute late and 1 in 200 is lost. Fees are included."
         >
           <DataTable label="Results under different assumptions" minWidth="min-w-[720px]">
             <thead>

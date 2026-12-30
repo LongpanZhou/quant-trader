@@ -2,7 +2,12 @@
 
     python research/daytrade/realistic.py
 
-Main result: the order-fill model of fills.py (late arrival, share of volume, price impact) with spread, slippage and fees.
+Main result: the order-fill model of fills.py (late arrival, share of volume, price impact) with fees, a spread and slippage of half a
+cent each that widen with the last minutes' price range, no fills during halts, at most 4x the account's value in stock (the usual US
+intraday limit), 1 order in 50 delayed a minute and 1 in 200 lost. Those odds are guesses. Dividends are the same for the strategy and
+for QQQ, because both hold one times QQQ every night.
+  strict 2x     a broker that lends only up to 2x, also during the day
+  bad fills     10 seeds of the random delays and losses: the worst Sharpe
   same exposure the same average session exposure held every day: does the timing add anything, or only the amount held?
   2 bp, 3 bp    a flat cost per side instead of the itemised one
   after tax     every gain of the strategy taxed yearly at 37% (short term), losses carried forward; QQQ sold once at the end at 20%.
@@ -71,8 +76,12 @@ def main() -> dict:
     vol = np.array([b[4].sum() for b in D.q])
     session = np.array([(b[3, -1] - b[0, 1]) / p for b, p in zip(D.q, D.prev)])
     periods = {"2017-2023": (D.dates >= "2017") & (D.dates <= DEV[1]), "2024-2026": (D.dates >= HOLDOUT[0]) & (D.dates <= HOLDOUT[1])}
-    fill = lambda w, account: np.array([0.0 if d < 253 else fills.day(D.q[d], w[d] - 1, account, D.vol[20][d] / 252**0.5,
-                                                                    vol[d - 20: d].mean(), D.prev[d])[0] for d in range(N)])
+    usual = fills.usual_range(D)
+
+    def fill(w, account, power=4.0, seed=0):
+        luck = np.random.default_rng(seed)
+        return np.array([0.0 if d < 253 else fills.day(D.q[d], w[d] - 1, account, D.vol[20][d] / 252**0.5, vol[d - 20: d].mean(),
+                                                       D.prev[d], usual[d], power, luck)[0] for d in range(N)])
     rng, out = np.random.default_rng(11), {}
     show = lambda s: f"{s['cagr']:6.1%} /{s['sharpe']:5.2f} /{s['max_dd']:6.1%}"
     head = {p: stats(h[k]) for p, k in periods.items()}
@@ -82,6 +91,7 @@ def main() -> dict:
         w = want[r]
         x = {a: fill(w, a) for a in (1e4, 1e5, 1e6)}
         added[r] = x[1e5]
+        strict, seeds = fill(w, 1e5, 2.0), [fill(w, 1e5, seed=s) for s in range(1, 11)]
         amount = np.array([e.mean() for e in w])
         turn = np.array([np.abs(np.diff(np.r_[1.0, e[:-1], 1.0])).sum() for e in w])
         rec = {"periods": {}, "sides_a_day": float(turn[periods["2024-2026"] | periods["2017-2023"]].mean())}
@@ -94,11 +104,12 @@ def main() -> dict:
             same = stats(h[k] + (amount[k].mean() - 1) * session[k])
             costs = {b: stats((h + flat_cost(D, w, b))[k]) for b in (2, 3)}
             q = {"main": s, "10k": stats((h + x[1e4])[k]), "1m": stats((h + x[1e6])[k]), "same_exposure": same,
+                 "strict2x": stats((h + strict)[k]), "worst_seed": min((stats((h + y)[k]) for y in seeds), key=lambda v: v["sharpe"]),
                  "flat2": costs[2], "flat3": costs[3], "after_tax": taxed((h + x[1e5])[k], year[k]), "qqq_after_tax": held_taxed(h[k]),
                  "chance": chance((h + x[1e5])[k], h[k], rng), "t_added": float(x[1e5][k].mean() / x[1e5][k].std() * k.sum()**0.5),
                  "exposure": float(amount[k].mean()), "without_best_10": float(np.sort(x[1e5][k])[:-10].sum()), "beats": bool(win), "qqq": base}
             rec["periods"][p] = q
-            print(f"  {p} {show(s)} {'BEATS' if win else '-    '} $1m {show(q['1m'])} | same exposure ({q['exposure']:.2f}) {show(same)} | 2 bp {show(costs[2])}"
+            print(f"  {p} {show(s)} {'BEATS' if win else '-    '} $1m {show(q['1m'])} | strict 2x {show(q['strict2x'])} | worst seed {show(q['worst_seed'])} | same exposure ({q['exposure']:.2f}) {show(same)} | 2 bp {show(costs[2])}"
                   f" | 3 bp {show(costs[3])} | after tax {q['after_tax']:.1%} | chance {q['chance']:.1%} | t {q['t_added']:.2f} | without best 10 {q['without_best_10']:+.1%}")
         rec["beats"] = bool(won)
         rec["yearly"] = {y: [float(np.prod(1 + (h + x[1e5])[year == y]) - 1), float(np.prod(1 + h[year == y]) - 1)] for y in np.unique(year) if y >= "2017"}
