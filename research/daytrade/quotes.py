@@ -109,7 +109,10 @@ def main() -> None:
     h = np.r_[0, np.diff([b[3, -1] for b in D.q]) / D.prev[1:]]
     for r in RULES:
         model, real, known, spread, versus, odd = round5.added(D, want[r], "QQQ"), np.zeros(len(h)), np.zeros(len(h), bool), [], [], 0
-        for d in days:
+        # Newest first: judge only the days after the last one still to be downloaded, or days without trades would be over-counted.
+        gaps = [d for d in days if any(key(d, t) not in got for t, _ in todo[r, d])]
+        start = max(gaps) + 1 if gaps else days[0]
+        for d in range(start, len(h)):
             orders = todo[r, d]
             quotes = [got.get(key(d, t), (np.nan, np.nan)) for t, _ in orders]
             if np.isnan(quotes).any():
