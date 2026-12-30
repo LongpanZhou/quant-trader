@@ -3,7 +3,7 @@
     python research/daytrade/round6.py          # 2017-2023
     python research/daytrade/round6.py final    # the one run on 2024-2026
 
-From families6.py (54 cells, 2016-2023 only). A cell goes forward if it beats QQQ (CAGR, Sharpe, no deeper drawdown) and the median
+From families6.py (59 cells, 2016-2023 only). A cell goes forward if it beats QQQ (CAGR, Sharpe, no deeper drawdown) and the median
 Sharpe of the cells next to it is above QQQ's; the Fed rule comes from its paper and has no setting to tune. Fixed before the final run:
   semis   2 if SMH gained more than 0.2% in the first 15 minutes, else 0   (industries lead the market: Hong, Torous & Valkanov 2007)
   relvol  1; from 9:45, when QQQ's first 15 minutes traded more than their 14-day average, 2 if they rose and 0 if they fell

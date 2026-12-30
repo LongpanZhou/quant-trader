@@ -40,6 +40,7 @@ EXTRA_TRIALS = {
     "multi.py: VWAP, opening range and first-half-hour rules on QQQ, and the rule on TQQQ": 4,
     "round4.py: late day, rebound and month-end rules at itemised costs, noise area on eight markets": 4,
     "round5.py: 85 cells alone and in two shapes around QQQ, five on TQQQ, one blend, 16 neighbours looked at afterwards": 277,
+    "round6.py: 59 cells of ten published mechanisms, 3 neighbours looked at afterwards": 62,
 }
 
 

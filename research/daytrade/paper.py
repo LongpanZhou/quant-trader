@@ -4,6 +4,7 @@
     python research/daytrade/paper.py --send     # sends orders to the paper account
     python research/daytrade/paper.py --report   # results so far against holding QQQ
     ... --rule drive                             # the opening drive (round5.py) instead of noise area (futures.py)
+    ... --rule relvol                            # opening volume (round6.py)
 
 Each rule needs a paper account of its own, because both trade QQQ. Each has its own log.
 
@@ -13,14 +14,16 @@ exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper 
 * N = equity / price shares of QQQ is the position overnight.
 * noise: N at 9:31. Every half hour from 10:00 the rule says up, down or nothing: hold 2N, 0 or N shares.
 * drive: 0 at 9:31. At 9:45, 2N if QQQ gained more than 0.15% in its first 15 minutes, else stay at 0.
+* relvol: N at 9:31. At 9:45, if QQQ's first 15 minutes traded more than their 14-day average: 2N if it rose, 0 if it fell.
+  Live, both volumes come from IEX, about 2-3% of the market; the backtest compares the whole market's, so signals can differ.
 * Back to N a minute before the bell. The account is never short; at 2N it borrows during the day only.
 * Costs: a buy pays the ask and a sell gets the bid. Alpaca's paper account fills orders that way (best quote of all
   exchanges); the practice run uses the IEX quote, which can be wider. The paper account charges no fees, so
   `fees` works them out and the report deducts them. It pays no dividends either, so QQQ is compared without them.
 * Failed steps are retried: two minutes for a signal, until the bell for the return to N. If the program itself fails it starts the
   session again. Nothing covers a dead laptop or a lost connection through the close: then check the account by hand.
-* A restart during the session reads the position from the account; with no QQQ at all, noise buys N first.
-  drive makes its one decision at 9:45: started later, it leaves the position alone until the close.
+* A restart during the session reads the position from the account; with no QQQ at all, noise and relvol buy N first.
+  drive and relvol decide once, at 9:45: started later, they leave the position alone until the close.
 * Live bars come from IEX, the free real-time feed, with about 2-3% of US volume. The backtest used all exchanges,
   so VWAP, and now and then a signal, can differ.
 * On a Mac it keeps the machine from idling to sleep while it runs. Closing the lid still puts it to sleep.
@@ -48,15 +51,18 @@ import numpy as np
 import registry
 from engine import ROOT
 from round5 import RULES
+from round6 import RULES as RULES6
 
 # Hard-wired to the PAPER endpoint: this program can never place live orders.
 TRADE = "https://paper-api.alpaca.markets/v2"
 BARS = "https://data.alpaca.markets/v2/stocks/{}/bars"
 NY = ZoneInfo("America/New_York")
-LOGS = {"noise": ROOT / "data" / "daytrade" / "paper.jsonl", "drive": ROOT / "data" / "daytrade" / "paper-drive.jsonl"}
+LOGS = {"noise": ROOT / "data" / "daytrade" / "paper.jsonl", "drive": ROOT / "data" / "daytrade" / "paper-drive.jsonl",
+        "relvol": ROOT / "data" / "daytrade" / "paper-relvol.jsonl"}
 LOG = LOGS["noise"]
 LOOKBACK, BAND, EVERY = (registry.load("noise-area-momentum").PARAMS[k] for k in ("lookback", "band", "every"))
 DRIVE_MINUTES, DRIVE_MOVE = RULES["drive"][1]
+RELVOL = RULES6["relvol"][1][0]     # decided after the same 15 minutes
 
 # US stock charges, checked 2026-12-30. Update when they change.
 COMMISSION = 0.0            # $ per share; Alpaca charges none
@@ -260,13 +266,13 @@ def log(**row) -> None:
             f.write(json.dumps(row) + "\n")
 
 
-def history(api, today) -> tuple[list[np.ndarray], int]:
+def history(api, today, feed: str = "sip") -> tuple[list[np.ndarray], int]:
     """Past QQQ sessions, and today's length in minutes (0 = closed)."""
     hours = api.hours(today - timedelta(days=LOOKBACK * 7 // 5 + 25), today)
     past = [d for d in hours if d < today.isoformat()][-LOOKBACK:]
     start = datetime.fromisoformat(past[0]).replace(tzinfo=NY)
     by_day: dict[str, list] = {}
-    for b in api.bars("QQQ", start, datetime.combine(today, datetime.min.time(), NY), "sip"):
+    for b in api.bars("QQQ", start, datetime.combine(today, datetime.min.time(), NY), feed):
         day = datetime.fromisoformat(b["t"].replace("Z", "+00:00")).astimezone(NY).date().isoformat()
         by_day.setdefault(day, []).append(b)
     return [grid(by_day.get(d, []), d, hours[d]) for d in past], hours.get(today.isoformat(), 0)
@@ -274,7 +280,7 @@ def history(api, today) -> tuple[list[np.ndarray], int]:
 
 def session(api, sent: bool, rule: str = "noise") -> None:
     today = now().date()
-    days, minutes = history(api, today)
+    days, minutes = history(api, today, "iex" if rule == "relvol" else "sip")
     if not minutes:
         print("The market is closed today.")
         return
@@ -365,8 +371,8 @@ def session(api, sent: bool, rule: str = "noise") -> None:
     price = guide = start["price"]
     n = int(start["equity"] / price)  # the normal position; stays fixed for the session
     first = EVERY if rule == "noise" else DRIVE_MINUTES
-    if m < first or (rule == "noise" and not start["held"]):
-        target, why = (n, "core") if rule == "noise" else (0, "signal")
+    if m < first or (rule != "drive" and not start["held"]):
+        target, why = (n, "core") if rule != "drive" else (0, "signal")
         reach(target, why, price, min(now() + timedelta(minutes=5), bell - timedelta(seconds=20)), m)
 
     # The rule never decides on the last bar, as in the backtest.
@@ -382,8 +388,11 @@ def session(api, sent: bool, rule: str = "noise") -> None:
             bars = today_bars(m)
             if rule == "noise":
                 new = next_side(bars[0, 0], bars[:, 3], vwap(bars), past["noise"][m - 1], past["prev"], side)
-            else:
+            elif rule == "drive":
                 new = 1 if bars[-1, 3] / bars[0, 0] - 1 > DRIVE_MOVE else -1
+            else:
+                usual = np.mean([d[:m, 4].sum() for d in days[-LOOKBACK:]])
+                new = int(np.sign(bars[-1, 3] / bars[0, 0] - 1)) if bars[:, 4].sum() / usual > RELVOL else 0
             log(sent=sent, event="check", minute=m, qqq=bars[-1, 3], side=side, new=new)
             seen.update(new=new, price=bars[-1, 3])
             return True

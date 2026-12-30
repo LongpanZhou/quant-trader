@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 import families
+import families6
 import paper
 import registry
 from engine import FIELDS, load_panel
@@ -130,6 +131,23 @@ def test_drive_same_trades_as_backtest():
         yes += want[-1] > 0
     assert 3 < yes < SESSIONS
     print(f"   {SESSIONS + 1} sessions identical, {yes} with a position")
+
+
+def test_relvol_same_trades_as_backtest():
+    data, seen = type("D", (), {})(), set()
+    first = np.array([day_bars(d)[:15, 4].sum() for d in range(len(P.dates))])
+    for d in [P.day("2023-11-24"), *range(len(P.dates) - SESSIONS, len(P.dates))]:
+        b = day_bars(d)
+        data.n, data.q, data.open, data.relvol = {d: len(b)}, {d: b.T}, {d: b[0, 0]}, {d: first[d] / first[d - 14: d].mean()}
+        want = families6.relvol(data, d, *paper.RULES6["relvol"][1])
+        n = shares(d)
+        api, fills = play(d, {"QQQ": n}, rule="relvol")
+        path = np.r_[1, want[:-1], 1] * n
+        assert (n + np.cumsum([f["qty"] for f in fills])).tolist() == path[1:][np.diff(path) != 0].tolist(), P.dates[d]
+        assert api.held == {"QQQ": n}
+        seen.add(float(want[-1]))
+    assert seen == {0.0, 1.0, 2.0}
+    print(f"   {SESSIONS + 1} sessions identical")
 
 
 def test_drive_started_late_or_with_failed_orders():
