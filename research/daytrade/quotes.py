@@ -29,7 +29,7 @@ from paper import NY, Alpaca, Rejected
 
 CACHE = ROOT / "data" / "daytrade" / "quotes.csv"
 URL = "https://data.alpaca.markets/v2/stocks/QQQ/quotes"
-RULES = ("relvol", "drive", "noise")
+RULES = ("relvol", "drive", "noise", "semis")
 
 
 def trades(extra: np.ndarray) -> list[tuple[int, float]]:
@@ -95,7 +95,8 @@ def main() -> None:
     offline = ap.parse_args().offline
     D, panel = G.Data(FULL[1]), load_panel(FULL[1])
     noise = multi.noise_sides(panel, panel.sym("QQQ"))
-    want = {"relvol": round6.exposures(D)["relvol"], "drive": round5.exposures(D, noise)["drive"], "noise": [1 + noise.get(d, np.zeros(390))[: D.n[d]] for d in range(len(D.dates))]}
+    six = round6.exposures(D)
+    want = {"relvol": six["relvol"], "semis": six["semis"], "drive": round5.exposures(D, noise)["drive"], "noise": [1 + noise.get(d, np.zeros(390))[: D.n[d]] for d in range(len(D.dates))]}
     days = [d for d in range(len(D.dates)) if D.dates[d] >= "2017"]
     todo = {(r, d): trades(want[r][d] - 1) for r in RULES for d in days}
     key = lambda d, t: moment(str(D.dates[d]), t, D.n[d] - 1)
