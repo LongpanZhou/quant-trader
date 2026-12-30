@@ -1,0 +1,10 @@
+#!/bin/bash
+# Asks for the Alpaca PAPER keys, then runs paper.py. The keys are not saved anywhere.
+# Double-click for a practice run (no orders), or: research/daytrade/paper.command --send
+cd "$(dirname "$0")/../.." || exit 1
+read -r -p "Alpaca paper key ID: " APCA_API_KEY_ID
+read -r -s -p "Secret (stays hidden): " APCA_API_SECRET_KEY
+echo
+export APCA_API_KEY_ID APCA_API_SECRET_KEY
+mkdir -p data/daytrade
+data/.venv/bin/python research/daytrade/paper.py "$@" 2>&1 | tee data/daytrade/paper-last-run.txt
