@@ -246,7 +246,7 @@ The site shows the published rules at `/daytrade`, one page per strategy, and a 
 
 ```bash
 uv venv --python 3.13 data/.venv
-uv pip install --python data/.venv/bin/python -r scripts/requirements-daily.txt numba
+uv pip install --python data/.venv/bin/python -r scripts/requirements-daily.txt -r scripts/requirements-daytrade.txt
 P=data/.venv/bin/python
 $P research/daytrade/build_data.py                    # download (about 2.5 GB) and build
 $P research/daytrade/test_engine.py

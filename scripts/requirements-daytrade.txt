@@ -1,0 +1,6 @@
+# research/daytrade/live.py, run by the `daytrade` step of scripts/daily_update.py. Installed in an environment of its own
+# (.venv-daytrade in the workflow) because numba holds numpy back, and the main strategies must not change with it.
+numpy>=2.0
+pandas>=2.2
+pyarrow>=15
+numba>=0.61

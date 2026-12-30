@@ -399,11 +399,12 @@ def step_daytrade(ctx: Ctx) -> None:
     try:
         if not ctx.args.skip_download:
             run(ctx, py("research/fetch_alpaca_minutes.py", "--symbols", "SMH", "--no-publish"))
-        run(ctx, py("research/daytrade/live.py"))
+        # numba needs an older numpy than the main strategies use, so the workflow gives this script its own Python.
+        run(ctx, [os.environ.get("DAYTRADE_PYTHON") or sys.executable, "research/daytrade/live.py"])
         last = daytrade_version(WEB_DATA / "daytrade")[1]
         if not ctx.dry_run and last != manifest_asof():
             ctx.warn(f"day-trade pages end {last or 'nowhere'}, the main site {manifest_asof()}")
-    except StepError as exc:
+    except (StepError, OSError) as exc:  # OSError: that Python is missing
         ctx.warn(f"day-trade update failed, its pages keep the last committed data: {exc}")
 
 

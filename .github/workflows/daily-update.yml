@@ -39,6 +39,13 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r scripts/requirements-daily.txt
 
+      # The day-trade pages are a side section: their own packages, and a failure here never stops the main update.
+      - name: Install the day-trade packages separately
+        continue-on-error: true
+        run: |
+          python -m venv .venv-daytrade
+          .venv-daytrade/bin/pip install -r scripts/requirements-daytrade.txt
+
       # research/bt.py loads research/simcore (Rust, via ctypes) when it is built;
       # without it the backtests fall back to a ~100x slower Python loop.
       - uses: dtolnay/rust-toolchain@stable
@@ -73,6 +80,7 @@ jobs:
         env:
           APCA_API_KEY_ID: ${{ secrets.APCA_API_KEY_ID }}
           APCA_API_SECRET_KEY: ${{ secrets.APCA_API_SECRET_KEY }}
+          DAYTRADE_PYTHON: .venv-daytrade/bin/python
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
