@@ -70,10 +70,9 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
         </tbody>
       </DataTable>
       <p className="mt-3 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
-        &quot;Beats&quot; means a higher return and Sharpe ratio with no deeper drawdown. &quot;Luck&quot; is the chance that the best of nine worthless
-        rules would add this much; under 5% is a good sign. {num(index.variants_tried)} variants have been
-        tried in this project, so some of these leads may be luck. Doubling needs a margin account. Around TQQQ, without
-        borrowing, only opening volume beat holding TQQQ in both periods. None has traded live.
+        &quot;Beats&quot; means a higher return and Sharpe ratio with no deeper drawdown. &quot;Luck&quot; is the chance that the best of {rows.length} worthless rules would add this much; under 5% is a good sign. {num(index.variants_tried)} variants have been
+        tried in this project, so some of these leads may be luck. Doubling needs a margin account. Around TQQQ, without borrowing, only opening volume
+        and its mix with noise area beat holding TQQQ in both periods. The mix was put together after its parts were known. None has traded live.
       </p>
     </Section>
 

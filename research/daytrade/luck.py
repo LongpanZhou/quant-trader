@@ -1,11 +1,11 @@
-"""Could the best of the nine session switches look this good by luck?
+"""Could the best of the session switches look this good by luck?
 
     python research/daytrade/luck.py            # about a second, reads switch_base.json only
     python research/daytrade/luck.py --write    # also stores the p-values in switch_base.json (records.py does this itself)
 
 White's reality check (2000) with Hansen's studentising (2005): the daily return each rule adds to QQQ, blocks of 10 days drawn together for
-all rules (so their overlap is kept), means set to zero. The p-value is how often the best of nine worthless rules would show a t-statistic as
-high as the one seen. 2024-2026 is the cleaner period: the rules were fixed before it was run. It corrects for these nine rules, not for
+all rules (so their overlap is kept), means set to zero. The p-value is how often the best of as many worthless rules would show a t-statistic as
+high as the one seen. 2024-2026 is the cleaner period: the rules were fixed before it was run. It corrects for these rules, not for
 the other variants tried on 2016-2023 or for ten older rules that saw the same final period.
 """
 import json

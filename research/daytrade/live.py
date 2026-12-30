@@ -60,6 +60,7 @@ def added(D, days) -> tuple[dict, dict]:
     want = round5.exposures(D, {d: x for d, x in enumerate(noise_on(D.q))})
     want["noise"] = [1 + x for x in noise_on(D.q)]
     want |= round6.exposures(D)
+    want["pair"] = round6.pair(want)
     vol, usual = np.array([b[4].sum() for b in D.q]), fills.usual_range(D)
     day = lambda w, d: fills.day(D.q[d], w[d] - 1, ACCOUNT, D.vol[20][d] / 252**0.5, vol[d - 20: d].mean(), D.prev[d], usual[d], 4.0)[0]
     return {r: np.array([day(w, d) for d in days]) for r, w in want.items()}, {r: [w[d] for d in days] for r, w in want.items()}

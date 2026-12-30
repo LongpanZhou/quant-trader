@@ -161,6 +161,23 @@ Ten mechanisms, 59 cells on 2016-2023. A cell went forward if it beat QQQ and th
 fixed in `bf29a42` before one run on 2024-2026. Gap trading, turn of the month, CPI days, market breadth, VIX level, VIX term structure, morning
 volatility and yesterday's range did not go forward.
 
+### Round 7: eight more mechanisms, two mixes (`families7.py`, `round7.py`)
+
+Scored with the full fill model from the start. Recent-session trend, Treasuries' first minutes, small caps against QQQ, volatility management,
+option-expiry weeks, moving averages, same half hour on earlier days and order flow: 41 cells, none beat QQQ on 2016-2023. Two readings turned
+round after seeing that (12 cells): none either. Two equal-weight mixes, fixed in `e803e27` before the 2024-2026 run:
+
+| CAGR / Sharpe / max drawdown | 2017-2023 | 2024-2026 | Beats QQQ in both |
+|---|---:|---:|---|
+| `pair`: noise area and opening volume | 28.1% / 1.15 / 30.7% | 38.1% / 1.50 / 19.0% | **yes** |
+| `trio`: plus Treasuries rising in the first hour | 28.2% / 1.15 / 32.7% | 29.3% / 1.30 / 23.7% | no: drawdown |
+
+`pair` is the sturdiest result so far. It still beats QQQ in both periods at 3 bp per side, at $1 million, in the worst of ten draws of late and lost
+orders, after tax, and with volume readings up to 50% off. Its added return has t = 2.5 in both periods. Against it: both halves were known to do well
+in 2024-2026 before they were put together, so this is hindsight, not a test. Only sessions after 2026-10-23 can confirm it. Around TQQQ without
+borrowing: 53.5% / 1.00 / 78.0%, then 70.9% / 1.22 / 47.4%, better than TQQQ in both, with t of only 0.84 and 1.58.
+`paper.py --rule pair` trades it; `test_paper.py` gets the backtest's positions.
+
 ### The realistic assessment (`fills.py`, `realistic.py`, `records.py`)
 
 QQQ held plus the rule, $100,000. Orders arrive 10 seconds late, take at most 5% of the volume and move the price by the square-root law.
@@ -209,7 +226,8 @@ The paper account charges no fees and pays no dividends, so the report takes fee
 research/daytrade/paper.command          # asks for the keys; practice, no orders
 research/daytrade/paper.command --send   # before 9:31 New York, every trading day
 research/daytrade/paper.command --rule relvol --send  # opening volume (round 6), in a second paper account
-research/daytrade/paper.command --rule drive --send   # the opening drive (round 5), in a third
+research/daytrade/paper.command --rule pair --send    # half of each (round 7), in a third
+research/daytrade/paper.command --rule drive --send   # the opening drive (round 5), in a fourth
 data/.venv/bin/python research/daytrade/paper.py --report
 ```
 

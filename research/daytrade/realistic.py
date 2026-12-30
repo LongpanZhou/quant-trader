@@ -30,7 +30,7 @@ import round6
 from engine import DEV, FULL, HOLDOUT, ROOT, load_panel
 from overlay import stats
 
-ORDER = ("relvol", "drive", "semis", "noise", "blend", "vwap", "late", "upvolume", "fomc")
+ORDER = ("relvol", "drive", "semis", "noise", "blend", "vwap", "late", "upvolume", "fomc", "pair")
 OUT = ROOT / "data" / "daytrade" / "realistic.json"
 
 
@@ -72,6 +72,7 @@ def main() -> dict:
     noise = multi.noise_sides(panel, panel.sym("QQQ"))
     want = round5.exposures(D, noise) | round6.exposures(D)
     want["noise"] = [1 + noise.get(d, np.zeros(390))[: D.n[d]] for d in range(N)]
+    want["pair"] = round6.pair(want)
     h = np.r_[0, np.diff([b[3, -1] for b in D.q]) / D.prev[1:]]
     vol = np.array([b[4].sum() for b in D.q])
     session = np.array([(b[3, -1] - b[0, 1]) / p for b, p in zip(D.q, D.prev)])

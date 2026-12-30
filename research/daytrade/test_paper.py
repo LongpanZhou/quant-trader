@@ -13,6 +13,7 @@ import families
 import families6
 import paper
 import registry
+import round6
 from engine import FIELDS, load_panel
 
 SESSIONS = 25  # the last ones of 2023, plus the half day before Thanksgiving
@@ -148,6 +149,37 @@ def test_relvol_same_trades_as_backtest():
         seen.add(float(want[-1]))
     assert seen == {0.0, 1.0, 2.0}
     print(f"   {SESSIONS + 1} sessions identical")
+
+
+def pair_path(d, first):
+    """Wanted position after each minute's close, from the backtest's own functions."""
+    b, side, noise = day_bars(d), 0, np.zeros(int(P.nbars[d]))
+    past = paper.prepare([day_bars(x) for x in range(d - paper.LOOKBACK, d)])
+    for t in range(29, len(b), 30):
+        side = paper.next_side(b[0, 0], b[: t + 1, 3], paper.vwap(b[: t + 1]), past["noise"][t], past["prev"], side)
+        noise[t: t + 30] = side
+    data = type("D", (), {})()
+    data.n, data.q, data.open, data.relvol = {d: len(b)}, {d: b.T}, {d: b[0, 0]}, {d: first[d] / first[d - 14: d].mean()}
+    return round6.pair({"noise": [1 + noise], "relvol": [families6.relvol(data, d, *paper.RULES6["relvol"][1])]})[0]
+
+
+def test_pair_same_trades_as_backtest():
+    seen, first = set(), np.array([day_bars(d)[:15, 4].sum() for d in range(len(P.dates))])
+    for d in [P.day("2023-11-24"), *range(len(P.dates) - SESSIONS, len(P.dates))]:
+        want, n = pair_path(d, first), shares(d)
+        api, fills = play(d, {"QQQ": n}, rule="pair")
+        path = (np.r_[1, want[:-1], 1] * n).astype(int)
+        assert (n + np.cumsum([f["qty"] for f in fills])).tolist() == path[1:][np.diff(path) != 0].tolist(), P.dates[d]
+        assert api.held == {"QQQ": n}
+        seen |= set(want)
+        # restarted at 12:10 from whatever it held: from the next check on it is where it would have been
+        i = next((k for k in range(180, len(want) - 1, 30)), None)
+        if i:
+            api, late = play(d, {"QQQ": int(n * want[159])}, start="12:10", rule="pair")
+            checks = [r for r in rows if r["event"] == "check"]
+            assert checks[0]["minute"] == 180 and checks[0]["new"] == want[179] - 1, P.dates[d]
+    assert len(seen) >= 4
+    print(f"   {SESSIONS + 1} sessions identical, positions {sorted(float(x) for x in seen)}")
 
 
 def test_drive_started_late_or_with_failed_orders():

@@ -39,7 +39,7 @@ const CHECKS: { label: string; value: (p: SwitchPeriod) => string }[] = [
   { label: "After tax: QQQ, sold once at 20%", value: (p) => pct(p.qqq_after_tax) },
   { label: "Added return without its ten best days, sum", value: (p) => pct(p.without_best_10) },
   { label: "Chance that the Sharpe is no better than QQQ's", value: (p) => pct(p.chance) },
-  { label: "Chance that the best of these nine rules looks this good by luck", value: (p) => pct(p.luck) },
+  { label: "Chance that the best of all rules shown looks this good by luck", value: (p) => pct(p.luck) },
   { label: "t-statistic of the added return", value: (p) => num(p.t_added, 2) },
   { label: "Average amount held during the session", value: (p) => `${num(p.exposure, 2)}x` },
 ];
@@ -209,7 +209,7 @@ export default function Page({ params }: { params: { slug: string } }) {
             </DataTable>
           </div>
           <p className="mt-3 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
-            The luck figure corrects for the nine rules shown, not for all {num(index.variants_tried)} variants tried in this project, so the real one is higher. The
+            The luck figure corrects for the {index.rows.length} rules shown, not for all {num(index.variants_tried)} variants tried in this project, so the real one is higher. The
             rules were picked on 2016–2023, which flatters the first period. These tables stop at {longDate(index.research_end)}.
           </p>
         </Section>

@@ -41,7 +41,8 @@ EXTRA_TRIALS = {
     "round4.py: late day, rebound and month-end rules at itemised costs, noise area on eight markets": 4,
     "round5.py: 85 cells alone and in two shapes around QQQ, five on TQQQ, one blend, 16 neighbours looked at afterwards": 277,
     "round6.py: 59 cells of ten published mechanisms, 3 neighbours looked at afterwards": 62,
-    "tqqq.py: stepping aside around TQQQ (noise, relvol) and the chip lead at half size": 3,
+    "round7.py: 53 cells of ten readings, two mixes of rules": 55,
+    "tqqq.py: stepping aside around TQQQ (noise, relvol, their average) and the chip lead at half size": 4,
 }
 
 

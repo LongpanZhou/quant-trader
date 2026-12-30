@@ -5,6 +5,7 @@
 Fixed before the first run. TQQQ is held every night; the rule, read on QQQ, sets the session between nothing and one times:
   drive, semis, blend   half the QQQ exposure (0..2 becomes 0..1), as in round 5
   noise, relvol         1 unless the QQQ rule wants less than 1: with no borrowing there is no doubling, only stepping aside
+  pair (round 7)         the average of noise and relvol after that, so 0, half or all; fixed before its first run here
 Prices and volumes are put back to what they were before later splits, because costs are per share. $100,000 account.
 Gate on 2017-2023: CAGR and Sharpe above TQQQ with no deeper drawdown. Only rules that pass are run on 2024-2026.
 """
@@ -20,7 +21,7 @@ import round6
 from engine import DEV, FULL, HOLDOUT, load_panel
 from overlay import stats
 
-HALF, ASIDE = ("drive", "semis", "blend"), ("noise", "relvol")
+HALF, ASIDE = ("drive", "semis", "blend"), ("noise", "relvol", "pair")
 
 
 def real_bars(D, panel) -> list[np.ndarray]:
@@ -39,6 +40,7 @@ def main() -> None:
     noise = multi.noise_sides(panel, panel.sym("QQQ"))
     want = round5.exposures(D, noise) | round6.exposures(D)
     want["noise"] = [1 + noise.get(d, np.zeros(390))[: D.n[d]] for d in range(N)]
+    want["pair"] = [(np.minimum(a, 1) + np.minimum(b, 1)) / 2 for a, b in zip(want["noise"], want["relvol"])]
     adjusted = np.array([b[3, -1] for b in bars]) / D.real
     h = np.r_[0, adjusted[1:] / adjusted[:-1] - 1]
     vol = np.array([b[4].sum() for b in bars]) * D.real       # comparable across splits

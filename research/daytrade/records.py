@@ -109,6 +109,22 @@ RECORDS = {
         "sources": [own("Equal weights, no selection", "Three of the five members failed on their own in 2024-2026 and were kept, because the blend was fixed beforehand.")],
         "caveat": "Its 2024-2026 lead is small: a bootstrap finds its Sharpe no better than QQQ's half of the time, and it trails QQQ there at 2 bp per side, "
                   "at $1 million and after tax."},
+    "pair": {
+        "name": "Noise area and opening volume", "tagline": "Half the money follows each of the two strongest rules",
+        "origin": "Built here in round 7, after 53 more settings of published ideas gave no new rule. The two rules strongest at different times are "
+                  "held side by side.",
+        "rules": ["Hold QQQ at 1x every night.", "During the session hold the average of the positions of noise-area momentum and opening volume: 0x, 0.5x, 1x, 1.5x or 2x.",
+                  "Back to 1x at the close."],
+        "why": "One rule reads the size of the move for the time of day, the other the volume at the open. They are often wrong at different times, so the "
+               "average depends less on either.",
+        "falsify": ["A lower Sharpe than QQQ over the first 250 sessions after 2026-10-23.", "Doing worse than holding the same average amount of QQQ."],
+        "sources": [src(BEAT, "inspired", "The noise-area half", "Published on SPY, 2007-2024."),
+                    src(PLAY, "inspired", "The opening-volume half", "Tested on single stocks, not on an index."),
+                    own("Equal weights", "The only weights tried. A version with a third rule, based on Treasury bonds, missed the drawdown condition in 2024-2026.")],
+        "caveat": "Chosen with hindsight: both halves were already known to have done well in 2024-2026, so neither period is a clean test. Only sessions "
+                  "after 2026-10-23 are. Half of it needs exact market volume, which the free live feed does not give, but with readings "
+                  "up to 50% off it still beat QQQ in both periods. Around TQQQ, without borrowing, it beat holding TQQQ in both: 53.5% against 38.2% a year, "
+                  "then 70.9% against 40.9%, with worst drops of 78.0% and 47.4%."},
     "vwap": {
         "name": "VWAP trend", "tagline": "Hold only while QQQ trades above its average price of the day",
         "origin": "A slower, long-only version of Zarattini & Aziz's VWAP rule.",

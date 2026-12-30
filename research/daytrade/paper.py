@@ -5,6 +5,7 @@
     python research/daytrade/paper.py --report   # results so far against holding QQQ
     ... --rule drive                             # the opening drive (round5.py) instead of noise area (futures.py)
     ... --rule relvol                            # opening volume (round6.py)
+    ... --rule pair                              # half noise area, half opening volume (round7.py)
 
 Each rule needs a paper account of its own, because both trade QQQ. Each has its own log.
 
@@ -16,6 +17,8 @@ exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper 
 * drive: 0 at 9:31. At 9:45, 2N if QQQ gained more than 0.15% in its first 15 minutes, else stay at 0.
 * relvol: N at 9:31. At 9:45, if QQQ's first 15 minutes traded more than their 14-day average: 2N if it rose, 0 if it fell.
   Live, both volumes come from IEX, about 2-3% of the market; the backtest compares the whole market's, so signals can differ.
+* pair: the average of noise and relvol: 0, 0.5N, N, 1.5N or 2N. Worked out from the whole day's bars at every check, so a
+  restart cannot confuse the halves. Prices of past sessions come from all exchanges, volumes from IEX.
 * Back to N a minute before the bell. The account is never short; at 2N it borrows during the day only.
 * Costs: a buy pays the ask and a sell gets the bid. Alpaca's paper account fills orders that way (best quote of all
   exchanges); the practice run uses the IEX quote, which can be wider. The paper account charges no fees, so
@@ -58,7 +61,7 @@ TRADE = "https://paper-api.alpaca.markets/v2"
 BARS = "https://data.alpaca.markets/v2/stocks/{}/bars"
 NY = ZoneInfo("America/New_York")
 LOGS = {"noise": ROOT / "data" / "daytrade" / "paper.jsonl", "drive": ROOT / "data" / "daytrade" / "paper-drive.jsonl",
-        "relvol": ROOT / "data" / "daytrade" / "paper-relvol.jsonl"}
+        "relvol": ROOT / "data" / "daytrade" / "paper-relvol.jsonl", "pair": ROOT / "data" / "daytrade" / "paper-pair.jsonl"}
 LOG = LOGS["noise"]
 LOOKBACK, BAND, EVERY = (registry.load("noise-area-momentum").PARAMS[k] for k in ("lookback", "band", "every"))
 DRIVE_MINUTES, DRIVE_MOVE = RULES["drive"][1]
@@ -108,6 +111,21 @@ def prepare(days: list[np.ndarray]) -> dict:
     for i, d in enumerate(days[-LOOKBACK:]):
         move[i, : len(d)] = np.abs(d[:, 3] / d[0, 0] - 1)
     return {"noise": BAND * np.nanmean(move, axis=0), "prev": float(days[-1][-1, 3])}
+
+
+def relvol_side(bars: np.ndarray, days: list[np.ndarray]) -> int:
+    """`bars` starts at the open and holds at least the first DRIVE_MINUTES; `days` are past sessions of the same feed."""
+    first = bars[:DRIVE_MINUTES]
+    usual = np.mean([d[:DRIVE_MINUTES, 4].sum() for d in days[-LOOKBACK:]])
+    return int(np.sign(first[-1, 3] / first[0, 0] - 1)) if first[:, 4].sum() / usual > RELVOL else 0
+
+
+def pair_side(bars: np.ndarray, past: dict, days: list[np.ndarray]) -> float:
+    """Average side of the two rules after the last bar, both replayed from the open."""
+    side = 0
+    for t in range(EVERY, len(bars) + 1, EVERY):
+        side = next_side(bars[0, 0], bars[:t, 3], vwap(bars[:t]), past["noise"][t - 1], past["prev"], side)
+    return (side + relvol_side(bars, days)) / 2
 
 
 # ------------------------------------------------------------------ Alpaca
@@ -285,6 +303,8 @@ def session(api, sent: bool, rule: str = "noise") -> None:
         print("The market is closed today.")
         return
     past = prepare(days)
+    if rule == "pair":
+        days = history(api, today, "iex")[0]     # today's volumes are IEX's too
     opened = datetime.combine(today, datetime.min.time(), NY) + timedelta(minutes=570)
     if now() >= opened + timedelta(minutes=minutes, seconds=-20):
         print("Today's session is over.")
@@ -377,7 +397,8 @@ def session(api, sent: bool, rule: str = "noise") -> None:
 
     # The rule never decides on the last bar, as in the backtest.
     side = int(np.clip(round(start["held"] / n) - 1, -1, 1)) if m >= first else 0
-    for m in range(EVERY, minutes, EVERY) if rule == "noise" else [DRIVE_MINUTES]:
+    checks = {"noise": range(EVERY, minutes, EVERY), "pair": [DRIVE_MINUTES, *range(EVERY, minutes, EVERY)]}
+    for m in checks.get(rule, [DRIVE_MINUTES]):
         at = opened + timedelta(minutes=m, seconds=5)  # the bar that ended at minute m has arrived
         if now() > at + timedelta(minutes=2):
             continue  # started late, or the laptop slept through this check
@@ -391,16 +412,15 @@ def session(api, sent: bool, rule: str = "noise") -> None:
             elif rule == "drive":
                 new = 1 if bars[-1, 3] / bars[0, 0] - 1 > DRIVE_MOVE else -1
             else:
-                usual = np.mean([d[:m, 4].sum() for d in days[-LOOKBACK:]])
-                new = int(np.sign(bars[-1, 3] / bars[0, 0] - 1)) if bars[:, 4].sum() / usual > RELVOL else 0
+                new = relvol_side(bars, days) if rule == "relvol" else pair_side(bars, past, days)
             log(sent=sent, event="check", minute=m, qqq=bars[-1, 3], side=side, new=new)
             seen.update(new=new, price=bars[-1, 3])
             return True
 
         if keep_trying(decide, at + timedelta(minutes=2), m):
             side, guide = seen["new"], seen["price"]
-            if not reach(n * (1 + side), "signal", guide, at + timedelta(minutes=2), m):
-                log(sent=sent, event="error", minute=m, error=f"holding {position()} instead of {n * (1 + side)}")
+            if not reach(int(n * (1 + side)), "signal", guide, at + timedelta(minutes=2), m):
+                log(sent=sent, event="error", minute=m, error=f"holding {position()} instead of {int(n * (1 + side))}")
 
     wait_until(opened + timedelta(minutes=minutes - 1, seconds=2))
     # Order first, look up the comparison price afterwards. Nothing is sent in the last seconds: Alpaca would keep a market order

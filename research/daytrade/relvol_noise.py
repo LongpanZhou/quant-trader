@@ -12,6 +12,7 @@ import families6 as G
 import fills
 from engine import FULL
 from overlay import stats
+from round4 import noise_on
 
 SIZES, DRAWS = (0.1, 0.2, 0.3, 0.5), 40
 
@@ -45,5 +46,24 @@ def main() -> None:
                  f", {np.mean([(u != true)[k].mean() for u in uses]):.0%} of days decided differently")
 
 
+def mixed() -> None:
+    """The same errors in the half-and-half mix with noise area."""
+    D = G.Data(FULL[1])
+    N, vol, usual = len(D.dates), np.array([b[4].sum() for b in D.q]), fills.usual_range(D)
+    h = np.r_[0, np.diff([b[3, -1] for b in D.q]) / D.prev[1:]]
+    noise, on, off = noise_on(D.q), np.zeros(N), np.zeros(N)
+    for d in range(253, N):
+        way = G.after(D, d, 15, np.sign(D.q[d][3, 14] / D.open[d] - 1), 0.0)
+        for out, side in ((on, way), (off, 0 * way)):
+            out[d] = fills.day(D.q[d], (noise[d] + side) / 2, 1e5, D.vol[20][d] / 252**0.5, vol[d - 20: d].mean(), D.prev[d], usual[d], 4.0)[0]
+    rng = np.random.default_rng(0)
+    print("Half noise area, half opening volume")
+    for name, k in {"2017-2023": (D.dates >= "2017") & (D.dates < "2024"), "2024-2026": D.dates >= "2024"}.items():
+        for size in (0, *SIZES):
+            runs = [stats((h + np.where(D.relvol * np.exp(rng.normal(0, size, N)) > 1, on, off))[k]) for _ in range(DRAWS)]
+            print(f"  {name}  errors of {size:.0%}: " + " / ".join(f"{np.median([x[m] for x in runs]):{f}}" for m, f in (("cagr", ".1%"), ("sharpe", ".2f"), ("max_dd", ".1%"))))
+
+
 if __name__ == "__main__":
     main()
+    mixed()

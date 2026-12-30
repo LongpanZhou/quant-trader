@@ -31,6 +31,11 @@ def exposures(D) -> dict[str, list[np.ndarray]]:
     return {r: [f(D, d, *a) if d >= 253 else np.ones(D.n[d]) for d in range(len(D.dates))] for r, (f, a) in RULES.items()}
 
 
+def pair(want: dict) -> list[np.ndarray]:
+    """Round 7: half noise area, half opening volume."""
+    return [(a + b) / 2 for a, b in zip(want["noise"], want["relvol"])]
+
+
 def main(final: bool) -> None:
     D = G.Data(FULL[1] if final else DEV[1])
     h = np.r_[0, np.diff([b[3, -1] for b in D.q]) / D.prev[1:]]
