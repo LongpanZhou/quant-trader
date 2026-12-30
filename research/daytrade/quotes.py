@@ -19,16 +19,17 @@ from datetime import datetime, timedelta, timezone
 
 import numpy as np
 
-import families as F
+import families6 as G
 import multi
 import round5
+import round6
 from engine import DEV, FULL, HOLDOUT, ROOT, load_panel
 from overlay import stats
 from paper import NY, Alpaca, Rejected
 
 CACHE = ROOT / "data" / "daytrade" / "quotes.csv"
 URL = "https://data.alpaca.markets/v2/stocks/QQQ/quotes"
-RULES = ("drive", "noise")
+RULES = ("relvol", "drive", "noise")
 
 
 def trades(extra: np.ndarray) -> list[tuple[int, float]]:
@@ -92,9 +93,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--offline", action="store_true")
     offline = ap.parse_args().offline
-    D, panel = F.Data(FULL[1]), load_panel(FULL[1])
+    D, panel = G.Data(FULL[1]), load_panel(FULL[1])
     noise = multi.noise_sides(panel, panel.sym("QQQ"))
-    want = {"drive": round5.exposures(D, noise)["drive"], "noise": [1 + noise.get(d, np.zeros(390))[: D.n[d]] for d in range(len(D.dates))]}
+    want = {"relvol": round6.exposures(D)["relvol"], "drive": round5.exposures(D, noise)["drive"], "noise": [1 + noise.get(d, np.zeros(390))[: D.n[d]] for d in range(len(D.dates))]}
     days = [d for d in range(len(D.dates)) if D.dates[d] >= "2017"]
     todo = {(r, d): trades(want[r][d] - 1) for r in RULES for d in days}
     key = lambda d, t: moment(str(D.dates[d]), t, D.n[d] - 1)

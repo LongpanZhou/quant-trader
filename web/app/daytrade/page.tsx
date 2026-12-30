@@ -8,7 +8,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
 import { withBase } from "@/lib/base-path";
 import { HOLDOUT_NOT_RUN, type DayIndex } from "@/lib/daytrade";
-import { loadDayIndex } from "@/lib/daytrade.server";
+import { loadDayIndex, loadSwitchIndex } from "@/lib/daytrade.server";
 import { num, pct } from "@/lib/format";
 import { longDate } from "@/lib/manifest";
 
@@ -118,7 +118,7 @@ export default function DaytradePage() {
           </div>
         </section>
 
-        <DaytradeSwitch rows={index.switch} />
+        <DaytradeSwitch index={loadSwitchIndex()} />
         <DaytradeOverlay overlay={index.overlay} />
 
         {index.strategies.length ? (

@@ -73,28 +73,6 @@ def causal(D) -> None:
         D.q[d], D.vw[d] = q, vw
 
 
-def site() -> list[dict]:
-    """Every rule around QQQ and TQQQ, both periods and by year, for the website."""
-    D, panel = F.Data(FULL[1]), load_panel(FULL[1])
-    want = exposures(D, multi.noise_sides(panel, panel.sym("QQQ")))
-    t = np.array([x[1, -1] for x in D.t])
-    held = {"QQQ": np.r_[0, np.diff([b[3, -1] for b in D.q]) / D.prev[1:]], "TQQQ": np.r_[0, t[1:] / t[:-1] - 1]}
-    year = np.array([d[:4] for d in D.dates])
-    periods = {"2017-2023": (year >= "2017") & (D.dates <= DEV[1]), "2024-2026": (D.dates >= HOLDOUT[0]) & (D.dates <= HOLDOUT[1])}
-    rows = []
-    for asset, h in held.items():
-        base = {p: stats(h[k]) for p, k in periods.items()}
-        for r in (None, *want):
-            x = h if r is None else h + added(D, want[r], asset)
-            s = {p: stats(x[k]) for p, k in periods.items()}
-            won = r is not None and all(s[p]["cagr"] > base[p]["cagr"] and s[p]["sharpe"] > base[p]["sharpe"]
-                                        and s[p]["max_dd"] <= base[p]["max_dd"] for p in periods)
-            rows.append({"asset": asset, "rule": r or "held", "beats": bool(won),
-                         "periods": {p: {k: round(float(v), 5) for k, v in y.items()} for p, y in s.items()},
-                         "yearly": {str(y): round(float(np.prod(1 + x[year == y]) - 1), 5) for y in np.unique(year) if y >= "2017"}})
-    return rows
-
-
 def main(final: bool) -> None:
     end = FULL[1] if final else DEV[1]
     D, panel = F.Data(end), load_panel(end)

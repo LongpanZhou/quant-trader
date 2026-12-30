@@ -142,14 +142,53 @@ rule sets the session: 0 or 2 times QQQ, or 0 or 1 times TQQQ (no borrowing).
 
 `vwap`, `late` and `upvolume` miss around TQQQ as well.
 
+These are the first results, before the order-fill model; `realistic.py` below is the one to quote.
+
 What speaks for `drive` (`round5_checks.py`): its signals dealt to random days match its Sharpe around QQQ 2.2% of the time in 2017-2023
 and 6.5% in 2024-2026 (TQQQ: 1.8% and 4.4%); 23 of 25 neighbouring settings have a higher Sharpe than QQQ in 2024-2026, 9 meet all three
-conditions in both periods; correlation with noise area is 0.34; it survives double costs and fills a minute later in 2024-2026.
+conditions in both periods; correlation with noise area is 0.34; it survives double itemised costs (still under 1 bp per side)
+and fills a minute later in 2024-2026. The random-day figures for 2017-2023 are in-sample, the one for 2024-2026 is before allowing for four new
+rules (about 26% after a Bonferroni correction), and the 25 neighbours overlap, so they are not 25 confirmations.
 What speaks against it: t of the return it added is only 0.77 and 1.37; without its ten best days it added nothing in 2024-2026; around
 TQQQ it trails in 2017, 2019, 2020, 2021 and 2023 and wins through 2018 and 2022; at double costs in 2017-2023 around TQQQ its CAGR
 falls below TQQQ's. One of four new rules passing is not far from what luck gives (random days beat QQQ in 2024-2026 19% of the time).
 The main library's `family-intraday-microstructure-day` uses the same idea and was already known to be up in 2024-2026, so the period
 was not completely unseen. The blend's own margin over QQQ in 2024-2026 is small (added t 0.50).
+
+### Round 6: published mechanisms (`families6.py`, `round6.py`)
+
+Ten mechanisms, 59 cells on 2016-2023. A cell went forward if it beat QQQ and the median Sharpe of the cells next to it did too: three did,
+fixed in `4eea5d8` before one run on 2024-2026. Gap trading, turn of the month, CPI days, market breadth, VIX level, VIX term structure, morning
+volatility and yesterday's range did not go forward.
+
+### The realistic assessment (`fills.py`, `realistic.py`, `records.py`)
+
+QQQ held plus the rule, $100,000: orders arrive 10 seconds late, take at most 5% of the volume and move the price by the square-root law, on top
+of spread, slippage and fees. CAGR / Sharpe / max drawdown:
+
+| | 2017-2023 | 2024-2026 | Beats QQQ in both | Flat 2 bp per side beats QQQ's Sharpe |
+|---|---:|---:|---|---|
+| QQQ | 19.4% / 0.87 / 35.6% | 21.4% / 1.04 / 22.9% | | |
+| `relvol` opening volume | 26.0% / 1.05 / 35.0% | 45.9% / 1.63 / 20.8% | **yes** | in both |
+| `drive` opening drive | 22.4% / 0.97 / 26.6% | 34.8% / 1.39 / 19.9% | **yes** | no |
+| `noise` noise area | 31.5% / 1.23 / 29.6% | 31.6% / 1.31 / 21.4% | **yes** | in both |
+| `semis` chip lead | 25.1% / 1.01 / 32.7% | 26.9% / 1.24 / 21.4% | **yes** | no |
+| `blend` of five | 30.4% / 1.27 / 23.6% | 23.8% / 1.10 / 18.6% | **yes** | 2017-2023 only |
+| `vwap`, `late`, `upvolume`, `fomc` | beat QQQ | do not | no | |
+
+* `relvol` has the best evidence on the final period: added return t = 2.68, still +18% (sum) without its ten best days. A bootstrap puts the chance
+  of a Sharpe no better than QQQ's at 0.6%; for seven new rules run on that period, about 4%. In 2017-2023 the same chance is 16%, and without
+  its ten best days it added almost nothing.
+* Holding `drive`'s average amount of QQQ without timing gives 20.0% / 1.24 / 19.3% in 2024-2026: most of its smaller drawdown is owning less.
+* Taxes: at 37% a year against QQQ sold once at 20%, 2017-2023 after tax is 16.8% for QQQ, 16.6% `relvol`, 14.2% `drive`, 20.0% `noise`;
+  2024-2026 is 17.6%, 28.9%, 21.9%, 19.9%. In a tax-free account this does not apply.
+* Size: `drive` and `semis` no longer beat QQQ at $1 million.
+* Around TQQQ the return `drive` adds has t of -0.31 and 0.34: its higher CAGR comes from lower volatility, not from a higher average return.
+* Doubling needs a margin account with more than 2x intraday buying power; at a strict 2x, `drive`'s buy is slightly too large on most days.
+* Not modelled: trading halts, wider spreads in a panic, rejected orders. Historical bid and ask are not in the data; `quotes.py` can fetch them
+  from Alpaca for every past trade of `relvol`, `drive` and `noise` and replace the spread assumption.
+
+An independent review recomputed the round-5 returns within 0.1 points of CAGR and found no look-ahead. It found seven bugs in `paper.py`, since fixed.
 
 ### Paper trading it (`paper.py`)
 
@@ -164,7 +203,8 @@ The paper account charges no fees and pays no dividends, so the report takes fee
 ```bash
 research/daytrade/paper.command          # asks for the keys; practice, no orders
 research/daytrade/paper.command --send   # before 9:31 New York, every trading day
-research/daytrade/paper.command --rule drive --send   # the opening drive (round 5), in a second paper account
+research/daytrade/paper.command --rule relvol --send  # opening volume (round 6), in a second paper account
+research/daytrade/paper.command --rule drive --send   # the opening drive (round 5), in a third
 data/.venv/bin/python research/daytrade/paper.py --report
 ```
 
@@ -173,8 +213,10 @@ drawdown, and an average cost of at most 1 bp per side with spread and fees. No 
 the count. Stop early if the cost averages over 2 bp after 100 rule fills. A pass is encouraging, not proof: one year is short,
 and paper fills ignore our own effect on the price.
 
-`--rule drive` sells QQQ at 9:31, decides once at 9:45 (2N or nothing) and is back at N a minute before the close. It is judged by the same
-conditions, on its own log. It has not run against Alpaca yet.
+`--rule drive` sells QQQ at 9:31, decides once at 9:45 (2N or nothing) and is back at N a minute before the close. `--rule relvol`
+stays at N until 9:45, then holds 2N, N or nothing. Both are judged by the same conditions on their own logs, except that `drive` stops at
+an average cost of 1.5 bp per side, because it no longer beats QQQ at 2. Neither has run against Alpaca yet. Live, `relvol` compares IEX
+volumes, not the whole market's.
 
 The site shows the published rules at `/daytrade`, one page per strategy, and a lab to rerun them.
 
