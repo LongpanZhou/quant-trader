@@ -74,7 +74,6 @@ export default function DaytradePage() {
           <div className="mb-4 flex flex-wrap gap-2">
             <Pill tone="green">Day trading</Pill>
             <Pill>1-minute bars</Pill>
-            <Pill>Flat every night</Pill>
           </div>
           <h1 className="display max-w-4xl text-[2.6rem] font-semibold text-zinc-50 sm:text-[3.4rem]">
             Does day trading Nasdaq-100 stocks make money?
@@ -88,7 +87,7 @@ export default function DaytradePage() {
             {index.costs.join(", ")} bp for comparison. Rules that lose money are listed the same way as rules that do not.
           </p>
           <div className="panel mt-6 max-w-3xl p-5">
-            <div className="eyebrow">Result so far</div>
+            <div className="eyebrow">Rules that hold nothing overnight</div>
             <p className="display mt-2 text-2xl font-semibold text-zinc-50 sm:text-[1.9rem]">{title}</p>
             <p className="mt-3 text-[13px] leading-relaxed text-zinc-400">
               {verdicts} {development}
