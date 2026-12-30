@@ -60,7 +60,8 @@ STORE = DATA / "live" / "store"
 FROZEN = DATA / "intraday-hf"
 NY = "America/New_York"
 SYMBOLS = ("QQQ", "TQQQ", "BIL")
-ADJUSTMENT = {"QQQ": "split", "TQQQ": "split", "BIL": "raw"}  # see the module docstring
+ADJUSTMENT = {"QQQ": "split", "TQQQ": "split", "BIL": "raw",  # see the module docstring
+              "SMH": "split"}  # only with --symbols: research/daytrade/live.py
 URL = "https://data.alpaca.markets/v2/stocks/{sym}/bars"
 MIN_INTERVAL = 0.33  # seconds between requests: ~180/minute, under the free plan's 200
 COLUMNS = ["ts", "symbol", "open", "high", "low", "close", "volume"]

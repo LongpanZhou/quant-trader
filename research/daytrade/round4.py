@@ -33,10 +33,10 @@ FIELDS = ["open", "high", "low", "close", "volume"]
 P = registry.load("noise-area-momentum").PARAMS
 
 
-def etf_bars(symbol: str, dates: np.ndarray, nbars: np.ndarray) -> list[np.ndarray | None]:
+def etf_bars(symbol: str, dates: np.ndarray, nbars: np.ndarray, folder=ROOT / "data" / "daytrade" / "etf", name="{}.parquet") -> list[np.ndarray | None]:
     """[(5, minutes)] per session; a minute without a trade repeats the last close. None = no data."""
-    df = pd.read_parquet(ROOT / "data" / "daytrade" / "etf" / f"{symbol}.parquet", columns=["ts", *FIELDS])
-    ts = df["ts"].dt.tz_convert("America/New_York")
+    df = pd.read_parquet(folder / name.format(symbol), columns=["ts", *FIELDS])
+    ts = pd.to_datetime(df["ts"], utc=True).dt.tz_convert("America/New_York")
     day, m = ts.dt.strftime("%Y-%m-%d").to_numpy(), (ts.dt.hour * 60 + ts.dt.minute - 570).to_numpy()
     at = np.searchsorted(dates, day).clip(max=len(dates) - 1)
     ok = (dates[at] == day) & (m >= 0) & (m < nbars[at])

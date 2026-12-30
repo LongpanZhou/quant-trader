@@ -273,4 +273,11 @@ bad prints. `capitulation-bounce` did not follow its own written rule and was co
   later acquired or delisted, so the early results lean towards survivors. The size of that bias is unknown.
 * A few 10-20% bad prints on 2026-05-26 (CSX, CTSH, EXC, KHC, PYPL) are below the 15% clipping threshold or only partly clipped.
 * No halts, short locates, short-sale restriction, market impact or taxes. Cash earns nothing.
-* The panel ends 2026-10-23 and is not part of the daily update job.
+* The panel ends 2026-10-23 and is not part of the daily update job. The nine session switches are: `scripts/daily_update.py` has a
+  `daytrade` step that downloads SMH minutes and runs `live.py`, which adds each new session to `web/public/data/daytrade/switch.json`.
+  - `switch_base.json` is the frozen record (written by `records.py`); every run rebuilds the site's file from it, so a missed day repairs itself.
+  - `live_check.json` holds the last 60 research sessions. The live minutes must reproduce them first, or nothing is written.
+  - Incomplete sessions stop the update. A failure is a warning in the daily job and never blocks the main site.
+  - New sessions use the full fill model without its random late and lost orders. They are simulated, not real fills.
+  - By hand: `update.command` (asks for the Alpaca paper keys). Checks: `test_live.py`.
+  - The Fed calendar in `families6.py` runs to the end of 2027 and must then be extended.

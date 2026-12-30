@@ -100,9 +100,44 @@ export type SwitchStrategy = {
   periods: Record<string, SwitchPeriod>;
   yearly: Record<string, [number, number]>;
   corr: Record<string, number>;
-  curve: { dates: string[]; equity: number[]; qqq: number[] };
+  curve: SwitchCurve;
+  /** Sessions after the research data ended, added by the daily job. Null before the first one. */
+  live: {
+    from: string;
+    sessions: number;
+    strategy: { total: number; max_dd: number };
+    qqq: { total: number; max_dd: number };
+    better_days: number;
+    traded_days: number;
+  } | null;
+  last: { date: string; strategy: number; qqq: number; did: string } | null;
 };
-export type SwitchIndex = { variants_tried: number; account: number; rows: SwitchStrategy[] };
+export type SwitchCurve = { dates: string[]; equity: number[]; qqq: number[] };
+export type SwitchIndex = {
+  variants_tried: number;
+  account: number;
+  /** Last session shown, and the last one the research used. */
+  asOf: string;
+  research_end: string;
+  rows: SwitchStrategy[];
+};
+
+export const SWITCH_RANGES = ["All", "5Y", "3Y", "1Y", "3M", "New"] as const;
+export type SwitchRangeId = (typeof SWITCH_RANGES)[number];
+
+/** Index of the last close before the range, which is the $100 starting point. "New" is everything after the research data. */
+export function rangeStart(dates: string[], range: SwitchRangeId, researchEnd: string): number {
+  if (range === "All") return -1;
+  let from = researchEnd;
+  if (range !== "New") {
+    const day = new Date(`${dates[dates.length - 1]}T00:00:00Z`);
+    if (range === "3M") day.setUTCMonth(day.getUTCMonth() - 3);
+    else day.setUTCFullYear(day.getUTCFullYear() - Number(range[0]));
+    from = day.toISOString().slice(0, 10);
+  }
+  const next = dates.findIndex((date) => date > from);
+  return next < 0 ? dates.length - 1 : next - 1;
+}
 
 export type DayIndex = {
   costs: number[];

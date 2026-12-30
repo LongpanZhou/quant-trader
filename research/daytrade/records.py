@@ -1,6 +1,8 @@
 """The research record of every session switch: idea, mechanism, falsifiers, sources, results. Written for the website.
 
-    python research/daytrade/records.py     # reruns realistic.py and writes web/public/data/daytrade/switch.json
+    python research/daytrade/records.py     # reruns realistic.py (minutes) and writes switch_base.json and the site's switch.json
+
+The base ends with the research data, 2026-10-23, and is committed. live.py adds the sessions since then, every day.
 
 A source's `role` follows research/strategies/PARENT_PAPERS.md: inspired (gave the idea), supports (a component, not the exact rule),
 caveat (evidence against), own test (nothing outside this project).
@@ -9,11 +11,10 @@ from __future__ import annotations
 
 import json
 
+import live
 import realistic
 import registry
-from engine import ROOT
 
-SITE = ROOT / "web" / "public" / "data" / "daytrade" / "switch.json"
 GAO = ("Gao, Han, Li & Zhou (2018), Market Intraday Momentum", "https://doi.org/10.1016/j.jfineco.2018.05.009")
 HEDGE = ("Baltussen, Da, Lammers & Martens (2021), Hedging Demand and Market Intraday Momentum", "https://doi.org/10.1016/j.jfineco.2021.04.029")
 ORB = ("Zarattini & Aziz (2023), Can Day Trading Really Be Profitable?", "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4416622")
@@ -154,7 +155,9 @@ def main() -> None:
         rows.append({"slug": slug, **r, "sources": r["sources"] + SHAPE, **results[slug]})
     rows.sort(key=lambda x: (not x["beats"], -x["periods"]["2024-2026"]["main"]["sharpe"]))
     trim = lambda v: round(v, 5) if isinstance(v, float) else {k: trim(x) for k, x in v.items()} if isinstance(v, dict) else [trim(x) for x in v] if isinstance(v, list) else v
-    SITE.write_text(json.dumps({"variants_tried": registry.trials(), "account": 100_000, "rows": trim(rows)}, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    base = {"variants_tried": registry.trials(), "account": live.ACCOUNT, "rows": trim(rows)}
+    live.BASE.write_text(json.dumps(base, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    live.write(live.extend(base, None))
 
 
 if __name__ == "__main__":

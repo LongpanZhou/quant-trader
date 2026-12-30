@@ -1,14 +1,23 @@
 import { DataTable, RowHead, Section, signTone, Td, Th } from "@/components/daytrade-ui";
 import { withBase } from "@/lib/base-path";
 import { num, pct } from "@/lib/format";
-import type { SwitchIndex } from "@/lib/daytrade";
+import { longDate } from "@/lib/manifest";
+import { rangeStart, SWITCH_RANGES, type SwitchIndex } from "@/lib/daytrade";
+import { DaytradeSwitchGrowth } from "./daytrade-switch-growth";
 
 /** Rules that decide how much QQQ to own during the session, around holding it every night. */
 export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
   const { rows } = index;
   const periods = Object.keys(rows[0].periods);
   const held = rows[0].periods;
+  const { dates, qqq } = rows[0].curve;
+  // Daily points for the last year, one in five before that: enough for the chart and a much smaller page.
+  // The first point of each range stays, so its totals match the strategy's own page.
+  const starts = new Set(SWITCH_RANGES.map((range) => rangeStart(dates, range, index.research_end)));
+  const keep = dates.flatMap((_, i) => (i >= dates.length - 270 || i % 5 === 0 || starts.has(i) ? [i] : []));
+  const live = rows[0].live;
   return (
+    <>
     <Section
       id="switch"
       eyebrow="Strategies"
@@ -62,5 +71,54 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
         borrowing, only opening volume beat holding TQQQ in both periods. None has traded live.
       </p>
     </Section>
+
+    <DaytradeSwitchGrowth
+      dates={keep.map((i) => dates[i])}
+      qqq={keep.map((i) => qqq[i])}
+      strategies={rows.map(({ slug, name, curve }) => ({ slug, name, equity: keep.map((i) => curve.equity[i]) }))}
+      researchEnd={index.research_end}
+    />
+
+    <Section
+      id="new-data"
+      eyebrow="New data"
+      title={live ? `${live.sessions} sessions since the research ended` : "Since the research ended"}
+      note={`The rules were fixed on data up to ${longDate(index.research_end)}. Later sessions are added after each close with the same rules and costs, so the research could not have been fitted to them. Simulated trades, not real fills.`}
+    >
+      {live ? (
+        <DataTable label="Results since the research ended" minWidth="min-w-[820px]">
+          <thead>
+            <tr>
+              <Th left> </Th>
+              <Th>Total</Th>
+              <Th>Max DD</Th>
+              <Th>{longDate(index.asOf)}</Th>
+              <Th left>What it did that day (New York time)</Th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr className="border-t border-white/[0.06]">
+              <RowHead>Holding QQQ</RowHead>
+              <Td className={signTone(live.qqq.total)}>{pct(live.qqq.total)}</Td>
+              <Td>{pct(-live.qqq.max_dd)}</Td>
+              <Td className={signTone(rows[0].last!.qqq)}>{pct(rows[0].last!.qqq, 2)}</Td>
+              <Td> </Td>
+            </tr>
+            {rows.map((row) => (
+              <tr key={row.slug} className="border-t border-white/[0.06]">
+                <RowHead>{row.name}</RowHead>
+                <Td className={signTone(row.live!.strategy.total)}>{pct(row.live!.strategy.total)}</Td>
+                <Td>{pct(-row.live!.strategy.max_dd)}</Td>
+                <Td className={signTone(row.last!.strategy)}>{pct(row.last!.strategy, 2)}</Td>
+                <td className="px-3 py-2 text-[12px] text-zinc-300">{row.last!.did}</td>
+              </tr>
+            ))}
+          </tbody>
+        </DataTable>
+      ) : (
+        <p className="text-[13px] leading-relaxed text-zinc-300">No newer sessions have been added yet.</p>
+      )}
+    </Section>
+    </>
   );
 }

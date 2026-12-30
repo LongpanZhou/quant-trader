@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ast
 import itertools
+import re
 
 import numpy as np
 import pandas as pd
@@ -22,6 +23,10 @@ from round4 import etf_bars
 
 EVENTS = ROOT / "research" / "archive" / "new" / "macro-event-tqqq" / "strategy.py"
 
+# Scheduled decisions after that calendar ends, from federalreserve.gov on 2026-12-30. The October 2027 meeting is a strategy
+# meeting and is left out. Extend this before 2028.
+LATER_FOMC = {"2026-10-28", "2026-12-09", "2027-01-27", "2027-03-17", "2027-04-28", "2027-06-09", "2027-07-28", "2027-09-15", "2027-11-17"}
+
 
 def event_dates() -> dict[str, set[str]]:
     """The Fed and CPI calendars already kept in this repository."""
@@ -29,7 +34,8 @@ def event_dates() -> dict[str, set[str]]:
     for node in ast.parse(EVENTS.read_text(encoding="utf-8")).body:
         if isinstance(node, ast.Assign) and node.targets[0].id in ("FOMC", "CPI"):
             text = ast.unparse(node.value)
-            out[node.targets[0].id] = set(__import__("re").findall(r"\d{4}-\d{2}-\d{2}", text))
+            out[node.targets[0].id] = set(re.findall(r"\d{4}-\d{2}-\d{2}", text))
+    out["FOMC"] |= LATER_FOMC
     return out
 
 
@@ -38,20 +44,24 @@ class Data(F.Data):
         super().__init__(end)
         p = load_panel(end)
         N = len(self.dates)
-        self.events = event_dates()
         self.up = np.full((N, 60), np.nan)            # share of index members above their own open, first hour
         for d in range(N):
             m = np.asarray(p.member[d] & p.valid[d])
             o, c = np.asarray(p.open[d], float)[m], np.asarray(p.close[d], float)[m][:, :60]
             self.up[d] = (c > o[:, :1]).mean(0)
         self.smh = etf_bars("SMH", p.dates, p.nbars)
-        month = np.array([x[:7] for x in self.dates])
-        self.nth = np.array([(month[: d + 1] == month[d]).sum() for d in range(N)])
-        self.left = np.array([(month[d:] == month[d]).sum() - 1 for d in range(N)])
         vix = {k: pd.read_parquet(ROOT / "data" / "external" / f"{k}.parquet").assign(date=lambda x: x["date"].astype(str).str[:10]).set_index("date")["close"]
                for k in ("VIX", "VIX3M")}
         known = lambda s: s.reindex(self.dates).ffill().shift(1).to_numpy()     # the previous session's close
         self.vix, self.term = known(vix["VIX"]), known(vix["VIX"]) / known(vix["VIX3M"])
+
+    def derive(self) -> None:
+        super().derive()
+        N = len(self.dates)
+        self.events = event_dates()
+        month = np.array([x[:7] for x in self.dates])
+        self.nth = np.array([(month[: d + 1] == month[d]).sum() for d in range(N)])
+        self.left = np.array([(month[d:] == month[d]).sum() - 1 for d in range(N)])
         self.hi = np.r_[np.nan, [b[1].max() for b in self.q][:-1]]
         self.lo = np.r_[np.nan, [b[2].min() for b in self.q][:-1]]
         first = pd.DataFrame({"v": [b[4, :15].sum() for b in self.q], "s": [np.diff(np.log(b[3, :30])).std() for b in self.q]})

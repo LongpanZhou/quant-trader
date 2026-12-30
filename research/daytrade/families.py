@@ -32,6 +32,10 @@ class Data:
         f = ("open", "high", "low", "close", "volume")
         self.q = [np.stack([np.asarray(getattr(p, k)[d, q], float)[: self.n[d]] for k in f]) for d in range(D)]
         self.t = [np.stack([np.asarray(getattr(p, k)[d, t], float)[: self.n[d]] for k in ("open", "close")]) for d in range(D)]
+        self.derive()
+
+    def derive(self) -> None:
+        """Everything that follows from dates, n (minutes), q (QQQ bars)."""
         self.vw = [vwap_line(b) for b in self.q]
         self.real = np.array([np.prod([r for day, r in SPLITS.items() if d < day]) for d in self.dates])
         c = pd.Series([b[3, -1] for b in self.q])

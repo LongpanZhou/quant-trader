@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { DaytradeCurve } from "@/components/daytrade-curve";
+import { DaytradeSwitchExplorer } from "@/components/daytrade-switch-explorer";
 import { DataTable, RowHead, Section, signTone, Td, Th } from "@/components/daytrade-ui";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill, StatCard } from "@/components/ui";
@@ -9,6 +9,7 @@ import { withBase } from "@/lib/base-path";
 import type { SwitchPeriod } from "@/lib/daytrade";
 import { loadSwitchIndex } from "@/lib/daytrade.server";
 import { num, pct } from "@/lib/format";
+import { longDate } from "@/lib/manifest";
 
 export const dynamicParams = false;
 
@@ -97,9 +98,38 @@ export default function Page({ params }: { params: { slug: string } }) {
           <p className="max-w-4xl text-[13px] leading-relaxed text-zinc-200">{row.caveat}</p>
         </Section>
 
-        <Section eyebrow="Growth" title="Growth of $100 against QQQ" note="Account of $100,000, all modelled costs, no taxes or dividends.">
-          <DaytradeCurve dates={row.curve.dates} equity={row.curve.equity} qqq={row.curve.qqq} holdoutStart="2024-01-02" />
+        <Section
+          eyebrow="New data"
+          title="Since the research ended"
+          note={`The rules were fixed on data up to ${longDate(index.research_end)}. Later sessions are added after each close with the same rules and costs. These are simulated trades, not real fills.`}
+        >
+          {row.live && row.last ? (
+            <>
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <StatCard
+                  label="Since research ended"
+                  value={pct(row.live.strategy.total)}
+                  sub={`QQQ ${pct(row.live.qqq.total)}`}
+                  tone={row.live.strategy.total > 0 ? "green" : "red"}
+                />
+                <StatCard label="Max drawdown" value={pct(-row.live.strategy.max_dd)} sub={`QQQ ${pct(-row.live.qqq.max_dd)}`} />
+                <StatCard
+                  label="Ahead of QQQ"
+                  value={`${row.live.better_days} days`}
+                  sub={`of ${row.live.traded_days} with a trade, ${row.live.sessions} sessions`}
+                />
+                <StatCard label={longDate(row.last.date)} value={pct(row.last.strategy, 2)} sub={`QQQ ${pct(row.last.qqq, 2)}`} />
+              </div>
+              <p className="mt-4 text-[13px] leading-relaxed text-zinc-300">
+                {longDate(row.last.date)}, New York time: {row.last.did}.
+              </p>
+            </>
+          ) : (
+            <p className="text-[13px] leading-relaxed text-zinc-300">No newer sessions have been added yet.</p>
+          )}
         </Section>
+
+        <DaytradeSwitchExplorer curve={row.curve} researchEnd={index.research_end} />
 
         <Section eyebrow="Research brief" title="The idea, the mechanism and the evidence">
           <Step n={1} title="Where the idea came from">
@@ -179,11 +209,11 @@ export default function Page({ params }: { params: { slug: string } }) {
           </div>
           <p className="mt-3 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
             The chance is not corrected for the {num(index.variants_tried)} variants tried in this project, so the real one is higher. The
-            rules were picked on 2016–2023, which flatters the first period.
+            rules were picked on 2016–2023, which flatters the first period. These tables stop at {longDate(index.research_end)}.
           </p>
         </Section>
 
-        <Section eyebrow="Year by year" title="Return of each year">
+        <Section eyebrow="Year by year" title="Return of each year" note={`${index.asOf.slice(0, 4)} runs to ${longDate(index.asOf)}.`}>
           <DataTable label="Returns by year" minWidth="min-w-[760px]">
             <thead>
               <tr>

@@ -14,7 +14,7 @@ import { longDate } from "@/lib/manifest";
 
 export const metadata: Metadata = {
   title: "Day trading - quant-trader",
-  description: "Intraday rules on Nasdaq-100 stocks, tested on 1-minute bars after costs and flat every night.",
+  description: "Day-trading rules around QQQ and Nasdaq-100 stocks, tested on 1-minute bars after realistic costs.",
 };
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -61,6 +61,9 @@ function headline(index: DayIndex) {
 export default function DaytradePage() {
   const index = loadDayIndex();
   const { data } = index;
+  const switches = loadSwitchIndex();
+  const { rows } = switches;
+  const winners = rows.filter((row) => row.beats);
   const { title, verdicts, development } = headline(index);
   const missing = Object.entries(data.missing_member_days).sort((a, b) => b[1] - a[1]);
   const headlineCost = index.headline_cost_bps;
@@ -76,21 +79,23 @@ export default function DaytradePage() {
             <Pill>1-minute bars</Pill>
           </div>
           <h1 className="display max-w-4xl text-[2.6rem] font-semibold text-zinc-50 sm:text-[3.4rem]">
-            Does day trading Nasdaq-100 stocks make money?
+            Can day trading beat holding QQQ?
           </h1>
           <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-zinc-400">
-            We test {index.strategies.length === 0 ? "intraday rules" : plural(index.strategies.length, "intraday rule")} on
-            the stocks in the Nasdaq-100, minute by minute, from {longDate(data.first)} to {longDate(data.last)}. Every
-            position in these tests is closed before the bell. The session switches and combinations below are different: they hold
-            an index overnight and day-trade around it. Every fill pays a cost:{" "}
-            {headlineCost} bp per side ({pct(headlineCost / 10_000, 2)} of the amount traded) in the main results, and{" "}
-            {index.costs.join(", ")} bp for comparison. Rules that lose money are listed the same way as rules that do not.
+            {plural(rows.length, "rule")} hold QQQ every night and change how much they own during the session. They are tested minute by minute
+            from 2017 with delays, spreads, fees and halts, on data to {longDate(switches.research_end)}. Later sessions are added after each
+            close. Rules that lose are listed the same way as rules that win.
           </p>
           <div className="panel mt-6 max-w-3xl p-5">
-            <div className="eyebrow">Rules that hold nothing overnight</div>
-            <p className="display mt-2 text-2xl font-semibold text-zinc-50 sm:text-[1.9rem]">{title}</p>
+            <div className="eyebrow">Data through {longDate(switches.asOf)}</div>
+            <p className="display mt-2 text-2xl font-semibold text-zinc-50 sm:text-[1.9rem]">
+              {winners.length} of {rows.length} beat holding QQQ in both periods.
+            </p>
+            <p className="mt-3 text-[13px] leading-relaxed text-zinc-300">
+              {winners.map((row) => row.name).join(", ")}. With {num(switches.variants_tried)} variants tried, some of this may be luck.
+            </p>
             <p className="mt-3 text-[13px] leading-relaxed text-zinc-400">
-              {verdicts} {development}
+              Rules on Nasdaq-100 stocks that hold nothing overnight: {title} {verdicts} {development}
             </p>
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -117,7 +122,7 @@ export default function DaytradePage() {
           </div>
         </section>
 
-        <DaytradeSwitch index={loadSwitchIndex()} />
+        <DaytradeSwitch index={switches} />
         <DaytradeOverlay overlay={index.overlay} />
 
         {index.strategies.length ? (

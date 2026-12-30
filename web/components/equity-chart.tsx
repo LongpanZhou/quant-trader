@@ -66,6 +66,12 @@ export const EquityChart = memo(function EquityChart({
       for (const m of [1, 2, 5]) candidates.push(m * 10 ** exp);
     }
     const filtered = candidates.filter((value) => value >= minValue * 0.85 && value <= maxValue * 1.15);
+    if (filtered.length < 3 && maxValue > minValue) {
+      // A short range spans less than a doubling: even steps instead.
+      const size = [0.5, 1, 2, 5, 10, 20, 50].find((s) => (maxValue - minValue) / s <= 6) ?? 100;
+      const first = Math.ceil(minValue / size);
+      return Array.from({ length: Math.floor(maxValue / size) - first + 1 }, (_, i) => (first + i) * size);
+    }
     if (filtered.length <= 7) return filtered;
     const step = Math.ceil(filtered.length / 7);
     return filtered.filter((_, index) => index % step === 0);
@@ -133,7 +139,7 @@ export const EquityChart = memo(function EquityChart({
               tick={{ fill: "#6f7680", fontSize: 10 }}
               axisLine={false}
               tickLine={false}
-              tickFormatter={(value: number) => (value >= 1 ? `${Math.round(value)}` : `${Number(value.toPrecision(1))}`)}
+              tickFormatter={(value: number) => (value >= 1 ? `${Math.round(value * 10) / 10}` : `${Number(value.toPrecision(1))}`)}
               width={56}
             />
             <Tooltip

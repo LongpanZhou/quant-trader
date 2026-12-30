@@ -12,6 +12,8 @@ failure (exit code 1), so CI never deploys a half-built or suspicious dataset.
                 files, history/build_from_1999.py
   longrun       README "Rebuilding the site data" step 1 (build_data .. earliest)
   website       README step 2 (export_compare_full .. export_param_schema/manifest)
+  daytrade      new sessions for the day-trade strategies: SMH minutes, research/daytrade/live.py.
+                A failure here is a warning: the page keeps the frozen research record
   gates         final_check.py, check_all_holdouts.py and the publish gate below
   r2_upload     (--r2-sync) push changed archive files, and web/public/data as
                 snapshots/<asOf>/ (kept 30 days by an R2 lifecycle rule) and results/latest/
@@ -392,6 +394,26 @@ def step_website(ctx: Ctx) -> None:
         run(ctx, py(script))
 
 
+def step_daytrade(ctx: Ctx) -> None:
+    """The day-trade pages are a side section: a problem there must not hold back the main site."""
+    try:
+        if not ctx.args.skip_download:
+            run(ctx, py("research/fetch_alpaca_minutes.py", "--symbols", "SMH", "--no-publish"))
+        run(ctx, py("research/daytrade/live.py"))
+    except StepError as exc:
+        ctx.warn(f"day-trade update failed, its pages keep the last committed data: {exc}")
+
+
+def daytrade_version(folder: Path) -> tuple[str, str]:
+    """(frozen research record, last session) of a day-trade site folder."""
+    try:
+        x = read_json(folder / "switch.json")
+        return hashlib.md5(json.dumps([{k: v for k, v in r.items() if k not in ("curve", "yearly", "live", "last")} for r in x["rows"]],
+                                      sort_keys=True).encode()).hexdigest(), x.get("asOf", "")
+    except (OSError, ValueError, KeyError):
+        return "", ""
+
+
 def _finite(x) -> bool:
     return x is None or isinstance(x, (str, bool)) or (isinstance(x, (int, float)) and math.isfinite(x))
 
@@ -575,9 +597,14 @@ def step_r2_latest(ctx: Ctx) -> None:
             raise StepError(f"refusing to write outside web/public/data: {key}")
         path.parent.mkdir(parents=True, exist_ok=True)
         client.download_file(bucket(), key, str(path))
-    # Day-trade results are committed, not rebuilt by the daily job: the checkout's copy wins.
+    # Day-trade results are committed and the daily job only adds sessions to switch.json. The checkout's copy wins,
+    # except a switch.json with the same research record and more sessions.
     if (WEB_DATA / "daytrade").is_dir():
+        mine, theirs = daytrade_version(WEB_DATA / "daytrade"), daytrade_version(staging / "daytrade")
+        newer = (staging / "daytrade" / "switch.json").read_bytes() if theirs[0] == mine[0] and theirs[1] > mine[1] else None
         shutil.copytree(WEB_DATA / "daytrade", staging / "daytrade", dirs_exist_ok=True)
+        if newer:
+            (staging / "daytrade" / "switch.json").write_bytes(newer)
     shutil.rmtree(WEB_DATA)
     staging.replace(WEB_DATA)
     log(f"    web/public/data replaced with R2 results/latest ({len(remote)} files, asOf {latest}, was {local})")
@@ -590,6 +617,7 @@ STEPS: list[tuple[str, str, Callable[[Ctx], None]]] = [
     ("refresh", "Refresh daily and external data", step_refresh),
     ("longrun", "Rebuild the long-run data and results", step_longrun),
     ("website", "Export the website data and manifest", step_website),
+    ("daytrade", "Add new sessions to the day-trade strategies", step_daytrade),
     ("gates", "Run the consistency and publish gates", step_gates),
     ("r2_upload", "Upload the archive and results to R2", step_r2_upload),
     ("r2_latest", "Use R2 results/latest as web/public/data if newer", step_r2_latest),
