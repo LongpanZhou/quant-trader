@@ -65,6 +65,9 @@ export type Overlay = {
   rows: { name: string; periods: Record<string, Growth>; beats: string[]; yearly: Record<string, number> }[];
 };
 
+/** Session exposure set by a day-trade rule around an index held every night. */
+export type SwitchRow = { asset: string; rule: string; beats: boolean; periods: Record<string, Growth>; yearly: Record<string, number> };
+
 export type DayIndex = {
   costs: number[];
   headline_cost_bps: number;
@@ -86,6 +89,7 @@ export type DayIndex = {
   strategies: DayRow[];
   /** The day-trade rule added to something held around the clock (research/daytrade/multi.py). */
   overlay: Overlay;
+  switch: SwitchRow[];
   spark_dates: string[];
   spark_qqq: number[];
 };

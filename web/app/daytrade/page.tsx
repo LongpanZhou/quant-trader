@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DaytradeComparison } from "@/components/daytrade-comparison";
 import { DaytradeGrowth } from "@/components/daytrade-growth";
 import { DaytradeOverlay } from "@/components/daytrade-overlay";
+import { DaytradeSwitch } from "@/components/daytrade-switch";
 import { DataTable, RowHead, Section, Td, Th, VerdictPill } from "@/components/daytrade-ui";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
@@ -116,6 +117,7 @@ export default function DaytradePage() {
           </div>
         </section>
 
+        <DaytradeSwitch rows={index.switch} />
         <DaytradeOverlay overlay={index.overlay} />
 
         {index.strategies.length ? (

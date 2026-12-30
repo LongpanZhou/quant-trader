@@ -119,7 +119,37 @@ so for them it is a clean test. Costs itemised as in round 3.
 
 **No second rule meets the target.** `month` is the nearest: it raised return and Sharpe in both periods and deepened the drawdown in both
 (40.5% against 35.1% in 2017-2023); its own 2024-2026 result has t = 1.0. Noise area works on QQQ, and is not a general effect.
-The search stops here: 208 variants have been tried, and 2024-2026 is now used up for these rules too.
+2024-2026 is now used up for these rules too.
+
+### Round 5: own the index at night, day-trade the session (`round5.py`)
+
+Researched like the main library: one mechanism per family, tuned on 2016-2023 only (`families.py`, `families_switch.py`), the middle of a
+good area fixed in `e02d72a`, then one run on 2024-2026. The finding behind the shape: owning TQQQ only during the session lost 5.9% a year
+in 2016-2023 while holding it made 38.7%, so a book that is flat every night starts far behind. Here the index is held every night and the
+rule sets the session: 0 or 2 times QQQ, or 0 or 1 times TQQQ (no borrowing).
+
+| CAGR / Sharpe / max drawdown | 2017-2023 | 2024-2026 | Beats the index in both |
+|---|---:|---:|---|
+| QQQ | 19.4% / 0.87 / 35.6% | 21.4% / 1.04 / 22.9% | |
+| QQQ, `drive` | 25.7% / 1.08 / 25.6% | 37.4% / 1.48 / 19.9% | **yes** |
+| QQQ, `blend` of five | 31.6% / 1.31 / 23.0% | 24.2% / 1.11 / 18.7% | **yes** |
+| QQQ, `vwap` | 29.9% / 1.18 / 27.0% | 6.9% / 0.40 / 27.7% | no |
+| QQQ, `late` | 23.4% / 0.94 / 25.4% | 18.6% / 0.90 / 22.8% | no |
+| QQQ, `upvolume` | 35.8% / 1.17 / 30.5% | 21.1% / 0.81 / 29.1% | no |
+| TQQQ | 38.2% / 0.82 / 81.8% | 40.9% / 0.86 / 58.3% | |
+| TQQQ, `drive` | 47.7% / 1.03 / 63.5% | 63.8% / 1.25 / 50.1% | **yes** |
+| TQQQ, `blend` | 56.6% / 1.14 / 62.7% | 41.8% / 0.97 / 48.7% | **yes** |
+
+`vwap`, `late` and `upvolume` miss around TQQQ as well.
+
+What speaks for `drive` (`round5_checks.py`): its signals dealt to random days match its Sharpe around QQQ 2.2% of the time in 2017-2023
+and 6.5% in 2024-2026 (TQQQ: 1.8% and 4.4%); 23 of 25 neighbouring settings have a higher Sharpe than QQQ in 2024-2026, 9 meet all three
+conditions in both periods; correlation with noise area is 0.34; it survives double costs and fills a minute later in 2024-2026.
+What speaks against it: t of the return it added is only 0.77 and 1.37; without its ten best days it added nothing in 2024-2026; around
+TQQQ it trails in 2017, 2019, 2020, 2021 and 2023 and wins through 2018 and 2022; at double costs in 2017-2023 around TQQQ its CAGR
+falls below TQQQ's. One of four new rules passing is not far from what luck gives (random days beat QQQ in 2024-2026 19% of the time).
+The main library's `family-intraday-microstructure-day` uses the same idea and was already known to be up in 2024-2026, so the period
+was not completely unseen. The blend's own margin over QQQ in 2024-2026 is small (added t 0.50).
 
 ### Paper trading it (`paper.py`)
 
