@@ -9,6 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
+import families
 import paper
 import registry
 from engine import FIELDS, load_panel
@@ -62,12 +63,12 @@ class Fake:
         return 400.0
 
 
-def play(d, held=None, start="09:00", fail=0):
+def play(d, held=None, start="09:00", fail=0, rule="noise"):
     rows.clear()
     clock[0] = datetime.fromisoformat(f"{P.dates[d]}T{start}").replace(tzinfo=paper.NY)
     api = Fake(held)
     api.fail = fail
-    paper.session(api, True)
+    paper.session(api, True, rule)
     return api, [r for r in rows if r["event"] == "fill"]
 
 
@@ -102,6 +103,33 @@ def test_same_trades_as_backtest():
         trades += len(k)
     assert trades > 10
     print(f"   {SESSIONS + 1} sessions, {trades} trades identical")
+
+
+def test_drive_same_trades_as_backtest():
+    half, yes = P.day("2023-11-24"), 0
+    minutes, move = paper.RULES["drive"][1]
+    data = type("D", (), {})()
+    for d in [half, *range(len(P.dates) - SESSIONS, len(P.dates))]:
+        b = day_bars(d)
+        data.n, data.q, data.open = {d: len(b)}, {d: b.T}, {d: b[0, 0]}
+        want = 2 * families.drive(data, d, minutes, move)
+        n = shares(d)
+        api, fills = play(d, {"QQQ": n}, rule="drive")
+        path = np.r_[1, want[:-1], 1] * n     # overnight, after each minute's close, overnight again
+        steps = path[1:][np.diff(path) != 0]
+        assert (n + np.cumsum([f["qty"] for f in fills])).tolist() == steps.tolist(), P.dates[d]
+        assert api.held == {"QQQ": n}
+        yes += want[-1] > 0
+    assert 3 < yes < SESSIONS
+    print(f"   {SESSIONS + 1} sessions identical, {yes} with a position")
+
+
+def test_drive_started_late_or_with_failed_orders():
+    api, fills = play(LAST, {"QQQ": 7}, start="12:10", rule="drive")
+    assert [f["why"] for f in fills] == ["close"] and api.held == {"QQQ": fills[0]["qty"] + 7}
+    for fail in (1, 2):
+        api, _ = play(LAST, {"QQQ": 1}, fail=fail, rule="drive")
+        assert api.held == {"QQQ": shares(LAST)} and any(r["event"] == "error" for r in rows)
 
 
 LAST = len(P.dates) - 1

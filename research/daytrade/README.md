@@ -164,6 +164,7 @@ The paper account charges no fees and pays no dividends, so the report takes fee
 ```bash
 research/daytrade/paper.command          # asks for the keys; practice, no orders
 research/daytrade/paper.command --send   # before 9:31 New York, every trading day
+research/daytrade/paper.command --rule drive --send   # the opening drive (round 5), in a second paper account
 data/.venv/bin/python research/daytrade/paper.py --report
 ```
 
@@ -171,6 +172,9 @@ How it will be judged, fixed before the first session: after 250 sessions, highe
 drawdown, and an average cost of at most 1 bp per side with spread and fees. No parameter changes on the way; a change restarts
 the count. Stop early if the cost averages over 2 bp after 100 rule fills. A pass is encouraging, not proof: one year is short,
 and paper fills ignore our own effect on the price.
+
+`--rule drive` sells QQQ at 9:31, decides once at 9:45 (2N or nothing) and is back at N a minute before the close. It is judged by the same
+conditions, on its own log. It has not run against Alpaca yet.
 
 The site shows the published rules at `/daytrade`, one page per strategy, and a lab to rerun them.
 

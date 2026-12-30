@@ -1,19 +1,24 @@
-"""Paper trade "QQQ held + noise-area-momentum" (futures.py) on an Alpaca PAPER account, with QQQ shares only.
+"""Paper trade QQQ held plus one day-trade rule on an Alpaca PAPER account, with QQQ shares only.
 
     python research/daytrade/paper.py            # practice: real quotes, pretend account, no orders
     python research/daytrade/paper.py --send     # sends orders to the paper account
     python research/daytrade/paper.py --report   # results so far against holding QQQ
+    ... --rule drive                             # the opening drive (round5.py) instead of noise area (futures.py)
+
+Each rule needs a paper account of its own, because both trade QQQ. Each has its own log.
 
 Start it before 9:31 New York on each trading day and leave it running: it trades that one session and
 exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper account used for nothing else.
 
-* 9:31: hold N = equity / price shares of QQQ. That is the position overnight.
-* Every half hour from 10:00 the rule says up, down or nothing: hold 2N, 0 or N shares. Back to N a minute
-  before the bell. The account is never short; at 2N it borrows during the day only.
+* N = equity / price shares of QQQ is the position overnight.
+* noise: N at 9:31. Every half hour from 10:00 the rule says up, down or nothing: hold 2N, 0 or N shares.
+* drive: 0 at 9:31. At 9:45, 2N if QQQ gained more than 0.15% in its first 15 minutes, else stay at 0.
+* Back to N a minute before the bell. The account is never short; at 2N it borrows during the day only.
 * Costs: a buy pays the ask and a sell gets the bid. Alpaca's paper account fills orders that way (best quote of all
   exchanges); the practice run uses the IEX quote, which can be wider. The paper account charges no fees, so
   `fees` works them out and the report deducts them. It pays no dividends either, so QQQ is compared without them.
-* A restart during the session reads the position from the account; with no QQQ at all it buys N first.
+* A restart during the session reads the position from the account; with no QQQ at all, noise buys N first.
+  drive makes its one decision at 9:45: started later, it leaves the position alone until the close.
 * Live bars come from IEX, the free real-time feed, with about 2-3% of US volume. The backtest used all exchanges,
   so VWAP, and now and then a signal, can differ.
 * On a Mac it keeps the machine from idling to sleep while it runs. Closing the lid still puts it to sleep.
@@ -37,13 +42,16 @@ import numpy as np
 
 import registry
 from engine import ROOT
+from round5 import RULES
 
 # Hard-wired to the PAPER endpoint: this program can never place live orders.
 TRADE = "https://paper-api.alpaca.markets/v2"
 BARS = "https://data.alpaca.markets/v2/stocks/{}/bars"
 NY = ZoneInfo("America/New_York")
-LOG = ROOT / "data" / "daytrade" / "paper.jsonl"
+LOGS = {"noise": ROOT / "data" / "daytrade" / "paper.jsonl", "drive": ROOT / "data" / "daytrade" / "paper-drive.jsonl"}
+LOG = LOGS["noise"]
 LOOKBACK, BAND, EVERY = (registry.load("noise-area-momentum").PARAMS[k] for k in ("lookback", "band", "every"))
+DRIVE_MINUTES, DRIVE_MOVE = RULES["drive"][1]
 
 # US stock charges, checked 2026-12-30. Update when they change.
 COMMISSION = 0.0            # $ per share; Alpaca charges none
@@ -234,7 +242,7 @@ def history(api, today) -> tuple[list[np.ndarray], int]:
     return [grid(by_day.get(d, []), d, hours[d]) for d in past], hours.get(today.isoformat(), 0)
 
 
-def session(api, sent: bool) -> None:
+def session(api, sent: bool, rule: str = "noise") -> None:
     today = now().date()
     days, minutes = history(api, today)
     if not minutes:
@@ -268,22 +276,26 @@ def session(api, sent: bool) -> None:
     m = max(1, int((now() - opened).total_seconds() // 60))
     price = today_bars(m)[-1, 3]
     n = int(api.equity() / price)  # the normal position; stays fixed for the session
-    if m < EVERY or not held():
+    first = EVERY if rule == "noise" else DRIVE_MINUTES
+    if m < first or (rule == "noise" and not held()):
         try:
-            move_to(n, "core", price)
+            move_to(n if rule == "noise" else 0, "core" if rule == "noise" else "signal", price)
         except Rejected as e:  # the next check trades to the right size
             log(sent=sent, event="error", minute=m, error=str(e))
 
     # The rule never decides on the last bar, as in the backtest.
-    side = int(np.clip(round(held() / n) - 1, -1, 1)) if m >= EVERY else 0
-    for m in range(EVERY, minutes, EVERY):
+    side = int(np.clip(round(held() / n) - 1, -1, 1)) if m >= first else 0
+    for m in range(EVERY, minutes, EVERY) if rule == "noise" else [DRIVE_MINUTES]:
         at = opened + timedelta(minutes=m, seconds=5)  # the bar that ended at minute m has arrived
         if now() > at + timedelta(minutes=2):
             continue  # started late, or the laptop slept through this check
         wait_until(at)
         try:
             bars = today_bars(m)
-            new = next_side(bars[0, 0], bars[:, 3], vwap(bars), past["noise"][m - 1], past["prev"], side)
+            if rule == "noise":
+                new = next_side(bars[0, 0], bars[:, 3], vwap(bars), past["noise"][m - 1], past["prev"], side)
+            else:
+                new = 1 if bars[-1, 3] / bars[0, 0] - 1 > DRIVE_MOVE else -1
             log(sent=sent, event="check", minute=m, qqq=bars[-1, 3], side=side, new=new)
             side = new
             move_to(n * (1 + side), "signal", bars[-1, 3])
@@ -339,11 +351,13 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--send", action="store_true", help="send orders to the paper account")
     ap.add_argument("--report", action="store_true")
+    ap.add_argument("--rule", choices=LOGS, default="noise")
     a = ap.parse_args()
+    LOG = LOGS[a.rule]
     if a.report:
         report(Alpaca())
     else:
         api = Alpaca() if a.send else DryRun()
         if sys.platform == "darwin":
             subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])  # ends with this program
-        session(api, a.send)
+        session(api, a.send, a.rule)
