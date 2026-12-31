@@ -36,7 +36,7 @@ function codeHash(root: string, slug: string) {
     path.join(root, "research", "bt.py"),
   ]) {
     try {
-      hash.update(fs.readFileSync(file));
+      hash.update(fs.readFileSync(/* turbopackIgnore: true */ file));
     } catch {
       hash.update(`missing:${file}`);
     }

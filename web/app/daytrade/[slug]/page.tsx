@@ -22,8 +22,9 @@ export function generateStaticParams() {
   return slugs.length ? slugs : [{ slug: "none" }];
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const detail = loadDayDetail(params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const detail = loadDayDetail(slug);
   if (!detail) return { title: "System not found" };
   return { title: `${detail.meta.name} - day trading - quant-trader`, description: detail.meta.tagline };
 }
@@ -87,8 +88,9 @@ const PLACEBO: Record<string, string> = {
   random_stock: "Same times and sizes, but in a randomly chosen index member.",
 };
 
-export default function Page({ params }: { params: { slug: string } }) {
-  const detail = loadDayDetail(params.slug);
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const detail = loadDayDetail(slug);
   if (!detail) notFound();
   const { costs } = loadDayIndex();
   const { meta, tests, breakdown } = detail;

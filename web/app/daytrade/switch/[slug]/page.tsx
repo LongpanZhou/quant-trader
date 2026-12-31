@@ -17,8 +17,9 @@ export function generateStaticParams() {
   return loadSwitchIndex().rows.map(({ slug }) => ({ slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const row = loadSwitchIndex().rows.find((r) => r.slug === params.slug);
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const row = loadSwitchIndex().rows.find((r) => r.slug === slug);
   return row ? { title: `${row.name} - day trading - quant-trader`, description: row.tagline } : { title: "System not found" };
 }
 
@@ -55,9 +56,10 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
   );
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const index = loadSwitchIndex();
-  const row = index.rows.find((r) => r.slug === params.slug);
+  const row = index.rows.find((r) => r.slug === slug);
   if (!row) notFound();
   const periods = Object.entries(row.periods);
   const [name, latest] = periods[periods.length - 1];

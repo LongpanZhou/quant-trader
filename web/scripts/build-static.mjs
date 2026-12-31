@@ -5,7 +5,8 @@
 // web/ that has no app/api, and leaves the real tree (and a running `next dev`) alone:
 //
 //   1. copy web/ to a temp dir, minus node_modules, build output and app/api
-//   2. link node_modules into the copy (a junction on Windows, a symlink elsewhere)
+//   2. copy node_modules too (Turbopack does not follow a link that leaves the project;
+//      on macOS the copy is a clone, which takes no extra disk space)
 //   3. in the copy, turn `dynamic = "force-dynamic"` into "force-static" (export
 //      rejects force-dynamic; the server build keeps it)
 //   4. run split-compare and `next build` there with STATIC_EXPORT=1
@@ -42,24 +43,8 @@ function log(message) {
   console.log(`[build-static] ${message}`);
 }
 
-function removeLink(target) {
-  try {
-    const stat = fs.lstatSync(target);
-    if (!stat.isSymbolicLink()) return;
-  } catch {
-    return;
-  }
-  // Remove only the link itself, never what it points at.
-  try {
-    fs.unlinkSync(target);
-  } catch {
-    fs.rmdirSync(target);
-  }
-}
-
 function clean(dir) {
   if (!fs.existsSync(dir)) return;
-  removeLink(path.join(dir, "node_modules"));
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
@@ -113,7 +98,11 @@ for (const entry of fs.readdirSync(web)) {
     },
   });
 }
-fs.symlinkSync(path.join(web, "node_modules"), path.join(work, "node_modules"), process.platform === "win32" ? "junction" : "dir");
+fs.cpSync(path.join(web, "node_modules"), path.join(work, "node_modules"), {
+  recursive: true,
+  verbatimSymlinks: true, // keep the relative links in .bin
+  mode: fs.constants.COPYFILE_FICLONE,
+});
 const patched = patchForceDynamic(path.join(work, "app"));
 log(`app/api left out; ${patched} force-dynamic page(s) set to force-static in the copy`);
 
@@ -124,7 +113,7 @@ const env = {
   NEXT_IGNORE_INCORRECT_LOCKFILE: "1",
 };
 run([path.join("scripts", "split-compare.mjs")], env);
-run([path.join(web, "node_modules", "next", "dist", "bin", "next"), "build"], env);
+run([path.join(work, "node_modules", "next", "dist", "bin", "next"), "build"], env);
 
 const builtOut = path.join(work, "out");
 if (!fs.existsSync(path.join(builtOut, "index.html"))) {

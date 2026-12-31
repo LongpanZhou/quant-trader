@@ -20,7 +20,7 @@ bun run build:static     # -> web/out/, served under /quant-trader/
 ```
 
 - `scripts/build-static.mjs` copies `web/` to a temporary directory **without
-  `app/api/`**, links `node_modules` into it, and runs `next build` there with
+  `app/api/`**, copies `node_modules` into it, and runs `next build` there with
   `STATIC_EXPORT=1`. Then it copies the result to `web/out/` (gitignored).
   `output: "export"` cannot build route handlers, and Next has no per-mode
   switch to leave a route out: renaming files, `pageExtensions` and
@@ -32,8 +32,8 @@ bun run build:static     # -> web/out/, served under /quant-trader/
   deploy), `trailingSlash` and unoptimized images, and drops `redirects()`.
   The old `/research/...` links are client-side redirect pages
   (`app/research/**`) in that build. It refuses `STATIC_EXPORT=1` outside the
-  build script, because Next 14 always writes its build files to `.next/` in
-  export mode.
+  build script, because an export in place would fail on `app/api/` and replace
+  the server build in `.next/`.
 - Raw paths into `public/` (`fetch("/data/...")`, plain `<a href="/...">`) go
   through `withBase()` from `lib/base-path.ts`; `versioned()` applies it to
   data URLs. Use it for any new absolute path that is not a `next/link`.

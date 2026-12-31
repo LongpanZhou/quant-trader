@@ -46,7 +46,7 @@ function codeHash(folder: string, slug: string, isSwitch: boolean) {
     : [path.join("strategies", slug, "strategy.py"), "engine.py", "features.py", "registry.py", "run.py"];
   for (const file of files.map((name) => path.join(folder, name))) {
     try {
-      hash.update(fs.readFileSync(file));
+      hash.update(fs.readFileSync(/* turbopackIgnore: true */ file));
     } catch {
       hash.update(`missing:${file}`);
     }
