@@ -309,6 +309,10 @@ bad prints. `capitulation-bounce` did not follow its own written rule and was co
 * Speed (`late_orders.py`): deciding on exact volume at 10:01, `relvol` gives 26.4% / 1.07 / 32.8% and 40.7% / 1.51 / 16.2%, `pair` 28.9% / 1.18 / 30.3% and
   36.3% / 1.45 / 17.9%. With every order up to 30 minutes late, `pair`, `noise` and `relvol` still beat QQQ in both periods. Missing a random 10% of
   sessions costs about one to three points a year.
+* Missed close (`late_orders.py`): the return to 1x skipped on a random 10% of sessions and made up at the next open. The median result hardly moves
+  (`pair` 28.3% / 38.2% a year), but in the unluckiest 5% of draws `relvol` misses the drawdown condition in both periods (38.2%, 24.4%); `pair` keeps it
+  (33.3%, 20.6%). The worst single night adds -7.0% for `relvol`, -5.7% for `noise`, -3.5% for `pair`. Each figure is its own 5% tail, not one draw.
+  These are checks of the published rules; nothing was picked from them.
 * A first look at unseen days (Yahoo 1-minute bars, 2026-12-03 to 12-30, 19 sessions, not on the site): every rule stayed inside its chance
   range. Yahoo's minute volume has errors of up to 80% of a day's volume, so the volume rules cannot be judged on it.
 * The panel ends 2026-10-23 and is not part of the daily update job. The nine session switches are: `scripts/daily_update.py` has a

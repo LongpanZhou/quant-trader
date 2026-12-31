@@ -150,7 +150,9 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
         </li>
         <li>
           <strong className="font-semibold text-zinc-100">Being on time.</strong> The position must be back to 1x before the close. Missing that leaves
-          double exposure, or none, overnight.
+          double exposure, or none, overnight. An occasional miss changes the average little, but one bad night in March 2020 would have cost opening
+          volume 7% more than holding QQQ. During the day speed matters less: with every signal acted on up to 30 minutes late, opening volume,
+          noise area and their half-and-half mix still beat QQQ in both periods.
         </li>
         <li>
           <strong className="font-semibold text-zinc-100">Taxes.</strong> Most gains are short-term. Each strategy&apos;s page shows a simple after-tax result.
