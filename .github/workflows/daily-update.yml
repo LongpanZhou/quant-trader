@@ -115,19 +115,22 @@ jobs:
           name: site-data
           path: web/public/data
 
+      # Next.js itself runs on Node; Bun installs the packages and runs the scripts.
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: web/package.json
 
       - name: Install web dependencies
         working-directory: web
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Build the static site
         working-directory: web
-        run: npm run build:static
+        run: bun run build:static
 
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -29,7 +29,7 @@ R2 archive ──► daily job (GitHub Actions, scripts/daily_update.py)
   York in winter, 17:40 in summer) and on demand. Job `update` builds
   `research/simcore`, runs `python scripts/daily_update.py --r2-sync` and uploads
   `web/public/data` as an artifact. Job `deploy` builds the static site from
-  that artifact (`npm run build:static`) and deploys it to Pages.
+  that artifact (`bun run build:static`) and deploys it to Pages.
 - **`.github/workflows/deploy-pages.yml`**: on every push to `main`, or on
   demand; on a pull request it only builds the site (no deploy) as a check. It rebuilds the site from the committed data, or from
   R2 `results/latest/` when that is newer, so a push never rolls the data back.
@@ -66,7 +66,7 @@ python scripts/daily_update.py --only gates      # just the gates
 python scripts/daily_update.py --r2-sync --only r2_upload   # seed or refresh R2 from local data/
 ```
 
-Then preview the static site: `cd web && npm run build:static` and serve
+Then preview the static site: `cd web && bun run build:static` and serve
 `web/out/` under `/quant-trader/`.
 
 ## Trigger manually

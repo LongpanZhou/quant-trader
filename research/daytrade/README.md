@@ -281,7 +281,7 @@ $P research/daytrade/test_engine.py
 $P research/daytrade/check.py noise-area-momentum
 $P research/daytrade/evaluate.py noise-area-momentum  # development only
 $P research/daytrade/export.py                        # website data
-cd web && npm ci && npm run dev                       # http://localhost:3000/daytrade
+cd web && bun install && bun run dev                       # http://localhost:3000/daytrade
 ```
 
 A new strategy is a folder in `strategies/`. The 2024-2026 holdout has now been seen, so for any new

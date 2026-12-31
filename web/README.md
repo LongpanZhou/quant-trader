@@ -10,13 +10,13 @@ The catalog and each strategy portal read static JSON from
 
 The Backtest Lab is different: it is a local Next.js server route that builds a
 TOML config, runs the repository's Rust binary and returns the report JSON. Run
-the full site with `npm run dev`, or `npm run start` after a build. The public
+the full site with `bun run dev`, or `bun run start` after a build. The public
 GitHub Pages copy is a static export without those routes (see below).
 
 ## Static export (GitHub Pages)
 
 ```bash
-npm run build:static     # -> web/out/, served under /quant-trader/
+bun run build:static     # -> web/out/, served under /quant-trader/
 ```
 
 - `scripts/build-static.mjs` copies `web/` to a temporary directory **without

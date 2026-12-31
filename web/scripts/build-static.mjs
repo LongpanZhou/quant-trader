@@ -1,4 +1,4 @@
-// Static export for GitHub Pages: `npm run build:static`.
+// Static export for GitHub Pages: `bun run build:static`.
 //
 // output: "export" cannot build route handlers (app/api/**), and Next has no switch to
 // leave a route out of one build mode. So this script builds from a throwaway copy of
@@ -95,7 +95,7 @@ if (path.relative(web, work) === "" || !path.relative(web, work).startsWith(".."
   throw new Error(`STATIC_BUILD_DIR must be outside web/ (got ${work})`);
 }
 if (!fs.existsSync(path.join(web, "node_modules", "next"))) {
-  throw new Error("web/node_modules is missing: run npm ci (or npm install) in web/ first");
+  throw new Error("web/node_modules is missing: run bun install in web/ first");
 }
 
 const started = Date.now();

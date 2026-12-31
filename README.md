@@ -92,9 +92,9 @@ cargo run -- --help
 
 ```bash
 cd web
-npm install
-npm run dev                    # development
-npm run build && npm run start # production
+bun install
+bun run dev                    # development
+bun run build && bun run start # production
 ```
 
 **Research checks** (needs Python with `numpy`)
@@ -262,7 +262,7 @@ The last step also runs `python research/write_manifest.py`, which writes
 fixed research dates and a consistency check). It reads only
 `web/public/data/`, so it can be rerun on its own.
 
-`npm run dev` and `npm run build` split the compare data into per-strategy files
+`bun run dev` and `bun run build` split the compare data into per-strategy files
 automatically.
 
 ---

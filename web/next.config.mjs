@@ -1,8 +1,8 @@
 // Two build modes:
 //
-// - Server (default: `npm run dev`, `npm run build && npm run start`): the full site,
+// - Server (default: `bun run dev`, `bun run build && bun run start`): the full site,
 //   including the /api routes the lab uses to rerun strategies.
-// - Static export (STATIC_EXPORT=1, used by `npm run build:static` for GitHub Pages):
+// - Static export (STATIC_EXPORT=1, used by `bun run build:static` for GitHub Pages):
 //   plain HTML/JSON under NEXT_BASE_PATH (default /quant-trader), no server, no /api.
 //   scripts/build-static.mjs runs it from a temporary copy of web/ without app/api.
 
@@ -13,7 +13,7 @@ const STATIC_EXPORT = process.env.STATIC_EXPORT === "1";
 // the dev server's .next. Only scripts/build-static.mjs, which builds in a temp copy,
 // may set STATIC_EXPORT.
 if (STATIC_EXPORT && process.env.STATIC_EXPORT_COPY !== "1") {
-  throw new Error("STATIC_EXPORT=1: run `npm run build:static` instead of next build (it builds in a temp copy).");
+  throw new Error("STATIC_EXPORT=1: run `bun run build:static` instead of next build (it builds in a temp copy).");
 }
 const basePath = STATIC_EXPORT
   ? (process.env.NEXT_BASE_PATH ?? "/quant-trader").replace(/\/+$/, "")
