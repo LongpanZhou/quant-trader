@@ -16,9 +16,10 @@ exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper 
 * noise: N at 9:31. Every half hour from 10:00 the rule says up, down or nothing: hold 2N, 0 or N shares.
 * drive: 0 at 9:31. At 9:45, 2N if QQQ gained more than 0.15% in its first 15 minutes, else stay at 0.
 * relvol: N at 9:31. At 9:45, if QQQ's first 15 minutes traded more than their 14-day average: 2N if it rose, 0 if it fell.
-  Live, both volumes come from IEX, about 2-3% of the market; the backtest compares the whole market's, so signals can differ.
+  The order goes out at 10:01, not 9:45: the whole market's volume is free only when it is 15 minutes old, and the live feed
+  (IEX, 2-3% of the market) is too rough for this rule. The wait costs little (late_orders.py).
 * pair: the average of noise and relvol: 0, 0.5N, N, 1.5N or 2N. Worked out from the whole day's bars at every check, so a
-  restart cannot confuse the halves. Prices of past sessions come from all exchanges, volumes from IEX.
+  restart cannot confuse the halves.
 * Back to N a minute before the bell. The account is never short; at 2N it borrows during the day only.
 * Costs: a buy pays the ask and a sell gets the bid. Alpaca's paper account fills orders that way (best quote of all
   exchanges); the practice run uses the IEX quote, which can be wider. The paper account charges no fees, so
@@ -26,7 +27,7 @@ exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper 
 * Failed steps are retried: two minutes for a signal, until the bell for the return to N. If the program itself fails it starts the
   session again. Nothing covers a dead laptop or a lost connection through the close: then check the account by hand.
 * A restart during the session reads the position from the account; with no QQQ at all, noise and relvol buy N first.
-  drive and relvol decide once, at 9:45: started later, they leave the position alone until the close.
+  drive (9:45) and relvol (10:01) decide once: started later, they leave the position alone until the close.
 * Live bars come from IEX, the free real-time feed, with about 2-3% of US volume. The backtest used all exchanges,
   so VWAP, and now and then a signal, can differ.
 * On a Mac it keeps the machine from idling to sleep while it runs. Closing the lid still puts it to sleep.
@@ -67,7 +68,8 @@ LOG = LOGS["noise"]
 SENT = False        # whether this run sends orders; only those runs are kept in the log file
 LOOKBACK, BAND, EVERY = (registry.load("noise-area-momentum").PARAMS[k] for k in ("lookback", "band", "every"))
 DRIVE_MINUTES, DRIVE_MOVE = RULES["drive"][1]
-RELVOL = RULES6["relvol"][1][0]     # decided after the same 15 minutes
+RELVOL = RULES6["relvol"][1][0]     # about the same 15 minutes
+RELVOL_AT = DRIVE_MINUTES + 16      # minute of the session at which their whole-market volume can be read for free
 
 # US stock charges, checked 2026-12-30. Update when they change.
 COMMISSION = 0.0            # $ per share; Alpaca charges none
@@ -122,12 +124,12 @@ def relvol_side(bars: np.ndarray, days: list[np.ndarray]) -> int:
     return int(np.sign(first[-1, 3] / first[0, 0] - 1)) if first[:, 4].sum() / usual > RELVOL else 0
 
 
-def pair_side(bars: np.ndarray, past: dict, days: list[np.ndarray]) -> float:
-    """Average side of the two rules after the last bar, both replayed from the open."""
+def noise_side(bars: np.ndarray, past: dict) -> int:
+    """The noise rule's side after the last bar, replayed from the open."""
     side = 0
     for t in range(EVERY, len(bars) + 1, EVERY):
         side = next_side(bars[0, 0], bars[:t, 3], vwap(bars[:t]), past["noise"][t - 1], past["prev"], side)
-    return (side + relvol_side(bars, days)) / 2
+    return side
 
 
 # ------------------------------------------------------------------ Alpaca
@@ -304,13 +306,11 @@ def history(api, today, feed: str = "sip") -> tuple[list[np.ndarray], int]:
 
 def session(api, sent: bool, rule: str = "noise") -> None:
     today = now().date()
-    days, minutes = history(api, today, "iex" if rule == "relvol" else "sip")
+    days, minutes = history(api, today)
     if not minutes:
         print("The market is closed today.")
         return
     past = prepare(days)
-    if rule == "pair":
-        days = history(api, today, "iex")[0]     # today's volumes are IEX's too
     opened = datetime.combine(today, datetime.min.time(), NY) + timedelta(minutes=570)
     if now() >= opened + timedelta(minutes=minutes, seconds=-20):
         print("Today's session is over.")
@@ -396,15 +396,16 @@ def session(api, sent: bool, rule: str = "noise") -> None:
         raise Rejected("no prices or no account")  # main() starts the session again
     price = guide = start["price"]
     n = int(start["equity"] / price)  # the normal position; stays fixed for the session
-    first = EVERY if rule == "noise" else DRIVE_MINUTES
+    first = {"noise": EVERY, "pair": EVERY, "relvol": RELVOL_AT, "drive": DRIVE_MINUTES}[rule]
     if m < first or (rule != "drive" and not start["held"]):
         target, why = (n, "core") if rule != "drive" else (0, "signal")
         reach(target, why, price, min(now() + timedelta(minutes=5), bell - timedelta(seconds=20)), m)
 
     # The rule never decides on the last bar, as in the backtest.
     side = int(np.clip(round(start["held"] / n) - 1, -1, 1)) if m >= first else 0
-    checks = {"noise": range(EVERY, minutes, EVERY), "pair": [DRIVE_MINUTES, *range(EVERY, minutes, EVERY)]}
-    for m in checks.get(rule, [DRIVE_MINUTES]):
+    checks = {"noise": range(EVERY, minutes, EVERY), "pair": sorted([RELVOL_AT, *range(EVERY, minutes, EVERY)])}
+    opening = {}                                 # the opening-volume side, once it is known
+    for m in checks.get(rule, [first]):
         at = opened + timedelta(minutes=m, seconds=5)  # the bar that ended at minute m has arrived
         if now() > at + timedelta(minutes=2):
             continue  # started late, or the laptop slept through this check
@@ -418,7 +419,12 @@ def session(api, sent: bool, rule: str = "noise") -> None:
             elif rule == "drive":
                 new = 1 if bars[-1, 3] / bars[0, 0] - 1 > DRIVE_MOVE else -1
             else:
-                new = relvol_side(bars, days) if rule == "relvol" else pair_side(bars, past, days)
+                if m >= RELVOL_AT and not opening:
+                    raw = api.bars("QQQ", opened, opened + timedelta(minutes=DRIVE_MINUTES - 1), "sip")
+                    if len(raw) < DRIVE_MINUTES:
+                        raise Rejected(f"only {len(raw)} of the first {DRIVE_MINUTES} minutes from the whole-market feed")
+                    opening["side"] = relvol_side(grid(raw, today.isoformat(), DRIVE_MINUTES), days)
+                new = opening["side"] if rule == "relvol" else (noise_side(bars, past) + opening.get("side", 0)) / 2
             log(sent=sent, event="check", minute=m, qqq=bars[-1, 3], side=side, new=new)
             seen.update(new=new, price=bars[-1, 3])
             return True

@@ -42,6 +42,7 @@ class Fake:
         assert symbol == "QQQ" and end <= clock[0], "asked for bars from the future"
         if self.dark and feed == "iex" and self.dark[0] <= f"{clock[0]:%H:%M}" < self.dark[1]:
             raise paper.Rejected("no data")
+        assert feed == "iex" or end <= clock[0] - timedelta(minutes=16), "whole-market data is free only after 15 minutes"
         out = []
         for d in np.flatnonzero((P.dates >= start.date().isoformat()) & (P.dates <= end.date().isoformat())):
             o = datetime.fromisoformat(str(P.dates[d])).replace(tzinfo=paper.NY) + timedelta(minutes=570)
@@ -135,13 +136,19 @@ def test_drive_same_trades_as_backtest():
     print(f"   {SESSIONS + 1} sessions identical, {yes} with a position")
 
 
+def waited(want):
+    """The backtest's 9:45 decision, taken at 10:01."""
+    late = paper.RELVOL_AT - paper.DRIVE_MINUTES
+    return np.r_[np.ones(late), want[:-late]]
+
+
 def test_relvol_same_trades_as_backtest():
     data, seen = type("D", (), {})(), set()
     first = np.array([day_bars(d)[:15, 4].sum() for d in range(len(P.dates))])
     for d in [P.day("2023-11-24"), *range(len(P.dates) - SESSIONS, len(P.dates))]:
         b = day_bars(d)
         data.n, data.q, data.open, data.relvol = {d: len(b)}, {d: b.T}, {d: b[0, 0]}, {d: first[d] / first[d - 14: d].mean()}
-        want = families6.relvol(data, d, *paper.RULES6["relvol"][1])
+        want = waited(families6.relvol(data, d, *paper.RULES6["relvol"][1]))
         n = shares(d)
         api, fills = play(d, {"QQQ": n}, rule="relvol")
         path = np.r_[1, want[:-1], 1] * n
@@ -161,7 +168,7 @@ def pair_path(d, first):
         noise[t: t + 30] = side
     data = type("D", (), {})()
     data.n, data.q, data.open, data.relvol = {d: len(b)}, {d: b.T}, {d: b[0, 0]}, {d: first[d] / first[d - 14: d].mean()}
-    return round6.pair({"noise": [1 + noise], "relvol": [families6.relvol(data, d, *paper.RULES6["relvol"][1])]})[0]
+    return round6.pair({"noise": [1 + noise], "relvol": [waited(families6.relvol(data, d, *paper.RULES6["relvol"][1]))]})[0]
 
 
 def test_pair_same_trades_as_backtest():

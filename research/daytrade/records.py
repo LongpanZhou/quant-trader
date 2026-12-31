@@ -53,14 +53,14 @@ RECORDS = {
         "why": "Heavy trading at the open suggests large investors are repositioning. They split orders over the day, so their direction tends to "
                "persist. With ordinary volume the first minutes carry little information, and the rule does nothing.",
         "falsify": ["A lower Sharpe than QQQ over the first 250 paper sessions.", "Paper fills costing more than 3 bp per side: at that cost the 2017-2023 "
-                    "Sharpe is no better than QQQ's.", "Live signals from IEX volume disagreeing with whole-market volume on more than one day in five."],
+                    "Sharpe is no better than QQQ's.", "Live signals differing from the backtest's on more than one day in twenty."],
         "sources": [src(PLAY, "inspired", "Opening moves on high relative volume continue", "Tested on 5-minute breakouts in thousands of single stocks, not on an index."),
                     src(GAO, "supports", "The first half hour predicts later returns, more so on high-volume days", "Predicts the last half hour, not the whole session."),
                     own("Ratio of 1.0, 15 minutes, 1x on ordinary days", "Chosen on 2016-2023 from 6 settings. The other half, 0x on ordinary days, was worse. "
                         "Ratios of 0.8 to 1.25 all beat QQQ's Sharpe in both periods; 1.5 does not in 2017-2023.")],
         "caveat": "The drawdown condition was met by a hair in 2017-2023 (35.5% against 35.6%), and unlucky draws of delayed orders miss it. After a 37% "
                   "short-term tax it trailed QQQ in those years, and without its ten best days it added nothing in them. 2024-2026 is much stronger. "
-                  "It needs exact market volume: with readings 10% off, the 2017-2023 drawdown is 37.7%, deeper than QQQ's, and the free live feed sees only 2-3% of the volume. It borrows up to 1x during the session. Around TQQQ, without borrowing, it beat holding TQQQ in both periods: 48.5% against 38.2% a "
+                  "It needs exact market volume: with readings 10% off, the 2017-2023 drawdown is 37.7%, deeper than QQQ's, and the free live feed sees only 2-3% of the volume. Exact volume is free after 15 minutes, and deciding at 10:01 instead costs little: 26.4% a year with a 32.8% drawdown, then 40.7% with 16.2%. It borrows up to 1x during the session. Around TQQQ, without borrowing, it beat holding TQQQ in both periods: 48.5% against 38.2% a "
                   "year, then 79.7% against 40.9%, with worst drops of 73.3% and 48.9%."},
     "drive": {
         "name": "Opening drive", "tagline": "Own QQQ for the day only after a strong first 15 minutes",
@@ -122,8 +122,8 @@ RECORDS = {
                     src(PLAY, "inspired", "The opening-volume half", "Tested on single stocks, not on an index."),
                     own("Equal weights", "The only weights tried. A version with a third rule, based on Treasury bonds, missed the drawdown condition in 2024-2026.")],
         "caveat": "Chosen with hindsight: both halves were already known to have done well in 2024-2026, so neither period is a clean test. Only sessions "
-                  "after 2026-10-23 are. Half of it needs exact market volume, which the free live feed does not give, but with readings "
-                  "up to 50% off it still beat QQQ in both periods. Around TQQQ, without borrowing, it beat holding TQQQ in both: 53.5% against 38.2% a year, "
+                  "after 2026-10-23 are. It does not depend on speed: with the volume half decided at 10:01, when exact volume is free, "
+                  "it made 28.9% and 36.3% a year, and with every order 30 minutes late it still beat QQQ in both periods. Around TQQQ, without borrowing, it beat holding TQQQ in both: 53.5% against 38.2% a year, "
                   "then 70.9% against 40.9%, with worst drops of 78.0% and 47.4%."},
     "vwap": {
         "name": "VWAP trend", "tagline": "Hold only while QQQ trades above its average price of the day",

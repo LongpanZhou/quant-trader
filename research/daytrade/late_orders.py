@@ -1,0 +1,43 @@
+"""How late may the orders be? Every session order of a rule delayed by some minutes, full fill model, $100,000.
+
+    python research/daytrade/late_orders.py     # under a minute; a robustness check, nothing is chosen from it
+
+"exact volume at 10:01" is how paper.py trades relvol and pair: whole-market volume is free once it is 15 minutes old, so the opening-volume
+decision is taken at 10:01 instead of at 9:45 from the rough live feed. The noise-area half is on time.
+"missed" leaves out all of a random share of sessions (the computer was off): on those days QQQ is simply held.
+"""
+import numpy as np
+
+import families7 as S
+import round7
+from engine import FULL
+from overlay import stats
+
+DELAYS, MISSED, WAIT = (0, 1, 2, 5, 10, 15, 30), (0.1, 0.25), 16
+
+
+def main() -> None:
+    D = S.Data(FULL[1])
+    h, added, want = np.r_[0, np.diff([b[3, -1] for b in D.q]) / D.prev[1:]], S.scorer(D), round7.exposures(D)
+    periods, rng = {"2017-2023": (D.dates >= "2017") & (D.dates < "2024"), "2024-2026": D.dates >= "2024"}, np.random.default_rng(0)
+    show = lambda s: f"{s['cagr']:6.1%} / {s['sharpe']:.2f} / {s['max_dd']:.1%}"
+    print("QQQ held          " + "   ".join(show(stats(h[k])) for k in periods.values()))
+    shift = lambda w, m: np.r_[np.ones(m), w[: len(w) - m]]
+    waited = [shift(w, WAIT) for w in want["relvol"]]
+    for r, w in (("relvol", waited), ("pair", [(a + b) / 2 for a, b in zip(want["noise"], waited)])):
+        x = added(w)
+        print(f"{r}, exact volume at 10:01  " + "   ".join(show(stats((h + x)[k])) for k in periods.values()))
+    for r in ("pair", "noise", "relvol"):
+        for late in DELAYS:
+            x = added([shift(w, late) for w in want[r]])
+            print(f"{r:7s} {late:2d} min late " + "   ".join(show(stats((h + x)[k])) for k in periods.values()))
+            if not late:
+                on_time = x
+        for share in MISSED:
+            runs = [np.where(rng.random(len(h)) < share, 0, on_time) for _ in range(200)]
+            print(f"{r:7s} {share:4.0%} missed  " + "   ".join(
+                show({m: float(np.median([stats((h + y)[k])[m] for y in runs])) for m in ("cagr", "sharpe", "max_dd")}) for k in periods.values()))
+
+
+if __name__ == "__main__":
+    main()

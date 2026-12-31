@@ -244,10 +244,10 @@ the count. Stop early if the cost averages over 2 bp after 100 rule fills. A pas
 and paper fills ignore our own effect on the price.
 
 `--rule drive` sells QQQ at 9:31, decides once at 9:45 (2N or nothing) and is back at N a minute before the close. `--rule relvol`
-stays at N until 9:45, then holds 2N, N or nothing. Both are judged by the same conditions on their own logs, except that `drive` stops at
+stays at N until 10:01, then holds 2N, N or nothing. Both are judged by the same conditions on their own logs, except that `drive` stops at
 an average cost of 1.5 bp per side, because it no longer beats QQQ at 2 (and it does not pass the realistic assessment). `--rule pair` is judged like `noise`. None of these has run
-against Alpaca yet. Live, `relvol` and half of `pair` compare IEX
-volumes, not the whole market's.
+against Alpaca yet. `relvol` and half of `pair` decide at 10:01, on the
+whole market's volume.
 
 The site shows the published rules at `/daytrade`, one page per strategy, and a lab to rerun them.
 
@@ -305,8 +305,10 @@ bad prints. `capitulation-bounce` did not follow its own written rule and was co
   needs about a year to stand out from noise, at its 2017-2023 pace far longer.
 * Volume errors (`relvol_noise.py`): relvol with readings 10% off gives 23.6% / 0.97 / 37.7% and 40.9% / 1.49 / 20.8% (CAGR / Sharpe / drawdown),
   so it misses the drawdown condition in 2017-2023. Without the volume filter it is 23.2% / 0.89 / 39.2% and 39.0% / 1.36 / 18.3%. The free live
-  feed (IEX) sees 2-3% of the volume; `iex_volume.py`, run by
-  `update.command`, measures its real error.
+  feed (IEX) sees 2-3% of the volume, so `paper.py` does not use it for this: whole-market volume is free after 15 minutes, and it decides at 10:01.
+* Speed (`late_orders.py`): deciding on exact volume at 10:01, `relvol` gives 26.4% / 1.07 / 32.8% and 40.7% / 1.51 / 16.2%, `pair` 28.9% / 1.18 / 30.3% and
+  36.3% / 1.45 / 17.9%. With every order up to 30 minutes late, `pair`, `noise` and `relvol` still beat QQQ in both periods. Missing a random 10% of
+  sessions costs about one to three points a year.
 * A first look at unseen days (Yahoo 1-minute bars, 2026-12-03 to 12-30, 19 sessions, not on the site): every rule stayed inside its chance
   range. Yahoo's minute volume has errors of up to 80% of a day's volume, so the volume rules cannot be judged on it.
 * The panel ends 2026-10-23 and is not part of the daily update job. The nine session switches are: `scripts/daily_update.py` has a
