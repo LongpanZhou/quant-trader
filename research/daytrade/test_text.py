@@ -4,13 +4,14 @@
     python research/daytrade/test_text.py
 """
 import json
+import math
 import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 B = json.loads((HERE.parents[1] / "web/public/data/daytrade/switch.json").read_text(encoding="utf-8"))
 PAGE = re.sub(r"\s+", " ", (HERE.parents[1] / "web/components/daytrade-switch.tsx").read_text(encoding="utf-8"))
-LATE, ERRORS, TQQQ = (json.loads((HERE / "stress" / f"{n}.json").read_text(encoding="utf-8")) for n in ("late_orders", "relvol_noise", "tqqq"))
+LATE, ERRORS, TQQQ, SESSION = (json.loads((HERE / "stress" / f"{n}.json").read_text(encoding="utf-8")) for n in ("late_orders", "relvol_noise", "tqqq", "session_only"))
 ROWS = {r["slug"]: r for r in B["rows"]}
 OLD, NEW = "2017-2023", "2024-2026"
 
@@ -115,6 +116,25 @@ def test_tqqq():
             says(slug, words)
     assert "only opening volume and its mix with noise area beat holding TQQQ in both periods" in PAGE
     assert {s for s, x in TQQQ.items() if NEW in x and s != "tqqq" and x[OLD]["beats"] and x[NEW]["beats"]} == {"relvol", "pair"}
+
+
+def test_overnight():
+    x = SESSION["2016-2023"]
+    for slug in ROWS:
+        says(slug, f"TQQQ made {pct(x['session'])} a year from open to close before costs, {pct(x['session_1c'])} after one cent a share per order, "
+                   f"and {pct(x['held'])} held day and night")
+
+
+def test_number_of_settings():
+    import families
+    import families6
+
+    def settings(grid):
+        return math.prod(len(v) for v in grid[1])
+
+    says("relvol", f"from {settings(families6.GRID['relvol'])} settings")
+    says("semis", f"{settings(families6.GRID['semis'])} settings on 2016-2023")
+    says("drive", f"among {settings(families.GRID['drive'])} settings on 2016-2023")
 
 
 if __name__ == "__main__":

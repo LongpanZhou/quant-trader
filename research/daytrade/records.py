@@ -37,8 +37,8 @@ def own(claim, evidence):
     return {"title": "Own test", "url": None, "role": "own test", "claim": claim, "limit": evidence}
 
 
-SHAPE = [own("Hold QQQ every night and let the rule set only the session's position", "2016-2023: TQQQ held only from open to close lost 5.9% a year, "
-             "held day and night it made 38.7%. Being flat every night gives up most of the return."),
+SHAPE = [own("Hold QQQ every night and let the rule set only the session's position", "2016-2023: TQQQ made 11.7% a year from open to close before costs, "
+             "2.7% after one cent a share per order, and 35.6% held day and night. Being flat every night gives up most of the return."),
          src(TUG, "supports", "Returns earned overnight and during the day behave differently", "About single stocks; it does not test an index switch.")]
 
 RECORDS = {

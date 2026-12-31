@@ -72,6 +72,15 @@ def main() -> None:
                 break
     save_stress("tqqq", out)
 
+    # Why the rules hold overnight: TQQQ owned only from the open to the close, without costs and at one cent a share per order.
+    first, last = np.array([b[0, 0] for b in bars]), np.array([b[3, -1] for b in bars])
+    day, only = last / first - 1, {}
+    for p, k in {"2016-2023": D.dates <= DEV[1], "2024-2026": periods["2024-2026"]}.items():
+        k = k & (np.arange(N) > 0)
+        only[p] = {n: round(float(stats(r[k])["cagr"]), 5) for n, r in (("held", h), ("session", day), ("session_1c", day - 0.02 / first))}
+        print(f"  {p} a year: held {only[p]['held']:.1%}, open to close {only[p]['session']:.1%}, at one cent a share {only[p]['session_1c']:.1%}")
+    save_stress("session_only", only)
+
 
 if __name__ == "__main__":
     main()

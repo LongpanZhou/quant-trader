@@ -129,8 +129,9 @@ so for them it is a clean test. Costs itemised as in round 3.
 ### Round 5: own the index at night, day-trade the session (`round5.py`)
 
 Researched like the main library: one mechanism per family, tuned on 2016-2023 only (`families.py`, `families_switch.py`), the middle of a
-good area fixed in `8339c89`, then one run on 2024-2026. The finding behind the shape: owning TQQQ only during the session lost 5.9% a year
-in 2016-2023 while holding it made 38.7%, so a book that is flat every night starts far behind. Here the index is held every night and the
+good area fixed in `8339c89`, then one run on 2024-2026. The finding behind the shape: in 2016-2023 TQQQ made 11.7% a year
+from open to close before costs (2.7% at one cent a share per order) and 35.6% held day and night (`tqqq.py`; an earlier version said -5.9% and 38.7%,
+which was after costs, from 9:31 and without the first 100 days), so a book that is flat every night starts far behind. Here the index is held every night and the
 rule sets the session: 0 or 2 times QQQ, or 0 or 1 times TQQQ (no borrowing).
 
 | CAGR / Sharpe / max drawdown | 2017-2023 | 2024-2026 | Beats the index in both |
