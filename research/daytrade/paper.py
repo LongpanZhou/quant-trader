@@ -285,11 +285,14 @@ def wait_until(t: datetime) -> None:
 
 def log(**row) -> None:
     row = {"time": now().isoformat(timespec="seconds"), "sent": SENT, **row}
-    print(json.dumps(row), flush=True)
-    if row["sent"]:
+    if row["sent"]:                              # saved first: the window may be gone
         LOG.parent.mkdir(parents=True, exist_ok=True)
         with LOG.open("a", encoding="utf-8") as f:
             f.write(json.dumps(row) + "\n")
+    try:
+        print(json.dumps(row), flush=True)
+    except OSError:
+        pass
 
 
 def history(api, today, feed: str = "sip") -> tuple[list[np.ndarray], int]:

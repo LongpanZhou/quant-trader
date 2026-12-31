@@ -10,4 +10,4 @@ export APCA_API_KEY_ID APCA_API_SECRET_KEY
 mkdir -p data/daytrade
 out=data/daytrade/paper-last-run.txt
 for r in drive relvol pair; do [[ "$*" == *$r* ]] && out=data/daytrade/paper-$r-last-run.txt; done
-data/.venv/bin/python research/daytrade/paper.py "$@" 2>&1 | tee "$out"
+data/.venv/bin/python research/daytrade/paper.py "$@" 2>&1 | (trap "" HUP INT; exec tee "$out")  # tee outlives a closed window, to save why the program stopped
