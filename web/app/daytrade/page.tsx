@@ -108,10 +108,10 @@ export default function DaytradePage() {
               </a>
             ) : null}
             <a
-              href="#method"
+              href="#practice"
               className="inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-[11px] font-semibold text-zinc-300 transition hover:border-white/20 hover:text-zinc-50"
             >
-              Method
+              Before you trade
             </a>
             <a
               href="#data"
@@ -156,8 +156,8 @@ export default function DaytradePage() {
         <Section
           id="method"
           eyebrow="Method"
-          title="How a trade is simulated and judged"
-          note="Where one-minute bars are ambiguous, the simulator takes the worse outcome."
+          title="How the stock rules are simulated and judged"
+          note="For the rules on Nasdaq-100 stocks that hold nothing overnight. Where one-minute bars are ambiguous, the simulator takes the worse outcome."
         >
           <div className="grid gap-4 md:grid-cols-2">
             <Card title="Next-open fills">

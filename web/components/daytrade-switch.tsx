@@ -123,6 +123,43 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
         <p className="text-[13px] leading-relaxed text-zinc-300">No newer sessions have been added yet.</p>
       )}
     </Section>
+
+    <Section
+      id="practice"
+      eyebrow="In practice"
+      title="Before you trade one"
+      note="How the results above were simulated, and what the simulation cannot know."
+    >
+      <ul className="max-w-4xl list-disc space-y-2 pl-5 text-[13px] leading-relaxed text-zinc-300">
+        <li>
+          <strong className="font-semibold text-zinc-100">Orders.</strong> A rule decides on a finished minute. The order arrives 10 seconds later, takes at
+          most 5% of the traded volume, pays half the spread plus slippage, and moves the price. Nothing fills during a trading halt.
+        </li>
+        <li>
+          <strong className="font-semibold text-zinc-100">Borrowing.</strong> Going to 2x needs a margin account. In the US, FINRA dropped the $25,000
+          minimum for frequent day traders on June 4, 2026 (
+          <a
+            href="https://www.finra.org/sites/default/files/2026-04/Regulatory-Notice-26-10.pdf"
+            target="_blank"
+            rel="noreferrer"
+            className="underline decoration-white/20 underline-offset-4"
+          >
+            Notice 26-10
+          </a>
+          ), but brokers may keep the old rule until October 20, 2027 and can set stricter limits. Other countries have their own rules.
+        </li>
+        <li>
+          <strong className="font-semibold text-zinc-100">Being on time.</strong> The position must be back to 1x before the close. Missing that leaves
+          double exposure, or none, overnight.
+        </li>
+        <li>
+          <strong className="font-semibold text-zinc-100">Taxes.</strong> Most gains are short-term. Each strategy&apos;s page shows a simple after-tax result.
+        </li>
+        <li>
+          <strong className="font-semibold text-zinc-100">Not known.</strong> The real spread at each past trade, and how often a broker rejects orders.
+        </li>
+      </ul>
+    </Section>
     </>
   );
 }
