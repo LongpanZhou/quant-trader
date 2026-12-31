@@ -521,7 +521,8 @@ if __name__ == "__main__":
                 log(sent=a.send, event="end")
                 break
             except (KeyboardInterrupt, SystemExit) as e:  # so the log says why it stopped
-                log(sent=a.send, event="stopped", error=str(e) or type(e).__name__)
+                log(sent=a.send, event="stopped", error=str(e) or type(e).__name__, **({"note": "no more orders will be sent, not even the return to "
+                    "the normal position at the close: start it again before then, or check the paper account"} if a.send else {}))
                 raise
             except Exception as e:  # a position may be open: carry on from the account's state
                 log(sent=a.send, event="error", error=f"{type(e).__name__}: {e}; starting the session again")
