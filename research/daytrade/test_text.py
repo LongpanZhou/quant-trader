@@ -11,7 +11,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 B = json.loads((HERE.parents[1] / "web/public/data/daytrade/switch.json").read_text(encoding="utf-8"))
 PAGE = re.sub(r"\s+", " ", (HERE.parents[1] / "web/components/daytrade-switch.tsx").read_text(encoding="utf-8"))
-LATE, ERRORS, TQQQ, SESSION = (json.loads((HERE / "stress" / f"{n}.json").read_text(encoding="utf-8")) for n in ("late_orders", "relvol_noise", "tqqq", "session_only"))
+LATE, ERRORS, TQQQ, SESSION, MARKETS = (json.loads((HERE / "stress" / f"{n}.json").read_text(encoding="utf-8")) for n in ("late_orders", "relvol_noise", "tqqq", "session_only", "markets"))
+LOG = (HERE / "README.md").read_text(encoding="utf-8")
 ROWS = {r["slug"]: r for r in B["rows"]}
 OLD, NEW = "2017-2023", "2024-2026"
 
@@ -123,6 +124,32 @@ def test_overnight():
     for slug in ROWS:
         says(slug, f"TQQQ made {pct(x['session'])} a year from open to close before costs, {pct(x['session_1c'])} after one cent a share per order, "
                    f"and {pct(x['held'])} held day and night")
+
+
+def test_other_markets():
+    lost = sum(x < 0 for x in MARKETS.values())
+    assert (lost, len(MARKETS)) == (6, 8) and min(MARKETS["SPY"], MARKETS["SMH"]) > 0
+    says("noise", "The same rule on eight other markets")
+    says("noise", "Failed on six of eight in 2016-2023")
+
+
+def test_research_log():
+    """The tables and main figures of README.md for the ten rules."""
+    three = lambda x: f"{x['cagr']:.1%} / {x['sharpe']:.2f} / {x['max_dd']:.1%}"
+    now = LOG[LOG.index("### The realistic assessment"):]
+    assert f"| QQQ | {three(at('pair', OLD, 'qqq'))} | {three(at('pair', NEW, 'qqq'))} |" in now
+    for slug in ("relvol", "noise", "blend", "drive", "semis"):
+        line = next(x for x in now.splitlines() if x.startswith(f"| `{slug}`"))
+        assert f"| {three(at(slug, OLD))} | {three(at(slug, NEW))} | {'**yes**' if ROWS[slug]['beats'] else 'no'}" in line, line
+    line = next(x for x in LOG.splitlines() if x.startswith("| `pair`: noise area"))
+    assert f"| {three(at('pair', OLD))} | {three(at('pair', NEW))} | **yes**" in line, line
+    assert f"Its added return has t = {at('pair', OLD, 't_added'):.1f} and {at('pair', NEW, 't_added'):.1f}." in LOG
+    for case in ("flat3", "1m", "worst_seed"):
+        assert beats("pair", OLD, case) and beats("pair", NEW, case), case
+    for p in (OLD, NEW):
+        tax = [at("pair", p, "qqq_after_tax"), *(at(s, p, "after_tax") for s in ("relvol", "noise", "blend"))]
+        assert all(pct(x) in now for x in tax), (p, [pct(x) for x in tax])
+        assert three(TQQQ["tqqq"][p]) in now and three(TQQQ["relvol"][p]) in now and three(TQQQ["pair"][p]) in LOG, p
 
 
 def test_number_of_settings():

@@ -132,6 +132,7 @@ def main() -> None:
         passed += [r] if ok else []
         print(f"  {r:8s} CAGR {x['cagr']:6.1%}  Sharpe {x['sharpe']:5.2f}  max drawdown {x['max_dd']:5.1%}  double costs {y['cagr']:6.1%}"
               f"  active days {(net[r, 1][dev] != 0).mean():4.0%}  {'passes' if ok else 'fails'}")
+    registry.save_stress("markets", {s: round(float(stats(each[s][0][dev])["cagr"]), 5) for s in ETFS})
     print("  markets one by one, for information:", {s: round(stats(each[s][0][dev])["sharpe"], 2) for s in ETFS})
 
     series = json.loads(CORE.read_text(encoding="utf-8"))["series"]

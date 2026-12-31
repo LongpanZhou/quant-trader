@@ -179,7 +179,7 @@ round after seeing that (12 cells): none either. Two equal-weight mixes, fixed i
 | `trio`: plus Treasuries rising in the first hour | 28.2% / 1.15 / 32.7% | 29.3% / 1.30 / 23.7% | no: drawdown |
 
 `pair` is the sturdiest result so far. It still beats QQQ in both periods at 3 bp per side, at $1 million, in the worst of ten draws of late and lost
-orders, after tax, and with volume readings up to 50% off. Its added return has t = 2.5 in both periods. Against it: both halves were known to do well
+orders, after tax, and with volume readings up to 50% off. Its added return has t = 2.3 and 2.5. Against it: both halves were known to do well
 in 2024-2026 before they were put together, so this is hindsight, not a test. Only sessions after 2026-10-23 can confirm it. Around TQQQ without
 borrowing: 53.5% / 1.00 / 78.0%, then 70.9% / 1.22 / 47.4%, better than TQQQ in both, with t of only 0.84 and 1.58.
 A second version written from the rule text alone, from the raw minute file and with none of this code, gives 24.9% / 1.04 / 31.9% and
