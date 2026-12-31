@@ -248,6 +248,28 @@ def test_missing_volume_does_not_stop_the_other_half():
     assert not fills and api.held == {"QQQ": shares(LAST)}
 
 
+def test_opening_volume_catches_up_until_1130():
+    """Off at 10:01: the same decision half an hour later, never twice, and none after 11:30."""
+    decided = 0
+    for d in range(len(P.dates) - SESSIONS, len(P.dates)):
+        n = shares(d)
+        play(d, {"QQQ": n}, rule="relvol")
+        want = next(r["new"] for r in rows if r["event"] == "check")
+        for start, minute in (("10:20", 60), ("10:50", 90), ("11:20", 120)):
+            api, fills = play(d, {"QQQ": n}, start=start, rule="relvol")
+            assert [(r["minute"], r["new"]) for r in rows if r["event"] == "check"] == [(minute, want)], P.dates[d]
+            moved = [f["why"] for f in fills if abs(f["qty"]) > n // 20]      # a late start may correct N by a few shares
+            assert moved == (["signal", "close"] if want else []) and abs(api.held["QQQ"] - n) <= n // 20, P.dates[d]
+        api, fills = play(d, {"QQQ": n}, start="11:40", rule="relvol")
+        assert not any(r["event"] == "check" for r in rows) and all(f["why"] == "close" and abs(f["qty"]) <= n // 20 for f in fills)
+        decided += want != 0
+    assert 3 < decided < SESSIONS
+    # restarted while already at 2N on a day that says so: at most a few shares move
+    d = next(d for d in range(len(P.dates) - SESSIONS, len(P.dates)) if play(d, {"QQQ": shares(d)}, rule="relvol")[1] and any(r.get("new") == 1 for r in rows))
+    _, fills = play(d, {"QQQ": 2 * shares(d)}, start="10:20", rule="relvol")
+    assert all(abs(f["qty"]) <= shares(d) // 10 for f in fills if f["why"] != "close"), fills
+
+
 def test_a_sleeping_computer_is_reported():
     rows.clear()
     clock[0] = datetime(2023, 12, 27, 12, tzinfo=paper.NY)

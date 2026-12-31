@@ -109,6 +109,12 @@ def test_late_orders():
     assert worst["date"].startswith("2020-03")
 
 
+def test_catching_up():
+    x, q = LATE["relvol_decided_late"], LATE["qqq"]
+    assert f"decided at 11:30 still does ({pct(x['105'][OLD]['cagr'])} and {pct(x['105'][NEW]['cagr'])} a year), at 12:30 no longer" in LOG
+    assert all(better(x[m][p], q[p]) for m in ("45", "75", "105") for p in (OLD, NEW)) and not better(x["165"][OLD], q[OLD])
+
+
 def test_tqqq():
     for slug in ("relvol", "pair"):
         (a, b), (x, y) = ([TQQQ[s][p] for p in (OLD, NEW)] for s in (slug, "tqqq"))

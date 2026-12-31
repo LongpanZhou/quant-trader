@@ -27,7 +27,8 @@ exits after the close. Keys: APCA_API_KEY_ID and APCA_API_SECRET_KEY of a paper 
 * Failed steps are retried: two minutes for a signal, until the bell for the return to N. If the program itself fails it starts the
   session again. Nothing covers a dead laptop or a lost connection through the close: then check the account by hand.
 * A restart during the session reads the position from the account; with no QQQ at all, noise and relvol buy N first.
-  drive (9:45) and relvol (10:01) decide once: started later, they leave the position alone until the close.
+  drive decides once, at 9:45, and relvol once, at 10:01 or, if that was missed, at 10:30, 11:00 or 11:30 (later the edge fades:
+  late_orders.py). Started after that, they leave the position alone until the close.
 * Live bars come from IEX, the free real-time feed, with about 2-3% of US volume. The backtest used all exchanges,
   so VWAP, and now and then a signal, can differ.
 * On a Mac it keeps the machine from idling to sleep while it runs. Closing the lid still puts it to sleep.
@@ -70,6 +71,7 @@ LOOKBACK, BAND, EVERY = (registry.load("noise-area-momentum").PARAMS[k] for k in
 DRIVE_MINUTES, DRIVE_MOVE = RULES["drive"][1]
 RELVOL = RULES6["relvol"][1][0]     # about the same 15 minutes
 RELVOL_AT = DRIVE_MINUTES + 16      # minute of the session at which their whole-market volume can be read for free
+CATCH_UP = 120                      # last minute at which relvol may still take a decision it missed
 
 # US stock charges, checked 2026-12-30. Update when they change.
 COMMISSION = 0.0            # $ per share; Alpaca charges none
@@ -412,7 +414,8 @@ def session(api, sent: bool, rule: str = "noise") -> None:
 
     # The rule never decides on the last bar, as in the backtest.
     side = int(np.clip(round(start["held"] / n) - 1, -1, 1)) if m >= first else 0
-    checks = {"noise": range(EVERY, minutes, EVERY), "pair": sorted([RELVOL_AT, *range(EVERY, minutes, EVERY)])}
+    checks = {"noise": range(EVERY, minutes, EVERY), "pair": sorted([RELVOL_AT, *range(EVERY, minutes, EVERY)]),
+              "relvol": [RELVOL_AT, *range(2 * EVERY, CATCH_UP + 1, EVERY)]}
     opening = {}                                 # the opening-volume side, once it is known
     for m in checks.get(rule, [first]):
         at = opened + timedelta(minutes=m, seconds=5)  # the bar that ended at minute m has arrived
@@ -435,7 +438,7 @@ def session(api, sent: bool, rule: str = "noise") -> None:
                             raise Rejected(f"only {len(raw)} of the first {DRIVE_MINUTES} minutes from the whole-market feed")
                         opening["side"] = relvol_side(grid(raw, today.isoformat(), DRIVE_MINUTES), days)
                     except Rejected as e:
-                        if m == RELVOL_AT:
+                        if m == RELVOL_AT or rule == "relvol":
                             raise           # tried again for two minutes
                         log(sent=sent, event="error", minute=m, error=f"opening volume still unknown, that half stays at 1x: {e}")
                 new = opening["side"] if rule == "relvol" else (noise_side(bars, past) + opening.get("side", 0)) / 2
@@ -447,6 +450,8 @@ def session(api, sent: bool, rule: str = "noise") -> None:
             side, guide = seen["new"], seen["price"]
             if not reach(int(n * (1 + side)), "signal", guide, at + timedelta(minutes=2), m):
                 log(sent=sent, event="error", minute=m, error=f"holding {position()} instead of {int(n * (1 + side))}")
+            elif rule == "relvol":
+                break                            # decided for the day
 
     wait_until(opened + timedelta(minutes=minutes - 1, seconds=2))
     # Order first, look up the comparison price afterwards. Nothing is sent in the last seconds: Alpaca would keep a market order

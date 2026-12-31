@@ -309,7 +309,8 @@ bad prints. `capitulation-bounce` did not follow its own written rule and was co
   so it misses the drawdown condition in 2017-2023. Without the volume filter it is 23.2% / 0.89 / 39.2% and 39.0% / 1.36 / 18.3%. The free live
   feed (IEX) sees 2-3% of the volume, so `paper.py` does not use it for this: whole-market volume is free after 15 minutes, and it decides at 10:01.
 * Speed (`late_orders.py`): deciding on exact volume at 10:01, `relvol` gives 26.4% / 1.07 / 32.8% and 40.7% / 1.51 / 16.2%, `pair` 28.9% / 1.18 / 30.3% and
-  36.3% / 1.45 / 17.9%. With every order up to 30 minutes late, `pair`, `noise` and `relvol` still beat QQQ in both periods. Missing a random 10% of
+  36.3% / 1.45 / 17.9%. With every order up to 30 minutes late, `pair`, `noise` and `relvol` still beat QQQ in both periods.
+  `relvol` decided at 11:30 still does (24.6% and 41.4% a year), at 12:30 no longer, so `paper.py` makes up a missed decision until 11:30. Missing a random 10% of
   sessions costs about one to three points a year.
 * Missed close (`late_orders.py`): the return to 1x skipped on a random 10% of sessions and made up at the next open. The median result hardly moves
   (`pair` 28.3% / 38.2% a year), but in the unluckiest 5% of draws `relvol` misses the drawdown condition in both periods (38.2%, 24.4%); `pair` keeps it

@@ -16,7 +16,7 @@ from engine import FULL
 from overlay import stats
 from registry import save_stress
 
-DELAYS, MISSED, WAIT = (0, 1, 2, 5, 10, 15, 30), (0.1, 0.25), 16
+DELAYS, MISSED, WAIT, CATCH_UP = (0, 1, 2, 5, 10, 15, 30), (0.1, 0.25), 16, (45, 75, 105, 165, 225, 285)     # CATCH_UP: 10:30 to 14:30
 
 
 def main() -> None:
@@ -34,6 +34,10 @@ def main() -> None:
         x = added(w)
         out["at_1001"][r] = both(h + x)
         print(f"{r}, exact volume at 10:01  " + "   ".join(show(stats((h + x)[k])) for k in periods.values()))
+    for late in CATCH_UP:
+        x = added([shift(w, min(late, len(w))) for w in want["relvol"]])
+        out.setdefault("relvol_decided_late", {})[late] = both(h + x)
+        print(f"relvol, decided {late} minutes after 9:45  " + "   ".join(show(stats((h + x)[k])) for k in periods.values()))
     for r in ("pair", "noise", "relvol"):
         for late in DELAYS:
             x = added([shift(w, late) for w in want[r]])
