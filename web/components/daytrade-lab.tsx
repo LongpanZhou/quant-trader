@@ -29,19 +29,11 @@ const asText = (params: Record<string, number>) =>
 /** The last calendar year a strategy may be rerun on. */
 const lastYear = (end: string) => `${Number(end.slice(0, 4)) - 1}${end.slice(4)}`;
 
-export function DaytradeLab({
-  strategies,
-  firstDate,
-  headlineCost,
-}: {
-  strategies: LabStrategy[];
-  firstDate: string;
-  headlineCost: number;
-}) {
+export function DaytradeLab({ strategies }: { strategies: LabStrategy[] }) {
   const [strategy, setStrategy] = useState(strategies[0]);
   const [start, setStart] = useState(lastYear(strategies[0].lastDate));
   const [end, setEnd] = useState(strategies[0].lastDate);
-  const [cost, setCost] = useState(String(headlineCost));
+  const [cost, setCost] = useState(String(strategies[0].cost));
   // Kept as text while editing, so an emptied field is not silently read as 0.
   const [values, setValues] = useState(asText(strategies[0].params));
   const [result, setResult] = useState<Result | null>(null);
@@ -53,7 +45,8 @@ export function DaytradeLab({
     if (!next) return;
     setStrategy(next);
     setValues(asText(next.params));
-    if (end > next.lastDate) {
+    setCost(String(next.cost));
+    if (end > next.lastDate || start < next.firstDate) {
       setStart(lastYear(next.lastDate));
       setEnd(next.lastDate);
     }
@@ -113,10 +106,16 @@ export function DaytradeLab({
           <label className={LABEL}>
             Strategy
             <select value={strategy.slug} onChange={(event) => pick(event.target.value)} className={INPUT}>
-              {strategies.map((s) => (
-                <option key={s.slug} value={s.slug}>
-                  {s.name}
-                </option>
+              {(["switch", "session"] as const).map((kind) => (
+                <optgroup key={kind} label={kind === "switch" ? "Hold QQQ overnight" : "Hold nothing overnight"}>
+                  {strategies
+                    .filter((s) => s.kind === kind)
+                    .map((s) => (
+                      <option key={s.slug} value={s.slug}>
+                        {s.name}
+                      </option>
+                    ))}
+                </optgroup>
               ))}
             </select>
           </label>
@@ -128,7 +127,7 @@ export function DaytradeLab({
               <input
                 type="date"
                 required
-                min={firstDate}
+                min={strategy.firstDate}
                 max={strategy.lastDate}
                 value={start}
                 onChange={(event) => setStart(event.target.value)}
@@ -140,7 +139,7 @@ export function DaytradeLab({
               <input
                 type="date"
                 required
-                min={firstDate}
+                min={strategy.firstDate}
                 max={strategy.lastDate}
                 value={end}
                 onChange={(event) => setEnd(event.target.value)}
@@ -149,11 +148,11 @@ export function DaytradeLab({
             </label>
           </div>
           <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-            Available from {firstDate} to {strategy.lastDate}.
+            Available from {strategy.firstDate} to {strategy.lastDate}.
           </p>
 
           <label className={`mt-4 ${LABEL}`}>
-            Cost per side (bp)
+            {strategy.kind === "switch" ? "Extra cost per side (bp)" : "Cost per side (bp)"}
             <input
               type="number"
               min={0}
@@ -166,7 +165,9 @@ export function DaytradeLab({
           </label>
 
           <div className="mt-5 border-t border-white/5 pt-4">
-            <h2 className="text-[13px] font-semibold text-zinc-200">Parameters</h2>
+            <h2 className="text-[13px] font-semibold text-zinc-200">
+              {strategy.kind === "switch" ? "Account and orders" : "Parameters"}
+            </h2>
             <div className="mt-3 grid grid-cols-2 gap-3">
               {Object.keys(strategy.params).map((key) => (
                 <label key={key} className={LABEL}>
@@ -181,6 +182,11 @@ export function DaytradeLab({
                 </label>
               ))}
             </div>
+            {strategy.kind === "switch" ? (
+              <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
+                Spread, slippage, price impact and fees are already counted. The rule&apos;s own settings are fixed, as they were before its last test.
+              </p>
+            ) : null}
           </div>
 
           <button
@@ -197,7 +203,9 @@ export function DaytradeLab({
           <p className="mt-3 text-[10px] leading-relaxed text-amber-200/80">{STATIC_RERUN_NOTE}</p>
         ) : (
           <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
-            A run reads several gigabytes of 1-minute bars and can take a few minutes. Results are cached.
+            {strategy.kind === "switch"
+              ? "A run takes about ten seconds. Results are cached."
+              : "A run reads 1-minute bars from disk and can take a few minutes the first time. Results are cached."}
           </p>
         )}
         {error ? (
@@ -212,7 +220,7 @@ export function DaytradeLab({
 
       <div className="min-w-0" aria-live="polite">
         {result ? (
-          <Results result={result} name={strategy.name} />
+          <Results result={result} strategy={strategy} />
         ) : (
           <div className="panel flex min-h-[320px] flex-col items-center justify-center p-8 text-center">
             <div className="text-[14px] font-medium text-zinc-300">
@@ -228,20 +236,21 @@ export function DaytradeLab({
   );
 }
 
-function Results({ result, name }: { result: Result; name: string }) {
+function Results({ result, strategy }: { result: Result; strategy: LabStrategy }) {
+  const isSwitch = strategy.kind === "switch";
   const { stats, benchmark, dates } = result;
   return (
     <>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="text-[14px] font-medium text-zinc-200">{name}</h2>
+          <h2 className="text-[14px] font-medium text-zinc-200">{strategy.name}</h2>
           <p className="mt-1 text-[11px] text-zinc-500">
-            {dates[0]} to {dates[dates.length - 1]} · {result.cost} bp per side
-            {Object.entries(result.params).map(([key, value]) => ` · ${paramLabel(key)} ${value}`)}
+            {dates[0]} to {dates[dates.length - 1]} · {result.cost} bp {isSwitch ? "extra " : ""}per side
+            {Object.entries(result.params).map(([key, value]) => ` · ${paramLabel(key)} ${num(value)}`)}
           </p>
         </div>
         <a
-          href={withBase(`/daytrade/${result.slug}/`)}
+          href={withBase(`/daytrade/${isSwitch ? "switch/" : ""}${result.slug}/`)}
           className="text-[11px] text-zinc-400 underline decoration-white/20 underline-offset-4 transition hover:text-zinc-100"
         >
           Published result
@@ -257,9 +266,9 @@ function Results({ result, name }: { result: Result; name: string }) {
         <StatCard label="Sharpe" value={num(stats.sharpe, 2)} sub={`QQQ ${num(benchmark.sharpe, 2)}`} />
         <StatCard label="Max drawdown" value={pct(-stats.max_dd)} sub={`QQQ ${pct(-benchmark.max_dd)}`} />
         <StatCard
-          label="Trades"
+          label={isSwitch ? "Orders" : "Trades"}
           value={num(stats.trades)}
-          sub={stats.avg_net_bp == null ? "no trades" : `${num(stats.avg_net_bp, 2)} bp net each`}
+          sub={isSwitch ? `on ${num(stats.days_traded)} of ${num(stats.days)} sessions` : stats.avg_net_bp == null ? "no trades" : `${num(stats.avg_net_bp, 2)} bp net each`}
         />
       </div>
       <div className="panel mt-4 min-w-0 p-5">

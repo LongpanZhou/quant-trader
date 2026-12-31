@@ -117,7 +117,7 @@ A dark research portal built with Next.js and Recharts.
 | Strategy library | `/strategies` | A card per strategy with CAGR, max drawdown and Sharpe for the selected range, plus a [Methodology](#methodology) section |
 | Strategy page | `/strategies/<slug>` | Research brief, provenance, metrics, a custom-range chart, the audit, the full report and the code. Old `/research/...` links redirect here. |
 | Backtest lab | `/lab` | Rerun any research strategy's Python code with your own dates and parameters |
-| Day trading | `/daytrade` | Day-trade rules around QQQ, updated daily, with a page each; intraday rules on Nasdaq-100 stocks, and a lab to rerun those |
+| Day trading | `/daytrade` | Day-trade rules around QQQ, updated daily, with a page each; intraday rules on Nasdaq-100 stocks, and a lab to rerun them all |
 | Inversion test | `/inverse` | Every strategy's signal flipped on the default window, to see which weak strategies improve and which strong ones lose their edge |
 
 Every chart opens on 2016-10-07 → the newest session (read from

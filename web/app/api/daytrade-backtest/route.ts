@@ -5,8 +5,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { lastRerunDate } from "@/lib/daytrade";
-import { loadDayDetail, loadDayIndex } from "@/lib/daytrade.server";
+import { SWITCH_LAB, lastRerunDate } from "@/lib/daytrade";
+import { loadDayDetail, loadDayIndex, loadSwitchIndex } from "@/lib/daytrade.server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -34,16 +34,17 @@ function python(root: string) {
   return fs.existsSync(venv) ? venv : "python";
 }
 
-/** Hash of the code a run executes: the strategy file plus the runner, engine and helpers it goes through. */
-function codeHash(folder: string, slug: string) {
+/** Hash of the code a run executes: the strategy file plus the runner, engine and helpers it goes through.
+ *  The session switches share code across many files, so for them it is every module. */
+function codeHash(folder: string, slug: string, isSwitch: boolean) {
   const hash = createHash("sha256");
-  for (const file of [
-    path.join(folder, "strategies", slug, "strategy.py"),
-    path.join(folder, "engine.py"),
-    path.join(folder, "features.py"),
-    path.join(folder, "registry.py"),
-    path.join(folder, "run.py"),
-  ]) {
+  const files = isSwitch
+    ? [
+        ...fs.readdirSync(folder).filter((name) => name.endsWith(".py")).sort(),
+        path.join("strategies", "noise-area-momentum", "strategy.py"),
+      ]
+    : [path.join("strategies", slug, "strategy.py"), "engine.py", "features.py", "registry.py", "run.py"];
+  for (const file of files.map((name) => path.join(folder, name))) {
     try {
       hash.update(fs.readFileSync(file));
     } catch {
@@ -73,22 +74,25 @@ export async function POST(request: Request) {
   if (!body || typeof body !== "object") return bad("invalid JSON body");
 
   const slug = String(body.slug ?? "").trim();
+  const switches = loadSwitchIndex();
+  const isSwitch = switches.rows.some((item) => item.slug === slug);
   const start = String(body.start ?? "").trim();
   const end = String(body.end ?? "").trim();
-  const cost = body.costBps ?? 2;
+  const cost = body.costBps ?? (isSwitch ? 0 : 2);
   const params = (body.params ?? {}) as Record<string, unknown>;
 
   if (!/^[a-z0-9-]{2,80}$/.test(slug)) return bad("invalid strategy slug");
   const index = loadDayIndex();
   const row = index.strategies.find((item) => item.slug === slug);
-  const defaults = loadDayDetail(slug)?.params;
-  if (!row || !defaults) return bad("unknown strategy");
+  const defaults: Record<string, number> | undefined = isSwitch ? SWITCH_LAB.params : loadDayDetail(slug)?.params;
+  if ((!row && !isSwitch) || !defaults) return bad("unknown strategy");
   if (!validDate(start) || !validDate(end) || start >= end) {
     return bad("start/end must be YYYY-MM-DD and start < end");
   }
-  const last = lastRerunDate(index, row);
-  if (start < index.full[0] || end > last) {
-    return bad(`dates must be between ${index.full[0]} and ${last}`);
+  const first = isSwitch ? SWITCH_LAB.firstDate : index.full[0];
+  const last = row && !isSwitch ? lastRerunDate(index, row) : switches.research_end;
+  if (start < first || end > last) {
+    return bad(`dates must be between ${first} and ${last}`);
   }
   if (typeof cost !== "number" || !Number.isFinite(cost) || cost < 0 || cost > 100) {
     return bad("cost must be 0..100 bp per side");
@@ -99,6 +103,10 @@ export async function POST(request: Request) {
     if (typeof value !== "number" || !Number.isFinite(value)) return bad(`${key} must be a number`);
     // A zero or negative window would index bars from the end of the day, i.e. look ahead.
     if (defaults[key] > 0 && value <= 0) return bad(`${key} must be greater than 0`);
+    if (isSwitch) {
+      const [low, high] = SWITCH_LAB.limits[key as keyof typeof SWITCH_LAB.limits];
+      if (value < low || value > high) return bad(`${key} must be from ${low} to ${high}`);
+    }
   }
 
   const root = repoRoot();
@@ -106,7 +114,7 @@ export async function POST(request: Request) {
   // Include the data description and the code that runs, so a rebuilt panel or an
   // edited strategy does not serve a stale cached result.
   const key = createHash("sha256")
-    .update(JSON.stringify({ slug, start, end, params, cost, data: index.data, code: codeHash(folder, slug) }))
+    .update(JSON.stringify({ slug, start, end, params, cost, data: index.data, code: codeHash(folder, slug, isSwitch) }))
     .digest("hex");
   const cachePath = path.join(CACHE, `${key}.json`);
   if (fs.existsSync(cachePath)) {
@@ -114,7 +122,7 @@ export async function POST(request: Request) {
   }
 
   const args = [
-    path.join(folder, "run.py"),
+    path.join(folder, isSwitch ? "run_switch.py" : "run.py"),
     "--slug", slug,
     "--start", start,
     "--end", end,

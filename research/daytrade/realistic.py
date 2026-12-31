@@ -66,23 +66,35 @@ def chance(a, b, rng, n=2000, block=20):
     return float((s(a) <= s(b)).mean())
 
 
+def exposures(D, panel) -> dict[str, list[np.ndarray]]:
+    """What each rule wants to hold after every minute, 0 to 2 times the account."""
+    noise = multi.noise_sides(panel, panel.sym("QQQ"))
+    want = round5.exposures(D, noise) | round6.exposures(D)
+    want["noise"] = [1 + noise.get(d, np.zeros(390))[: D.n[d]] for d in range(len(D.dates))]
+    want["pair"] = round6.pair(want)
+    return want
+
+
+def filler(D):
+    """The order-fill model: fill(exposures, account) is the return added to holding QQQ, per day; with count=True also the orders filled."""
+    vol, usual = np.array([b[4].sum() for b in D.q]), fills.usual_range(D)
+
+    def fill(w, account, power=4.0, seed=0, count=False):
+        luck = np.random.default_rng(seed)
+        days = [(0.0, []) if d < 253 else fills.day(D.q[d], w[d] - 1, account, D.vol[20][d] / 252**0.5, vol[d - 20: d].mean(),
+                                                    D.prev[d], usual[d], power, luck) for d in range(len(D.dates))]
+        x = np.array([a for a, _ in days])
+        return (x, np.array([len(took) for _, took in days])) if count else x
+    return fill
+
+
 def main() -> dict:
     D, panel = G.Data(FULL[1]), load_panel(FULL[1])
     N, year = len(D.dates), np.array([d[:4] for d in D.dates])
-    noise = multi.noise_sides(panel, panel.sym("QQQ"))
-    want = round5.exposures(D, noise) | round6.exposures(D)
-    want["noise"] = [1 + noise.get(d, np.zeros(390))[: D.n[d]] for d in range(N)]
-    want["pair"] = round6.pair(want)
+    want, fill = exposures(D, panel), filler(D)
     h = np.r_[0, np.diff([b[3, -1] for b in D.q]) / D.prev[1:]]
-    vol = np.array([b[4].sum() for b in D.q])
     session = np.array([(b[3, -1] - b[0, 1]) / p for b, p in zip(D.q, D.prev)])
     periods = {"2017-2023": (D.dates >= "2017") & (D.dates <= DEV[1]), "2024-2026": (D.dates >= HOLDOUT[0]) & (D.dates <= HOLDOUT[1])}
-    usual = fills.usual_range(D)
-
-    def fill(w, account, power=4.0, seed=0):
-        luck = np.random.default_rng(seed)
-        return np.array([0.0 if d < 253 else fills.day(D.q[d], w[d] - 1, account, D.vol[20][d] / 252**0.5, vol[d - 20: d].mean(),
-                                                       D.prev[d], usual[d], power, luck)[0] for d in range(N)])
     rng, out = np.random.default_rng(11), {}
     show = lambda s: f"{s['cagr']:6.1%} /{s['sharpe']:5.2f} /{s['max_dd']:6.1%}"
     head = {p: stats(h[k]) for p, k in periods.items()}

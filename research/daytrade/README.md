@@ -262,7 +262,7 @@ The site shows the published rules at `/daytrade`, one page per strategy, and a 
 | `features.py` | causal building blocks |
 | `check.py` | look-ahead test: reruns a strategy on panels cut mid-session |
 | `evaluate.py` | the common evaluation and the verdict rule, fixed before any strategy was run |
-| `export.py`, `run.py` | website data, and the lab's backend |
+| `export.py`, `run.py`, `run_switch.py` | website data, and the lab's backend: `run_switch.py` for the ten rules that hold QQQ overnight (`test_run_switch.py`) |
 | `test_engine.py` | hand-computed simulator tests |
 | `overlay.py`, `futures.py`, `paper.py`, `test_paper.py` | QQQ held plus the TQQQ rule: arithmetic on saved returns; the paper trader for the lower-cost version; its offline tests |
 | `strategies/<slug>/` | `strategy.py`, `report.md` (development only), `result_dev.json`, `result.json` (with holdout) |

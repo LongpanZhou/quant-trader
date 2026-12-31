@@ -221,9 +221,16 @@ export type LabStrategy = {
   name: string;
   tagline: string;
   params: Record<string, number>;
-  /** Last date a rerun may use: the end of the development period until the holdout has been run. */
+  /** Dates a rerun may use. The last is the end of the development period until the holdout has been run. */
+  firstDate: string;
   lastDate: string;
+  /** "switch" holds QQQ overnight and has modelled costs, so its cost field is an extra; "session" is flat overnight. */
+  kind: "switch" | "session";
+  cost: number;
 };
+
+/** What the lab may change for a session switch, as in research/daytrade/run_switch.py. The rules themselves are fixed. */
+export const SWITCH_LAB = { params: { account: 100_000, late: 0 }, limits: { account: [1_000, 10_000_000], late: [0, 60] }, firstDate: "2017-01-03" } as const;
 
 export const HOLDOUT_NOT_RUN = "holdout not run";
 
@@ -240,4 +247,5 @@ export const verdictInfo = (verdict: string) => VERDICTS[verdict] ?? { label: ve
 export const lastRerunDate = (index: DayIndex, row: DayRow) => (row.periods.holdout ? index.full[1] : index.dev[1]);
 
 /** "stop_atr" -> "stop atr" */
-export const paramLabel = (key: string) => key.replace(/_/g, " ");
+export const paramLabel = (key: string) =>
+  key === "account" ? "Account ($)" : key === "late" ? "Orders late (minutes)" : key.replace(/_/g, " ");

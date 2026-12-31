@@ -81,6 +81,12 @@ export default function Page({ params }: { params: { slug: string } }) {
           </div>
           <h1 className="display mt-4 max-w-4xl text-[2.2rem] font-semibold text-zinc-50 sm:text-[3rem]">{row.name}</h1>
           <p className="mt-4 max-w-3xl text-[15px] leading-relaxed text-zinc-400">{row.tagline}</p>
+          <a
+            href={withBase(`/daytrade/lab/?slug=${row.slug}`)}
+            className="mt-4 inline-block text-[12px] text-zinc-400 underline decoration-white/20 underline-offset-4 transition hover:text-zinc-100"
+          >
+            Rerun with other dates and costs →
+          </a>
         </section>
 
         <section className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
