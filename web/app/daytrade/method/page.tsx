@@ -63,7 +63,6 @@ export default function DaytradeMethodPage() {
   const { data } = index;
   const { title, verdicts, development } = headline(index);
   const missing = Object.entries(data.missing_member_days).sort((a, b) => b[1] - a[1]);
-  const headlineCost = index.headline_cost_bps;
 
   return (
     <div className="min-h-screen">

@@ -3,12 +3,6 @@ import type { SeriesPoint } from "./types";
 export const pct = (value: number | null | undefined, digits = 1) =>
   value == null || Number.isNaN(value) ? "—" : `${(value * 100).toFixed(digits)}%`;
 
-export const signedPct = (value: number | null | undefined, digits = 1) => {
-  if (value == null || Number.isNaN(value)) return "—";
-  const text = `${(value * 100).toFixed(digits)}%`;
-  return value > 0 ? `+${text}` : text;
-};
-
 export const points = (value: number | null | undefined, digits = 1) => {
   if (value == null || Number.isNaN(value)) return "—";
   const text = `${(value * 100).toFixed(digits)}pp`;

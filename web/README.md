@@ -8,9 +8,9 @@ The catalog and each strategy portal read static JSON from
 `public/data/<slug>/<window>.json` and a catalog manifest at
 `public/data/strategies.json`. No database is required for the portals.
 
-The Backtest Lab is different: it is a local Next.js server route that builds a
-TOML config, runs the repository's Rust binary and returns the report JSON. Run
-the full site with `bun run dev`, or `bun run start` after a build. The public
+The labs are different: they are local Next.js server routes that run the
+repository's Python backtests and return the result as JSON. Run the full site
+with `bun run dev`, or `bun run start` after a build. The public
 GitHub Pages copy is a static export without those routes (see below).
 
 ## Static export (GitHub Pages)
@@ -67,8 +67,8 @@ cargo build --release
 
 ## Backtest lab
 
-- `/lab` — edit an adjustable strategy's parameters, costs and benchmark, then run the Rust
-  engine through `POST /api/backtest`.
+- `/lab` — pick a system, edit its parameters, dates and costs, then run its Python code
+  through `POST /api/research-backtest`.
 - `/lab/custom` — write a `decide(ctx)` function. The code is compiled and run
   in a browser Web Worker with a 30-second timeout; it never reaches the server.
   `GET /api/prices` downloads Yahoo Finance bars on a daily or intraday interval
@@ -87,8 +87,7 @@ Intraday windows are capped by Yahoo Finance:
 | 15 minutes | 59 calendar days |
 | 1 hour | 2 years |
 
-The adjustable-strategy lab stays daily: 165/200-day trend filters need several years of
-history. Intraday results are shown as window returns rather than annualised
+Intraday results are shown as window returns rather than annualised
 CAGR, because annualising a two-day sample is not meaningful.
 
 ## Day trading
@@ -129,24 +128,9 @@ From the repository root:
 .\scripts\export-web-data.ps1
 ```
 
-This rebuilds the Rust binary and rewrites the strategy JSON files.
-
-## What is on the page
-
-- Strategy catalog with a sparkline and headline stats for each strategy
-- Per-strategy portal with its own metadata, horizon set and benchmark
-- Headline metrics and horizon switcher (5 / 10 / 20 / 26 years)
-- Equity curve vs the strategy's benchmark, with a linear/log toggle
-- Drawdown chart and worst drawdown episodes
-- Yearly returns and monthly-return heatmap
-- Trade count, win rate, profit factor and turnover
-- The exact sizing rule
-- The paper trail and counter-evidence
-- A local backtest lab and a browser-only custom-strategy workspace
-
-The 20- and 26-year windows for the Nasdaq strategies use the synthetic 3x QQQ
-series from the Rust backtester; the 5- and 10-year windows use real TQQQ
-prices. The S&P 500 variant uses real SSO prices.
+This rebuilds the Rust binary and rewrites the 5- and 10-year runs of the three bot
+strategies, which `research/export_web_catalog.py` and `research/daytrade/futures.py` read.
+Everything else comes from the daily job (`../docs/deploy.md`).
 
 ## Add a strategy
 

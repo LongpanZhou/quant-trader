@@ -1,31 +1,3 @@
-export type WindowId = "5y" | "10y" | "20y" | "26y" | "27y";
-
-export type StrategyStatus = "current" | "variant" | "ablation";
-
-export type PaperId =
-  | "gayed-bilello-2016"
-  | "faber-2007"
-  | "moreira-muir-2017"
-  | "zarattini-antonacci-2024";
-
-export type StrategyMeta = {
-  slug: string;
-  name: string;
-  tagline: string;
-  description: string;
-  status: StrategyStatus;
-  asOf: string;
-  accent: string;
-  tags: string[];
-  windows: WindowId[];
-  defaultWindow: WindowId;
-  syntheticWindows: WindowId[];
-  dataNote: string;
-  papers: PaperId[];
-  replication: boolean;
-  researchMap: boolean;
-};
-
 export type SeriesPoint = {
   date: string;
   strategy: number;
@@ -99,11 +71,3 @@ export type PerformanceData = {
   yearly: YearRow[];
   trades: number[];
 };
-
-export const WINDOWS: { id: WindowId; label: string; years: string }[] = [
-  { id: "5y", label: "5 years", years: "2021–2026" },
-  { id: "10y", label: "10 years", years: "2016–2026" },
-  { id: "20y", label: "20 years", years: "2006–2026" },
-  { id: "26y", label: "26 years", years: "2000–2026" },
-  { id: "27y", label: "Since 1999", years: "1999–2026" },
-];

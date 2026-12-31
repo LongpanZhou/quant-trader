@@ -4,7 +4,7 @@ import { STATIC_EXPORT, STATIC_RERUN_NOTE, withBase } from "@/lib/base-path";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { PerformanceData } from "@/lib/types";
-import { BENCHMARKS } from "@/lib/bot-strategies";
+import { BENCHMARKS } from "@/lib/benchmarks";
 import {
   CUSTOM_MAX_SYMBOLS,
   CUSTOM_TICKER,
