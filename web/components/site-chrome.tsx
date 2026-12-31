@@ -88,7 +88,7 @@ export function SiteFooter() {
           advice
         </div>
         <div className="flex items-center gap-4">
-          <span>Data: Yahoo Finance</span>
+          <span>Data: Yahoo Finance, Hugging Face, Alpaca</span>
           <a className="transition hover:text-zinc-300" href={REPO} target="_blank" rel="noreferrer">
             Source ↗
           </a>
