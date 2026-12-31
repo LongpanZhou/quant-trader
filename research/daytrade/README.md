@@ -1,4 +1,9 @@
-# Day-trade research: Nasdaq-100 stocks, 1-minute bars, flat every night
+# Day-trade research: QQQ and Nasdaq-100 stocks, 1-minute bars
+
+**Where it stands (2026-12-30).** Rules that hold nothing overnight do not beat holding QQQ. Of ten rules that hold QQQ every night and change the
+position during the session, four beat it in both 2017-2023 and 2024-2026 under the full fill model: `relvol`, `pair`, `noise` and `blend`. `pair`
+(round 7) holds up best under stress, with hindsight in its choice. 606 variants were tried, nothing has traded, and only sessions after
+2026-10-23 are a clean test. The rounds below are in the order they were done; later ones correct earlier ones.
 
 ## Round 1 (paused, not on the site)
 
@@ -240,7 +245,8 @@ and paper fills ignore our own effect on the price.
 
 `--rule drive` sells QQQ at 9:31, decides once at 9:45 (2N or nothing) and is back at N a minute before the close. `--rule relvol`
 stays at N until 9:45, then holds 2N, N or nothing. Both are judged by the same conditions on their own logs, except that `drive` stops at
-an average cost of 1.5 bp per side, because it no longer beats QQQ at 2 (and it does not pass the realistic assessment). Neither has run against Alpaca yet. Live, `relvol` compares IEX
+an average cost of 1.5 bp per side, because it no longer beats QQQ at 2 (and it does not pass the realistic assessment). `--rule pair` is judged like `noise`. None of these has run
+against Alpaca yet. Live, `relvol` and half of `pair` compare IEX
 volumes, not the whole market's.
 
 The site shows the published rules at `/daytrade`, one page per strategy, and a lab to rerun them.
