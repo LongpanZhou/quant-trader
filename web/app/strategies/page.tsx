@@ -7,9 +7,9 @@ import { defaultWindowText } from "@/lib/manifest";
 import { loadManifest } from "@/lib/manifest.server";
 
 export const metadata: Metadata = {
-  title: "Strategy library  -  quant-trader",
+  title: "Library of long-term systems  -  quant-trader",
   description:
-    "Every strategy: rules, metrics, the exact report, and the papers it cites.",
+    "Every long-term system: rules, metrics, the exact report, and the papers it cites.",
 };
 
 // Built once and refreshed every 5 minutes, instead of rendered on every request.
@@ -28,17 +28,17 @@ export default function StrategyLibraryPage() {
         <section className="fade-up pt-12 sm:pt-16">
           <div className="max-w-3xl">
             <div className="mb-4 flex flex-wrap gap-2">
-              <Pill tone="green">Strategy library</Pill>
-              <Pill>{researchCount} strategies</Pill>
+              <Pill tone="green">Library</Pill>
+              <Pill>{researchCount} long-term systems</Pill>
               <Pill>Same rules</Pill>
             </div>
             <h1 className="display text-[2.7rem] font-semibold text-zinc-50 sm:text-[3.6rem]">
-              Every strategy.
+              Every system.
               <br />
               <span className="text-emerald-200">Same standard.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-zinc-400">
-              {researchCount} verified strategies with the same rules, costs and metrics.
+              {researchCount} verified systems with the same rules, costs and metrics.
               Set any start and end date, and every card recomputes its CAGR, drawdown and
               Sharpe for that exact window.
             </p>
@@ -64,14 +64,14 @@ export default function StrategyLibraryPage() {
               </h2>
             </div>
             <p className="max-w-md text-[11px] leading-relaxed text-zinc-500">
-              The same rules, costs and execution apply to every strategy. Date changes slice the
+              The same rules, costs and execution apply to every system. Date changes slice the
               verified daily curve; they do not create a new backtest or a new holdout.
             </p>
           </div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             <MethodCard
               title="Published record"
-              text={`The default comparison window is ${defaultWindowText(manifest)}, the first date every strategy has actual data. The original published research record remains ${manifest.realMinutesStart} to ${manifest.researchFreeze}; the ${manifest.longStart.slice(0, 4)} long-run stress test is still available from the date picker.`}
+              text={`The default comparison window is ${defaultWindowText(manifest)}, the first date every system has actual data. The original published research record remains ${manifest.realMinutesStart} to ${manifest.researchFreeze}; the ${manifest.longStart.slice(0, 4)} long-run stress test is still available from the date picker.`}
             />
             <MethodCard
               title="Validation split"

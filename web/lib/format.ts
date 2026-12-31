@@ -73,9 +73,23 @@ export function formatSeriesDate(value: string) {
 export const isoRange = (start: string, end: string) =>
   `${formatSeriesDate(start)} — ${formatSeriesDate(end)}`;
 
+const spanInDays = (series: SeriesPoint[]) =>
+  series.length < 2
+    ? Infinity
+    : (parseSeriesDate(series[series.length - 1].date).getTime() - parseSeriesDate(series[0].date).getTime()) / 86_400_000;
+
 /** X-axis ticks for daily or intraday series. */
 export function xTicks(series: SeriesPoint[], timeframe: string, maxTicks = 10) {
-  if (timeframe === "1d") return yearTicks(series, maxTicks);
+  if (timeframe === "1d") {
+    const span = spanInDays(series);
+    if (span > 400) return yearTicks(series, maxTicks);
+    // About a year or less: the first session of each month, or evenly spaced days within a quarter.
+    if (span > 100) {
+      return series.filter((p, i) => i > 0 && p.date.slice(0, 7) !== series[i - 1].date.slice(0, 7)).map((p) => p.date);
+    }
+    const step = Math.max(1, Math.ceil(series.length / 7));
+    return series.filter((_, i) => i % step === 0).map((p) => p.date);
+  }
   if (series.length === 0) return [];
   const limit = timeframe === "1m" ? 5 : 6;
   const first = parseSeriesDate(series[0].date).getTime();
@@ -99,7 +113,15 @@ export function xTicks(series: SeriesPoint[], timeframe: string, maxTicks = 10) 
 }
 
 export function xTickLabel(value: string, timeframe: string, series?: SeriesPoint[]) {
-  if (timeframe === "1d") return value.slice(0, 4);
+  if (timeframe === "1d") {
+    const span = series ? spanInDays(series) : Infinity;
+    if (span > 400) return value.slice(0, 4);
+    return new Date(`${value.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", {
+      timeZone: "UTC",
+      month: "short",
+      ...(span > 100 ? { year: "numeric" } : { day: "numeric" }),
+    });
+  }
   // Intraday timestamps are stored in UTC but the market is in New York, so
   // format the ticks in ET instead of showing 14:30 for the opening bell.
   const parts = new Intl.DateTimeFormat("en-US", {

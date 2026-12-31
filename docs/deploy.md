@@ -29,7 +29,7 @@ R2 archive ──► daily job (GitHub Actions, scripts/daily_update.py)
   York in winter, 17:40 in summer) and on demand. Job `update` builds
   `research/simcore`, runs `python scripts/daily_update.py --r2-sync` and uploads
   `web/public/data` as an artifact. Job `deploy` builds the static site from
-  that artifact (`npm run build:static`) and deploys it to Pages.
+  that artifact (`bun run build:static`) and deploys it to Pages.
 - **`.github/workflows/deploy-pages.yml`**: on every push to `main`, or on
   demand; on a pull request it only builds the site (no deploy) as a check. It rebuilds the site from the committed data, or from
   R2 `results/latest/` when that is newer, so a push never rolls the data back.
@@ -66,7 +66,7 @@ python scripts/daily_update.py --only gates      # just the gates
 python scripts/daily_update.py --r2-sync --only r2_upload   # seed or refresh R2 from local data/
 ```
 
-Then preview the static site: `cd web && npm run build:static` and serve
+Then preview the static site: `cd web && bun run build:static` and serve
 `web/out/` under `/quant-trader/`.
 
 ## Trigger manually
@@ -76,6 +76,16 @@ GitHub → Actions → **Daily data update** → Run workflow (or
 raise the `max_new_sessions` input, otherwise the gate refuses the jump.
 **Deploy site** redeploys without touching the data
 (`gh workflow run deploy-pages.yml`).
+
+## The day-trade pages
+
+The `daytrade` step downloads SMH minutes and runs `research/daytrade/live.py`, which first
+reproduces the last 60 research sessions and then adds the new ones to
+`web/public/data/daytrade/switch.json`. It has its own Python environment
+(`scripts/requirements-daytrade.txt`, `DAYTRADE_PYTHON`), because numba needs an older numpy. A failure
+there is a warning in the job log and never stops the main site: those pages keep their last data. It
+stops on purpose when the Fed calendar in `research/daytrade/families6.py` (`LATER_FOMC`) runs out, at the end of 2027.
+The Fed calls those dates tentative, so compare them with its calendar now and then (last done 2026-12-30).
 
 ## When a gate fails
 
@@ -101,7 +111,16 @@ stored prices moved by more than 0.5% (usually a split), run it locally with
 
 ## Rotate keys
 
-1. Create the new key: an Alpaca API key, or a Cloudflare R2 API token.
-2. Update the matching repository secrets.
+**Alpaca.** Regenerating a key turns the old one off at once, so the daily update fails with
+"Alpaca refused the keys (HTTP 401)" until GitHub has the new one. Run
+`scripts/update_github_keys.command` straight away: it asks for the key and secret, checks them
+with Alpaca, saves both repository secrets and this Mac's Keychain (which the day-trade launchers
+read) and offers to run the update. A paper account other than
+the one GitHub uses has its own key, so changing that one breaks nothing.
+
+**Cloudflare R2.**
+
+1. Create a new API token (Object Read & Write on the bucket).
+2. Update the `R2_*` repository secrets.
 3. Run **Daily data update** by hand and check that it passes.
-4. Revoke the old key in Alpaca or Cloudflare.
+4. Revoke the old token.

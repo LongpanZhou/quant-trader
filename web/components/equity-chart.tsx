@@ -26,6 +26,7 @@ export const EquityChart = memo(function EquityChart({
   benchmark,
   accent,
   timeframe = "1d",
+  marker,
 }: {
   series: SeriesPoint[];
   start: string;
@@ -33,6 +34,8 @@ export const EquityChart = memo(function EquityChart({
   benchmark: string;
   accent: string;
   timeframe?: string;
+  /** A labelled vertical line at the first point on or after `date`. */
+  marker?: { date: string; label: string };
 }) {
   const [scale, setScale] = useState<"linear" | "log">("log");
   const sampled = useMemo(() => downsample(series, 1500), [series]);
@@ -63,10 +66,18 @@ export const EquityChart = memo(function EquityChart({
       for (const m of [1, 2, 5]) candidates.push(m * 10 ** exp);
     }
     const filtered = candidates.filter((value) => value >= minValue * 0.85 && value <= maxValue * 1.15);
+    if (filtered.length < 3 && maxValue > minValue) {
+      // A short range spans less than a doubling: even steps instead.
+      const size = [0.5, 1, 2, 5, 10, 20, 50].find((s) => (maxValue - minValue) / s <= 6) ?? 100;
+      const first = Math.ceil(minValue / size);
+      return Array.from({ length: Math.floor(maxValue / size) - first + 1 }, (_, i) => (first + i) * size);
+    }
     if (filtered.length <= 7) return filtered;
     const step = Math.ceil(filtered.length / 7);
     return filtered.filter((_, index) => index % step === 0);
   }, [scale, minValue, maxValue]);
+
+  const markerDate = marker && data.find((point) => point.date >= marker.date)?.date;
 
   const tickFormatter = (value: string) => xTickLabel(value, timeframe, data);
 
@@ -82,7 +93,7 @@ export const EquityChart = memo(function EquityChart({
         </div>
         <div className="flex items-center gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <LegendDot color={accent} label="Strategy" />
+            <LegendDot color={accent} label="System" />
             <LegendDot color="#71717a" label={benchmark} />
           </div>
           <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
@@ -115,7 +126,7 @@ export const EquityChart = memo(function EquityChart({
             <XAxis
               dataKey="date"
               ticks={ticks}
-              interval={0}
+              interval="preserveStart"
               tickFormatter={tickFormatter}
               tick={{ fill: "#6f7680", fontSize: 10 }}
               axisLine={{ stroke: "#2a3037" }}
@@ -128,7 +139,7 @@ export const EquityChart = memo(function EquityChart({
               tick={{ fill: "#6f7680", fontSize: 10 }}
               axisLine={false}
               tickLine={false}
-              tickFormatter={(value: number) => (value >= 1 ? `${Math.round(value)}` : `${Number(value.toPrecision(1))}`)}
+              tickFormatter={(value: number) => (value >= 1 ? `${Math.round(value * 10) / 10}` : `${Number(value.toPrecision(1))}`)}
               width={56}
             />
             <Tooltip
@@ -140,10 +151,18 @@ export const EquityChart = memo(function EquityChart({
               }
             />
             <ReferenceLine y={100} stroke="#2a3037" strokeDasharray="4 4" />
+            {marker && markerDate ? (
+              <ReferenceLine
+                x={markerDate}
+                stroke="#a1a1aa"
+                strokeDasharray="3 3"
+                label={{ value: marker.label, position: "insideTopRight", fill: "#d4d4d8", fontSize: 11 }}
+              />
+            ) : null}
             <Area
               type="linear"
               dataKey="strategy"
-              name="Strategy"
+              name="System"
               stroke={accent}
               strokeWidth={2}
               fill="url(#equityFill)"

@@ -33,7 +33,7 @@ export const SavedResultPanel = memo(function SavedResultPanel({ item }: { item:
         <div className="eyebrow">Saved result</div>
         <h2 className="mt-1 text-lg font-semibold text-zinc-100">{item.name}</h2>
         <p className="mt-2 text-[12px] leading-relaxed text-zinc-500">
-          This strategy has a saved result from 1999 to now. Strategies marked adjustable in the selector
+          This system has a saved result from 1999 to now. Systems marked adjustable in the selector
           above can have their settings changed and be rerun by the Rust engine.
         </p>
 
@@ -52,7 +52,7 @@ export const SavedResultPanel = memo(function SavedResultPanel({ item }: { item:
           href={withBase(`/strategies/${item.slug}/`)}
           className="mt-5 inline-flex rounded-full bg-emerald-300 px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#07110a] transition hover:bg-emerald-200"
         >
-          Open strategy page →
+          Open system page →
         </a>
       </div>
 
@@ -60,7 +60,7 @@ export const SavedResultPanel = memo(function SavedResultPanel({ item }: { item:
         <div className="panel p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="eyebrow">Selected strategy</div>
+              <div className="eyebrow">Selected system</div>
               <h2 className="mt-1 text-lg font-semibold text-zinc-100">{item.name}</h2>
             </div>
             <a href={withBase("/strategies/")} className="text-[10px] text-zinc-500 transition hover:text-zinc-200">

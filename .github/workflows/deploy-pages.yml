@@ -18,9 +18,11 @@ permissions:
   pages: write
   id-token: write
 
+# Deploys and the daily update share one queue. Pull requests only build, so each has its own: GitHub keeps a single
+# waiting run per queue, and a pull request must not push out the daily update.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -45,19 +47,22 @@ jobs:
           pip install "boto3>=1.36"
           python scripts/daily_update.py --r2-sync --only r2_latest
 
+      # Next.js itself runs on Node; Bun installs the packages and runs the scripts.
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: web/package.json
 
       - name: Install web dependencies
         working-directory: web
-        run: npm ci
+        run: bun install --frozen-lockfile
 
       - name: Build the static site
         working-directory: web
-        run: npm run build:static
+        run: bun run build:static
 
       - name: Check the build output
         run: |

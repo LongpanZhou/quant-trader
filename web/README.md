@@ -10,17 +10,17 @@ The catalog and each strategy portal read static JSON from
 
 The Backtest Lab is different: it is a local Next.js server route that builds a
 TOML config, runs the repository's Rust binary and returns the report JSON. Run
-the full site with `npm run dev`, or `npm run start` after a build. The public
+the full site with `bun run dev`, or `bun run start` after a build. The public
 GitHub Pages copy is a static export without those routes (see below).
 
 ## Static export (GitHub Pages)
 
 ```bash
-npm run build:static     # -> web/out/, served under /quant-trader/
+bun run build:static     # -> web/out/, served under /quant-trader/
 ```
 
 - `scripts/build-static.mjs` copies `web/` to a temporary directory **without
-  `app/api/`**, links `node_modules` into it, and runs `next build` there with
+  `app/api/`**, copies `node_modules` into it, and runs `next build` there with
   `STATIC_EXPORT=1`. Then it copies the result to `web/out/` (gitignored).
   `output: "export"` cannot build route handlers, and Next has no per-mode
   switch to leave a route out: renaming files, `pageExtensions` and
@@ -32,8 +32,8 @@ npm run build:static     # -> web/out/, served under /quant-trader/
   deploy), `trailingSlash` and unoptimized images, and drops `redirects()`.
   The old `/research/...` links are client-side redirect pages
   (`app/research/**`) in that build. It refuses `STATIC_EXPORT=1` outside the
-  build script, because Next 14 always writes its build files to `.next/` in
-  export mode.
+  build script, because an export in place would fail on `app/api/` and replace
+  the server build in `.next/`.
 - Raw paths into `public/` (`fetch("/data/...")`, plain `<a href="/...">`) go
   through `withBase()` from `lib/base-path.ts`; `versioned()` applies it to
   data URLs. Use it for any new absolute path that is not a `next/link`.
@@ -88,6 +88,15 @@ Intraday windows are capped by Yahoo Finance:
 The adjustable-strategy lab stays daily: 165/200-day trend filters need several years of
 history. Intraday results are shown as window returns rather than annualised
 CAGR, because annualising a two-day sample is not meaningful.
+
+## Day trading
+
+- `/daytrade`, `/daytrade/<slug>` and `/daytrade/lab` are generated from
+  `public/data/daytrade/*.json`, which `research/daytrade/export.py` writes. New
+  strategies need an export and a site rebuild, no page changes.
+- The lab posts to `/api/daytrade-backtest`, which runs `research/daytrade/run.py`
+  with `RESEARCH_PYTHON`, else `data/.venv/bin/python`, else `python`. Until a
+  strategy has holdout results, dates after the development period are refused.
 
 ## Local data limits
 

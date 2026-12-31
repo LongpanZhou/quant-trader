@@ -35,14 +35,16 @@ export function generateStaticParams() {
   return recordSlugs().map((slug) => ({ slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
-  const detail = readDetail(params.slug);
-  if (!detail) return { title: "Strategy not found" };
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const detail = readDetail(slug);
+  if (!detail) return { title: "System not found" };
   return { title: `${detail.name} — quant-trader`, description: detail.tagline || detail.summary };
 }
 
-export default function Page({ params }: { params: { slug: string } }) {
-  const detail = readDetail(params.slug);
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const detail = readDetail(slug);
   if (!detail) notFound();
   return (
     <div className="min-h-screen">
@@ -51,7 +53,7 @@ export default function Page({ params }: { params: { slug: string } }) {
       <main className="relative mx-auto max-w-[1180px] px-5 pb-20 lg:px-8">
         <section className="pt-8">
           <StrategyRangeProvider>
-            <StrategyTestLink slug={params.slug} />
+            <StrategyTestLink slug={slug} />
             <section className="pt-6">
               <ResearchDetail detail={detail} />
             </section>

@@ -9,6 +9,10 @@ trading day; see [docs/deploy.md](docs/deploy.md)).
   provenance and backtest curve.
 - **Paper-trading engine** (Rust): runs strategies from TOML configs against
   Alpaca's *paper* endpoint only.
+- **Day-trade research** (Python): rules on 1-minute bars, tested with delays, spreads, fees and halts. Twelve that
+  hold nothing overnight did not beat QQQ out of sample. Of ten that hold QQQ overnight and change the position
+  during the day, four beat it in both test periods, with weak evidence; see
+  [research/daytrade](research/daytrade/README.md).
 - **Research portal** (Next.js): compare, inspect and rerun every strategy.
 
 Research strategies trade only **QQQ**, **TQQQ** (3x daily Nasdaq-100) and
@@ -88,9 +92,9 @@ cargo run -- --help
 
 ```bash
 cd web
-npm install
-npm run dev                    # development
-npm run build && npm run start # production
+bun install
+bun run dev                    # development
+bun run build && bun run start # production
 ```
 
 **Research checks** (needs Python with `numpy`)
@@ -108,11 +112,12 @@ A dark research portal built with Next.js and Recharts.
 
 | Page | Route | What it shows |
 |---|---|---|
-| Home | `/` | Library counts and 47 strategy cards (46 research + the S&P 500 bot) |
-| All strategies | `/compare` | One growth chart with all 48 curves, date pickers, log/linear toggle, family and above-TQQQ/QQQ filters, and market-event bands |
-| Strategy library | `/strategies` | A card per strategy with CAGR, max drawdown and Sharpe for the selected range, plus a [Methodology](#methodology) section |
-| Strategy page | `/strategies/<slug>` | Research brief, provenance, metrics, a custom-range chart, the audit, the full report and the code. Old `/research/...` links redirect here. |
+| Home | `/` | Library counts and 47 long-term system cards (46 research + the S&P 500 bot) |
+| Long-term | `/compare` | One growth chart with all 48 curves, date pickers, log/linear toggle, family and above-TQQQ/QQQ filters, and market-event bands |
+| Library | `/strategies` | A card per long-term system with CAGR, max drawdown and Sharpe for the selected range, plus a [Methodology](#methodology) section |
+| System page | `/strategies/<slug>` | Research brief, provenance, metrics, a custom-range chart, the audit, the full report and the code. Old `/research/...` links redirect here. |
 | Backtest lab | `/lab` | Rerun any research strategy's Python code with your own dates and parameters |
+| Day trading | `/daytrade` | The same chart, map and table as the long-term page for ten day-trading systems, updated daily, with a page each; `/daytrade/method` for how they were tested and the rules that lost, `/daytrade/lab` to rerun them |
 | Inversion test | `/inverse` | Every strategy's signal flipped on the default window, to see which weak strategies improve and which strong ones lose their edge |
 
 Every chart opens on 2016-10-07 → the newest session (read from
@@ -136,6 +141,7 @@ web/                    Next.js research portal
 research/
   strategies/           one folder per strategy, plus the shared harness, curves, holdouts and audits
                         (strategies the Rust bot can trade also have a bot.toml)
+  daytrade/             day-trade rules on QQQ and Nasdaq-100 stocks, with their own data, simulator, audits and paper trader
   paper/                paper-trade any strategy on live prices (fake money, no broker)
   history/              daily QQQ/TQQQ/BIL back to 1999
   longrun/              every strategy rerun from 1999 and graded
@@ -256,7 +262,7 @@ The last step also runs `python research/write_manifest.py`, which writes
 fixed research dates and a consistency check). It reads only
 `web/public/data/`, so it can be rerun on its own.
 
-`npm run dev` and `npm run build` split the compare data into per-strategy files
+`bun run dev` and `bun run build` split the compare data into per-strategy files
 automatically.
 
 ---

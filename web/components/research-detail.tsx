@@ -420,7 +420,7 @@ export const CurveChart = memo(function CurveChart({
               <Line
                 type="linear"
                 dataKey="line"
-                name="Strategy"
+                name="System"
                 stroke="#9ae6a5"
                 strokeWidth={2.2}
                 dot={false}
@@ -449,17 +449,17 @@ const GRADE_TEXT: Record<string, { label: string; tone: string; note: string }> 
   close: {
     label: "Close approximation",
     tone: "border-emerald-300/20 bg-emerald-300/[0.05] text-emerald-200",
-    note: "Rebuilding the minutes from daily bars barely changed this strategy's 2016-2026 result.",
+    note: "Rebuilding the minutes from daily bars barely changed this system's 2016-2026 result.",
   },
   rough: {
     label: "Rough approximation",
     tone: "border-amber-300/20 bg-amber-300/[0.05] text-amber-200",
-    note: "Rebuilding the minutes from daily bars changed this strategy's 2016-2026 result noticeably, so treat the long run as a rough guide.",
+    note: "Rebuilding the minutes from daily bars changed this system's 2016-2026 result noticeably, so treat the long run as a rough guide.",
   },
   unreliable: {
     label: "Not reliable",
     tone: "border-rose-300/20 bg-rose-300/[0.05] text-rose-200",
-    note: "This strategy depends on real intraday prices: rebuilding the minutes from daily bars changed its 2016-2026 result a lot, so its pre-2016 curve says little about the real rule.",
+    note: "This system depends on real intraday prices: rebuilding the minutes from daily bars changed its 2016-2026 result a lot, so its pre-2016 curve says little about the real rule.",
   },
 };
 
@@ -526,7 +526,7 @@ export function LongRunSection({ slug }: { slug: string }) {
           {late.length ? (
             <>
               {" "}
-              This strategy also reads{" "}
+              This system also reads{" "}
               {late.map(([name, first]) => `${seriesName(name)} (from ${first})`).join(", ")}, so its
               run starts a year after the latest of them.
             </>
@@ -534,7 +534,7 @@ export function LongRunSection({ slug }: { slug: string }) {
         </p>
         {payload.pre2016_invested != null && payload.pre2016_invested < 0.05 ? (
           <p className="mt-3 max-w-3xl rounded-lg border border-amber-300/20 bg-amber-300/[0.05] px-3 py-2 text-[12px] leading-relaxed text-amber-100/90">
-            Before 2016 this strategy held QQQ or TQQQ only{" "}
+            Before 2016 this system held QQQ or TQQQ only{" "}
             {(payload.pre2016_invested * 100).toFixed(1)}% of the time: its signal rarely fires on
             rebuilt minutes, or it relies on a calendar that starts in 2016. Its pre-2016 curve is
             mostly cash and says little about the rule.
@@ -578,7 +578,7 @@ function RangeMetric({ label, value, tone }: { label: string; value: string; ton
   );
 }
 
-function CodePanel({
+export function CodePanel({
   code,
   codeUrl,
   path,
@@ -609,7 +609,7 @@ function CodePanel({
         <div className="eyebrow">Source code</div>
         <h2 className="mt-1 text-lg font-semibold text-zinc-100">Code not found</h2>
         <p className="mt-2 text-[12px] text-zinc-500">
-          No <code>strategy.py</code> was found for this strategy.
+          No <code>strategy.py</code> was found for this system.
         </p>
       </section>
     );
@@ -665,7 +665,7 @@ function ProvenancePanel({ detail }: { detail: Detail }) {
       </h2>
       <p className="mt-2 max-w-3xl text-[11px] leading-relaxed text-zinc-500">
         Which paper or internal test supports each rule. A paper supporting a component does not
-        prove this exact strategy. “Internal test” means the rule came from the research process,
+        prove this exact system. “Internal test” means the rule came from the research process,
         not an external paper.
       </p>
 
@@ -682,7 +682,7 @@ function ProvenancePanel({ detail }: { detail: Detail }) {
         <div className="mt-4 rounded-xl border border-dashed border-white/10 p-4 text-[11px] leading-relaxed text-zinc-500">
           {detail.provenance_md
             ? "No structured source cards were saved. The original provenance notes are reproduced below; citations without a URL are literature references, not linked papers."
-            : "No component-level source mapping was saved by the original research agent. This strategy is an internal hypothesis; the rules and report are not an external replication."}
+            : "No component-level source mapping was saved by the original research agent. This system is an internal hypothesis; the rules and report are not an external replication."}
         </div>
       ) : null}
 
@@ -826,7 +826,7 @@ function DecisionPanel({ detail }: { detail: Detail }) {
           Audit assessment
         </div>
         <p className="mt-2 text-[13px] leading-relaxed text-zinc-300">
-          {reason || "No separate assessment was recorded for this strategy."}
+          {reason || "No separate assessment was recorded for this system."}
         </p>
         {verdict ? (
           <p className="mt-2 text-[10px] uppercase tracking-[0.1em] text-zinc-500">
@@ -909,7 +909,7 @@ function ResearchBrief({ detail }: { detail: Detail }) {
               ))}
             </ul>
           ) : (
-            <p>No separate falsifiers were saved for this strategy.</p>
+            <p>No separate falsifiers were saved for this system.</p>
           )}
         </BriefCard>
       </div>
@@ -976,7 +976,7 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
             2016-2026 results, rules and Python code
           </h2>
           <p className="mt-2 max-w-3xl text-[12px] leading-relaxed text-zinc-500">
-            The same rule run on the 2016-2026 window every strategy shares, so it can be compared
+            The same rule run on the 2016-2026 window every system shares, so it can be compared
             with the rest of the library.
           </p>
         </div>
@@ -986,7 +986,7 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
           href={withBase("/strategies/")}
           className="inline-flex text-[11px] text-zinc-500 transition hover:text-zinc-200"
         >
-          ← Strategy library
+          ← Library
         </a>
         <a
           href={withBase("/compare")}
@@ -994,14 +994,14 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
             detail.archive ? "hidden" : ""
           }`}
         >
-          Open in all-strategies view
+          Compare all long-term systems
         </a>
       </div>
 
       <section className={`panel-soft p-5 sm:p-6 ${embedded ? "hidden" : ""}`}>
         <div className="flex flex-wrap items-center gap-2">
           {detail.archive ? <Pill>Archived</Pill> : null}
-          {detail.status ? <Pill>{detail.status}</Pill> : null}
+          {detail.status ? <Pill>{detail.status === "Strategy" ? "Long-term" : detail.status}</Pill> : null}
           {detail.assessment.verdict ? <Pill>{detail.assessment.verdict}</Pill> : null}
           <span className="text-[11px] text-zinc-500">
             {(detail.papers ?? []).length
@@ -1031,7 +1031,7 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
       </section>
       <p className="text-[10px] leading-relaxed text-zinc-500">
         These four cards are the published {detail.window ?? "2016-2026"} record. The chart below
-        and the strategy library default to the common {manifest.defaultStart} to {manifest.asOf} window.
+        and the library default to the common {manifest.defaultStart} to {manifest.asOf} window.
       </p>
 
       {detail.brief?.caveat ? (
@@ -1047,7 +1047,7 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
 
       {detail.archive ? (
         <div className="panel-soft p-4 text-[12px] leading-relaxed text-zinc-400">
-          This is a development-only or below-bar strategy. It is kept in the
+          This is a development-only or below-bar system. It is kept in the
           archive for completeness and is not part of the 2016-2026 above-TQQQ ranking.
         </div>
       ) : null}
@@ -1104,7 +1104,7 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
 
       <p className="text-[11px] leading-relaxed text-zinc-500">
         Metrics are 2016-2026 daily-close, next-open fills, 2% band and 1 bp costs. Where a
-        post-freeze tune changed a strategy, the page shows the pre-registered freeze; the audit
+        post-freeze tune changed a system, the page shows the pre-registered freeze; the audit
         assessment above records the published validity verdict.
       </p>
     </div>

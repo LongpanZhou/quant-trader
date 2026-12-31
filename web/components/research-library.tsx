@@ -128,7 +128,7 @@ export function ResearchLibrary() {
   }, [data, compare, range, defaultStart]);
 
   if (error) {
-    return <div className="panel p-6 text-[12px] text-rose-200">Could not load strategies: {error}</div>;
+    return <div className="panel p-6 text-[12px] text-rose-200">Could not load systems: {error}</div>;
   }
 
   if (!data || !compare) {
@@ -143,7 +143,7 @@ export function ResearchLibrary() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="text-[11px] text-zinc-500">
-            {strategies.length} strategies · {lo} to {hi} · 1 bp costs
+            {strategies.length} systems · {lo} to {hi} · 1 bp costs
           </div>
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <label className="text-[9px] uppercase tracking-[0.12em] text-zinc-600">
@@ -174,7 +174,7 @@ export function ResearchLibrary() {
           href={withBase("/compare")}
           className="rounded-full border border-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
         >
-          Open all-strategies view
+          Compare all long-term systems
         </a>
       </div>
 

@@ -4,9 +4,9 @@ import { ManifestProvider } from "@/components/manifest-provider";
 import { loadManifest } from "@/lib/manifest.server";
 
 export const metadata: Metadata = {
-  title: "Strategy lab — systematic strategy research",
+  title: "quant-trader — long-term and day-trading research",
   description:
-    "A visual research portal for systematic strategies: equity curves, drawdowns, yearly and monthly returns, trade statistics and the exact rules.",
+    "A visual research portal for long-term and day-trading systems: equity curves, drawdowns, yearly and monthly returns, trade statistics and the exact rules.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -26,15 +26,15 @@ export default function Page() {
                 <Pill>Paper trading</Pill>
               </div>
               <h1 className="display text-[2.7rem] font-semibold text-zinc-50 sm:text-[3.6rem]">
-                Strategy
+                Research
                 <br />
                 <span className="text-emerald-200">library.</span>
               </h1>
               <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-zinc-400">
-                One catalog of {total} strategies, {researchCount} of them on a common{" "}
+                One catalog of {total} long-term systems, {researchCount} of them on a common{" "}
                 {defaultWindowText(manifest)} record, with the full {manifest.longStart.slice(0, 4)} long-run stress test still
-                available. Open any strategy for its results, rules, code and a $100 custom-window
-                chart, or open the all-strategies view to compare them.
+                available. Open any system for its results, rules, code and a $100 custom-window
+                chart, or compare them all on one graph. Day-trading systems have their own page.
               </p>
             </div>
             <div className="flex flex-col gap-3 lg:items-end">
@@ -43,7 +43,7 @@ export default function Page() {
                 Research data through {longDate(manifest.asOf)}
               </div>
               <div className="flex flex-wrap gap-2 lg:justify-end">
-                <Pill>{total} strategies</Pill>
+                <Pill>{total} long-term systems</Pill>
                 <Pill>{adjustable} adjustable</Pill>
                 <Pill>1 bp costs</Pill>
               </div>
@@ -52,13 +52,19 @@ export default function Page() {
                   href={withBase("/compare")}
                   className="inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-[11px] font-semibold text-zinc-300 transition hover:border-white/20 hover:text-zinc-50"
                 >
-                  All-strategy chart
+                  Long-term chart
                 </a>
                 <a
                   href={withBase("/strategies/")}
                   className="inline-flex items-center justify-center rounded-full border border-emerald-300/25 bg-emerald-300/[0.06] px-4 py-2 text-[11px] font-semibold text-emerald-100 transition hover:border-emerald-300/40 hover:bg-emerald-300/[0.10]"
                 >
-                  Strategy library
+                  Library
+                </a>
+                <a
+                  href={withBase("/daytrade")}
+                  className="inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-[11px] font-semibold text-zinc-300 transition hover:border-white/20 hover:text-zinc-50"
+                >
+                  Day trading
                 </a>
                 <a
                   href={withBase("/lab")}
@@ -76,11 +82,11 @@ export default function Page() {
             <div>
               <div className="eyebrow mb-2">One library</div>
               <h2 className="display text-2xl font-semibold text-zinc-100 sm:text-[1.7rem]">
-                Every strategy
+                Every long-term system
               </h2>
             </div>
             <p className="max-w-md text-[11px] leading-relaxed text-zinc-500">
-              Every strategy is listed the same way. The {adjustable} marked adjustable are also
+              Every long-term system is listed the same way. The {adjustable} marked adjustable are also
               traded by the Rust bot, so the lab can rerun them with new settings.
             </p>
           </div>

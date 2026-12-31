@@ -60,7 +60,8 @@ STORE = DATA / "live" / "store"
 FROZEN = DATA / "intraday-hf"
 NY = "America/New_York"
 SYMBOLS = ("QQQ", "TQQQ", "BIL")
-ADJUSTMENT = {"QQQ": "split", "TQQQ": "split", "BIL": "raw"}  # see the module docstring
+ADJUSTMENT = {"QQQ": "split", "TQQQ": "split", "BIL": "raw",  # see the module docstring
+              "SMH": "split"}  # only with --symbols: research/daytrade/live.py
 URL = "https://data.alpaca.markets/v2/stocks/{sym}/bars"
 MIN_INTERVAL = 0.33  # seconds between requests: ~180/minute, under the free plan's 200
 COLUMNS = ["ts", "symbol", "open", "high", "low", "close", "volume"]
@@ -90,6 +91,9 @@ def _get(url: str, headers: dict, tries: int = 8) -> dict:
                 retry = exc.headers.get("Retry-After")
                 time.sleep(float(retry) if retry and retry.isdigit() else 5 * (attempt + 1))
                 continue
+            if exc.code == 401:  # 403 also means data the plan does not include, so it keeps Alpaca's own words
+                raise SystemExit(f"Alpaca refused the keys (HTTP {exc.code}). Making a new key turns the old one off: "
+                                 "run scripts/update_github_keys.command to renew the ones GitHub uses.") from None
             raise SystemExit(f"Alpaca HTTP {exc.code}: {exc.read()[:300]!r}") from None
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             time.sleep(3 * (attempt + 1))

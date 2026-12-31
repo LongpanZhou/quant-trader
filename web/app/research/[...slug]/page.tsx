@@ -18,6 +18,7 @@ export function generateStaticParams() {
   }
 }
 
-export default function ResearchSlugRedirect({ params }: { params: { slug: string[] } }) {
-  return <ClientRedirect to={`/strategies/${params.slug.map(encodeURIComponent).join("/")}/`} />;
+export default async function ResearchSlugRedirect({ params }: { params: Promise<{ slug: string[] }> }) {
+  const { slug } = await params;
+  return <ClientRedirect to={`/strategies/${slug.map(encodeURIComponent).join("/")}/`} />;
 }

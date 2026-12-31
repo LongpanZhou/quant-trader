@@ -45,12 +45,12 @@ export function ResearchHighlights() {
     <div>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="eyebrow">Strategy library</div>
+          <div className="eyebrow">Library</div>
           <h2 className="display text-2xl font-semibold text-zinc-100 sm:text-[1.7rem]">
-            Every strategy
+            Every system
           </h2>
           <p className="mt-1 max-w-2xl text-[12px] text-zinc-500">
-            Every strategy in the library. Each card opens its rules,
+            Every system in the library. Each card opens its rules,
             metrics, papers and source code.
           </p>
         </div>
@@ -87,7 +87,7 @@ export function ResearchHighlights() {
               <Metric label="5y DD" value={pct(strategy.metrics.dd5)} tone="text-rose-200/80" />
             </div>
             <div className="mt-4 text-[10px] text-zinc-500 transition group-hover:text-zinc-200">
-              Open strategy →
+              Open system →
             </div>
           </a>
         ))}

@@ -85,7 +85,7 @@ export function StrategyCatalog() {
           ))}
         </div>
         <div className="text-[11px] text-zinc-500">
-          {items.length} strategies · {adjustable} adjustable in the lab
+          {items.length} systems · {adjustable} adjustable in the lab
         </div>
       </div>
 
@@ -98,7 +98,7 @@ export function StrategyCatalog() {
           >
             <div className="flex flex-1 flex-col p-5">
               <div className="flex items-center justify-between gap-2">
-                <Pill tone={TONE[item.status] ?? "neutral"}>{item.status}</Pill>
+                <Pill tone={TONE[item.status] ?? "neutral"}>{item.status === "Strategy" ? "Long-term" : item.status}</Pill>
                 <span className="text-[10px] uppercase tracking-[0.12em] text-zinc-600">
                   {item.window === "2016-2026" ? "2016-2026" : "10y / 5y"}
                 </span>

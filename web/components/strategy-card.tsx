@@ -5,7 +5,7 @@ import { Pill } from "./ui";
 import { Sparkline } from "./sparkline";
 
 const STATUS = {
-  current: { label: "Current strategy", tone: "green" as const },
+  current: { label: "Current system", tone: "green" as const },
   variant: { label: "Variant", tone: "blue" as const },
   ablation: { label: "Ablation", tone: "amber" as const },
 };
@@ -72,7 +72,7 @@ export function StrategyCard({
           </>
         ) : (
           <div className="mt-6 rounded-lg border border-white/[0.06] bg-black/20 p-4 text-[11px] text-zinc-500">
-            Data has not been exported for this strategy yet.
+            Data has not been exported for this system yet.
           </div>
         )}
       </div>

@@ -1,0 +1,32 @@
+name: Day-trade checks
+
+# The day-trade code on the machine and packages the daily update uses. Needs no market data and no secrets.
+on:
+  pull_request:
+    paths: ["research/daytrade/**", "research/dates.py", "scripts/requirements-daytrade.txt", "scripts/daily_update.py", ".github/workflows/daytrade-check.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/requirements-daytrade.txt
+
+      - run: pip install -r scripts/requirements-daytrade.txt
+
+      - name: Run the tests that need no market data
+        run: |
+          for t in test_live_anywhere test_engine test_fills test_quotes test_text; do
+            echo "== $t"
+            python -W ignore research/daytrade/$t.py
+          done

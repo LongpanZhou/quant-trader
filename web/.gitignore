@@ -6,3 +6,5 @@ out/
 *.log
 public/data/compare/all.min.json
 public/data/compare/curves/
+next-env.d.ts
+AGENTS.md
