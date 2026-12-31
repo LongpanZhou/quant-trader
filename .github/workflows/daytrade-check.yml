@@ -26,7 +26,7 @@ jobs:
 
       - name: Run the tests that need no market data
         run: |
-          for t in test_live_anywhere test_engine test_fills test_quotes; do
+          for t in test_live_anywhere test_engine test_fills test_quotes test_text; do
             echo "== $t"
             python -W ignore research/daytrade/$t.py
           done

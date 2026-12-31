@@ -58,7 +58,7 @@ RECORDS = {
                     src(GAO, "supports", "The first half hour predicts later returns, more so on high-volume days", "Predicts the last half hour, not the whole session."),
                     own("Ratio of 1.0, 15 minutes, 1x on ordinary days", "Chosen on 2016-2023 from 6 settings. The other half, 0x on ordinary days, was worse. "
                         "Ratios of 0.8 to 1.25 all beat QQQ's Sharpe in both periods; 1.5 does not in 2017-2023.")],
-        "caveat": "The drawdown condition was met by a hair in 2017-2023 (35.5% against 35.6%), and unlucky draws of delayed orders miss it. After a 37% "
+        "caveat": "The drawdown condition was met by a hair in 2017-2023 (35.5% against 35.6%), and unlucky draws of delayed orders miss it, as does an account of $1 million. After a 37% "
                   "short-term tax it trailed QQQ in those years, and without its ten best days it added nothing in them. 2024-2026 is much stronger. "
                   "It needs exact market volume: with readings 10% off, the 2017-2023 drawdown is 37.7%, deeper than QQQ's, and the free live feed sees only 2-3% of the volume. Exact volume is free after 15 minutes, and deciding at 10:01 instead costs little: 26.4% a year with a 32.8% drawdown, then 40.7% with 16.2%. It borrows up to 1x during the session. Around TQQQ, without borrowing, it beat holding TQQQ in both periods: 48.5% against 38.2% a "
                   "year, then 79.7% against 40.9%, with worst drops of 73.3% and 48.9%."},

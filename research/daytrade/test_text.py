@@ -1,0 +1,80 @@
+"""The figures and claims typed by hand into records.py still agree with the published results. Needs no market data.
+
+    python research/daytrade/test_text.py
+"""
+import json
+from pathlib import Path
+
+B = json.loads((Path(__file__).resolve().parents[2] / "web/public/data/daytrade/switch.json").read_text(encoding="utf-8"))
+ROWS = {r["slug"]: r for r in B["rows"]}
+OLD, NEW = "2017-2023", "2024-2026"
+
+
+def says(slug: str, words: str) -> None:
+    """The claim being checked is still on the page; if it was reworded, change the check with it."""
+    assert words in json.dumps(ROWS[slug], ensure_ascii=False), f"{slug} no longer says: {words}"
+
+
+def at(slug, period, case="main"):
+    return ROWS[slug]["periods"][period][case]
+
+
+def beats(slug, period, case="main") -> bool:
+    x, q = at(slug, period, case), at(slug, period, "qqq")
+    return x["cagr"] > q["cagr"] and x["sharpe"] > q["sharpe"] and x["max_dd"] <= q["max_dd"]
+
+
+def pct(x: float) -> str:
+    return f"{x:.1%}"
+
+
+def test_beats():
+    for slug, r in ROWS.items():
+        assert r["beats"] == (beats(slug, OLD) and beats(slug, NEW)), slug
+
+
+def test_relvol():
+    dd, qqq = pct(at("relvol", OLD)["max_dd"]), pct(at("relvol", OLD, "qqq")["max_dd"])
+    says("relvol", f"by a hair in 2017-2023 ({dd} against {qqq})")
+    says("relvol", "unlucky draws of delayed orders miss it, as does an account of $1 million")
+    assert not beats("relvol", OLD, "worst_seed") and at("relvol", OLD, "1m")["max_dd"] > at("relvol", OLD, "qqq")["max_dd"]
+    says("relvol", "short-term tax it trailed QQQ in those years")
+    assert at("relvol", OLD, "after_tax") < at("relvol", OLD, "qqq_after_tax")
+    says("relvol", "without its ten best days it added nothing")
+    assert at("relvol", OLD, "without_best_10") <= 0
+    says("relvol", "Sharpe is no better than QQQ's")
+    assert round(at("relvol", OLD, "flat3")["sharpe"], 2) <= round(at("relvol", OLD, "qqq")["sharpe"], 2)
+
+
+def test_opening_rules():
+    says("drive", "not at a flat 2 bp per side")
+    says("semis", "not in 2017-2023 once the spread widens")
+    assert not beats("drive", OLD, "flat2") and not beats("drive", OLD) and not beats("semis", OLD)
+    says("semis", "correlation about 0.5")
+    assert round(ROWS["semis"]["corr"]["drive"], 1) == 0.5
+
+
+def test_blend():
+    says("blend", "no better than QQQ's half of the time")
+    assert 0.45 < at("blend", NEW, "chance") < 0.55
+    says("blend", "trails QQQ there at 2 bp per side, at $1 million and after tax")
+    assert not beats("blend", NEW, "flat2") and not beats("blend", NEW, "1m")
+    assert at("blend", NEW, "after_tax") < at("blend", NEW, "qqq_after_tax")
+
+
+def test_failed_rules():
+    qqq = pct(at("vwap", NEW, "qqq")["cagr"])
+    for slug in ("vwap", "late"):
+        says(slug, f"{pct(at(slug, NEW)['cagr'])} a year in 2024-2026 against QQQ's {qqq}")
+    says("upvolume", f"{pct(at('upvolume', OLD)['cagr'])} a year in 2017-2023, then a lower return and Sharpe and a deeper drawdown")
+    x, q = at("upvolume", NEW), at("upvolume", NEW, "qqq")
+    assert x["cagr"] < q["cagr"] and x["sharpe"] < q["sharpe"] and x["max_dd"] > q["max_dd"]
+    says("fomc", "a fraction of a percent, in the wrong direction after 2023")
+    assert -0.01 < at("fomc", NEW)["cagr"] - at("fomc", NEW, "qqq")["cagr"] < 0
+
+
+if __name__ == "__main__":
+    for name, f in list(globals().items()):
+        if name.startswith("test_"):
+            f()
+            print("ok", name)
