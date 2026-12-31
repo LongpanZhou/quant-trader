@@ -44,6 +44,8 @@ Deployment and the daily data job: `../docs/deploy.md`.
 
 ## Run
 
+Needs Bun 1.5 or later (`bun upgrade`). `bunfig.toml` makes the scripts and Next.js run on Bun, not Node.
+
 ```powershell
 bun install
 bun run dev      # http://localhost:3000

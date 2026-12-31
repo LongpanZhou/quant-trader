@@ -115,11 +115,7 @@ jobs:
           name: site-data
           path: web/public/data
 
-      # Next.js itself runs on Node; Bun installs the packages and runs the scripts.
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-
+      # web/bunfig.toml makes Next.js run on Bun too.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version-file: web/package.json
