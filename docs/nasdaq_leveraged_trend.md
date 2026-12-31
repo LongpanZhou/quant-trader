@@ -6,7 +6,8 @@
 > (calibrated to real TQQQ 2010-2026), which lowers this preset's 20-year result from
 > 26.99% to 26.34% a year and the 2000-2026 run from 20.36% to 19.65%. (2) The QQQ
 > benchmark started at the first day's close rather than its open. Current figures:
-> `web/public/data/nasdaq-leveraged-trend/*.json` and `config.toml`.
+> `web/public/data/nasdaq-leveraged-trend/*.json` (5 and 10 years; the longer runs come from
+> `quant-trader backtest --config research/strategies/nasdaq-leveraged-trend/bot-synthetic.toml`) and `config.toml`.
 
 
 **Question.** Find a rules-based strategy that, over the past five years, beat

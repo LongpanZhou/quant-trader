@@ -67,31 +67,6 @@ export function StatCard({
   );
 }
 
-export function SectionHeading({
-  eyebrow,
-  title,
-  description,
-  right,
-}: {
-  eyebrow: string;
-  title: string;
-  description?: string;
-  right?: ReactNode;
-}) {
-  return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <div className="eyebrow mb-2">{eyebrow}</div>
-        <h2 className="display text-2xl font-semibold text-zinc-100 sm:text-[1.7rem]">{title}</h2>
-        {description ? (
-          <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-zinc-500">{description}</p>
-        ) : null}
-      </div>
-      {right ? <div className="shrink-0">{right}</div> : null}
-    </div>
-  );
-}
-
 export function LegendDot({ color, label }: { color: string; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 text-[11px] text-zinc-500">
@@ -99,8 +74,4 @@ export function LegendDot({ color, label }: { color: string; label: string }) {
       {label}
     </span>
   );
-}
-
-export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`panel ${className}`}>{children}</div>;
 }
