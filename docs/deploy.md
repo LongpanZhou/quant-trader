@@ -77,6 +77,16 @@ raise the `max_new_sessions` input, otherwise the gate refuses the jump.
 **Deploy site** redeploys without touching the data
 (`gh workflow run deploy-pages.yml`).
 
+## The day-trade pages
+
+The `daytrade` step downloads SMH minutes and runs `research/daytrade/live.py`, which first
+reproduces the last 60 research sessions and then adds the new ones to
+`web/public/data/daytrade/switch.json`. It has its own Python environment
+(`scripts/requirements-daytrade.txt`, `DAYTRADE_PYTHON`), because numba needs an older numpy. A failure
+there is a warning in the job log and never stops the main site: those pages keep their last data. It
+stops on purpose when the Fed calendar in `research/daytrade/families6.py` (`LATER_FOMC`) runs out, at the end of 2027.
+The Fed calls those dates tentative, so compare them with its calendar now and then (last done 2026-12-30).
+
 ## When a gate fails
 
 `daily_update.py` stops at the first failing step with exit code 1. The
@@ -101,7 +111,15 @@ stored prices moved by more than 0.5% (usually a split), run it locally with
 
 ## Rotate keys
 
-1. Create the new key: an Alpaca API key, or a Cloudflare R2 API token.
-2. Update the matching repository secrets.
+**Alpaca.** Regenerating a key turns the old one off at once, so the daily update fails with
+"Alpaca refused the keys (HTTP 401)" until GitHub has the new one. Run
+`scripts/update_github_keys.command` straight away: it asks for the key and secret, checks them
+with Alpaca, saves both repository secrets and offers to run the update. A paper account other than
+the one GitHub uses has its own key, so changing that one breaks nothing.
+
+**Cloudflare R2.**
+
+1. Create a new API token (Object Read & Write on the bucket).
+2. Update the `R2_*` repository secrets.
 3. Run **Daily data update** by hand and check that it passes.
-4. Revoke the old key in Alpaca or Cloudflare.
+4. Revoke the old token.
