@@ -1,13 +1,15 @@
 #!/bin/bash
-# Asks for the Alpaca PAPER keys, then runs paper.py. The keys are not saved anywhere.
+# Runs paper.py with the Alpaca PAPER keys saved in this Mac's Keychain; asks for them the first time (scripts/alpaca_keys.sh).
 # Double-click for a practice run (no orders), or: research/daytrade/paper.command --send
-# Add --rule pair (half noise area, half opening volume), --rule relvol (opening volume) or --rule drive (opening drive), each with the keys of a paper account of its own.
+# Add --rule pair (half noise area, half opening volume), --rule relvol (opening volume) or --rule drive (opening drive), each with a paper account of its own:
+# with --send, a rule other than the noise area asks once for the keys of that account and saves them separately.
 # Keep this window open, the Mac plugged in and its lid open until the market closes: a stopped program does not undo its position.
 cd "$(dirname "$0")/../.." || exit 1
-read -r -p "Alpaca paper key ID: " APCA_API_KEY_ID
-read -r -s -p "Secret (stays hidden): " APCA_API_SECRET_KEY
-echo
-export APCA_API_KEY_ID APCA_API_SECRET_KEY
+. scripts/alpaca_keys.sh
+name=main
+if [[ "$*" == *--send* ]]; then for r in drive relvol pair; do [[ "$*" == *$r* ]] && name=$r; done; fi
+[ $name = main ] || echo "Paper account for --rule $name (its own account, not the one another rule trades in)."
+alpaca_keys $name || exit 1
 mkdir -p data/daytrade
 out=data/daytrade/paper-last-run.txt
 for r in drive relvol pair; do [[ "$*" == *$r* ]] && out=data/daytrade/paper-$r-last-run.txt; done

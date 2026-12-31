@@ -231,7 +231,7 @@ Costs: buys pay the ask, sells get the bid, and commission (none at Alpaca), SEC
 The paper account charges no fees and pays no dividends, so the report takes fees off and compares with QQQ without dividends.
 
 ```bash
-research/daytrade/paper.command          # asks for the keys; practice, no orders
+research/daytrade/paper.command          # practice, no orders; asks for the keys once, then keeps them in the Mac's Keychain
 research/daytrade/paper.command --send   # before 9:31 New York, every trading day
 research/daytrade/paper.command --rule relvol --send  # opening volume (round 6), in a second paper account
 research/daytrade/paper.command --rule pair --send    # half of each (round 7), in a third
@@ -324,5 +324,5 @@ bad prints. `capitulation-bounce` did not follow its own written rule and was co
   - `live_check.json` holds the last 60 research sessions. The live minutes must reproduce them first, or nothing is written.
   - Incomplete sessions stop the update. A failure is a warning in the daily job and never blocks the main site.
   - New sessions use the full fill model without its random late and lost orders. They are simulated, not real fills.
-  - By hand: `update.command` (asks for the Alpaca paper keys). Checks: `test_live.py`.
+  - By hand: `update.command` (uses the Alpaca paper keys saved in the Keychain, `scripts/alpaca_keys.sh`). Checks: `test_live.py`.
   - The Fed calendar in `families6.py` runs to the end of 2027 and must then be extended.

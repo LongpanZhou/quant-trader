@@ -114,7 +114,8 @@ stored prices moved by more than 0.5% (usually a split), run it locally with
 **Alpaca.** Regenerating a key turns the old one off at once, so the daily update fails with
 "Alpaca refused the keys (HTTP 401)" until GitHub has the new one. Run
 `scripts/update_github_keys.command` straight away: it asks for the key and secret, checks them
-with Alpaca, saves both repository secrets and offers to run the update. A paper account other than
+with Alpaca, saves both repository secrets and this Mac's Keychain (which the day-trade launchers
+read) and offers to run the update. A paper account other than
 the one GitHub uses has its own key, so changing that one breaks nothing.
 
 **Cloudflare R2.**

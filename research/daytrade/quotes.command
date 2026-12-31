@@ -1,8 +1,7 @@
 #!/bin/bash
-# Asks for the Alpaca PAPER keys, then downloads past QQQ quotes (quotes.py). Market data only, no orders. Keys are not saved.
+# Downloads past QQQ quotes (quotes.py). Market data only, no orders.
+# Uses the Alpaca PAPER keys saved in this Mac's Keychain; asks for them the first time (scripts/alpaca_keys.sh).
 cd "$(dirname "$0")/../.." || exit 1
-read -r -p "Alpaca paper key ID: " APCA_API_KEY_ID
-read -r -s -p "Secret (stays hidden): " APCA_API_SECRET_KEY
-echo
-export APCA_API_KEY_ID APCA_API_SECRET_KEY
+. scripts/alpaca_keys.sh
+alpaca_keys main || exit 1
 data/.venv/bin/python research/daytrade/quotes.py "$@" 2>&1 | tee data/daytrade/quotes-last-run.txt
