@@ -151,10 +151,10 @@ rule sets the session: 0 or 2 times QQQ, or 0 or 1 times TQQQ (no borrowing).
 These are the first results, before the order-fill model; `realistic.py` below is the one to quote.
 
 What speaks for `drive` (`round5_checks.py`): its signals dealt to random days match its Sharpe around QQQ 2.2% of the time in 2017-2023
-and 6.5% in 2024-2026 (TQQQ: 1.8% and 4.4%); 23 of 25 neighbouring settings have a higher Sharpe than QQQ in 2024-2026, 9 meet all three
+and 6.5% in 2024-2026 (TQQQ: 1.8% and 4.4%); 20 of the 24 neighbouring settings have a higher Sharpe than QQQ in 2024-2026, 9 meet all three
 conditions in both periods; correlation with noise area is 0.34; it survives double itemised costs (still under 1 bp per side)
 and fills a minute later in 2024-2026. The random-day figures for 2017-2023 are in-sample, the one for 2024-2026 is before allowing for four new
-rules (about 26% after a Bonferroni correction), and the 25 neighbours overlap, so they are not 25 confirmations.
+rules (about 26% after a Bonferroni correction), and the 24 neighbours overlap, so they are not 24 confirmations.
 What speaks against it: t of the return it added is only 0.77 and 1.37; without its ten best days it added nothing in 2024-2026; around
 TQQQ it trails in 2017, 2019, 2020, 2021 and 2023 and wins through 2018 and 2022; at double costs in 2017-2023 around TQQQ its CAGR
 falls below TQQQ's. One of four new rules passing is not far from what luck gives (random days beat QQQ in 2024-2026 19% of the time).
@@ -301,8 +301,8 @@ bad prints. `capitulation-bounce` did not follow its own written rule and was co
   later acquired or delisted, so the early results lean towards survivors. The size of that bias is unknown.
 * A few 10-20% bad prints on 2026-05-26 (CSX, CTSH, EXC, KHC, PYPL) are below the 15% clipping threshold or only partly clipped.
 * No halts, short locates, short-sale restriction, market impact or taxes. Cash earns nothing.
-* Luck (`luck.py`, White's reality check over the nine session switches): the chance that the best of nine worthless rules adds this much is
-  4.7% for relvol, 27.7% for noise and 92.5% for blend in 2024-2026; in 2017-2023, where rules were tuned, 63.6%, 1.7% and 7.7%. No rule is
+* Luck (`luck.py`, White's reality check over the ten session switches): the chance that the best of ten worthless rules adds this much is
+  4.7% for relvol, 6.6% for pair, 27.8% for noise and 92.6% for blend in 2024-2026; in 2017-2023, where rules were tuned, 63.9%, 5.6%, 1.8% and 8.0%. No rule is
   convincing in both periods. It does not correct for the other variants tried. New sessions need patience: at its 2024-2026 pace relvol
   needs about a year to stand out from noise, at its 2017-2023 pace far longer.
 * Volume errors (`relvol_noise.py`): relvol with readings 10% off gives 23.6% / 0.97 / 37.7% and 40.9% / 1.49 / 20.8% (CAGR / Sharpe / drawdown),
@@ -317,7 +317,7 @@ bad prints. `capitulation-bounce` did not follow its own written rule and was co
   These are checks of the published rules; nothing was picked from them.
 * A first look at unseen days (Yahoo 1-minute bars, 2026-12-03 to 12-30, 19 sessions, not on the site): every rule stayed inside its chance
   range. Yahoo's minute volume has errors of up to 80% of a day's volume, so the volume rules cannot be judged on it.
-* The panel ends 2026-10-23 and is not part of the daily update job. The nine session switches are: `scripts/daily_update.py` has a
+* The panel ends 2026-10-23 and is not part of the daily update job. The ten session switches are: `scripts/daily_update.py` has a
   `daytrade` step that downloads SMH minutes and runs `live.py`, which adds each new session to `web/public/data/daytrade/switch.json`.
   - `switch_base.json` is the frozen record (written by `records.py`); every run rebuilds the site's file from it, so a missed day repairs itself.
   - `live_check.json` holds the last 60 research sessions. The live minutes must reproduce them first, or nothing is written.

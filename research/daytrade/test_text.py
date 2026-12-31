@@ -152,6 +152,12 @@ def test_research_log():
         assert three(TQQQ["tqqq"][p]) in now and three(TQQQ["relvol"][p]) in now and three(TQQQ["pair"][p]) in LOG, p
 
 
+def test_luck():
+    a, b = ([f"{at(s, p, 'luck'):.1%}" for s in ("relvol", "pair", "noise", "blend")] for p in (NEW, OLD))
+    assert f"{a[0]} for relvol, {a[1]} for pair, {a[2]} for noise and {a[3]} for blend in 2024-2026" in LOG
+    assert f"where rules were tuned, {b[0]}, {b[1]}, {b[2]} and {b[3]}." in LOG and len(ROWS) == 10 and "the best of ten worthless rules" in LOG
+
+
 def test_number_of_settings():
     import families
     import families6
