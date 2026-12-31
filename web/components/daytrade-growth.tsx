@@ -65,8 +65,8 @@ export function DaytradeGrowth({
   return (
     <Section
       eyebrow="Growth"
-      title={`$100 in each strategy and in QQQ, at ${index.headline_cost_bps} bp per side`}
-      note="Pick one strategy to highlight. QQQ is held around the clock; the strategies hold nothing overnight, so they miss the overnight gains as well as the overnight risk."
+      title={`$100 in each system and in QQQ, at ${index.headline_cost_bps} bp per side`}
+      note="Pick one system to highlight. QQQ is held around the clock; the systems hold nothing overnight, so they miss the overnight gains as well as the overnight risk."
       right={
         <label className="text-[11px] text-zinc-500">
           Highlight
@@ -87,7 +87,7 @@ export function DaytradeGrowth({
       <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1">
         <LegendDot color={ACCENT} label={`${pickedName} (solid)`} />
         <LegendDot color={BENCH} label="QQQ (dashed)" />
-        {strategies.length > 1 ? <LegendDot color={OTHER} label="Other strategies (thin)" /> : null}
+        {strategies.length > 1 ? <LegendDot color={OTHER} label="Other systems (thin)" /> : null}
       </div>
       <div
         className="h-[340px] w-full min-w-0"

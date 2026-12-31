@@ -93,7 +93,7 @@ export const EquityChart = memo(function EquityChart({
         </div>
         <div className="flex items-center gap-3">
           <div className="flex flex-wrap items-center gap-3">
-            <LegendDot color={accent} label="Strategy" />
+            <LegendDot color={accent} label="System" />
             <LegendDot color="#71717a" label={benchmark} />
           </div>
           <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
@@ -162,7 +162,7 @@ export const EquityChart = memo(function EquityChart({
             <Area
               type="linear"
               dataKey="strategy"
-              name="Strategy"
+              name="System"
               stroke={accent}
               strokeWidth={2}
               fill="url(#equityFill)"

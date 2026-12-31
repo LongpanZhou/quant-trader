@@ -27,7 +27,7 @@ export function StrategyTestLink({ slug }: { slug: string }) {
         <p className="mt-1 max-w-xl text-[11px] leading-relaxed text-zinc-500">
           Pick any start and end date. The chart below starts at <span className="text-zinc-300">$100</span>{" "}
           on your start date and recomputes CAGR, drawdown and Sharpe for that exact window. Open the
-          lab to rerun the Python strategy.
+          lab to rerun its Python code.
         </p>
       </div>
       <div className="flex flex-wrap items-end gap-2">

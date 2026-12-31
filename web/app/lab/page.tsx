@@ -189,15 +189,15 @@ export default function LabPage() {
           <div className="mb-4 flex flex-wrap gap-2">
             <Pill tone="green">Research only</Pill>
             <Pill tone="blue">Python execution</Pill>
-            <Pill>{strategies.length} strategies</Pill>
+            <Pill>{strategies.length} systems</Pill>
           </div>
           <h1 className="display text-[2.7rem] font-semibold text-zinc-50 sm:text-[3.6rem]">
             Backtest
             <br />
-            <span className="text-emerald-200">any research strategy.</span>
+            <span className="text-emerald-200">any research system.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-[14px] leading-relaxed text-zinc-400">
-            Pick a strategy, set any start and end date from 1999 to now, edit its Python
+            Pick a system, set any start and end date from 1999 to now, edit its Python
             parameters, and run it. From 2016 it runs on real 1-minute QQQ/TQQQ/BIL bars; before
             2016 the minutes are rebuilt from daily bars and TQQQ before 2010 is synthetic.
           </p>
@@ -206,7 +206,7 @@ export default function LabPage() {
         <section className="mt-10 grid gap-4 lg:grid-cols-[380px_1fr]">
           <div className="panel h-fit min-w-0 p-5">
             <label className="text-[10px] uppercase tracking-[0.12em] text-zinc-600">
-              Strategy
+              System
               <select
                 value={slug}
                 onChange={(event) => setSlug(event.target.value)}
@@ -250,7 +250,7 @@ export default function LabPage() {
 
             <p className="mt-2 text-[10px] leading-relaxed text-zinc-600">
               Data from {minStart} to {END}.
-              {minStart > MIN_START ? " This strategy reads a series that started later, so it starts a year after it." : ""}{" "}
+              {minStart > MIN_START ? " This system reads a series that started later, so it starts a year after it." : ""}{" "}
               Inside {manifest.realMinutesStart} to {manifest.researchFreeze} the run is exactly the published one; earlier years are
               an approximation.
             </p>
@@ -274,7 +274,7 @@ export default function LabPage() {
               </div>
               {fields.length === 0 ? (
                 <p className="mt-2 text-[11px] leading-relaxed text-zinc-500">
-                  This strategy has no tunable parameters exposed. Date-range testing is still
+                  This system has no tunable parameters exposed. Date-range testing is still
                   available.
                 </p>
               ) : (
@@ -340,7 +340,7 @@ export default function LabPage() {
             ) : (
               <p className="mt-3 text-[10px] leading-relaxed text-zinc-600">
                 The first run loads the 1-minute panel and can take several seconds. Results are
-                cached by strategy, dates and parameters.
+                cached by system, dates and parameters.
               </p>
             )}
             {error ? (
@@ -357,10 +357,10 @@ export default function LabPage() {
                   ▶
                 </div>
                 <div className="text-[14px] font-medium text-zinc-300">
-                  {running ? "Running the selected strategy…" : "No run yet"}
+                  {running ? "Running the selected system…" : "No run yet"}
                 </div>
                 <p className="mt-2 max-w-sm text-[11px] leading-relaxed text-zinc-600">
-                  Choose a strategy, set the start and end dates, then run. The result uses the
+                  Choose a system, set the start and end dates, then run. The result uses the
                   same 1-minute execution and daily-close reporting as the research library.
                 </p>
               </div>
@@ -423,7 +423,7 @@ export default function LabPage() {
                   <StatCard label="Sortino" value={result.sortino.toFixed(2)} />
                   <StatCard label="Volatility" value={pct(result.volatility)} />
                   <StatCard label="Turnover" value={multiple(result.turnover)} />
-                  <StatCard label="Strategy" value={result.slug} />
+                  <StatCard label="System" value={result.slug} />
                 </div>
               </div>
             )}

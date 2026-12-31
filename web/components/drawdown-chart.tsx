@@ -43,7 +43,7 @@ export const DrawdownChart = memo(function DrawdownChart({
           <h3 className="mt-1 text-lg font-semibold text-zinc-100">Drawdown from peak</h3>
         </div>
         <div className="flex items-center gap-3">
-          <LegendDot color="#fb7185" label={`Strategy ${pct(-strategyMax)}`} />
+          <LegendDot color="#fb7185" label={`System ${pct(-strategyMax)}`} />
           <LegendDot color="#71717a" label={`${benchmark} ${pct(qqqMax == null ? null : -qqqMax)}`} />
         </div>
       </div>
@@ -86,7 +86,7 @@ export const DrawdownChart = memo(function DrawdownChart({
             <Area
               type="linear"
               dataKey="drawdown"
-              name="Strategy"
+              name="System"
               stroke="#fb7185"
               strokeWidth={1.6}
               fill="url(#ddFill)"

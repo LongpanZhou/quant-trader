@@ -234,7 +234,7 @@ export function runCustomBacktest(input: CustomRunInput): CustomRunOutput {
   const code = String(input.code ?? "");
   if (!code.trim()) throw new Error("Write a decide(ctx) function first.");
   if (code.length > MAX_CODE_LENGTH) {
-    throw new Error(`The strategy code is too long (limit ${MAX_CODE_LENGTH} characters).`);
+    throw new Error(`The system code is too long (limit ${MAX_CODE_LENGTH} characters).`);
   }
 
   const timeframe = input.timeframe ?? input.prices.interval ?? "1d";
@@ -648,7 +648,7 @@ export function runCustomBacktest(input: CustomRunInput): CustomRunOutput {
   }
 
   const data: PerformanceData = {
-    name: `Custom strategy · ${requested.join(" / ")}`,
+    name: `Custom system · ${requested.join(" / ")}`,
     benchmark,
     synthetic: false,
     timeframe,

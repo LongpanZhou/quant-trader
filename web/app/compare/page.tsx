@@ -5,9 +5,9 @@ import { Pill } from "@/components/ui";
 import { researchStrategyCount } from "@/lib/research-count";
 
 export const metadata: Metadata = {
-  title: "All strategies, one graph  -  quant-trader",
+  title: "Long-term systems, one graph  -  quant-trader",
   description:
-    "Every strategy on one normalized equity chart, with a risk/return map and full metrics.",
+    "Every long-term system on one normalized equity chart, with a risk/return map and full metrics.",
 };
 
 export const dynamic = "force-dynamic";
@@ -22,18 +22,18 @@ export default function ComparePage() {
         <section className="fade-up pt-12 sm:pt-16">
           <div className="max-w-3xl">
             <div className="mb-4 flex flex-wrap gap-2">
-              <Pill tone="green">All strategies</Pill>
+              <Pill tone="green">Long-term</Pill>
               <Pill>One graph</Pill>
               <Pill>1 bp costs</Pill>
             </div>
             <h1 className="display text-[2.7rem] font-semibold text-zinc-50 sm:text-[3.6rem]">
               One graph.
               <br />
-              <span className="text-emerald-200">Every strategy.</span>
+              <span className="text-emerald-200">Every long-term system.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-[14px] leading-relaxed text-zinc-400">
-              {researchCount} strategies on one shared window, with the same rules, costs and
-              metrics. Set any start and end date, then compare every strategy on that exact
+              {researchCount} long-term systems on one shared window, with the same rules, costs and
+              metrics. Set any start and end date, then compare every system on that exact
               period. TQQQ and QQQ are shown for reference.
             </p>
           </div>
@@ -41,10 +41,10 @@ export default function ComparePage() {
 
         <section className="pt-8">
           <div className="panel-soft p-4 text-[12px] leading-relaxed text-zinc-400 sm:p-5">
-            <span className="font-medium text-zinc-200">One standard.</span> Every strategy uses
+            <span className="font-medium text-zinc-200">One standard.</span> Every system uses
             the same selected window, 1 bp costs and daily close marks. Change the start or end
             date and the chart, table and scatter recompute together, so the ranking stays
-            directly comparable across every strategy.
+            directly comparable across every system.
           </div>
         </section>
 

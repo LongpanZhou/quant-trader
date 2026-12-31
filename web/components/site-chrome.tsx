@@ -9,10 +9,10 @@ const REPO = "https://github.com/LongpanZhou/quant-trader";
 
 const LINKS = [
   { href: "/", label: "Home" },
-  { href: "/compare", label: "All strategies" },
-  { href: "/strategies", label: "Strategy library" },
-  { href: "/lab", label: "Backtest lab" },
+  { href: "/compare", label: "Long-term" },
   { href: "/daytrade", label: "Day trading" },
+  { href: "/strategies", label: "Library" },
+  { href: "/lab", label: "Backtest lab" },
   { href: "/inverse", label: "Inversion test" },
 ];
 

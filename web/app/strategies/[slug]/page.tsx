@@ -37,7 +37,7 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const detail = readDetail(params.slug);
-  if (!detail) return { title: "Strategy not found" };
+  if (!detail) return { title: "System not found" };
   return { title: `${detail.name} — quant-trader`, description: detail.tagline || detail.summary };
 }
 

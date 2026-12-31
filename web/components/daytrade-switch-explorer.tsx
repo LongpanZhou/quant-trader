@@ -11,10 +11,10 @@ import { EquityChart } from "./equity-chart";
 import { MonthlyHeatmap } from "./monthly-heatmap";
 
 const NOTES: Record<SwitchRangeId, string> = {
-  All: "From 2017, after a year of warm-up. About as long as the main strategies' charts.",
+  All: "From 2017, after a year of warm-up. About as long as the long-term systems' charts.",
   "5Y": "The last five years.",
   "3Y": "The last three years.",
-  "1Y": "The last year. Too short to judge a strategy.",
+  "1Y": "The last year. Too short to judge a system.",
   "3M": "The last three months. Useful for seeing what the rule is doing, not for judging it.",
   New: "Sessions after the research ended. The rules never saw them, so this is the fairest test.",
 };
@@ -120,7 +120,7 @@ export function DaytradeSwitchExplorer({ curve, researchEnd }: { curve: SwitchCu
           </tr>
         </thead>
         <tbody>
-          {["Strategy", "QQQ"].map((label, i) => (
+          {["System", "QQQ"].map((label, i) => (
             <tr key={label} className="border-t border-white/[0.06]">
               <RowHead>{label}</RowHead>
               <Td className={signTone(stats[i].total)}>{pct(stats[i].total)}</Td>

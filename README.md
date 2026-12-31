@@ -112,12 +112,12 @@ A dark research portal built with Next.js and Recharts.
 
 | Page | Route | What it shows |
 |---|---|---|
-| Home | `/` | Library counts and 47 strategy cards (46 research + the S&P 500 bot) |
-| All strategies | `/compare` | One growth chart with all 48 curves, date pickers, log/linear toggle, family and above-TQQQ/QQQ filters, and market-event bands |
-| Strategy library | `/strategies` | A card per strategy with CAGR, max drawdown and Sharpe for the selected range, plus a [Methodology](#methodology) section |
-| Strategy page | `/strategies/<slug>` | Research brief, provenance, metrics, a custom-range chart, the audit, the full report and the code. Old `/research/...` links redirect here. |
+| Home | `/` | Library counts and 47 long-term system cards (46 research + the S&P 500 bot) |
+| Long-term | `/compare` | One growth chart with all 48 curves, date pickers, log/linear toggle, family and above-TQQQ/QQQ filters, and market-event bands |
+| Library | `/strategies` | A card per long-term system with CAGR, max drawdown and Sharpe for the selected range, plus a [Methodology](#methodology) section |
+| System page | `/strategies/<slug>` | Research brief, provenance, metrics, a custom-range chart, the audit, the full report and the code. Old `/research/...` links redirect here. |
 | Backtest lab | `/lab` | Rerun any research strategy's Python code with your own dates and parameters |
-| Day trading | `/daytrade` | Day-trade rules around QQQ, updated daily, with a page each; intraday rules on Nasdaq-100 stocks, and a lab to rerun them all |
+| Day trading | `/daytrade` | The same chart, map and table as the long-term page for ten day-trading systems, updated daily, with a page each; `/daytrade/method` for how they were tested and the rules that lost, `/daytrade/lab` to rerun them |
 | Inversion test | `/inverse` | Every strategy's signal flipped on the default window, to see which weak strategies improve and which strong ones lose their edge |
 
 Every chart opens on 2016-10-07 → the newest session (read from

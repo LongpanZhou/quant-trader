@@ -104,7 +104,7 @@ export function DaytradeLab({ strategies }: { strategies: LabStrategy[] }) {
       >
         <fieldset disabled={running} className="min-w-0">
           <label className={LABEL}>
-            Strategy
+            System
             <select value={strategy.slug} onChange={(event) => pick(event.target.value)} className={INPUT}>
               {(["switch", "session"] as const).map((kind) => (
                 <optgroup key={kind} label={kind === "switch" ? "Hold QQQ overnight" : "Hold nothing overnight"}>
@@ -224,7 +224,7 @@ export function DaytradeLab({ strategies }: { strategies: LabStrategy[] }) {
         ) : (
           <div className="panel flex min-h-[320px] flex-col items-center justify-center p-8 text-center">
             <div className="text-[14px] font-medium text-zinc-300">
-              {running ? "Running the selected strategy…" : "No run yet"}
+              {running ? "Running the selected system…" : "No run yet"}
             </div>
             <p className="mt-2 max-w-sm text-[11px] leading-relaxed text-zinc-500">
               The result uses the same simulator as the published pages, with QQQ bought and held over the same dates.

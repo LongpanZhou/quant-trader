@@ -8,7 +8,7 @@ import { loadDayDetail, loadDayIndex, loadSwitchIndex } from "@/lib/daytrade.ser
 
 export const metadata: Metadata = {
   title: "Day-trading lab - quant-trader",
-  description: "Rerun a day-trading strategy with your own dates, cost and parameters.",
+  description: "Rerun a day-trading system with your own dates, cost and parameters.",
 };
 
 export default function DaytradeLabPage() {
@@ -51,7 +51,7 @@ export default function DaytradeLabPage() {
           </div>
           <h1 className="display mt-4 text-[2.4rem] font-semibold text-zinc-50 sm:text-[3.2rem]">Day-trading lab</h1>
           <p className="mt-4 max-w-2xl text-[14px] leading-relaxed text-zinc-400">
-            Rerun a strategy on the 1-minute bars with your own dates, costs and settings. Trying many settings until one
+            Rerun a system on the 1-minute bars with your own dates, costs and settings. Trying many settings until one
             looks good is how backtests mislead: a good result here is not evidence until it holds on data you have not
             looked at.
           </p>
@@ -60,7 +60,7 @@ export default function DaytradeLabPage() {
           <DaytradeLab strategies={strategies} />
         ) : (
           <p className="panel mt-8 p-5 text-[13px] text-zinc-400">
-            There is nothing to rerun: no day-trading strategy is published right now.
+            There is nothing to rerun: no day-trading system is published right now.
           </p>
         )}
       </main>

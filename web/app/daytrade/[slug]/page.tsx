@@ -24,7 +24,7 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const detail = loadDayDetail(params.slug);
-  if (!detail) return { title: "Strategy not found" };
+  if (!detail) return { title: "System not found" };
   return { title: `${detail.meta.name} - day trading - quant-trader`, description: detail.meta.tagline };
 }
 
@@ -244,7 +244,7 @@ export default function Page({ params }: { params: { slug: string } }) {
             <thead>
               <tr>
                 <Th left>Year</Th>
-                <Th>Strategy</Th>
+                <Th>System</Th>
                 <Th>QQQ</Th>
                 <Th>Sharpe</Th>
                 <Th>Daily DD</Th>
@@ -327,7 +327,7 @@ export default function Page({ params }: { params: { slug: string } }) {
               </p>
             </>
           ) : (
-            <p className="text-[12px] text-zinc-400">This strategy never traded.</p>
+            <p className="text-[12px] text-zinc-400">This system never traded.</p>
           )}
         </Section>
 
@@ -455,7 +455,7 @@ export default function Page({ params }: { params: { slug: string } }) {
           {detail.report ? (
             <Markdown>{detail.report}</Markdown>
           ) : (
-            <p className="text-[12px] text-zinc-400">No written report has been published for this strategy yet.</p>
+            <p className="text-[12px] text-zinc-400">No written report has been published for this system yet.</p>
           )}
         </Section>
 

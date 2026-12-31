@@ -25,7 +25,7 @@ def main():
             summary = META[slug]["summary"]
         elif slug == "ratio-froth":
             tagline = (
-                "The original 165-day shared-base leader, included as a strategy "
+                "The original 165-day shared-base leader, included as a system "
                 "for the same-window comparison."
             )
             summary = "No separate treatment; same 2016-2026 window and metrics."

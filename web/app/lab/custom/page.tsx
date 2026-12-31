@@ -398,7 +398,7 @@ export default function CustomLabPage() {
           <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
               <div className="mb-4 flex flex-wrap gap-2">
-                <Pill tone="green">Custom strategy</Pill>
+                <Pill tone="green">Custom system</Pill>
                 <Pill>Runs locally</Pill>
                 <Pill tone="blue">Yahoo price bars</Pill>
               </div>
@@ -408,7 +408,7 @@ export default function CustomLabPage() {
                 <span className="text-emerald-200">own rules.</span>
               </h1>
               <p className="mt-5 max-w-xl text-[14px] leading-relaxed text-zinc-400">
-                Write a strategy in plain JavaScript and test it on daily or intraday bars. It runs
+                Write a system in plain JavaScript and test it on daily or intraday bars. It runs
                 locally in your browser, fills at the next open, and uses Yahoo price bars.
               </p>
               <div className="mt-5 flex flex-wrap items-center gap-4 text-[11px] text-zinc-500">
@@ -433,7 +433,7 @@ export default function CustomLabPage() {
             <div className="panel min-w-0 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="eyebrow">Strategy code</div>
+                  <div className="eyebrow">System code</div>
                   <h2 className="mt-1 text-lg font-semibold text-zinc-100">
                     define <span className="font-mono text-[15px] text-emerald-200">decide(ctx)</span>
                   </h2>
@@ -443,7 +443,7 @@ export default function CustomLabPage() {
                     value={sampleId}
                     onChange={(event) => chooseSample(event.target.value as SampleId)}
                     className="rounded-md border border-white/10 bg-[#0b0d10] px-2 py-1 text-[10px] text-zinc-300 outline-none"
-                    aria-label="Load a strategy sample"
+                    aria-label="Load a system sample"
                   >
                     {Object.entries(SAMPLES).map(([id, sample]) => (
                       <option key={id} value={id}>
@@ -582,7 +582,7 @@ export default function CustomLabPage() {
                     STATIC_EXPORT ? "disabled:cursor-not-allowed" : "disabled:cursor-wait"
                   }`}
                 >
-                  {running ? "Running..." : "Run strategy"}
+                  {running ? "Running..." : "Run system"}
                 </button>
                 {running ? (
                   <button
@@ -601,7 +601,7 @@ export default function CustomLabPage() {
                 The first run downloads bars for the selected timeframe from Yahoo Finance and can
                 take a few seconds.
                 Price data is cached on this machine for 6 hours; each code change reruns the
-                backtest locally. The strategy code is not sent to the server.
+                backtest locally. The system code is not sent to the server.
               </p>
 
               {error ? (
@@ -628,7 +628,7 @@ export default function CustomLabPage() {
               <div className="text-[14px] font-medium text-zinc-300">No custom run yet</div>
               <p className="mt-2 max-w-md text-[11px] leading-relaxed text-zinc-600">
                 Edit the code or parameters, then run. You will get the same equity, drawdown and
-                trade panels as the shipped strategies, plus yearly bars for daily runs, the
+                trade panels as the shipped systems, plus yearly bars for daily runs, the
                 aligned date range and the price cache status.
               </p>
             </div>
@@ -790,7 +790,7 @@ export default function CustomLabPage() {
               SEC/EDGAR financial statements are not in the local dataset. Revenue, earnings,
               balance-sheet and filing-date inputs are not available here, and this page does not
               fabricate them. Fundamentals need a separate data layer, CIK mapping, point-in-time
-              filing dates and a cache before they can be a strategy input.
+              filing dates and a cache before they can be a system input.
             </DataCard>
             <DataCard title="Execution and costs" tone="blue">
               One decision per completed bar, filled at the next bar&apos;s open. The engine
@@ -802,7 +802,7 @@ export default function CustomLabPage() {
             </DataCard>
             <DataCard title="Where the code runs" tone="green">
               Your code runs locally in the browser. Only ticker symbols are sent to the local price
-              route; the strategy source and the backtest result stay in the browser. A 30-second
+              route; the system source and the backtest result stay in the browser. A 30-second
               timeout stops runaway loops.
             </DataCard>
             <DataCard title="What is reproducible" tone="blue">
@@ -813,7 +813,7 @@ export default function CustomLabPage() {
           </div>
 
           <div className="panel-soft mt-4 flex flex-col gap-2 p-4 text-[11px] leading-relaxed text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
-            <span>Want to adjust one of the library strategies instead? Use the Backtest Lab.</span>
+            <span>Want to adjust one of the library systems instead? Use the Backtest Lab.</span>
             <a className="shrink-0 text-zinc-300 transition hover:text-emerald-200" href={withBase("/lab")}>
               Open the backtest lab →
             </a>

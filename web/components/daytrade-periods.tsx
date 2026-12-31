@@ -17,7 +17,7 @@ export function DaytradePeriods({
     <Section
       eyebrow="Results"
       title={`Performance at ${cost} bp per side`}
-      note={`${detail.periods.holdout ? "" : "The holdout has not been run, so only development results exist. "}Strategy drawdowns are measured minute by minute, buy-and-hold drawdowns on daily closes. QQQ and TQQQ pay no costs and exclude dividends.`}
+      note={`${detail.periods.holdout ? "" : "The holdout has not been run, so only development results exist. "}System drawdowns are measured minute by minute, buy-and-hold drawdowns on daily closes. QQQ and TQQQ pay no costs and exclude dividends.`}
       right={<CostSwitch costs={costs} value={cost} onChange={setCost} />}
     >
       <DataTable label="Performance by period" minWidth="min-w-[980px]">

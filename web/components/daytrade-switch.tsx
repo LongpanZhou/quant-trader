@@ -2,26 +2,20 @@ import { DataTable, RowHead, Section, signTone, Td, Th } from "@/components/dayt
 import { withBase } from "@/lib/base-path";
 import { num, pct } from "@/lib/format";
 import { longDate } from "@/lib/manifest";
-import { rangeStart, SWITCH_RANGES, type SwitchIndex } from "@/lib/daytrade";
-import { DaytradeSwitchGrowth } from "./daytrade-switch-growth";
+import type { SwitchIndex } from "@/lib/daytrade";
 
-/** Rules that decide how much QQQ to own during the session, around holding it every night. */
-export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
+/** Both test periods, and the sessions since the research ended. */
+export function DaytradeResults({ index }: { index: SwitchIndex }) {
   const { rows } = index;
   const periods = Object.keys(rows[0].periods);
   const held = rows[0].periods;
   const finalPeriod = periods[periods.length - 1];
-  const { dates, qqq } = rows[0].curve;
-  // Daily points for the last year, one in five before that: enough for the chart and a much smaller page.
-  // The first point of each range stays, so its totals match the strategy's own page.
-  const starts = new Set(SWITCH_RANGES.map((range) => rangeStart(dates, range, index.research_end)));
-  const keep = dates.flatMap((_, i) => (i >= dates.length - 270 || i % 5 === 0 || starts.has(i) ? [i] : []));
   const live = rows[0].live;
   return (
     <>
     <Section
       id="switch"
-      eyebrow="Strategies"
+      eyebrow="Both test periods"
       title={`${rows.filter((r) => r.beats).length} of ${rows.length} day-trade rules beat holding QQQ in both periods`}
       note={`Each one holds QQQ every night and moves between nothing and double during the session. Settings were chosen on 2016–2023; 2024–2026 was run afterwards. Results are for a $${num(index.account)} account and include spread, slippage, SEC and FINRA fees, a spread that widens when prices jump, trading halts, late and lost orders, and the price impact of the order. Dividends and taxes are not in this table.`}
     >
@@ -76,13 +70,6 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
       </p>
     </Section>
 
-    <DaytradeSwitchGrowth
-      dates={keep.map((i) => dates[i])}
-      qqq={keep.map((i) => qqq[i])}
-      strategies={rows.map(({ slug, name, curve }) => ({ slug, name, equity: keep.map((i) => curve.equity[i]) }))}
-      researchEnd={index.research_end}
-    />
-
     <Section
       id="new-data"
       eyebrow="New data"
@@ -124,11 +111,18 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
       )}
     </Section>
 
+    </>
+  );
+}
+
+/** What the simulation assumes and cannot know. */
+export function DaytradePractice() {
+  return (
     <Section
       id="practice"
       eyebrow="In practice"
       title="Before you trade one"
-      note="How the results above were simulated, and what the simulation cannot know."
+      note="How the day-trading results were simulated, and what the simulation cannot know."
     >
       <ul className="max-w-4xl list-disc space-y-2 pl-5 text-[13px] leading-relaxed text-zinc-300">
         <li>
@@ -155,13 +149,12 @@ export function DaytradeSwitch({ index }: { index: SwitchIndex }) {
           noise area and their half-and-half mix still beat QQQ in both periods.
         </li>
         <li>
-          <strong className="font-semibold text-zinc-100">Taxes.</strong> Most gains are short-term. Each strategy&apos;s page shows a simple after-tax result.
+          <strong className="font-semibold text-zinc-100">Taxes.</strong> Most gains are short-term. Each system&apos;s page shows a simple after-tax result.
         </li>
         <li>
           <strong className="font-semibold text-zinc-100">Not known.</strong> The real spread at each past trade, and how often a broker rejects orders.
         </li>
       </ul>
     </Section>
-    </>
   );
 }

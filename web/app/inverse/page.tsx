@@ -56,7 +56,7 @@ export function generateMetadata(): Metadata {
   }
   return {
     title: "Inversion test - quant-trader",
-    description: `Every strategy inverted on the site's default ${window} window, compared with TQQQ and QQQ.`,
+    description: `Every system inverted on the site's default ${window} window, compared with TQQQ and QQQ.`,
   };
 }
 
@@ -96,7 +96,7 @@ export default function InversionPage() {
           </h1>
           <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-zinc-400">
             The test now uses the site&apos;s default window, <strong>{data.window}</strong>. We
-            compare every strategy with its long-only signal complement: when the original holds
+            compare every system with its long-only signal complement: when the original holds
             QQQ/TQQQ, the inverse holds BIL; when the original is all cash/BIL, the inverse holds
             TQQQ. The question is whether flipping the losers creates a credible TQQQ beater.
           </p>
@@ -105,7 +105,7 @@ export default function InversionPage() {
         <section className="mt-6 rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-4 text-[12.5px] leading-relaxed text-amber-50/90">
           <span className="font-semibold text-amber-200">Old tables retired.</span> The previous
           1999-2026 and 2016-2026 inverse tables are no longer the current test. The default
-          timeline is the only inversion result maintained here; the four original strategies stay
+          timeline is the only inversion result maintained here; the four original systems stay
           published in the library, and their inverse records are historical tests.
         </section>
 
@@ -149,7 +149,7 @@ export default function InversionPage() {
               href={withBase(`/strategies/${data.inverse_winners[0].slug}`)}
               className="mt-3 inline-flex rounded-full border border-emerald-300/25 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-emerald-100 transition hover:border-emerald-300/50"
             >
-              Open the original strategy →
+              Open the original system →
             </a>
           </section>
         ) : null}
@@ -163,7 +163,7 @@ export default function InversionPage() {
             <table className="w-full min-w-[980px] text-left text-[12px]">
               <thead className="sticky top-0 bg-[#0b0d10] text-[9px] uppercase tracking-[0.12em] text-zinc-600">
                 <tr>
-                  <th className="px-3 py-2">Strategy</th>
+                  <th className="px-3 py-2">System</th>
                   <th className="px-3 py-2 text-right">Original CAGR</th>
                   <th className="px-3 py-2 text-right">Original DD</th>
                   <th className="px-3 py-2 text-right">Original Sharpe</th>
@@ -209,13 +209,13 @@ export default function InversionPage() {
         <Section
           eyebrow="Above TQQQ"
           title="The outperformers: inverting them destroys the edge"
-          note="These strategies beat TQQQ on the default timeline. Their inverse is shown for completeness, not as a candidate."
+          note="These systems beat TQQQ on the default timeline. Their inverse is shown for completeness, not as a candidate."
         >
           <div className="max-h-[520px] overflow-auto rounded-xl border border-white/[0.06]">
             <table className="w-full min-w-[980px] text-left text-[12px]">
               <thead className="sticky top-0 bg-[#0b0d10] text-[9px] uppercase tracking-[0.12em] text-zinc-600">
                 <tr>
-                  <th className="px-3 py-2">Strategy</th>
+                  <th className="px-3 py-2">System</th>
                   <th className="px-3 py-2 text-right">Original CAGR</th>
                   <th className="px-3 py-2 text-right">Original DD</th>
                   <th className="px-3 py-2 text-right">Original Sharpe</th>
@@ -296,7 +296,7 @@ export default function InversionPage() {
             href={withBase("/strategies")}
             className="rounded-full border border-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.12em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
           >
-            ← Strategy library
+            ← Library
           </a>
           <a
             href="https://github.com/LongpanZhou/quant-trader/blob/main/docs/inverse_test.md"

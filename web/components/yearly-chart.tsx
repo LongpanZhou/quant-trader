@@ -32,7 +32,7 @@ export const YearlyChart = memo(function YearlyChart({ yearly, benchmark }: { ye
           <h3 className="mt-1 text-lg font-semibold text-zinc-100">Yearly returns</h3>
         </div>
         <div className="flex items-center gap-3">
-          <LegendDot color="#9ae6a5" label="Strategy" />
+          <LegendDot color="#9ae6a5" label="System" />
           <LegendDot color="#52525b" label={benchmark} />
         </div>
       </div>
@@ -68,7 +68,7 @@ export const YearlyChart = memo(function YearlyChart({ yearly, benchmark }: { ye
             <ReferenceLine y={0} stroke="#3a4048" />
             <Bar
               dataKey="strategy"
-              name="Strategy"
+              name="System"
               radius={[3, 3, 0, 0]}
               maxBarSize={18}
               isAnimationActive={false}

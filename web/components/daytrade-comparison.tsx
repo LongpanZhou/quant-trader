@@ -21,15 +21,15 @@ export function DaytradeComparison({
     <Section
       id="results"
       eyebrow="Comparison"
-      title={`Every strategy at ${cost} bp per side`}
+      title={`Every system at ${cost} bp per side`}
       note={`Ordered by Sharpe ratio at ${index.headline_cost_bps} bp. The verdict and the breakeven cost do not change with the switch: the verdict uses fixed costs, and breakeven is the cost per side at which the average development trade earns nothing.`}
       right={<CostSwitch costs={index.costs} value={cost} onChange={setCost} />}
     >
-      <DataTable label="Strategy comparison" minWidth="min-w-[1000px]">
+      <DataTable label="System comparison" minWidth="min-w-[1000px]">
         <thead>
           <tr>
             <Th left rowSpan={2} className="sticky left-0 z-10">
-              Strategy
+              System
             </Th>
             <Th left rowSpan={2}>
               Verdict

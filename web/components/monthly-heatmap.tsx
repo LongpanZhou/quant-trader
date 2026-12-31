@@ -77,7 +77,7 @@ export const MonthlyHeatmap = memo(function MonthlyHeatmap({ series }: { series:
       </div>
     </div>
       <p className="mt-3 text-[10px] leading-relaxed text-zinc-600">
-        Strategy monthly return, first to last available close. Partial months at the start and end
+        System monthly return, first to last available close. Partial months at the start and end
         are included.
       </p>
     </div>

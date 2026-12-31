@@ -19,23 +19,23 @@ export function generateStaticParams() {
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const row = loadSwitchIndex().rows.find((r) => r.slug === params.slug);
-  return row ? { title: `${row.name} - day trading - quant-trader`, description: row.tagline } : { title: "Strategy not found" };
+  return row ? { title: `${row.name} - day trading - quant-trader`, description: row.tagline } : { title: "System not found" };
 }
 
 const TESTS: { key: "qqq" | "main" | "10k" | "1m" | "same_exposure" | "flat2" | "flat3" | "strict2x" | "worst_seed"; label: string }[] = [
   { key: "qqq", label: "Holding QQQ" },
-  { key: "main", label: "Strategy, $100,000 account" },
-  { key: "10k", label: "Strategy, $10,000 account" },
-  { key: "1m", label: "Strategy, $1 million account" },
-  { key: "strict2x", label: "Strategy, broker lends only up to 2x" },
-  { key: "worst_seed", label: "Strategy, worst of 10 draws of delayed and lost orders" },
-  { key: "flat2", label: "Strategy, flat 2 bp per side" },
-  { key: "flat3", label: "Strategy, flat 3 bp per side" },
+  { key: "main", label: "System, $100,000 account" },
+  { key: "10k", label: "System, $10,000 account" },
+  { key: "1m", label: "System, $1 million account" },
+  { key: "strict2x", label: "System, broker lends only up to 2x" },
+  { key: "worst_seed", label: "System, worst of 10 draws of delayed and lost orders" },
+  { key: "flat2", label: "System, flat 2 bp per side" },
+  { key: "flat3", label: "System, flat 3 bp per side" },
   { key: "same_exposure", label: "Holding the same average amount of QQQ, no timing" },
 ];
 
 const CHECKS: { label: string; value: (p: SwitchPeriod) => string }[] = [
-  { label: "After tax: strategy, 37% a year", value: (p) => pct(p.after_tax) },
+  { label: "After tax: system, 37% a year", value: (p) => pct(p.after_tax) },
   { label: "After tax: QQQ, sold once at 20%", value: (p) => pct(p.qqq_after_tax) },
   { label: "Added return without its ten best days, sum", value: (p) => pct(p.without_best_10) },
   { label: "Chance that the Sharpe is no better than QQQ's", value: (p) => pct(p.chance) },
@@ -231,7 +231,7 @@ export default function Page({ params }: { params: { slug: string } }) {
               </tr>
             </thead>
             <tbody>
-              {["Strategy", "QQQ"].map((label, i) => (
+              {["System", "QQQ"].map((label, i) => (
                 <tr key={label} className="border-t border-white/[0.06]">
                   <RowHead>{label}</RowHead>
                   {Object.entries(row.yearly).map(([y, v]) => (
@@ -248,7 +248,7 @@ export default function Page({ params }: { params: { slug: string } }) {
         <Section
           eyebrow="Provenance"
           title="Papers and sources"
-          note="A paper that supports a part of the rule does not prove this exact strategy. An own test means the choice came from this project."
+          note="A paper that supports a part of the rule does not prove this exact system. An own test means the choice came from this project."
         >
           <ul>
             {row.sources.map((s) => (

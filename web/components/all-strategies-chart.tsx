@@ -47,9 +47,11 @@ type Metric = {
   hasData?: boolean;
   ruin?: { date: string; last_positive: string } | null;
   toWipeout?: boolean;
+  /** Page of this system, linked from the table. */
+  href?: string;
 };
 
-type Payload = {
+export type ComparePayload = {
   generated: string;
   start: string;
   end: string;
@@ -58,6 +60,33 @@ type Payload = {
   series: Curve[];
   metrics: Metric[];
   note?: string;
+};
+
+/** The words and limits that differ between the long-term and the day-trading page. */
+export type CompareCopy = {
+  kind: string;
+  title: string;
+  costs: string;
+  mapNote: string;
+  tableNote: string;
+  group: string;
+  allGroups: string;
+  /** Smallest span of the risk/return map, so that close results are not one dot. */
+  frame: { dd: number; cagr: number };
+  /** Buttons that jump to a range. */
+  presets?: { label: string; start: string; title: string }[];
+};
+
+const LONG_TERM: CompareCopy = {
+  kind: "Long-term systems",
+  title: "Growth of $100  -  normalized  -  1 bp costs",
+  costs: "1 bp costs",
+  mapNote: "A system that starts later is measured from its own first day.",
+  tableNote:
+    "Daily curves over the selected window, 1 bp costs, same rules for every row. Before 2016 the minutes are rebuilt from daily bars, so earlier years are approximations.",
+  group: "Family",
+  allGroups: "All families",
+  frame: { dd: 0.9, cagr: 0.8 },
 };
 
 type MarketEvent = {
@@ -244,7 +273,13 @@ function ScatterPlot({
   colors,
   hoveredId,
   onHoverId,
+  frame,
+  returnLabel,
+  label,
 }: {
+  frame: CompareCopy["frame"];
+  returnLabel: string;
+  label: string;
   metrics: Metric[];
   colors: Record<string, string>;
   hoveredId: string | null;
@@ -269,9 +304,9 @@ function ScatterPlot({
   // CAGR cannot be below -100%; keep the wiped-out point visible without
   // inventing a -105% axis.
   const yFloor = Math.max(-1.0, Math.min(-0.1, dataMin - 0.05));
-  const yCeil = Math.max(0.8, dataMax + 0.05);
+  const yCeil = Math.max(frame.cagr, dataMax + 0.05);
   // A wiped-out strategy has a 100% drawdown: keep it inside the frame.
-  const xCeil = Math.max(0.9, (dds.length ? Math.max(...dds) : 0) + 0.05);
+  const xCeil = Math.max(frame.dd, (dds.length ? Math.max(...dds) : 0) + 0.05);
   const home = { x0: 0, x1: xCeil, y0: yFloor, y1: yCeil };
   const [view, setView] = useState(home);
   const [hover, setHover] = useState<{ metric: Metric; x: number; y: number } | null>(null);
@@ -410,7 +445,7 @@ function ScatterPlot({
           className={`h-full w-full ${dragging ? "cursor-grabbing" : "cursor-grab"}`}
           style={{ touchAction: "none" }}
           role="img"
-          aria-label="Risk return map of all strategies"
+          aria-label={`Risk return map: ${label}`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
@@ -475,10 +510,10 @@ function ScatterPlot({
                     onMouseEnter={(event) => track(metric, event)}
                     onMouseMove={(event) => track(metric, event)}
                     onMouseLeave={clear}
-                    aria-label={`${metric.name}: ${pct(metric[yField])} CAGR, ${pct(metric[xField])} drawdown`}
+                    aria-label={`${metric.name}: ${pct(metric[yField])} ${returnLabel}, ${pct(metric[xField])} drawdown`}
                   >
                     <title>
-                      {`${metric.name}: ${pct(metric[yField])} CAGR  -  ${pct(metric[xField])} DD`}
+                      {`${metric.name}: ${pct(metric[yField])} ${returnLabel}  -  ${pct(metric[xField])} DD`}
                     </title>
                   </circle>
                 </g>
@@ -502,7 +537,7 @@ function ScatterPlot({
             fontSize="12"
             transform={`rotate(-90 14 ${top + (height - top - bottom) / 2})`}
           >
-            CAGR
+            {returnLabel}
           </text>
         </svg>
 
@@ -548,7 +583,7 @@ function ScatterPlot({
               selected range
             </div>
             <div className="mt-2 flex gap-3 text-[11px]">
-              <span className="text-emerald-200">{pct(hover.metric[yField])} CAGR</span>
+              <span className={hover.metric[yField] < 0 ? "text-rose-200" : "text-emerald-200"}>{pct(hover.metric[yField])} {returnLabel}</span>
               <span className="text-rose-200">{pct(hover.metric[xField])} DD</span>
             </div>
           </div>
@@ -574,7 +609,9 @@ const CompareLines = memo(function CompareLines({
   events,
   hoveredEvent,
   onHoverEvent,
+  tickLabel,
 }: {
+  tickLabel: (date: string) => string;
   rows: Record<string, string | number | null>[];
   ticks: string[];
   visible: Curve[];
@@ -591,7 +628,7 @@ const CompareLines = memo(function CompareLines({
           dataKey="date"
           ticks={ticks}
           interval={0}
-          tickFormatter={(value: string) => value.slice(0, 4)}
+          tickFormatter={tickLabel}
           tick={{ fill: "#9aa1ab", fontSize: 12 }}
           axisLine={{ stroke: "#2a3037" }}
           tickLine={false}
@@ -652,7 +689,7 @@ const CompareLines = memo(function CompareLines({
           stroke="#3f3f46"
           fill="#0b0d10"
           travellerWidth={8}
-          tickFormatter={(value: string) => value.slice(0, 4)}
+          tickFormatter={tickLabel}
         />
       </LineChart>
     </ResponsiveContainer>
@@ -669,8 +706,9 @@ function hoverStyle(id: string | null) {
   return `.cmp-chart .cmp-line .recharts-line-curve{stroke-opacity:.12}${own}{stroke-opacity:1;stroke-width:3}`;
 }
 
-export function AllStrategiesChart() {
-  const [data, setData] = useState<Payload | null>(null);
+/** One chart, risk/return map and table for a set of systems. Without a payload it loads the long-term comparison. */
+export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: ComparePayload; copy?: CompareCopy }) {
+  const [data, setData] = useState<ComparePayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [scale, setScale] = useState<"linear" | "log">("log");
@@ -687,14 +725,18 @@ export function AllStrategiesChart() {
   const defaultStart = manifest.defaultStart;
 
   useEffect(() => {
+    if (payload) {
+      setData(payload); // drawn after mounting, as the loaded data is: the chart library's ids differ on the server
+      return;
+    }
     fetch(versioned("/data/compare/all-long.min.json", manifest))
       .then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
       })
-      .then((payload: Payload) => setData(payload))
+      .then((loaded: ComparePayload) => setData(loaded))
       .catch((reason) => setError(String(reason)));
-  }, [manifest]);
+  }, [manifest, payload]);
 
   useEffect(() => {
     if (data) {
@@ -734,6 +776,7 @@ export function AllStrategiesChart() {
         ),
       };
     });
+    const underAYear = Date.parse(dates[dates.length - 1]) - Date.parse(dates[0]) < 365.25 * 86_400_000;
     const metrics = data.metrics.map((metric) => {
       const curve = series.find((item) => item.id === metric.id);
       if (!curve) return metric;
@@ -765,7 +808,7 @@ export function AllStrategiesChart() {
       }
       return {
         ...metric,
-        cagr: years > 0 ? (last / first) ** (1 / years) - 1 : 0,
+        cagr: underAYear ? last / first - 1 : years > 0 ? (last / first) ** (1 / years) - 1 : 0,
         dd: Math.abs(dd),
         sharpe: sd > 0 ? (mean / sd) * Math.sqrt(252) : 0,
       };
@@ -799,19 +842,41 @@ export function AllStrategiesChart() {
     });
   }, [view]);
 
+  const spanYears = view
+    ? (Date.parse(view.dates[view.dates.length - 1]) - Date.parse(view.dates[0])) / 86_400_000 / 365.25
+    : 0;
+  const shortRange = spanYears < 3;
+  // Annualizing a few weeks exaggerates them, so a window under a year shows its plain return.
+  const returnLabel = spanYears < 1 ? "Return" : "CAGR";
+  const tickLabel = useMemo(
+    () => (date: string) =>
+      shortRange
+        ? new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" })
+        : date.slice(0, 4),
+    [shortRange],
+  );
+
   const ticks = useMemo(() => {
     if (!view) return [];
     const out: string[] = [];
+    if (shortRange) {
+      // Under three years: the first session of each month, at most about ten labels.
+      const months = view.dates.filter((date, i) => i === 0 || date.slice(0, 7) !== view.dates[i - 1].slice(0, 7));
+      const step = Math.ceil(months.length / 10);
+      return months.filter((_, i) => i % step === 0);
+    }
     let lastYear = "";
     view.dates.forEach((date) => {
       const year = date.slice(0, 4);
+      // A range that opens in the last days of a year starts its labels in the next one.
+      if (out.length === 0 && date.slice(5, 7) === "12") return;
       if (year !== lastYear && (out.length === 0 || Number(year) % 2 === 0)) {
         out.push(date);
         lastYear = year;
       }
     });
     return out;
-  }, [view]);
+  }, [view, shortRange]);
 
   // The chart draws 48 curves; on 27 years of daily rows that is ~330k points,
   // which makes every redraw slow. Draw ~1000 rows instead (tick dates and each
@@ -936,7 +1001,7 @@ export function AllStrategiesChart() {
       view.metrics
         .filter((metric) => !metric.benchmark && (family === "all" || (metric.family ?? "other") === family))
         .sort((a, b) => b.cagr - a.cagr)
-        .slice(0, 6)
+        .slice(0, Math.min(6, Math.ceil((view.metrics.length - 1) / 2)))
         .map((metric) => metric.id),
     );
     top.add("tqqq");
@@ -1024,12 +1089,12 @@ export function AllStrategiesChart() {
       <section className="panel p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="eyebrow">All strategies, one graph</div>
+            <div className="eyebrow">{copy.kind}, one graph</div>
             <h2 className="mt-1 text-lg font-semibold text-zinc-100">
-              Growth of $100  -  normalized  -  1 bp costs
+              {copy.title}
             </h2>
             <p className="mt-1 text-[11px] text-zinc-500">
-              {view.start} to {view.end} - {view.series.length} curves - {strategyCount} strategies + TQQQ/QQQ
+              {view.start} to {view.end} - {view.series.length} curves - {strategyCount} systems + {tqqqBench ? "TQQQ/QQQ" : "QQQ"}
             </p>
           </div>
           <div className="flex flex-col items-start gap-2 sm:items-end">
@@ -1074,14 +1139,14 @@ export function AllStrategiesChart() {
               ))}
             </div>
             <label className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/20 px-2.5 py-1 text-[10px] text-zinc-500">
-              <span className="uppercase tracking-[0.12em]">Family</span>
+              <span className="uppercase tracking-[0.12em]">{copy.group}</span>
               <select
                 value={family}
                 onChange={(event) => changeFamily(event.target.value)}
                 className="max-w-[130px] bg-transparent text-[10px] text-zinc-200 outline-none"
-                aria-label="Filter by family"
+                aria-label={`Filter by ${copy.group.toLowerCase()}`}
               >
-                <option value="all">All families</option>
+                <option value="all">{copy.allGroups}</option>
                 {families.map((item) => (
                   <option key={item} value={item}>
                     {item}
@@ -1091,6 +1156,24 @@ export function AllStrategiesChart() {
             </label>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+            {(copy.presets ?? []).map((preset) => (
+              <button
+                key={preset.label}
+                title={preset.title}
+                onClick={() => {
+                  setRangeStart(preset.start);
+                  setRangeEnd(data.end);
+                }}
+                className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
+                  view.start === preset.start && view.end === data.end
+                    ? "border-emerald-300/30 bg-emerald-300/[0.08] text-emerald-100"
+                    : "border-white/10 text-zinc-400 hover:border-white/20 hover:text-zinc-100"
+                }`}
+              >
+                {preset.label}
+              </button>
+            ))}
+            {tqqqBench ? (
             <button
               onClick={() => filterAbove("tqqq")}
               className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
@@ -1101,6 +1184,7 @@ export function AllStrategiesChart() {
             >
               Above TQQQ · {tqqqBench ? pct(tqqqBench.cagr) : "—"} ({aboveTqqqCount})
             </button>
+            ) : null}
             <button
               onClick={() => filterAbove("qqq")}
               className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
@@ -1137,7 +1221,7 @@ export function AllStrategiesChart() {
               onClick={showTop}
               className="rounded-full border border-white/10 px-3 py-1 text-[10px] uppercase tracking-[0.14em] text-zinc-400 transition hover:border-white/20 hover:text-zinc-100"
             >
-              Top 6
+              Top {Math.min(6, Math.ceil(strategyCount / 2))}
             </button>
             </div>
           </div>
@@ -1215,6 +1299,7 @@ export function AllStrategiesChart() {
             events={events}
             hoveredEvent={hoveredEvent}
             onHoverEvent={setHoveredEvent}
+            tickLabel={tickLabel}
           />
         </div>
       </section>
@@ -1224,11 +1309,11 @@ export function AllStrategiesChart() {
           <div className="mb-4">
             <div className="eyebrow">Risk vs return</div>
             <h2 className="mt-1 text-lg font-semibold text-zinc-100">
-              All strategies, same standard
+              {copy.kind}, same standard
             </h2>
             <p className="mt-1 text-[11px] leading-relaxed text-zinc-500">
-              CAGR vs max drawdown over the selected range, 1 bp costs. A strategy that starts later
-              is measured from its own first day. Scroll to zoom and drag to pan.
+              {returnLabel} vs max drawdown over the selected range, {copy.costs}. {copy.mapNote} Scroll to zoom and
+              drag to pan.
             </p>
           </div>
           <ScatterPlot
@@ -1236,6 +1321,9 @@ export function AllStrategiesChart() {
             colors={colorById}
             hoveredId={hovered}
             onHoverId={setHovered}
+            frame={copy.frame}
+            returnLabel={returnLabel}
+            label={copy.kind}
           />
         </div>
 
@@ -1243,20 +1331,18 @@ export function AllStrategiesChart() {
           <div className="border-b border-white/[0.06] px-4 py-4 sm:px-5">
             <div className="eyebrow">Metrics</div>
             <h2 className="mt-1 text-lg font-semibold text-zinc-100">
-              {family === "all" ? "All strategies" : `${family} strategies`}
+              {family === "all" ? copy.kind : `${copy.kind}: ${family}`}
             </h2>
             <p className="mt-1 text-[11px] text-zinc-500">
-              Daily curves over the selected window, 1 bp costs, same rules for every row. Before
-              2016 the minutes are rebuilt from daily bars, so earlier years are approximations.
-              Hover a row to highlight its line.
+              {copy.tableNote} Hover a row to highlight its line.
             </p>
           </div>
-          <div className="max-h-[560px] overflow-auto">
+          <div className="max-h-[600px] overflow-auto">
             <table className="w-full text-[11px]">
               <thead className="sticky top-0 bg-[#0b0d10] text-zinc-500">
                 <tr>
-                  <th className="px-4 py-2 text-left font-medium">Strategy</th>
-                  <th className="px-2 py-2 text-right font-medium">CAGR</th>
+                  <th className="px-4 py-2 text-left font-medium">System</th>
+                  <th className="px-2 py-2 text-right font-medium">{returnLabel}</th>
                   <th className="px-2 py-2 text-right font-medium">DD</th>
                   <th className="px-4 py-2 text-right font-medium">Sharpe</th>
                 </tr>
@@ -1278,7 +1364,13 @@ export function AllStrategiesChart() {
                           style={{ background: colorById[metric.id] ?? "#71717a" }}
                         />
                         <span>
-                          <span className="block">{metric.name}</span>
+                          {metric.href ? (
+                            <a href={metric.href} className="block hover:text-emerald-200">
+                              {metric.name}
+                            </a>
+                          ) : (
+                            <span className="block">{metric.name}</span>
+                          )}
                           <span className="block text-[9px] uppercase tracking-[0.1em] text-zinc-600">
                             {metric.benchmark
                               ? "benchmark"
@@ -1295,7 +1387,7 @@ export function AllStrategiesChart() {
                         </span>
                       </span>
                     </td>
-                    <td className="px-2 py-2 text-right text-emerald-200/90">
+                    <td className={`px-2 py-2 text-right ${metric.cagr < 0 ? "text-rose-200/80" : "text-emerald-200/90"}`}>
                       {metric.hasData === false ? "—" : pct(metric.cagr)}
                     </td>
                     <td className="px-2 py-2 text-right text-rose-200/80">
