@@ -866,11 +866,11 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
       return months.filter((_, i) => i % step === 0);
     }
     let lastYear = "";
+    // A range that opens in December gets its first label at the next even year, clear of the edge.
+    const lateStart = view.dates[0].slice(5, 7) === "12";
     view.dates.forEach((date) => {
       const year = date.slice(0, 4);
-      // A range that opens in the last days of a year starts its labels in the next one.
-      if (out.length === 0 && date.slice(5, 7) === "12") return;
-      if (year !== lastYear && (out.length === 0 || Number(year) % 2 === 0)) {
+      if (year !== lastYear && ((out.length === 0 && !lateStart) || Number(year) % 2 === 0)) {
         out.push(date);
         lastYear = year;
       }
