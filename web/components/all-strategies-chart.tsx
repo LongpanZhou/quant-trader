@@ -870,6 +870,7 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
     const lateStart = view.dates[0].slice(5, 7) === "12";
     view.dates.forEach((date) => {
       const year = date.slice(0, 4);
+      if (lateStart && year === view.dates[0].slice(0, 4)) return;
       if (year !== lastYear && ((out.length === 0 && !lateStart) || Number(year) % 2 === 0)) {
         out.push(date);
         lastYear = year;
