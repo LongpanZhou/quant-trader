@@ -40,6 +40,7 @@ import http.client
 import json
 import math
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -272,7 +273,11 @@ def now() -> datetime:
 
 def wait_until(t: datetime) -> None:
     while (left := (t - now()).total_seconds()) > 0:
-        time.sleep(min(left, 30))
+        nap, before = min(left, 30), now()
+        time.sleep(nap)
+        lost = (now() - before).total_seconds() - nap
+        if lost > 60:
+            log(event="error", error=f"the computer was asleep for {lost / 60:.0f} minutes; checks in that time were missed")
 
 
 def log(**row) -> None:
@@ -480,7 +485,7 @@ if __name__ == "__main__":
     else:
         api = Alpaca() if a.send else DryRun()
         if sys.platform == "darwin":
-            subprocess.Popen(["caffeinate", "-i", "-w", str(os.getpid())])  # ends with this program
+            subprocess.Popen(["caffeinate", "-i", "-s", "-w", str(os.getpid())])  # ends with this program
         if a.send:  # one program per account
             name = hashlib.sha256(os.environ["APCA_API_KEY_ID"].encode()).hexdigest()[:12]
             LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -489,10 +494,20 @@ if __name__ == "__main__":
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise SystemExit("paper.py is already running with these keys") from None
+        def told_to_stop(number, _):
+            raise SystemExit(f"stopped by {signal.Signals(number).name}" + (": the window was closed" if number == signal.SIGHUP else ""))
+
+        for number in (signal.SIGHUP, signal.SIGTERM):
+            signal.signal(number, told_to_stop)
+        log(sent=a.send, event="start", rule=a.rule)
         while True:
             try:
                 session(api, a.send, a.rule)
+                log(sent=a.send, event="end")
                 break
+            except (KeyboardInterrupt, SystemExit) as e:  # so the log says why it stopped
+                log(sent=a.send, event="stopped", error=str(e) or type(e).__name__)
+                raise
             except Exception as e:  # a position may be open: carry on from the account's state
                 log(sent=a.send, event="error", error=f"{type(e).__name__}: {e}; starting the session again")
                 time.sleep(10)

@@ -20,6 +20,7 @@ SESSIONS = 25  # the last ones of 2023, plus the half day before Thanksgiving
 P = load_panel()
 Q = P.sym("QQQ")
 clock = [None]
+really_wait = paper.wait_until
 paper.now = lambda: clock[0]
 paper.wait_until = lambda t: clock.__setitem__(0, max(clock[0], t))
 rows = []
@@ -221,6 +222,17 @@ def test_closed_day_and_foreign_positions():
     except SystemExit:
         return
     raise AssertionError("traded in a shared account")
+
+
+def test_a_sleeping_computer_is_reported():
+    rows.clear()
+    clock[0] = datetime(2023, 12, 27, 12, tzinfo=paper.NY)
+    nap, paper.time.sleep = paper.time.sleep, lambda s: clock.__setitem__(0, clock[0] + timedelta(seconds=s, minutes=16 if not rows else 0))
+    try:
+        really_wait(clock[0] + timedelta(minutes=30))
+    finally:
+        paper.time.sleep = nap
+    assert [r["error"] for r in rows] == ["the computer was asleep for 16 minutes; checks in that time were missed"]
 
 
 def drive_day():
