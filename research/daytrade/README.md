@@ -265,6 +265,7 @@ The site shows the published rules at `/daytrade`, one page per strategy, and a 
 | `test_engine.py` | hand-computed simulator tests |
 | `overlay.py`, `futures.py`, `paper.py`, `test_paper.py` | QQQ held plus the TQQQ rule: arithmetic on saved returns; the paper trader for the lower-cost version; its offline tests |
 | `strategies/<slug>/` | `strategy.py`, `report.md` (development only), `result_dev.json`, `result.json` (with holdout) |
+| `test_text.py`, `stress/` | figures typed on the pages against the results; saved by `late_orders.py`, `relvol_noise.py`, `tqqq.py` |
 | `BRIEF.md` | rules the researchers worked under |
 | `AUDIT.md`, `AUDIT_STRATEGIES.md` | independent audits, written before the data fixes below |
 

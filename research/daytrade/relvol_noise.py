@@ -12,6 +12,7 @@ import families6 as G
 import fills
 from engine import FULL
 from overlay import stats
+from registry import save_stress
 from round4 import noise_on
 
 SIZES, DRAWS = (0.1, 0.2, 0.3, 0.5), 40
@@ -32,7 +33,7 @@ def setup():
 def main() -> None:
     D, h, on = setup()
     N = len(h)
-    true, rng = D.relvol > 1, np.random.default_rng(0)
+    true, rng, out = D.relvol > 1, np.random.default_rng(0), {}
     for name, k in {"2017-2023": (D.dates >= "2017") & (D.dates < "2024"), "2024-2026": D.dates >= "2024"}.items():
         s = lambda use: stats((h + np.where(use, on, 0))[k])
         show = lambda label, a, extra="": print(f"  {label:22s} {a['cagr']:6.1%} / {a['sharpe']:.2f} / {a['max_dd']:.1%}{extra}")
@@ -42,8 +43,10 @@ def main() -> None:
             uses = [D.relvol * np.exp(rng.normal(0, size, N)) > 1 for _ in range(DRAWS)]
             runs = [s(u) for u in uses]
             mid = {x: float(np.median([r[x] for r in runs])) for x in ("cagr", "sharpe", "max_dd")}
+            out.setdefault(name, {})[f"{size:.0%}"] = {x: round(v, 5) for x, v in mid.items()}
             show(f"errors of {size:.0%}", mid, f"   CAGR in 9 of 10 draws above {np.quantile([r['cagr'] for r in runs], 0.1):.1%}"
                  f", {np.mean([(u != true)[k].mean() for u in uses]):.0%} of days decided differently")
+    save_stress("relvol_noise", out)
 
 
 def mixed() -> None:

@@ -7,6 +7,7 @@ Optional MAX_GROSS: the intraday leverage cap, as a multiple of equity (default 
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
@@ -70,3 +71,10 @@ def load(slug: str):
     if not 0 < module.MAX_GROSS <= 4:
         raise SystemExit(f"{slug}: MAX_GROSS must be above 0 and at most 4")
     return module
+
+
+def save_stress(name: str, results: dict) -> None:
+    """Keep a stress check's figures in stress/<name>.json: the pages quote some, and test_text.py compares them."""
+    path = Path(__file__).resolve().parent / "stress" / f"{name}.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(results, indent=1, default=lambda v: round(float(v), 5)) + "\n", encoding="utf-8")

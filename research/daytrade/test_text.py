@@ -1,11 +1,16 @@
-"""The figures and claims typed by hand into records.py still agree with the published results. Needs no market data.
+"""The figures and claims typed by hand into records.py and the page still agree with the published results and the stress checks
+(stress/*.json, written by late_orders.py, relvol_noise.py and tqqq.py). Needs no market data.
 
     python research/daytrade/test_text.py
 """
 import json
+import re
 from pathlib import Path
 
-B = json.loads((Path(__file__).resolve().parents[2] / "web/public/data/daytrade/switch.json").read_text(encoding="utf-8"))
+HERE = Path(__file__).resolve().parent
+B = json.loads((HERE.parents[1] / "web/public/data/daytrade/switch.json").read_text(encoding="utf-8"))
+PAGE = re.sub(r"\s+", " ", (HERE.parents[1] / "web/components/daytrade-switch.tsx").read_text(encoding="utf-8"))
+LATE, ERRORS, TQQQ = (json.loads((HERE / "stress" / f"{n}.json").read_text(encoding="utf-8")) for n in ("late_orders", "relvol_noise", "tqqq"))
 ROWS = {r["slug"]: r for r in B["rows"]}
 OLD, NEW = "2017-2023", "2024-2026"
 
@@ -20,7 +25,10 @@ def at(slug, period, case="main"):
 
 
 def beats(slug, period, case="main") -> bool:
-    x, q = at(slug, period, case), at(slug, period, "qqq")
+    return better(at(slug, period, case), at(slug, period, "qqq"))
+
+
+def better(x, q) -> bool:
     return x["cagr"] > q["cagr"] and x["sharpe"] > q["sharpe"] and x["max_dd"] <= q["max_dd"]
 
 
@@ -71,6 +79,42 @@ def test_failed_rules():
     assert x["cagr"] < q["cagr"] and x["sharpe"] < q["sharpe"] and x["max_dd"] > q["max_dd"]
     says("fomc", "a fraction of a percent, in the wrong direction after 2023")
     assert -0.01 < at("fomc", NEW)["cagr"] - at("fomc", NEW, "qqq")["cagr"] < 0
+
+
+def test_stress_files_are_from_the_same_data():
+    for p in (OLD, NEW):
+        for m in ("cagr", "sharpe", "max_dd"):
+            assert abs(LATE["qqq"][p][m] - at("relvol", p, "qqq")[m]) < 1e-4, "rerun late_orders.py, relvol_noise.py and tqqq.py"
+
+
+def test_volume_errors_and_1001():
+    says("relvol", f"with readings 10% off, the 2017-2023 drawdown is {pct(ERRORS[OLD]['10%']['max_dd'])}, deeper than QQQ's")
+    assert ERRORS[OLD]["10%"]["max_dd"] > at("relvol", OLD, "qqq")["max_dd"]
+    a, b = (LATE["at_1001"]["relvol"][p] for p in (OLD, NEW))
+    says("relvol", f"{pct(a['cagr'])} a year with a {pct(a['max_dd'])} drawdown, then {pct(b['cagr'])} with {pct(b['max_dd'])}")
+    a, b = (LATE["at_1001"]["pair"][p] for p in (OLD, NEW))
+    says("pair", f"it made {pct(a['cagr'])} and {pct(b['cagr'])} a year")
+
+
+def test_late_orders():
+    says("pair", "with every order 30 minutes late it still beat QQQ in both periods")
+    assert "up to 30 minutes late, opening volume, noise area and their half-and-half mix still beat QQQ in both periods" in PAGE
+    for slug in ("relvol", "noise", "pair"):
+        for minutes, x in LATE["late"][slug].items():
+            assert all(better(x[p], LATE["qqq"][p]) for p in (OLD, NEW)), (slug, minutes)
+    worst = LATE["worst_night"]["relvol"]
+    assert f"one bad night in March 2020 would have cost opening volume {-worst['added']:.0%} more than holding QQQ" in PAGE
+    assert worst["date"].startswith("2020-03")
+
+
+def test_tqqq():
+    for slug in ("relvol", "pair"):
+        (a, b), (x, y) = ([TQQQ[s][p] for p in (OLD, NEW)] for s in (slug, "tqqq"))
+        for words in (f"{pct(a['cagr'])} against {pct(x['cagr'])} a year, then {pct(b['cagr'])} against {pct(y['cagr'])}",
+                      f"worst drops of {pct(a['max_dd'])} and {pct(b['max_dd'])}"):
+            says(slug, words)
+    assert "only opening volume and its mix with noise area beat holding TQQQ in both periods" in PAGE
+    assert {s for s, x in TQQQ.items() if NEW in x and s != "tqqq" and x[OLD]["beats"] and x[NEW]["beats"]} == {"relvol", "pair"}
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ import round5
 import round6
 from engine import DEV, FULL, HOLDOUT, load_panel
 from overlay import stats
+from registry import save_stress
 
 HALF, ASIDE = ("drive", "semis", "blend"), ("noise", "relvol", "pair")
 
@@ -49,6 +50,8 @@ def main() -> None:
     periods = {"2017-2023": (D.dates >= "2017") & (D.dates <= DEV[1]), "2024-2026": (D.dates >= HOLDOUT[0]) & (D.dates <= HOLDOUT[1])}
     show = lambda s: f"{s['cagr']:6.1%} /{s['sharpe']:5.2f} /{s['max_dd']:6.1%}"
     base = {p: stats(h[k]) for p, k in periods.items()}
+    keep = lambda s: {m: round(float(s[m]), 5) for m in ("cagr", "sharpe", "max_dd")}
+    out = {"tqqq": {p: keep(s) for p, s in base.items()}}
     print("TQQQ held  " + "   ".join(f"{p} {show(s)}" for p, s in base.items()))
     print(f"median price range of a minute in a normal year {np.nanmedian(usual):.3%}; share price {min(b[3, -1] for b in bars):.0f} to {max(b[3, -1] for b in bars):.0f}")
     for r in HALF + ASIDE:
@@ -63,9 +66,11 @@ def main() -> None:
             s, a = stats((h + x)[k]), x[k]
             win = s["cagr"] > base[p]["cagr"] and s["sharpe"] > base[p]["sharpe"] and s["max_dd"] <= base[p]["max_dd"]
             worst = min((stats((h + y)[k]) for y in seeds), key=lambda v: v["sharpe"])
+            out.setdefault(r, {})[p] = keep(s) | {"beats": bool(win)}
             print(f"  {r:7s} {p} {show(s)}  {'BEATS' if win else '-    '}  worst of 5 draws {show(worst)}  added t {a.mean() / a.std() * k.sum()**0.5:5.2f}")
             if not win:
                 break
+    save_stress("tqqq", out)
 
 
 if __name__ == "__main__":
