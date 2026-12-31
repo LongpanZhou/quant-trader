@@ -91,6 +91,9 @@ def _get(url: str, headers: dict, tries: int = 8) -> dict:
                 retry = exc.headers.get("Retry-After")
                 time.sleep(float(retry) if retry and retry.isdigit() else 5 * (attempt + 1))
                 continue
+            if exc.code in (401, 403):
+                raise SystemExit(f"Alpaca refused the keys (HTTP {exc.code}). Making a new key turns the old one off: "
+                                 "run scripts/update_github_keys.command to renew the ones GitHub uses.") from None
             raise SystemExit(f"Alpaca HTTP {exc.code}: {exc.read()[:300]!r}") from None
         except (urllib.error.URLError, TimeoutError, ConnectionError):
             time.sleep(3 * (attempt + 1))
