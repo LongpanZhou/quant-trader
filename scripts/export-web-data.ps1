@@ -17,17 +17,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "backtest failed for $slug/$window" }
     }
 
-    # Nasdaq leveraged trend (the promoted strategy)
-    Export-Window "nasdaq-leveraged-trend" "research\strategies\nasdaq-leveraged-trend\bot.toml" "5y"
+    # The core of research/daytrade/futures.py
     Export-Window "nasdaq-leveraged-trend" "research\strategies\nasdaq-leveraged-trend\bot.toml" "10y" @("--days", "3650")
-
-    # S&P 500 2x trend (research variant)
-    Export-Window "sp500-2x-trend" "research\strategies\sp500-2x-trend\bot.toml" "5y"
-    Export-Window "sp500-2x-trend" "research\strategies\sp500-2x-trend\bot.toml" "10y" @("--days", "3650")
-
-    # Nasdaq 3x simple trend, no volatility target (ablation)
-    Export-Window "nasdaq-3x-simple" "research\strategies\nasdaq-3x-simple\bot.toml" "5y"
-    Export-Window "nasdaq-3x-simple" "research\strategies\nasdaq-3x-simple\bot.toml" "10y" @("--days", "3650")
 
     Write-Host "`nDashboard data written to web/public/data"
 } finally {

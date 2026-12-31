@@ -128,14 +128,15 @@ From the repository root:
 .\scripts\export-web-data.ps1
 ```
 
-This rebuilds the Rust binary and rewrites the 5- and 10-year runs of the three bot
-strategies, which `research/export_web_catalog.py` and `research/daytrade/futures.py` read.
+This rebuilds the Rust binary and rewrites the bot's 10-year `nasdaq-leveraged-trend` run,
+which `research/daytrade/futures.py` reads.
 Everything else comes from the daily job (`../docs/deploy.md`).
 
 ## Add a strategy
 
 1. Add `research/strategies/<slug>/bot.toml` (the Rust bot config).
-2. Add its windows to `scripts/export-web-data.ps1` and run it.
+2. Add its result to the research library (`research/export_research_rebuild.py`); a
+   strategy without one has no page and is not listed.
 3. Add an entry to `public/data/strategies.json` with its slug, tags, windows
    and paper ids.
 4. Run `bun run dev`; the catalog and the new portal are generated from that

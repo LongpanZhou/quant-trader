@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22",
+ "generated": "2026-12-31",
  "strategies": [
   {
    "id": "family-regime-switch",
@@ -1343,30 +1343,6 @@
     "dd10": 0.36927344747894875,
     "cagr5": 0.05153512944557814,
     "dd5": 0.36927344747894875
-   }
-  },
-  {
-   "id": "sp500-2x-trend",
-   "slug": "sp500-2x-trend",
-   "name": "S&P 500 2x Trend",
-   "status": "Adjustable",
-   "tagline": "The original leverage rotation, applied to the S&P 500.",
-   "summary": "Hold the 2x S&P 500 fund (SSO) while SPY is above its 200-day average; hold short-term Treasuries (SHY) below it. No volatility target.",
-   "href": "/strategies/sp500-2x-trend",
-   "adjustable": true,
-   "accent": "#93c5fd",
-   "tags": [
-    "SPY",
-    "SSO",
-    "SHY",
-    "daily"
-   ],
-   "window": "10y/5y",
-   "metrics": {
-    "cagr10": 0.14956545150806044,
-    "dd10": 0.3679531478848136,
-    "cagr5": 0.0735083908932892,
-    "dd5": 0.36789995127587893
    }
   }
  ]

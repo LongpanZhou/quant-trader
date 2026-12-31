@@ -2,7 +2,7 @@ import { withBase } from "@/lib/base-path";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { StrategyCatalog } from "@/components/strategy-catalog";
 import { Pill } from "@/components/ui";
-import { catalogCounts, researchStrategyCount } from "@/lib/research-count";
+import { catalogCounts } from "@/lib/research-count";
 import { defaultWindowText, longDate } from "@/lib/manifest";
 import { loadManifest } from "@/lib/manifest.server";
 
@@ -10,7 +10,6 @@ import { loadManifest } from "@/lib/manifest.server";
 export const revalidate = 300;
 
 export default function Page() {
-  const researchCount = researchStrategyCount();
   const { total, adjustable } = catalogCounts();
   const manifest = loadManifest();
   return (
@@ -31,7 +30,7 @@ export default function Page() {
                 <span className="text-emerald-200">library.</span>
               </h1>
               <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-zinc-400">
-                One catalog of {total} long-term systems, {researchCount} of them on a common{" "}
+                One catalog of {total} long-term systems, all on a common{" "}
                 {defaultWindowText(manifest)} record, with the full {manifest.longStart.slice(0, 4)} long-run stress test still
                 available. Open any system for its results, rules, code and a $100 custom-window
                 chart, or compare them all on one graph. Day-trading systems have their own page.
