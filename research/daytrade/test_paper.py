@@ -33,7 +33,7 @@ def day_bars(d):
 
 class Fake:
     def __init__(self, held=None):
-        self.held, self.fail, self.power, self.dark = dict(held or {}), 0, 1e9, None
+        self.held, self.fail, self.power, self.dark, self.no_volume = dict(held or {}), 0, 1e9, None, False
 
     def hours(self, start, end):
         return {str(x): int(n) for x, n in zip(P.dates, P.nbars) if start.isoformat() <= x <= end.isoformat()}
@@ -43,6 +43,8 @@ class Fake:
         if self.dark and feed == "iex" and self.dark[0] <= f"{clock[0]:%H:%M}" < self.dark[1]:
             raise paper.Rejected("no data")
         assert feed == "iex" or end <= clock[0] - timedelta(minutes=16), "whole-market data is free only after 15 minutes"
+        if self.no_volume and feed == "sip" and end.date() == clock[0].date() and end.hour:
+            raise paper.Rejected("no whole-market data")
         out = []
         for d in np.flatnonzero((P.dates >= start.date().isoformat()) & (P.dates <= end.date().isoformat())):
             o = datetime.fromisoformat(str(P.dates[d])).replace(tzinfo=paper.NY) + timedelta(minutes=570)
@@ -75,11 +77,11 @@ class Fake:
         return 0
 
 
-def play(d, held=None, start="09:00", fail=0, rule="noise", power=1e9, dark=None):
+def play(d, held=None, start="09:00", fail=0, rule="noise", power=1e9, dark=None, no_volume=False):
     rows.clear()
     clock[0] = datetime.fromisoformat(f"{P.dates[d]}T{start}").replace(tzinfo=paper.NY)
     api = Fake(held)
-    api.fail, api.power, api.dark = fail, power, dark
+    api.fail, api.power, api.dark, api.no_volume = fail, power, dark, no_volume
     paper.session(api, True, rule)
     return api, [r for r in rows if r["event"] == "fill"]
 
@@ -229,6 +231,21 @@ def test_closed_day_and_foreign_positions():
     except SystemExit:
         return
     raise AssertionError("traded in a shared account")
+
+
+def test_missing_volume_does_not_stop_the_other_half():
+    moved = 0
+    for d in range(len(P.dates) - SESSIONS, len(P.dates)):
+        play(d, {"QQQ": shares(d)})
+        noise = {r["minute"]: r["new"] for r in rows if r["event"] == "check"}
+        api, _ = play(d, {"QQQ": shares(d)}, rule="pair", no_volume=True)
+        half = {r["minute"]: r["new"] for r in rows if r["event"] == "check"}
+        assert half == {m: x / 2 for m, x in noise.items()} and api.held == {"QQQ": shares(d)}, P.dates[d]
+        assert any("still unknown" in r.get("error", "") for r in rows)
+        moved += any(noise.values())
+    assert moved > 5
+    api, fills = play(LAST, {"QQQ": shares(LAST)}, rule="relvol", no_volume=True)
+    assert not fills and api.held == {"QQQ": shares(LAST)}
 
 
 def test_a_sleeping_computer_is_reported():

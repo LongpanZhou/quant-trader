@@ -420,10 +420,15 @@ def session(api, sent: bool, rule: str = "noise") -> None:
                 new = 1 if bars[-1, 3] / bars[0, 0] - 1 > DRIVE_MOVE else -1
             else:
                 if m >= RELVOL_AT and not opening:
-                    raw = api.bars("QQQ", opened, opened + timedelta(minutes=DRIVE_MINUTES - 1), "sip")
-                    if len(raw) < DRIVE_MINUTES:
-                        raise Rejected(f"only {len(raw)} of the first {DRIVE_MINUTES} minutes from the whole-market feed")
-                    opening["side"] = relvol_side(grid(raw, today.isoformat(), DRIVE_MINUTES), days)
+                    try:
+                        raw = api.bars("QQQ", opened, opened + timedelta(minutes=DRIVE_MINUTES - 1), "sip")
+                        if len(raw) < DRIVE_MINUTES:
+                            raise Rejected(f"only {len(raw)} of the first {DRIVE_MINUTES} minutes from the whole-market feed")
+                        opening["side"] = relvol_side(grid(raw, today.isoformat(), DRIVE_MINUTES), days)
+                    except Rejected as e:
+                        if m == RELVOL_AT:
+                            raise           # tried again for two minutes
+                        log(sent=sent, event="error", minute=m, error=f"opening volume still unknown, that half stays at 1x: {e}")
                 new = opening["side"] if rule == "relvol" else (noise_side(bars, past) + opening.get("side", 0)) / 2
             log(sent=sent, event="check", minute=m, qqq=bars[-1, 3], side=side, new=new)
             seen.update(new=new, price=bars[-1, 3])
