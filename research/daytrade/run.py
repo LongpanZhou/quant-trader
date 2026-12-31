@@ -27,6 +27,8 @@ def main() -> dict:
     unknown = set(given) - set(s.PARAMS)
     if unknown:
         raise ValueError(f"unknown parameter(s): {', '.join(sorted(unknown))}")
+    if broken := [k for k, v in s.PARAMS.items() if isinstance(v, int) and float(given.get(k, v)) % 1]:
+        raise ValueError(f"{', '.join(broken)} must be a whole number")   # cutting 0.5 to 0 would give a made-up result
     params = {k: type(v)(given.get(k, v)) for k, v in s.PARAMS.items()}
     panel = load_panel(min(a.end, FULL[1]))
     res = simulate(panel, s.signals(panel, **params), a.start, a.end, a.cost, s.MAX_GROSS)
