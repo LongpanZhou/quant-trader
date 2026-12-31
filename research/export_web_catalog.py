@@ -1,8 +1,10 @@
 """Write the website's one strategy catalog (web/public/data/catalog/strategies.json).
 
-Every strategy gets one entry and one page, /strategies/<slug>. A strategy that
-has a bot.toml in research/strategies/<slug>/ is also run by the Rust bot, so its
-settings can be adjusted and re-run in the lab (`adjustable: true`).
+Every strategy in the research library gets one entry and one page, /strategies/<slug>.
+One that has a bot.toml in research/strategies/<slug>/ is also run by the Rust
+bot, so its settings can be adjusted and re-run in the lab (`adjustable: true`).
+The bot's S&P 500 rule (sp500-2x-trend) is not in the library, so it has no page
+and is not listed.
 """
 import json
 from datetime import date
@@ -28,17 +30,6 @@ def adjustable(slug: str) -> bool:
     return (STRATEGIES / slug / "bot.toml").exists() and slug in bot_meta
 
 
-def bot_metrics(slug: str) -> dict:
-    ten = json.loads((WEB / "public" / "data" / slug / "10y.json").read_text(encoding="utf-8"))
-    five = json.loads((WEB / "public" / "data" / slug / "5y.json").read_text(encoding="utf-8"))
-    return {
-        "cagr10": ten["metrics"]["cagr"],
-        "dd10": ten["metrics"]["maxDrawdown"],
-        "cagr5": five["metrics"]["cagr"],
-        "dd5": five["metrics"]["maxDrawdown"],
-    }
-
-
 def entry(slug: str, name: str, tagline: str, summary: str) -> dict:
     can_adjust = adjustable(slug)
     bot = bot_meta.get(slug, {})
@@ -59,10 +50,8 @@ def entry(slug: str, name: str, tagline: str, summary: str) -> dict:
 
 
 items = []
-seen = set()
 for s in library["strategies"]:
     slug = s["slug"]
-    seen.add(slug)
     item = entry(slug, s["name"], s.get("tagline", ""), s.get("summary", ""))
     item.update({
         "window": "2016-2026",
@@ -73,16 +62,7 @@ for s in library["strategies"]:
     })
     items.append(item)
 
-# Strategies the bot trades that have no 2016-2026 curve yet (e.g. the S&P 500
-# rule, whose Python port is still to do) are listed with the bot's 10y/5y runs.
-for slug, s in bot_meta.items():
-    if slug in seen:
-        continue
-    item = entry(slug, s["name"], s["tagline"], s["description"])
-    item.update({"window": "10y/5y", "metrics": bot_metrics(slug)})
-    items.append(item)
-
-items.sort(key=lambda item: (item["window"] != "2016-2026", -item.get("cagr", item["metrics"]["cagr10"])))
+items.sort(key=lambda item: -item["cagr"])
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps({"generated": str(date.today()), "strategies": items}, indent=1), encoding="utf-8")
