@@ -23,7 +23,7 @@ clock = [None]
 really_wait = paper.wait_until
 paper.now = lambda: clock[0]
 paper.wait_until = lambda t: clock.__setitem__(0, max(clock[0], t))
-rows = []
+rows, real_log = [], paper.log
 paper.log = lambda **r: rows.append(r)
 
 
@@ -233,6 +233,16 @@ def test_a_sleeping_computer_is_reported():
     finally:
         paper.time.sleep = nap
     assert [r["error"] for r in rows] == ["the computer was asleep for 16 minutes; checks in that time were missed"]
+    # the same call through the real log: kept in the file only when orders are sent
+    old, paper.LOG = paper.LOG, Path(tempfile.mkdtemp()) / "log.jsonl"
+    try:
+        for paper.SENT in (False, True):
+            with contextlib.redirect_stdout(io.StringIO()):
+                real_log(**rows[0])
+            assert paper.LOG.exists() == paper.SENT
+        assert json.loads(paper.LOG.read_text(encoding="utf-8"))["event"] == "error"
+    finally:
+        paper.LOG, paper.SENT = old, False
 
 
 def drive_day():

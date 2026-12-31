@@ -64,6 +64,7 @@ NY = ZoneInfo("America/New_York")
 LOGS = {"noise": ROOT / "data" / "daytrade" / "paper.jsonl", "drive": ROOT / "data" / "daytrade" / "paper-drive.jsonl",
         "relvol": ROOT / "data" / "daytrade" / "paper-relvol.jsonl", "pair": ROOT / "data" / "daytrade" / "paper-pair.jsonl"}
 LOG = LOGS["noise"]
+SENT = False        # whether this run sends orders; only those runs are kept in the log file
 LOOKBACK, BAND, EVERY = (registry.load("noise-area-momentum").PARAMS[k] for k in ("lookback", "band", "every"))
 DRIVE_MINUTES, DRIVE_MOVE = RULES["drive"][1]
 RELVOL = RULES6["relvol"][1][0]     # decided after the same 15 minutes
@@ -281,7 +282,7 @@ def wait_until(t: datetime) -> None:
 
 
 def log(**row) -> None:
-    row = {"time": now().isoformat(timespec="seconds"), **row}
+    row = {"time": now().isoformat(timespec="seconds"), "sent": SENT, **row}
     print(json.dumps(row), flush=True)
     if row["sent"]:
         LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -479,7 +480,7 @@ if __name__ == "__main__":
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--rule", choices=LOGS, default="noise")
     a = ap.parse_args()
-    LOG = LOGS[a.rule]
+    LOG, SENT = LOGS[a.rule], a.send
     if a.report:
         report(Alpaca())
     else:
