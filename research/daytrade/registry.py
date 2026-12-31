@@ -78,3 +78,7 @@ def save_stress(name: str, results: dict) -> None:
     path = Path(__file__).resolve().parent / "stress" / f"{name}.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(results, indent=1, default=lambda v: round(float(v), 5)) + "\n", encoding="utf-8")
+
+
+class BadInput(ValueError):
+    """A setting the person running a backtest can correct; the website answers 400 instead of 500."""

@@ -17,6 +17,7 @@ from functools import cache
 import numpy as np
 
 import realistic
+import registry
 from engine import FULL, load_panel
 from overlay import stats
 
@@ -44,19 +45,19 @@ def main(args=None) -> dict:
     a = ap.parse_args(args)
     given = json.loads(a.params)
     if unknown := set(given) - set(PARAMS):
-        raise ValueError(f"unknown parameter(s): {', '.join(sorted(unknown))}")
+        raise registry.BadInput(f"unknown parameter(s): {', '.join(sorted(unknown))}")
     p = PARAMS | given
     if not 1_000 <= p["account"] <= 10_000_000:
-        raise ValueError("account must be from $1,000 to $10,000,000")
+        raise registry.BadInput("account must be from $1,000 to $10,000,000")
     if p["late"] % 1 or not 0 <= p["late"] <= 60:
-        raise ValueError("late must be a whole number of minutes from 0 to 60")
+        raise registry.BadInput("late must be a whole number of minutes from 0 to 60")
     late = int(p["late"])
     if not a.cost >= 0:
-        raise ValueError("cost cannot be negative")
+        raise registry.BadInput("cost cannot be negative")
     D, exposures, fill = loaded()
     keep = (D.dates >= max(a.start, FIRST)) & (D.dates <= a.end)
     if keep.sum() < 2:
-        raise ValueError("the window needs at least two sessions")
+        raise registry.BadInput("the window needs at least two sessions")
     want = exposures[a.slug]
     if late:
         want = [np.r_[np.ones(late), w[:-late]] for w in want]
@@ -74,4 +75,4 @@ if __name__ == "__main__":
     try:
         print(json.dumps(main()))
     except (Exception, SystemExit) as e:  # the web route reads the error from stdout
-        print(json.dumps({"ok": False, "error": str(e)}))
+        print(json.dumps({"ok": False, "error": str(e), "input": isinstance(e, registry.BadInput)}))

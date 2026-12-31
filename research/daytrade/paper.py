@@ -138,6 +138,10 @@ class Rejected(Exception):
     pass
 
 
+class WrongKeys(Rejected):
+    """Alpaca does not know these keys."""
+
+
 class Alpaca:
     def __init__(self):
         key, secret = os.environ.get("APCA_API_KEY_ID"), os.environ.get("APCA_API_SECRET_KEY")
@@ -153,6 +157,8 @@ class Alpaca:
                 with urllib.request.urlopen(req, timeout=20) as r:
                     return json.loads(r.read() or b"null")
             except urllib.error.HTTPError as e:
+                if e.code == 401:
+                    raise WrongKeys("Alpaca refused the keys (HTTP 401): check that they are the current paper keys") from None
                 if e.code != 429 and e.code < 500:
                     raise Rejected(f"HTTP {e.code}: {e.read()[:300]!r}") from None
             except (OSError, http.client.HTTPException, ValueError):  # no connection, cut off, or not JSON
@@ -515,6 +521,13 @@ if __name__ == "__main__":
         for number in (signal.SIGHUP, signal.SIGTERM):
             signal.signal(number, told_to_stop)
         log(sent=a.send, event="start", rule=a.rule)
+        try:
+            api.hours(now().date(), now().date())
+        except WrongKeys as e:  # only here: once a position is open, keep trying
+            log(sent=a.send, event="stopped", error=str(e))
+            raise SystemExit(str(e)) from None
+        except Rejected:
+            pass                # no connection yet: session() tries again
         while True:
             try:
                 session(api, a.send, a.rule)

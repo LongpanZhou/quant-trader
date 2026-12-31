@@ -140,7 +140,7 @@ export async function POST(request: Request) {
     });
     const payload = JSON.parse(stdout.trim().split("\n").pop() ?? "{}");
     if (!payload.ok) {
-      return NextResponse.json(payload, { status: 500 });
+      return payload.input ? bad(payload.error) : NextResponse.json(payload, { status: 500 });
     }
     fs.mkdirSync(CACHE, { recursive: true });
     fs.writeFileSync(cachePath, JSON.stringify(payload));
