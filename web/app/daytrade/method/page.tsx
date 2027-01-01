@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { DaytradeComparison } from "@/components/daytrade-comparison";
 import { DaytradeGrowth } from "@/components/daytrade-growth";
 import { DaytradeOverlay } from "@/components/daytrade-overlay";
-import { DaytradePractice } from "@/components/daytrade-switch";
+import { DaytradePractice, DaytradeResults } from "@/components/daytrade-switch";
 import { DataTable, RowHead, Section, Td, Th, VerdictPill } from "@/components/daytrade-ui";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
 import { withBase } from "@/lib/base-path";
 import { HOLDOUT_NOT_RUN, type DayIndex } from "@/lib/daytrade";
-import { loadDayIndex } from "@/lib/daytrade.server";
+import { loadDayIndex, loadSwitchIndex } from "@/lib/daytrade.server";
 import { num, pct } from "@/lib/format";
 import { longDate } from "@/lib/manifest";
 
@@ -84,9 +84,12 @@ export default function DaytradeMethodPage() {
             <span className="text-emerald-200">was tested.</span>
           </h1>
           <p className="mt-5 max-w-2xl text-[14px] leading-relaxed text-zinc-400">
-            What to know before trading a system, the rules that lost, how the simulator works and where the data has gaps.
+            Results in both test periods and since, what to know before trading a system, the rules that lost, how the simulator works and where the data has gaps.
           </p>
         </section>
+
+        <DaytradeResults index={loadSwitchIndex()} />
+        <DaytradePractice />
 
         <section className="pt-8">
           <div className="panel-soft p-4 text-[12px] leading-relaxed text-zinc-400 sm:p-5">
@@ -95,7 +98,6 @@ export default function DaytradeMethodPage() {
           </div>
         </section>
 
-        <DaytradePractice />
         <DaytradeOverlay overlay={index.overlay} />
 
         {index.strategies.length ? (

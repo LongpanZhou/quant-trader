@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { DaytradeChart } from "@/components/daytrade-chart";
-import { DaytradeResults } from "@/components/daytrade-switch";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
 import { withBase } from "@/lib/base-path";
 import { loadSwitchIndex } from "@/lib/daytrade.server";
 import { num } from "@/lib/format";
-import { longDate } from "@/lib/manifest";
 
 export const metadata: Metadata = {
   title: "Day-trading systems, one graph  -  quant-trader",
@@ -14,9 +12,6 @@ export const metadata: Metadata = {
 };
 
 export const dynamic = "force-dynamic";
-
-const LINK =
-  "inline-flex items-center justify-center rounded-full border border-white/10 px-4 py-2 text-[11px] font-semibold text-zinc-300 transition hover:border-white/20 hover:text-zinc-50";
 
 export default function DaytradePage() {
   const index = loadSwitchIndex();
@@ -40,40 +35,27 @@ export default function DaytradePage() {
               <span className="text-emerald-200">Every day-trading system.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-[14px] leading-relaxed text-zinc-400">
-              {rows.length} systems that hold QQQ every night and change how much they own during the day. {winners} of them beat
-              holding QQQ in both test periods. Set any start and end date, then compare every system on that exact period. Data
-              through {longDate(index.asOf)}.
+              {rows.length} day-trading systems on one shared window, with the same rules, costs and
+              metrics. Set any start and end date, then compare every system on that exact
+              period. QQQ is shown for reference.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <a
-                href={withBase("/daytrade/lab/")}
-                className="inline-flex items-center justify-center rounded-full bg-emerald-300 px-4 py-2 text-[11px] font-semibold text-[#07110a] transition hover:bg-emerald-200"
-              >
-                Rerun a system →
-              </a>
-              <a href={withBase("/daytrade/method/#practice")} className={LINK}>
-                Before you trade
-              </a>
-              <a href={withBase("/daytrade/method/")} className={LINK}>
-                How it was tested
-              </a>
-            </div>
           </div>
         </section>
 
         <section className="pt-8">
           <div className="panel-soft p-4 text-[12px] leading-relaxed text-zinc-400 sm:p-5">
-            <span className="font-medium text-zinc-200">One standard.</span> Every system is simulated minute by minute with the same
-            order delays, spreads, fees and trading halts. Change the start or end date and the chart, table and scatter recompute
-            together. {num(index.variants_tried)} variants were tried, so some of the winners may be luck. None has traded live.
+            <span className="font-medium text-zinc-200">One standard.</span> Every system holds QQQ overnight and is simulated
+            minute by minute with the same delays, spreads and fees. {winners} of {rows.length} beat QQQ in both test periods, but{" "}
+            {num(index.variants_tried)} variants were tried, so some of that may be luck. None has traded live.{" "}
+            <a href={withBase("/daytrade/method/")} className="text-zinc-200 underline decoration-white/20 underline-offset-4 hover:decoration-white/60">
+              Full results and how they were tested
+            </a>
           </div>
         </section>
 
         <section className="pt-8">
           <DaytradeChart index={index} />
         </section>
-
-        <DaytradeResults index={index} />
       </main>
       <SiteFooter />
     </div>
