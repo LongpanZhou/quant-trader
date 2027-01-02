@@ -58,6 +58,7 @@ def forms(cost: float) -> tuple[pd.DataFrame, pd.Series]:
     doc = pd.read_csv(OAP / "doc.csv").set_index("Acronym")["Year"]
     turn = json.loads((OAP / "turnover.json").read_text())
     usual = np.median(np.array(list(turn.values())), 0)
+    turn["STreversal"] = [.8, .8]  # not in the signals file; last month's return is re-drawn each month, so four in five names are new
     idx, cols = wide["05"].index, wide["05"].columns
     live = idx.year.to_numpy()[:, None] > doc.reindex(cols).to_numpy(float)[None, :]
     fee = np.where(idx.year < 2003, .0025, .0010)[:, None] * cost

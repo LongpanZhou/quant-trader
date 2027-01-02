@@ -23,3 +23,6 @@ value-weighted portfolios still hold some small stocks, which understates it.
 
 The test can only detect a large gap, about 0.8, so a smaller real edge would be reported as not proven. One thing it cannot remove: the list of papers was put together afterwards, though
 each signal starts only after its own publication. Results from the release's own summary files have not been opened.
+
+Added before the run, after the turnover step showed what is missing: Price, Size and STreversal are not in the signals file. Price and Size get the median turnover, which is more than such slow signals
+have; STreversal gets 80% new names a month, what a fresh random sort would give.
