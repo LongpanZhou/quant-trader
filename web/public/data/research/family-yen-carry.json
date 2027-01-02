@@ -39,7 +39,7 @@
    "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
    "The edge disappearing at 5-10 bp costs."
   ],
-  "caveat": ""
+  "caveat": "The four figures above were computed with yen prices dated one day early, so the signal saw the next day's price. With the dates corrected, the rule returned 17.4% a year over 2016-2026, not 18.2%, with a 76.8% drawdown, not 71.5%. The chart and the library use the corrected prices."
  },
  "provenance_cards": [
   {

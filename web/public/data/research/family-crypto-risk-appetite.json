@@ -58,7 +58,7 @@
    "Fewer than 100 fills or fewer than 30 independent fill events.",
    "Any of the three subperiods (2016-2019, 2020-2021, 2022-2023) has a negative CAGR."
   ],
-  "caveat": "2023 alone returned 302% and carries much of the record. 2022 lost 42% because rallies in Bitcoin turned the signal on before shares fell again; the worst drawdown was 52.0%. The result also depends on the Bitcoin price source: the version rebuilt from newer data in the chart is several points a year lower."
+  "caveat": "The four figures above are too good. They were computed with Bitcoin prices dated one day early, so the signal saw the next day's price. With the dates corrected, the rule returned 39.9% a year over 2016-2026, not 46.5%, with a 60.8% drawdown, not 52.0%. The chart and the library use the corrected prices. 2023 alone returned 276% and carries much of the record; 2022 lost 58%."
  },
  "provenance_cards": [
   {

@@ -94,9 +94,16 @@ BRIEF_OVERRIDES = {
     "family-crypto-risk-appetite": {
         "why": "Idea: Bitcoin trades around the clock and reacts quickly to changes in risk appetite, so its recent trend may show when leverage is rewarded.",
         "caveat": (
-            "2023 alone returned 302% and carries much of the record. 2022 lost 42% because rallies in Bitcoin turned the signal on "
-            "before shares fell again; the worst drawdown was 52.0%. The result also depends on the Bitcoin price source: the version "
-            "rebuilt from newer data in the chart is several points a year lower."
+            "The four figures above are too good. They were computed with Bitcoin prices dated one day early, so the signal saw the next "
+            "day's price. With the dates corrected, the rule returned 39.9% a year over 2016-2026, not 46.5%, with a 60.8% drawdown, not 52.0%. "
+            "The chart and the library use the corrected prices. 2023 alone returned 276% and carries much of the record; 2022 lost 58%."
+        ),
+    },
+    "family-yen-carry": {
+        "caveat": (
+            "The four figures above were computed with yen prices dated one day early, so the signal saw the next day's price. With the dates "
+            "corrected, the rule returned 17.4% a year over 2016-2026, not 18.2%, with a 76.8% drawdown, not 71.5%. The chart and the library "
+            "use the corrected prices."
         ),
     },
     "family-sector-rotation": {
