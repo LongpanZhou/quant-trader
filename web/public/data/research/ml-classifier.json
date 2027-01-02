@@ -29,13 +29,14 @@
  "decision": "The one genuinely new idea in the original is the walk-forward machine-learning risk model: estimate market risk from causal features, retrain only on past data, and let the model decide when to be defensive. The original wrapped that model around a 165-day trend gate and used it only as an exit filter. That is an overlay, not a standalone strategy.",
  "rules": [
   "Standardize features on the training window.",
-  "Fit k-means (k = 3) with deterministic k-means++ initialization",
-  "Refit on the first trading day of each month using only data through the",
-  "Training window: last up to 750 rows, minimum 150 rows. Any row whose",
+  "Fit k-means (k = 3) with deterministic k-means++ initialization (fixed seed, 8 restarts, 60 iterations).",
+  "Refit on the first trading day of each month using only data through the prior trading day.",
+  "Training window: last up to 750 rows, minimum 150 rows. Any row whose 20-day forward label would end after the prior trading day is removed, so the regime map cannot peek into the month in which it is used.",
   "Assign each day's feature vector to the nearest centroid.",
-  "Best cluster (highest forward TQQQ return): TQQQ if that return is",
-  "Second cluster (only when k ≥ 3): QQQ if its forward QQQ return is",
-  "All other clusters: BIL."
+  "Best cluster (highest forward TQQQ return): TQQQ if that return is positive, otherwise BIL.",
+  "Second cluster (only when k ≥ 3): QQQ if its forward QQQ return is positive, otherwise BIL.",
+  "All other clusters: BIL.",
+  "A cluster with fewer than 20 training members is treated as unavailable (BIL)."
  ],
  "papers": [
   {
@@ -73,18 +74,25 @@
   {
    "label": "SEC/FINRA, “Updated Investor Bulletin: Leveraged and Inverse ETFs.”",
    "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/sec-finra"
+  },
+  {
+   "label": "Lloyd (1982), Least Squares Quantization in PCM",
+   "url": "https://doi.org/10.1109/TIT.1982.1056489"
   }
  ],
  "brief": {
   "origin": "The idea is adapted from Hamilton (1989), “A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle,” Econometrica 57, 357–384; Guidolin & Timmermann (2007), “Asset allocation under multivariate regime switching,” Journal of Economic Dynamics and Control 31(11), 3503–3544; Nystrup, Hansen, Madsen & Lindström (2015), “Regime-Based Versus Static Asset Allocation: Letting the Data Speak,” Journal of Portfolio Management 42(1), 103–111.",
-  "mechanism": "The one genuinely new idea in the original is the walk-forward machine-learning risk model: estimate market risk from causal features, retrain only on past data, and let the model decide when to be defensive. The original wrapped that model around a 165-day trend gate and used it only as an exit filter. That is an overlay, not a standalone strategy.",
+  "mechanism": "Groups past days into three market states without being told what they mean, then holds the asset that did best after similar days. The groups are rebuilt each month from past data only.",
   "steps": [
    "Standardize features on the training window.",
-   "Fit k-means (k = 3) with deterministic k-means++ initialization",
-   "Refit on the first trading day of each month using only data through the",
-   "Training window: last up to 750 rows, minimum 150 rows. Any row whose",
+   "Fit k-means (k = 3) with deterministic k-means++ initialization (fixed seed, 8 restarts, 60 iterations).",
+   "Refit on the first trading day of each month using only data through the prior trading day.",
+   "Training window: last up to 750 rows, minimum 150 rows. Any row whose 20-day forward label would end after the prior trading day is removed, so the regime map cannot peek into the month in which it is used.",
    "Assign each day's feature vector to the nearest centroid.",
-   "Best cluster (highest forward TQQQ return): TQQQ if that return is"
+   "Best cluster (highest forward TQQQ return): TQQQ if that return is positive, otherwise BIL.",
+   "Second cluster (only when k ≥ 3): QQQ if its forward QQQ return is positive, otherwise BIL.",
+   "All other clusters: BIL.",
+   "A cluster with fewer than 20 training members is treated as unavailable (BIL)."
   ],
   "why": "Unsupervised regime clustering allocates TQQQ/QQQ/BIL by each cluster's past forward returns.",
   "falsifiers": [
@@ -197,6 +205,16 @@
    "role_detail": "supports assumption. TQQQ resets daily; long-horizon returns are path-dependent. The strategy is long-only and never uses margin.",
    "confidence": "",
    "evidence": ""
+  },
+  {
+   "idea": "The k-means steps: assign each day to the nearest centre, move each centre to the mean of its days, repeat",
+   "source": "Lloyd (1982), Least Squares Quantization in PCM",
+   "url": "https://doi.org/10.1109/TIT.1982.1056489",
+   "source_type": "parent literature",
+   "role": "method",
+   "role_detail": "Source of the calculation, not of the trading idea.",
+   "evidence": "The paper covers the algorithm, not market states.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [

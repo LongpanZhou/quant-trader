@@ -28,14 +28,12 @@
  },
  "decision": "The original agent's risk-parity-hrp was a 70%-vol-target / HRP sizing overlay on the shared 165-day QQQ regime with a 4% armed minute stop. Its genuinely new content was the risk model, not the regime or the stop.",
  "rules": [
-  "Session k = one regular-session day (09:30–15:59 ET); the last bar is that",
-  "Every daily signal used for session k is computed from data through the",
-  "Weights for session k are weights[i] = tgt[k] for every bar of session k",
-  "The drawdown brake uses the strategy's own equity through the prior close",
-  "slope > 0: short-horizon vol is elevated relative to the 4-month norm",
-  "persist → 1: the 4-month vol is itself ≥ 1.5× its 3-year median",
-  "tilt is bounded to [−1, +1] and 5-day smoothed.",
-  "Harness: research/bt.py, compiled simcore; bt.run on 1-minute bars"
+  "Weight QQQ and TQQQ by the inverse of their 60-session volatility, with TQQQ between 10% and 50% of the sleeve (usually about 25%).",
+  "Put 35% of the account in the sleeve. Add or remove up to 20 points as QQQ's 20-session volatility moves above or below its 120-session volatility.",
+  "Cut that adjustment by up to 70% when the 120-session volatility is far above its three-year median.",
+  "Cap the sleeve so its forecast volatility is at most 18% a year, and keep it between 3% and 60% of the account.",
+  "Halve the sleeve when the strategy is 12% below its peak, and cut it to a fifth at 20% below. Restore it at 14% and 6% below.",
+  "Hold T-bills with the rest. Every input uses the prior close."
  ],
  "papers": [
   {
@@ -45,18 +43,22 @@
   {
    "label": "Pro-cyclical volatility targeting as the rebuild",
    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431"
+  },
+  {
+   "label": "Maillard, Roncalli & Teïletche (2010), The Properties of Equally Weighted Risk Contribution Portfolios",
+   "url": "https://doi.org/10.3905/jpm.2010.36.4.060"
   }
  ],
  "brief": {
   "origin": "The idea is adapted from Asness, Frazzini & Pedersen (2012), Leverage Aversion and Risk Parity; López de Prado (2016), HRP; Naive risk parity / ERC across QQQ, TQQQ and BIL.",
-  "mechanism": "The conditional Sharpe ratio of the equity factor rises after a transient volatility spike and does not rise in a persistent high-volatility regime.",
+  "mechanism": "Splits a small risky sleeve between QQQ and TQQQ so both add the same risk, and makes the sleeve larger after a short jump in volatility and smaller when volatility stays high.",
   "steps": [
-   "Session k = one regular-session day (09:30–15:59 ET); the last bar is that",
-   "Every daily signal used for session k is computed from data through the",
-   "Weights for session k are weights[i] = tgt[k] for every bar of session k",
-   "The drawdown brake uses the strategy's own equity through the prior close",
-   "slope > 0: short-horizon vol is elevated relative to the 4-month norm",
-   "persist → 1: the 4-month vol is itself ≥ 1.5× its 3-year median"
+   "Weight QQQ and TQQQ by the inverse of their 60-session volatility, with TQQQ between 10% and 50% of the sleeve (usually about 25%).",
+   "Put 35% of the account in the sleeve. Add or remove up to 20 points as QQQ's 20-session volatility moves above or below its 120-session volatility.",
+   "Cut that adjustment by up to 70% when the 120-session volatility is far above its three-year median.",
+   "Cap the sleeve so its forecast volatility is at most 18% a year, and keep it between 3% and 60% of the account.",
+   "Halve the sleeve when the strategy is 12% below its peak, and cut it to a fifth at 20% below. Restore it at 14% and 6% below.",
+   "Hold T-bills with the rest. Every input uses the prior close."
   ],
   "why": "Equal-risk QQQ/TQQQ composition with a risk budget that rises after transient volatility spikes and is damped in persistent high-vol regimes.",
   "falsifiers": [
@@ -219,6 +221,16 @@
    "role_detail": "",
    "evidence": "",
    "confidence": ""
+  },
+  {
+   "idea": "Formula: with two assets, equal risk contributions give weights proportional to 1 / volatility, whatever their correlation",
+   "source": "Maillard, Roncalli & Teïletche (2010), The Properties of Equally Weighted Risk Contribution Portfolios",
+   "url": "https://doi.org/10.3905/jpm.2010.36.4.060",
+   "source_type": "parent literature",
+   "role": "method",
+   "role_detail": "Source of the calculation, not of the trading idea.",
+   "evidence": "The limits of 10% and 50% for TQQQ are own choices.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

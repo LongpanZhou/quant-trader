@@ -36,10 +36,14 @@
   {
    "label": "Arnott, Harvey & Markowitz (2019), A Backtesting Protocol in the Era of Machine Learning",
    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3275654"
+  },
+  {
+   "label": "Hoerl & Kennard (1970), Ridge Regression: Biased Estimation for Nonorthogonal Problems",
+   "url": "https://doi.org/10.1080/00401706.1970.10488634"
   }
  ],
  "brief": {
-  "origin": "No paper tests this exact rule. The linked papers cover the validation protocol, not the signal.",
+  "origin": "No paper tests this trading rule; it is the project's own idea. The calculation it uses is published: Hoerl & Kennard (1970), Ridge Regression: Biased Estimation for Nonorthogonal Problems.",
   "mechanism": "Uses close-location and volume-ratio features over five-session windows, refits monthly, and holds a vol-targeted TQQQ position when the predicted return exceeds a fraction of the trailing mean. No daily vol/drawdown/trend features in the primary.",
   "steps": [],
   "why": "A walk-forward weekly ridge model on session-shape price/volume features times TQQQ exposure.",
@@ -82,6 +86,16 @@
    "role": "validity",
    "role_detail": "Validation protocol, not signal evidence",
    "evidence": "Used for the walk-forward and holdout discipline, not as evidence that the model works.",
+   "confidence": "high"
+  },
+  {
+   "idea": "Formula: b = (X'X + lambda I)^-1 X'y, with lambda = 30",
+   "source": "Hoerl & Kennard (1970), Ridge Regression: Biased Estimation for Nonorthogonal Problems",
+   "url": "https://doi.org/10.1080/00401706.1970.10488634",
+   "source_type": "parent literature",
+   "role": "method",
+   "role_detail": "Source of the calculation, not of the trading idea.",
+   "evidence": "The paper covers the estimator, not its use on returns.",
    "confidence": "high"
   }
  ],

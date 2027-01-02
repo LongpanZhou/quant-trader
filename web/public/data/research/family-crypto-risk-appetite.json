@@ -1,8 +1,8 @@
 {
  "slug": "family-crypto-risk-appetite",
  "name": "Crypto risk appetite",
- "tagline": "BTC momentum risk appetite",
- "summary": "New crypto-risk-appetite family; full-window holdout.",
+ "tagline": "Holds TQQQ while Bitcoin momentum is stronger than usual.",
+ "summary": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
  "metrics": {
   "cagr": 0.4650144942518337,
   "dd": 0.5202003167296143,
@@ -26,10 +26,10 @@
   "spec": true,
   "provenance": true
  },
- "decision": "New crypto-risk-appetite family; full-window holdout.",
+ "decision": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
  "rules": [
   "m20_t = b_{t-1} - b_{t-21} and m60_t = b_{t-1} - b_{t-61}.",
-  "z20_t is the z-score of m20_t against its trailing 252 sessions",
+  "z20_t is the z-score of m20_t against its trailing 252 sessions (minimum 120); z60_t is the same for m60_t.",
   "score_t = (z20_t + z60_t) / 2.",
   "TQQQ if score_t > 0",
   "BIL if score_t <= 0",
@@ -39,16 +39,17 @@
  "papers": [],
  "brief": {
   "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
-  "mechanism": "Bitcoin is a 24/7, high-beta risk asset with a much faster and more unconditional risk cycle than US equities. Its trend is not a QQQ price trend: BTC can rally through an equity drawdown, and it can crash while QQQ is flat. That makes BTC daily momentum a candidate external risk-appetite series.",
+  "mechanism": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
   "steps": [
    "m20_t = b_{t-1} - b_{t-21} and m60_t = b_{t-1} - b_{t-61}.",
-   "z20_t is the z-score of m20_t against its trailing 252 sessions",
+   "z20_t is the z-score of m20_t against its trailing 252 sessions (minimum 120); z60_t is the same for m60_t.",
    "score_t = (z20_t + z60_t) / 2.",
    "TQQQ if score_t > 0",
    "BIL if score_t <= 0",
-   "QQQ only during the warm-up, when the score is not finite."
+   "QQQ only during the warm-up, when the score is not finite.",
+   "Weights are long-only fractions of equity and sum to 1."
   ],
-  "why": "If the result is in these ranges with a positive placebo and a materially worse static blend, the BTC risk-appetite object carries information. The main risks are (a) BTC-specific crashes that are not equity risk-off, (b) whipsaw in bear-market rallies, and (c) the fast 20-day leg carrying most of the edge while the 60-day-only variant is weak. The report states all three.",
+  "why": "Idea: Bitcoin trades around the clock and reacts quickly to changes in risk appetite, so its recent trend may show when leverage is rewarded.",
   "falsifiers": [
    "1 bp CAGR <= 36.72% or 1 bp max DD >= 82.29% (the published TQQQ bar).",
    "10 bp CAGR <= 36.72% (the edge is a cost artefact).",
@@ -57,7 +58,7 @@
    "Fewer than 100 fills or fewer than 30 independent fill events.",
    "Any of the three subperiods (2016-2019, 2020-2021, 2022-2023) has a negative CAGR."
   ],
-  "caveat": "2023 dependence. 2023 is +310.4%; excluding it, CAGR is 33.90% and Sharpe 0.94. The full-window headline is flattered by one exceptional year. 2022 drawdown. -42.4% in 2022. BTC bear-market rallies repeatedly turned the signal on before equity declines resumed. The max DD is 52.3%, not a crash-proof profile. The 60-day-only variant fails. 20.44% CAGR / 83.7% DD. The fast 20-day leg carries the edge; this is a fast risk-appetite switch, not a slow trend."
+  "caveat": "2023 alone returned 302% and carries much of the record. 2022 lost 42% because rallies in Bitcoin turned the signal on before shares fell again; the worst drawdown was 52.0%. The result also depends on the Bitcoin price source: the version rebuilt from newer data in the chart is several points a year lower."
  },
  "provenance_cards": [
   {

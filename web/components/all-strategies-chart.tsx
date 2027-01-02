@@ -105,7 +105,7 @@ const MARKET_EVENTS: MarketEvent[] = [
     start: "2000-03-10",
     end: "2002-10-09",
     color: "#f87171",
-    note: "Nasdaq-100 peaked in March 2000 and fell about 83% by October 2002; 3x TQQQ was effectively wiped out.",
+    note: "Nasdaq-100 peaked in March 2000 and fell about 83% by October 2002; a 3x daily fund would have lost over 99%. TQQQ itself started in 2010.",
   },
   {
     label: "9/11",

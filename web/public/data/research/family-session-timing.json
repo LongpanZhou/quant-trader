@@ -1,7 +1,7 @@
 {
  "slug": "family-session-timing",
  "name": "Session-timing TQQQ",
- "tagline": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
+ "tagline": "Holds TQQQ every night and through the first half hour, and buys earlier on up days.",
  "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
  "metrics": {
   "cagr": 0.4625915827166389,
@@ -11,7 +11,7 @@
  "status": "verified-full",
  "assessment": {
   "verdict": "Verified - session timing (cost-fragile)",
-  "reason": "2016-2026: 46.26% CAGR / 41.42% DD / 1.16 Sharpe, holdout 23.39%; cost-fragile. Corrected 1999-2026: -21.58% CAGR / 100% DD / -0.48 Sharpe."
+  "reason": "2016-2026: 46.26% CAGR / 41.42% DD / 1.16 Sharpe, holdout 23.39%; cost-fragile."
  },
  "paths": {
   "report": "research/strategies/family-session-timing/report.md",
@@ -28,9 +28,9 @@
  },
  "decision": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
  "rules": [
-  "The 14:29 signal is a bar close; the entry is the next bar's open (14:30).",
+  "The 14:29 signal is a bar close; the entry is the next bar's open (14:30). On a down session the same signal sets the target at the 15:58 close, which fills at the 15:59 open. The 09:59 exit signal fills at the 10:00 open. All causal.",
   "The 10-day volatility uses only completed daily returns through k-1.",
-  "No moving-average trend gate of any length. No drawdown or volatility",
+  "No moving-average trend gate of any length. No drawdown or volatility regime switch. The only volatility use is the continuous sizing overlay.",
   "No shorting, no leverage above 1.0 total weight, no BIL."
  ],
  "papers": [
@@ -47,7 +47,7 @@
    "url": "https://doi.org/10.1016/j.jfineco.2021.04.029"
   },
   {
-   "label": "Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
+   "label": "Cooper, Cliff & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1004081"
   }
  ],
@@ -55,12 +55,12 @@
   "origin": "The idea is adapted from Gao, Han, Li & Zhou (2018), Market Intraday Momentum; Lou, Polk & Skouras (2019), A Tug of War: Overnight versus Intraday Expected Returns.",
   "mechanism": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
   "steps": [
-   "The 14:29 signal is a bar close; the entry is the next bar's open (14:30).",
+   "The 14:29 signal is a bar close; the entry is the next bar's open (14:30). On a down session the same signal sets the target at the 15:58 close, which fills at the 15:59 open. The 09:59 exit signal fills at the 10:00 open. All causal.",
    "The 10-day volatility uses only completed daily returns through k-1.",
-   "No moving-average trend gate of any length. No drawdown or volatility",
+   "No moving-average trend gate of any length. No drawdown or volatility regime switch. The only volatility use is the continuous sizing overlay.",
    "No shorting, no leverage above 1.0 total weight, no BIL."
   ],
-  "why": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
+  "why": "Holds TQQQ every night and through the first half hour, and buys earlier on up days.",
   "falsifiers": [
    "A negative 2024-2026 holdout.",
    "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
@@ -101,7 +101,7 @@
   },
   {
    "idea": "Most of the equity premium is earned outside the regular session.",
-   "source": "Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
+   "source": "Cooper, Cliff & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1004081",
    "source_type": "parent literature",
    "role": "supports",

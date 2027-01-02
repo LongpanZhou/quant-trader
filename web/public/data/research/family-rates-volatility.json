@@ -1,8 +1,8 @@
 {
  "slug": "family-rates-volatility",
  "name": "Rates volatility",
- "tagline": "MOVE rates-vol regime",
- "summary": "New rates-volatility family; full-window holdout.",
+ "tagline": "Holds TQQQ while Treasury-market volatility is below its one-year median.",
+ "summary": "When the MOVE index of Treasury volatility is below its 252-session median, hold TQQQ; otherwise T-bills.",
  "metrics": {
   "cagr": 0.38803898709404727,
   "dd": 0.4193533311417291,
@@ -26,14 +26,14 @@
   "spec": false,
   "provenance": true
  },
- "decision": "New rates-volatility family; full-window holdout.",
+ "decision": "When the MOVE index of Treasury volatility is below its 252-session median, hold TQQQ; otherwise T-bills.",
  "rules": [],
  "papers": [],
  "brief": {
   "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
-  "mechanism": "Rates volatility is the price of uncertainty about the discount rate. When the rates market is calm (MOVE low relative to its own recent history), long-duration growth equity is cheap to finance and volatility drag is low; a 3x Nasdaq sleeve can compound. When rates volatility spikes, the whole duration complex is re-priced, correlations go to one and drawdowns cluster. The MOVE spike is therefore a de-risking signal even before equity volatility reacts.",
+  "mechanism": "When the MOVE index of Treasury volatility is below its 252-session median, hold TQQQ; otherwise T-bills.",
   "steps": [],
-  "why": "Rates volatility is the price of uncertainty about the discount rate. When the rates market is calm (MOVE low relative to its own recent history), long-duration growth equity is cheap to finance and volatility drag is low; a 3x Nasdaq sleeve can compound. When rates volatility spikes, the whole duration complex is re-priced, correlations go to one and drawdowns cluster. The MOVE spike is therefore a de-risking signal even before equity volatility reacts. This is deliberately not an equity-volatility strategy. VIX, VIX3M and realized QQQ volatility are not inputs. The test is whether the rates-vol complex carries incremental timing information.",
+  "why": "Holds TQQQ while Treasury-market volatility is below its one-year median.",
   "falsifiers": [
    "The level signal works only at one window/threshold and the 8-cell plateau collapses.",
    "The placebo distribution contains the real result (timing is not special).",
@@ -41,7 +41,7 @@
    "The result is explained by the average TQQQ/BIL mix.",
    "Any of the nine winner correlations is above 0.95 (duplicate)."
   ],
-  "caveat": "Development-only: 2016-2023. The 2024-2026 holdout was physically excluded from every Parquet read. A separate process deposited holdout.json / holdout_run.log in this folder after the development run; this agent did not read or use them. The primary cell was chosen after daily-bar diagnostics on the same window; the 8-cell grid is a robustness probe, not a clean out-of-sample pre-registration."
+  "caveat": "The rule was picked after looking at the same 2016-2023 data, so those years are not an independent test. From 2024 to October 23, 2026 it returned 30.9% a year with a 41.9% drawdown."
  },
  "provenance_cards": [
   {

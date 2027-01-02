@@ -2,7 +2,7 @@
  "slug": "family-skew-change",
  "name": "SKEW tail-risk impulse",
  "tagline": "CBOE SKEW 20-session change as a contrarian tail-risk gate",
- "summary": "When tail-risk hedging demand is rising (SKEW 20-session change in its top half), buy TQQQ; otherwise BIL.",
+ "summary": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
  "metrics": {
   "cagr": 0.3219627227872712,
   "dd": 0.543259796845558,
@@ -26,12 +26,12 @@
   "spec": true,
   "provenance": true
  },
- "decision": "When tail-risk hedging demand is rising (SKEW 20-session change in its top half), buy TQQQ; otherwise BIL.",
+ "decision": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
  "rules": [],
  "papers": [],
  "brief": {
   "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
-  "mechanism": "When tail-risk hedging demand is rising (SKEW 20-session change in its top half), buy TQQQ; otherwise BIL.",
+  "mechanism": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
   "steps": [
    "Signal uses the external daily series through the prior session; it is lagged one session.",
    "Target is written at the session close and filled at the next QQQ/TQQQ open.",

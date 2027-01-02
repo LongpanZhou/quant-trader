@@ -1,8 +1,8 @@
 {
  "slug": "family-yen-carry",
  "name": "Yen carry",
- "tagline": "USDJPY carry/safe-haven impulse",
- "summary": "External yen-carry family; full-window holdout.",
+ "tagline": "Holds TQQQ while the dollar has risen against the yen over 40 sessions.",
+ "summary": "When USD/JPY is higher than 40 sessions ago, hold TQQQ; when the yen has strengthened, hold T-bills.",
  "metrics": {
   "cagr": 0.18205562483857207,
   "dd": 0.7146786989622318,
@@ -26,14 +26,14 @@
   "spec": false,
   "provenance": true
  },
- "decision": "External yen-carry family; full-window holdout.",
+ "decision": "When USD/JPY is higher than 40 sessions ago, hold TQQQ; when the yen has strengthened, hold T-bills.",
  "rules": [],
  "papers": [],
  "brief": {
   "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
-  "mechanism": "A sharply stronger yen is a global carry-unwind/safe-haven signal; a stable or rising USDJPY supports risk appetite. Hold TQQQ when the 40-session USDJPY change is positive, BIL when negative. Signal at close; next-open fill; long-only, 2% band, 1 bp headline.",
+  "mechanism": "When USD/JPY is higher than 40 sessions ago, hold TQQQ; when the yen has strengthened, hold T-bills.",
   "steps": [],
-  "why": "A sharply stronger yen is a global carry-unwind/safe-haven signal; a stable or rising USDJPY supports risk appetite. Hold TQQQ when the 40-session USDJPY change is positive, BIL when negative. Signal at close; next-open fill; long-only, 2% band, 1 bp headline.",
+  "why": "Holds TQQQ while the dollar has risen against the yen over 40 sessions.",
   "falsifiers": [
    "A negative 2024-2026 holdout.",
    "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",

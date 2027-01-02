@@ -210,8 +210,8 @@ docs/                   notes, methodology and screenshots
   the opposite direction lost money. Their development results are in-sample.
 - **Winner policy:** one verified above-TQQQ winner per strategy category. Ties
   go to the higher Sharpe, then the lower drawdown.
-- **Provenance:** 32 strategy pages link external papers. All 46 have source
-  cards for each part, and 31 mark at least one part as our own test. The
+- **Provenance:** 34 strategy pages link outside sources. All 46 have source
+  cards for each part, and 35 mark at least one part as our own test. The
   mapping is in `research/strategies/PARENT_PAPERS.md`. Citations are never
   inferred.
 

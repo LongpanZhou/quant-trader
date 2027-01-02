@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22",
+ "generated": "2027-01-01",
  "window": "2016-2026",
  "strategies": [
   {
@@ -14,8 +14,8 @@
   {
    "slug": "ratio-froth",
    "name": "Ratio froth",
-   "tagline": "The original 165-day shared-base leader, included as a system for the same-window comparison.",
-   "summary": "No separate treatment; same 2016-2026 window and metrics.",
+   "tagline": "Holds TQQQ while QQQ is above its 165-day average, plain QQQ when the TQQQ/QQQ ratio is stretched, and T-bills below the average.",
+   "summary": "TQQQ while QQQ closed above its 165-day average, T-bills otherwise. When the TQQQ/QQQ price ratio is more than 0.18 (in logs) above its 200-day average, QQQ replaces TQQQ. If QQQ opens the day below 1.01 times its 20-day average, a 4% fall of TQQQ from its open moves everything to T-bills until the next day.",
    "cagr": 0.622138391674053,
    "dd": 0.3665052096417841,
    "sharpe": 1.4293032127870318
@@ -50,8 +50,8 @@
   {
    "slug": "family-crypto-risk-appetite",
    "name": "Crypto risk appetite",
-   "tagline": "BTC momentum risk appetite",
-   "summary": "New crypto-risk-appetite family; full-window holdout.",
+   "tagline": "Holds TQQQ while Bitcoin momentum is stronger than usual.",
+   "summary": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
    "cagr": 0.4650144942518337,
    "dd": 0.5202003167296143,
    "sharpe": 1.176235974730921
@@ -59,7 +59,7 @@
   {
    "slug": "family-session-timing",
    "name": "Session-timing TQQQ",
-   "tagline": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
+   "tagline": "Holds TQQQ every night and through the first half hour, and buys earlier on up days.",
    "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
    "cagr": 0.4625915827166389,
    "dd": 0.41417213608723935,
@@ -77,8 +77,8 @@
   {
    "slug": "family-change-point",
    "name": "Change-point regime",
-   "tagline": "Online structural-break detection",
-   "summary": "The stated bar is TQQQ 36.72% CAGR / 82.29% max DD / 0.82 Sharpe. The local 1-minute benchmark is 36.15% / 82.29% / 0.80. The primary clears both at 1 bp, 5 bp and 10 bp, with a materially lower drawdown and lower volatility.",
+   "tagline": "Holds TQQQ for 20 sessions after a run of QQQ up days and T-bills after a run of down days.",
+   "summary": "A cumulative-sum (CUSUM) test counts QQQ up days against down days. When the up count passes 3, hold TQQQ for 20 sessions; when the down count passes 3, go to T-bills.",
    "cagr": 0.45293742387586544,
    "dd": 0.5409739695081073,
    "sharpe": 1.1364352461246676
@@ -95,8 +95,8 @@
   {
    "slug": "family-hurst-persistence",
    "name": "Hurst persistence",
-   "tagline": "Hurst/variance-ratio regime",
-   "summary": "The stated bar is TQQQ 36.72% CAGR / 82.29% max DD / 0.82 Sharpe on daily closes. The local 1-minute bt.benchmark TQQQ is 36.15% / 82.29% / 0.80; the 0.57 pp difference is a mark-convention difference. The primary clears both at 1 bp, 5 bp and 10 bp.",
+   "tagline": "Holds TQQQ when QQQ's daily returns tend to reverse, or when they do not trend strongly and the week is up.",
+   "summary": "Estimates QQQ's Hurst exponent from the variance of 5-day against 1-day returns over 252 sessions. Hold TQQQ when it is in the lowest 30% of its own history, or below the 70th percentile with QQQ up over five sessions; otherwise T-bills.",
    "cagr": 0.430036508310808,
    "dd": 0.5625289246942228,
    "sharpe": 1.0500413963031756
@@ -140,8 +140,8 @@
   {
    "slug": "family-rates-volatility",
    "name": "Rates volatility",
-   "tagline": "MOVE rates-vol regime",
-   "summary": "New rates-volatility family; full-window holdout.",
+   "tagline": "Holds TQQQ while Treasury-market volatility is below its one-year median.",
+   "summary": "When the MOVE index of Treasury volatility is below its 252-session median, hold TQQQ; otherwise T-bills.",
    "cagr": 0.38803898709404727,
    "dd": 0.4193533311417291,
    "sharpe": 1.0598529763317859
@@ -149,8 +149,8 @@
   {
    "slug": "family-energy-rotation",
    "name": "Energy rotation",
-   "tagline": "XLE/XLK energy-vs-tech leadership",
-   "summary": "New energy-rotation family; full-window holdout.",
+   "tagline": "Holds TQQQ unless energy stocks are beating technology stocks.",
+   "summary": "When the XLE/XLK ratio has not risen over 20 sessions, hold TQQQ; when energy leads, hold T-bills.",
    "cagr": 0.3648214527298852,
    "dd": 0.6989160359593212,
    "sharpe": 0.8963920562277656
@@ -194,8 +194,8 @@
   {
    "slug": "family-volume-skew",
    "name": "Volume skew",
-   "tagline": "QQQ up/down volume asymmetry below its prior-60-session 40th percentile.",
-   "summary": "When up-volume minus down-volume is unusually skewed, buy TQQQ for the next session; BIL otherwise. A distinct volume-asymmetry family with low correlation to the winners; active but below the full CAGR bar.",
+   "tagline": "Holds TQQQ for the session after a day when unusually little volume traded in rising minutes.",
+   "summary": "Compares QQQ's volume in rising minutes with its volume in falling minutes. When the balance is below the 40th percentile of the past 60 sessions, hold TQQQ for the next session; otherwise stay out.",
    "cagr": 0.34390739057174313,
    "dd": 0.4636365186057386,
    "sharpe": 1.0313117201844226
@@ -203,8 +203,8 @@
   {
    "slug": "family-breadth",
    "name": "Equal-weight breadth",
-   "tagline": "RSP/SPY breadth",
-   "summary": "New breadth family; full-window holdout.",
+   "tagline": "Holds TQQQ while the average S&P 500 stock keeps up with the index.",
+   "summary": "Averages how unusual the 20- and 60-session changes of the equal-weight to cap-weight S&P 500 ratio (RSP/SPY) are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
    "cagr": 0.34205260338363885,
    "dd": 0.6362344976121757,
    "sharpe": 0.9227543633330384
@@ -221,8 +221,8 @@
   {
    "slug": "family-financials-rotation",
    "name": "Financials rotation",
-   "tagline": "XLF/XLK financials-vs-tech leadership",
-   "summary": "External financials-rotation family; full-window holdout.",
+   "tagline": "Holds TQQQ while financial stocks lead technology stocks.",
+   "summary": "When the XLF/XLK ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
    "cagr": 0.3360082702948668,
    "dd": 0.5392569079845981,
    "sharpe": 0.8953409885502899
@@ -231,7 +231,7 @@
    "slug": "family-skew-change",
    "name": "SKEW tail-risk impulse",
    "tagline": "CBOE SKEW 20-session change as a contrarian tail-risk gate",
-   "summary": "When tail-risk hedging demand is rising (SKEW 20-session change in its top half), buy TQQQ; otherwise BIL.",
+   "summary": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
    "cagr": 0.3219627227872712,
    "dd": 0.543259796845558,
    "sharpe": 0.8971269221924456
@@ -239,8 +239,8 @@
   {
    "slug": "family-sector-rotation",
    "name": "Growth/defensive rotation",
-   "tagline": "XLK/XLU sector leadership",
-   "summary": "New sector-rotation family; full-window holdout.",
+   "tagline": "Holds TQQQ while technology stocks lead utilities.",
+   "summary": "Averages how unusual the 20- and 60-session changes of the XLK/XLU ratio are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
    "cagr": 0.2986214478144329,
    "dd": 0.44789171186205445,
    "sharpe": 0.9423807591618618
@@ -248,8 +248,8 @@
   {
    "slug": "family-retail-rotation",
    "name": "Retail rotation",
-   "tagline": "XRT/SPY consumer leadership",
-   "summary": "External retail-rotation family; full-window holdout.",
+   "tagline": "Holds TQQQ while retail stocks lead the S&P 500.",
+   "summary": "When the XRT/SPY ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
    "cagr": 0.278195382237278,
    "dd": 0.5521812613789022,
    "sharpe": 0.8990940312943363
@@ -266,8 +266,8 @@
   {
    "slug": "family-homebuilder-rotation",
    "name": "Homebuilder rotation",
-   "tagline": "XHB/SPY housing-cycle leadership",
-   "summary": "External homebuilder-rotation family; full-window holdout.",
+   "tagline": "Holds TQQQ while homebuilders lead the S&P 500.",
+   "summary": "When the XHB/SPY ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
    "cagr": 0.2497474041962453,
    "dd": 0.5888929037439536,
    "sharpe": 0.7512867222586379
@@ -320,8 +320,8 @@
   {
    "slug": "family-yen-carry",
    "name": "Yen carry",
-   "tagline": "USDJPY carry/safe-haven impulse",
-   "summary": "External yen-carry family; full-window holdout.",
+   "tagline": "Holds TQQQ while the dollar has risen against the yen over 40 sessions.",
+   "summary": "When USD/JPY is higher than 40 sessions ago, hold TQQQ; when the yen has strengthened, hold T-bills.",
    "cagr": 0.18205562483857207,
    "dd": 0.7146786989622318,
    "sharpe": 0.5915139333785726
@@ -410,8 +410,8 @@
   {
    "slug": "dual-speed-regime",
    "name": "Intraday 60-minute trend",
-   "tagline": "QQQ's 60-minute EMA cross measures intraday trend persistence; hold TQQQ only while that trend is up.",
-   "summary": "An intraday-only, trend-tiered TQQQ position designed to be independent of the overnight base. The pre-registered intraday-only version earns 5.4% at 1 bp and -16.7% at 5 bp; the shipped overnight variant's 28.8% is 90% TQQQ overnight drift.",
+   "tagline": "Holds TQQQ while QQQ's 60-minute trend is up, nights included, and half as much when the trend is weak.",
+   "summary": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
    "cagr": 0.05153512944557814,
    "dd": 0.36927344747894875,
    "sharpe": 0.3476221609356034

@@ -218,7 +218,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </div>
           <p className="mt-3 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
             The luck figure corrects for the {index.rows.length} rules shown, not for all {num(index.variants_tried)} variants tried in this project, so the real one is higher. The
-            rules were picked on 2016–2023, which flatters the first period. These tables stop at {longDate(index.research_end)}.
+            rules were picked on 2016–2023, which flatters the first period. These tables stop at {longDate(index.research_end)}.{" "}
+            <a href={withBase("/daytrade/method#formulas")} className="text-sky-300 hover:text-sky-200">Formulas and sources</a>.
           </p>
         </Section>
 

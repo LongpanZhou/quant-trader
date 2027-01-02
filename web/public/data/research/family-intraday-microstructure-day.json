@@ -11,7 +11,7 @@
  "status": "verified-full",
  "assessment": {
   "verdict": "Verified - intraday microstructure (1 bp only)",
-  "reason": "2016-2026: 40.97% CAGR / 47.42% DD / 1.05 Sharpe, holdout 32.55%; 1 bp only. Corrected 1999-2026: -100% CAGR / 100% DD; the long-run path is a reconstructed-minute and synthetic-TQQQ stress test, not a tradable result."
+  "reason": "2016-2026: 40.97% CAGR / 47.42% DD / 1.05 Sharpe, holdout 32.55%; 1 bp only."
  },
  "paths": {
   "report": "research/strategies/family-intraday-microstructure-day/report.md",
@@ -34,8 +34,8 @@
    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4416622"
   },
   {
-   "label": "Zarattini, Barbon & Aziz (2024), Beat the Market: Intraday Momentum",
-   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4729284"
+   "label": "Zarattini, Aziz & Barbon (2024), Beat the Market: An Effective Intraday Momentum Strategy for S&P500 ETF (SPY)",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4824172"
   },
   {
    "label": "Gao, Han, Li & Zhou (2018), Market Intraday Momentum",
@@ -72,8 +72,8 @@
   },
   {
    "idea": "Intraday momentum persists within the session.",
-   "source": "Zarattini, Barbon & Aziz (2024), Beat the Market: Intraday Momentum",
-   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4729284",
+   "source": "Zarattini, Aziz & Barbon (2024), Beat the Market: An Effective Intraday Momentum Strategy for S&P500 ETF (SPY)",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4824172",
    "source_type": "parent literature",
    "role": "supports",
    "role_detail": "Supports the first-30-minute continuation",
@@ -81,7 +81,7 @@
    "confidence": "high"
   },
   {
-   "idea": "The first half-hour return predicts later intraday returns.",
+   "idea": "The first half-hour return predicts the last half-hour return.",
    "source": "Gao, Han, Li & Zhou (2018), Market Intraday Momentum",
    "url": "https://doi.org/10.1016/j.jfineco.2018.05.009",
    "source_type": "parent literature",

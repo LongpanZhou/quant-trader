@@ -1,8 +1,8 @@
 {
  "slug": "family-hurst-persistence",
  "name": "Hurst persistence",
- "tagline": "Hurst/variance-ratio regime",
- "summary": "The stated bar is TQQQ 36.72% CAGR / 82.29% max DD / 0.82 Sharpe on daily closes. The local 1-minute bt.benchmark TQQQ is 36.15% / 82.29% / 0.80; the 0.57 pp difference is a mark-convention difference. The primary clears both at 1 bp, 5 bp and 10 bp.",
+ "tagline": "Holds TQQQ when QQQ's daily returns tend to reverse, or when they do not trend strongly and the week is up.",
+ "summary": "Estimates QQQ's Hurst exponent from the variance of 5-day against 1-day returns over 252 sessions. Hold TQQQ when it is in the lowest 30% of its own history, or below the 70th percentile with QQQ up over five sessions; otherwise T-bills.",
  "metrics": {
   "cagr": 0.430036508310808,
   "dd": 0.5625289246942228,
@@ -26,14 +26,23 @@
   "spec": true,
   "provenance": true
  },
- "decision": "The Hurst exponent summarises how quickly the variance of a return series scales with the horizon. For a random walk H = 0.5. H > 0.5 means increments are positively autocorrelated (persistence / trend), H < 0.5 means they are negatively autocorrelated (mean reversion).",
+ "decision": "Estimates QQQ's Hurst exponent from the variance of 5-day against 1-day returns over 252 sessions. Hold TQQQ when it is in the lowest 30% of its own history, or below the 70th percentile with QQQ up over five sessions; otherwise T-bills.",
  "rules": [],
- "papers": [],
+ "papers": [
+  {
+   "label": "Lo & MacKinlay (1988), Stock Market Prices Do Not Follow Random Walks: Evidence from a Simple Specification Test",
+   "url": "https://doi.org/10.1093/rfs/1.1.41"
+  },
+  {
+   "label": "Hurst (1951), Long-Term Storage Capacity of Reservoirs",
+   "url": "https://doi.org/10.1061/TACEAT.0006518"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
-  "mechanism": "The Hurst exponent summarises how quickly the variance of a return series scales with the horizon. For a random walk H = 0.5. H > 0.5 means increments are positively autocorrelated (persistence / trend), H < 0.5 means they are negatively autocorrelated (mean reversion).",
+  "origin": "No paper tests this trading rule; it is the project's own idea. The calculation it uses is published: Lo & MacKinlay (1988), Stock Market Prices Do Not Follow Random Walks: Evidence from a Simple Specification Test; Hurst (1951), Long-Term Storage Capacity of Reservoirs.",
+  "mechanism": "Estimates QQQ's Hurst exponent from the variance of 5-day against 1-day returns over 252 sessions. Hold TQQQ when it is in the lowest 30% of its own history, or below the 70th percentile with QQQ up over five sessions; otherwise T-bills.",
   "steps": [],
-  "why": "The Hurst exponent summarises how quickly the variance of a return series scales with the horizon. For a random walk H = 0.5. H > 0.5 means increments are positively autocorrelated (persistence / trend), H < 0.5 means they are negatively autocorrelated (mean reversion).",
+  "why": "Holds TQQQ when QQQ's daily returns tend to reverse, or when they do not trend strongly and the week is up.",
   "falsifiers": [
    "Primary 1 bp CAGR <= 36.72% or max drawdown >= 82.29%.",
    "Fewer than 5 of the 8 grid cells clear the same bar.",
@@ -54,6 +63,26 @@
    "role_detail": "",
    "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 43.0% CAGR / 56.3% max drawdown / 1.05 Sharpe at 1 bp.",
    "confidence": ""
+  },
+  {
+   "idea": "Formula: VR(5) = variance of 5-day returns / (5 x variance of 1-day returns); H = 0.5 + ln VR(5) / (2 ln 5)",
+   "source": "Lo & MacKinlay (1988), Stock Market Prices Do Not Follow Random Walks: Evidence from a Simple Specification Test",
+   "url": "https://doi.org/10.1093/rfs/1.1.41",
+   "source_type": "parent literature",
+   "role": "method",
+   "role_detail": "Source of the calculation, not of the trading idea.",
+   "evidence": "The variance ratio is theirs. Turning it into H assumes returns scale like a fractional random walk.",
+   "confidence": "high"
+  },
+  {
+   "idea": "The exponent H and its reading: above 0.5 trends persist, below 0.5 they reverse",
+   "source": "Hurst (1951), Long-Term Storage Capacity of Reservoirs",
+   "url": "https://doi.org/10.1061/TACEAT.0006518",
+   "source_type": "parent literature",
+   "role": "method",
+   "role_detail": "Source of the calculation, not of the trading idea.",
+   "evidence": "Hurst used a rescaled-range estimate on river levels, not a variance ratio on prices.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

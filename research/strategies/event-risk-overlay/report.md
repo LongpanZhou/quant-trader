@@ -203,7 +203,7 @@ and placebo tables, the sub-periods, and the bootstrap.
 | claim | source | role |
 |---|---|---|
 | Expiry-day returns are weak (SPY 1993-2024: −0.77% average, 51.4% win rate, −23.55% compounded) | QuantifiedStrategies, *The Options Expiration Week Effect* — https://quantifiedstrategies.substack.com/p/the-options-expiration-week-effect-aa2 | inspired the rule; my dev measurement is the same sign, smaller |
-| Expiry-cycle flow is a real order-imbalance phenomenon (rollover on the third Friday and the following Monday) | *Option returns: a tale of the expiration rollover day*, FMA 2025 — https://www.fma.org/assets/docs/Derivatives2025/GarciaAres.pdf | supports the mechanism (read as excerpt only) |
+| Expiry-cycle flow is a real order-imbalance phenomenon (rollover on the third Friday and the following Monday) | Garcia-Ares & Muravyev (2025), *Option returns: a tale of the expiration rollover day* — https://www.fma.org/assets/docs/Derivatives2025/GarciaAres.pdf | supports the mechanism (read as excerpt only) |
 | Expiry **weeks** have above-average returns (the complement of the day effect) | Quantpedia, *Option-Expiration Week Effect* — https://quantpedia.com/strategies/option-expiration-week-effect | partial: opposite sign to the day-level claim, so it is used only as a map of the cycle, not as support for the window |
 | The expiry-session drift measured here (dev only) | Own test, `explore.py`, 2016-01-04 → 2023-12-29 | the evidence the strategy rests on |
 | NYSE holiday / third-Friday calendar | Own implementation of the published observance rules | ex-ante by construction |

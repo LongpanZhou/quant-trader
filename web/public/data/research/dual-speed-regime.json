@@ -1,8 +1,8 @@
 {
  "slug": "dual-speed-regime",
  "name": "Intraday 60-minute trend",
- "tagline": "QQQ's 60-minute EMA cross measures intraday trend persistence; hold TQQQ only while that trend is up.",
- "summary": "An intraday-only, trend-tiered TQQQ position designed to be independent of the overnight base. The pre-registered intraday-only version earns 5.4% at 1 bp and -16.7% at 5 bp; the shipped overnight variant's 28.8% is 90% TQQQ overnight drift.",
+ "tagline": "Holds TQQQ while QQQ's 60-minute trend is up, nights included, and half as much when the trend is weak.",
+ "summary": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
  "metrics": {
   "cagr": 0.05153512944557814,
   "dd": 0.36927344747894875,
@@ -11,7 +11,7 @@
  "status": "verified-full",
  "assessment": {
   "verdict": "Verified - intraday microstructure",
-  "reason": "2016-2026: 5.15% CAGR / 36.93% DD / 0.35 Sharpe. Corrected 1999-2026: -16.02% CAGR / 99.98% DD / -0.24 Sharpe."
+  "reason": "The version that sold every afternoon made 5.15% a year over 2016-2026 (36.93% drawdown, 0.35 Sharpe). The charted version holds overnight."
  },
  "paths": {
   "report": "research/strategies/dual-speed-regime/report.md",
@@ -26,12 +26,12 @@
   "spec": true,
   "provenance": false
  },
- "decision": "An intraday-only, trend-tiered TQQQ position designed to be independent of the overnight base. The pre-registered intraday-only version earns 5.4% at 1 bp and -16.7% at 5 bp; the shipped overnight variant's 28.8% is 90% TQQQ overnight drift.",
+ "decision": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
  "rules": [
-  "ATR trailing stop: while long, exit if TQQQ's 60-minute close falls more than",
-  "Hard time exit: flat at the 15:29 bar close (15:30 fill); no closing-auction or",
-  "Trend-tiered size: 50% in mild uptrends, 100% only when the EMA spread is above",
-  "No new entries after 14:29 and none in the first 60 minutes."
+  "Build 60-minute QQQ bars and two averages of their closes, EMA(10) and EMA(30).",
+  "Buy TQQQ when EMA(10) is above EMA(30): 100% when the gap is above 0.30%, otherwise 50%. The rest stays in cash.",
+  "Hold through the night while the trend is up. Sell when EMA(10) falls below EMA(30).",
+  "Also sell when TQQQ's 60-minute close is more than 2.5 x ATR(14) below its highest 60-minute close since entry, and do not buy again that day."
  ],
  "papers": [
   {
@@ -49,14 +49,14 @@
  ],
  "brief": {
   "origin": "The idea is adapted from Own prior work: round-2 dual-speed-regime study.",
-  "mechanism": "An intraday-only, trend-tiered TQQQ position designed to be independent of the overnight base. The pre-registered intraday-only version earns 5.4% at 1 bp and -16.7% at 5 bp; the shipped overnight variant's 28.8% is 90% TQQQ overnight drift.",
+  "mechanism": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
   "steps": [
-   "ATR trailing stop: while long, exit if TQQQ's 60-minute close falls more than",
-   "Hard time exit: flat at the 15:29 bar close (15:30 fill); no closing-auction or",
-   "Trend-tiered size: 50% in mild uptrends, 100% only when the EMA spread is above",
-   "No new entries after 14:29 and none in the first 60 minutes."
+   "Build 60-minute QQQ bars and two averages of their closes, EMA(10) and EMA(30).",
+   "Buy TQQQ when EMA(10) is above EMA(30): 100% when the gap is above 0.30%, otherwise 50%. The rest stays in cash.",
+   "Hold through the night while the trend is up. Sell when EMA(10) falls below EMA(30).",
+   "Also sell when TQQQ's 60-minute close is more than 2.5 x ATR(14) below its highest 60-minute close since entry, and do not buy again that day."
   ],
-  "why": "QQQ's 60-minute EMA cross measures intraday trend persistence; hold TQQQ only while that trend is up.",
+  "why": "Holds TQQQ while QQQ's 60-minute trend is up, nights included, and half as much when the trend is weak.",
   "falsifiers": [
    "Development correlation with the 165-day baseline >= 0.60.",
    "Development CAGR < 5% or Sharpe < 0.40 at 5 bp.",
@@ -65,7 +65,7 @@
    "A random or lagged-EMA placebo with matched exposure/turnover performs as well.",
    "The 10 bp result is negative, or the 5 bp Sharpe is below 0.30."
   ],
-  "caveat": ""
+  "caveat": "Two versions exist. The chart, the library and the code on this page use the version that holds overnight, chosen after seeing its 2016-2023 result: 24.8% a year from January 2016 to October 23, 2026. The four figures above are the earlier version that sold every afternoon: 5.15% a year on the same dates."
  },
  "provenance_cards": [
   {

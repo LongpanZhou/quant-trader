@@ -95,7 +95,7 @@
     },
     {
       "source": "Stivers & Sun (2013) - Returns and option activity over the option-expiration week for S&P 100 stocks",
-      "url": "https://doi.org/10.1016/j.jbankfin.2013.07.007",
+      "url": "https://doi.org/10.1016/j.jbankfin.2013.07.030",
       "why_rejected": "The paper documents a positive OpEx-week drift, not the negative last-30-minutes block. The OpEx-week 15:00-15:30 block is negative in both halves (-3.28 / -6.63 bp), so the carve does cut 10y DD to 40.87%, but with ~100 fills a year it collapses at 5 bp (44.95/47.81 and 37.77/33.07). Not usable as a weekly-drift rule."
     },
     {

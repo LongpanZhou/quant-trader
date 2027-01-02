@@ -1,8 +1,8 @@
 {
  "slug": "family-change-point",
  "name": "Change-point regime",
- "tagline": "Online structural-break detection",
- "summary": "The stated bar is TQQQ 36.72% CAGR / 82.29% max DD / 0.82 Sharpe. The local 1-minute benchmark is 36.15% / 82.29% / 0.80. The primary clears both at 1 bp, 5 bp and 10 bp, with a materially lower drawdown and lower volatility.",
+ "tagline": "Holds TQQQ for 20 sessions after a run of QQQ up days and T-bills after a run of down days.",
+ "summary": "A cumulative-sum (CUSUM) test counts QQQ up days against down days. When the up count passes 3, hold TQQQ for 20 sessions; when the down count passes 3, go to T-bills.",
  "metrics": {
   "cagr": 0.45293742387586544,
   "dd": 0.5409739695081073,
@@ -26,24 +26,29 @@
   "spec": true,
   "provenance": true
  },
- "decision": "A change-point detector asks a different question from a trend filter: has the data-generating process changed, not is price above an average? The CUSUM is the simplest sequential answer. It accumulates evidence of a shift in the up/down balance and fires when the evidence crosses a threshold.",
+ "decision": "A cumulative-sum (CUSUM) test counts QQQ up days against down days. When the up count passes 3, hold TQQQ for 20 sessions; when the down count passes 3, go to T-bills.",
  "rules": [
   "x[d] uses the QQQ 15:59 close and the prior session's 15:59 close.",
-  "S+, S- are updated once per session at the 15:59 close; the recursion is",
-  "A break at the close of day d is known at 15:59 and fills at the 09:30 open",
+  "S+, S- are updated once per session at the 15:59 close; the recursion is causal and starts after a 20-session data warm-up.",
+  "A break at the close of day d is known at 15:59 and fills at the 09:30 open of day d+1.",
   "No volatility estimate, no moving average and no full-sample scaling is used."
  ],
- "papers": [],
+ "papers": [
+  {
+   "label": "Page (1954), Continuous Inspection Schemes",
+   "url": "https://doi.org/10.1093/biomet/41.1-2.100"
+  }
+ ],
  "brief": {
-  "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
-  "mechanism": "A change-point detector asks a different question from a trend filter: has the data-generating process changed, not is price above an average? The CUSUM is the simplest sequential answer. It accumulates evidence of a shift in the up/down balance and fires when the evidence crosses a threshold.",
+  "origin": "No paper tests this trading rule; it is the project's own idea. The calculation it uses is published: Page (1954), Continuous Inspection Schemes.",
+  "mechanism": "A cumulative-sum (CUSUM) test counts QQQ up days against down days. When the up count passes 3, hold TQQQ for 20 sessions; when the down count passes 3, go to T-bills.",
   "steps": [
    "x[d] uses the QQQ 15:59 close and the prior session's 15:59 close.",
-   "S+, S- are updated once per session at the 15:59 close; the recursion is",
-   "A break at the close of day d is known at 15:59 and fills at the 09:30 open",
+   "S+, S- are updated once per session at the 15:59 close; the recursion is causal and starts after a 20-session data warm-up.",
+   "A break at the close of day d is known at 15:59 and fills at the 09:30 open of day d+1.",
    "No volatility estimate, no moving average and no full-sample scaling is used."
   ],
-  "why": "A change-point detector asks a different question from a trend filter: has the data-generating process changed, not is price above an average? The CUSUM is the simplest sequential answer. It accumulates evidence of a shift in the up/down balance and fires when the evidence crosses a threshold. The family hypothesis is: a detected break marks a new direction / volatility state, and the new state persists long enough to trade with a fixed holding window. The primary uses the sign of the daily return as the increment",
+  "why": "Holds TQQQ for 20 sessions after a run of QQQ up days and T-bills after a run of down days.",
   "falsifiers": [
    "Primary 1 bp CAGR <= 36.72% or max drawdown >= 82.29%.",
    "Fewer than 5 of the 8 grid cells clear the same bar.",
@@ -64,6 +69,16 @@
    "role_detail": "",
    "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 45.3% CAGR / 54.1% max drawdown / 1.14 Sharpe at 1 bp.",
    "confidence": ""
+  },
+  {
+   "idea": "Formula: S+ = max(0, S+ + x - k) and S- = max(0, S- - x - k); act when one passes 3",
+   "source": "Page (1954), Continuous Inspection Schemes",
+   "url": "https://doi.org/10.1093/biomet/41.1-2.100",
+   "source_type": "parent literature",
+   "role": "method",
+   "role_detail": "Source of the calculation, not of the trading idea.",
+   "evidence": "The CUSUM test is theirs. Its use on up and down days, and the threshold of 3, are own choices.",
+   "confidence": "high"
   }
  ],
  "rejected_sources": [],

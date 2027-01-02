@@ -1,8 +1,8 @@
 {
  "slug": "family-breadth",
  "name": "Equal-weight breadth",
- "tagline": "RSP/SPY breadth",
- "summary": "New breadth family; full-window holdout.",
+ "tagline": "Holds TQQQ while the average S&P 500 stock keeps up with the index.",
+ "summary": "Averages how unusual the 20- and 60-session changes of the equal-weight to cap-weight S&P 500 ratio (RSP/SPY) are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
  "metrics": {
   "cagr": 0.34205260338363885,
   "dd": 0.6362344976121757,
@@ -26,10 +26,10 @@
   "spec": true,
   "provenance": true
  },
- "decision": "New breadth family; full-window holdout.",
+ "decision": "Averages how unusual the 20- and 60-session changes of the equal-weight to cap-weight S&P 500 ratio (RSP/SPY) are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
  "rules": [
   "m20_t = R_t - R_{t-20} and m60_t = R_t - R_{t-60}.",
-  "z20_t is the z-score of m20_t against its trailing 252 observations",
+  "z20_t is the z-score of m20_t against its trailing 252 observations (minimum 120); z60_t is the same for m60_t.",
   "score_t = (z20_t + z60_t) / 2.",
   "TQQQ if score_t >= +0.50",
   "BIL if score_t <= -0.50",
@@ -40,16 +40,18 @@
  "papers": [],
  "brief": {
   "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
-  "mechanism": "An index can rise while most of its constituents do not. The RSP/SPY ratio measures that distinction directly: RSP is the equal-weight S&P 500, SPY is the cap-weight S&P 500. When RSP keeps up with or beats SPY, the rally is broad and the marginal stock is participating. When SPY pulls away from RSP, the index is being carried by a small number of mega-caps and breadth is narrowing.",
+  "mechanism": "Averages how unusual the 20- and 60-session changes of the equal-weight to cap-weight S&P 500 ratio (RSP/SPY) are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
   "steps": [
    "m20_t = R_t - R_{t-20} and m60_t = R_t - R_{t-60}.",
-   "z20_t is the z-score of m20_t against its trailing 252 observations",
+   "z20_t is the z-score of m20_t against its trailing 252 observations (minimum 120); z60_t is the same for m60_t.",
    "score_t = (z20_t + z60_t) / 2.",
    "TQQQ if score_t >= +0.50",
    "BIL if score_t <= -0.50",
-   "QQQ otherwise."
+   "QQQ otherwise.",
+   "During the z-score warm-up (score not finite), hold QQQ, never TQQQ.",
+   "Weights are long-only fractions of equity and sum to 1."
   ],
-  "why": "If the result is in these ranges with a positive placebo and a materially worse static blend, the RSP/SPY object carries information. The main risk is regime asymmetry: narrow breadth can persist for a long time in a mega-cap rally (notably 2023), so the defensive state can be early and expensive. The report states whether that risk materialised.",
+  "why": "Idea: a rally in which the average stock keeps up with the largest ones is safer to own with leverage than a narrow one.",
   "falsifiers": [
    "1 bp CAGR <= 36.72% or 1 bp max DD >= 82.29% (the published TQQQ bar).",
    "10 bp CAGR <= 36.72% (the edge is a cost artefact).",
@@ -58,7 +60,7 @@
    "Fewer than 100 fills or fewer than 30 independent fill events.",
    "Any of the three subperiods (2016-2019, 2020-2021, 2022-2023) has a negative CAGR."
   ],
-  "caveat": "The primary fails by 1.1 pp at 1 bp. This is not a rounding issue; the 5 bp and 10 bp results are materially worse. 2022 is the failure. The signal did not turn defensive early enough and then whipsawed; -57.2% is worse than the strategy's own static mix. The plateau is parameter-sensitive. The passing cells are scattered corners, and the best cell is a slower 60-day variant that also fails at 10 bp."
+  "caveat": "It missed its own development target by 1.1 points a year, and its worst drawdown, in the 2022 bear market, was 63.6%. Narrow markets can also rise for a long time, and then the rule stays out."
  },
  "provenance_cards": [
   {

@@ -25,10 +25,15 @@ def main():
             summary = META[slug]["summary"]
         elif slug == "ratio-froth":
             tagline = (
-                "The original 165-day shared-base leader, included as a system "
-                "for the same-window comparison."
+                "Holds TQQQ while QQQ is above its 165-day average, plain QQQ when the "
+                "TQQQ/QQQ ratio is stretched, and T-bills below the average."
             )
-            summary = "No separate treatment; same 2016-2026 window and metrics."
+            summary = (
+                "TQQQ while QQQ closed above its 165-day average, T-bills otherwise. When the "
+                "TQQQ/QQQ price ratio is more than 0.18 (in logs) above its 200-day average, QQQ "
+                "replaces TQQQ. If QQQ opens the day below 1.01 times its 20-day average, a 4% fall "
+                "of TQQQ from its open moves everything to T-bills until the next day."
+            )
         else:
             d = json.loads((HERE / slug / "result.json").read_text())
             tagline = d.get("idea", "")

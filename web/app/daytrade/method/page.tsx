@@ -3,6 +3,7 @@ import { DaytradeComparison } from "@/components/daytrade-comparison";
 import { DaytradeGrowth } from "@/components/daytrade-growth";
 import { DaytradeOverlay } from "@/components/daytrade-overlay";
 import { DaytradePractice, DaytradeResults } from "@/components/daytrade-switch";
+import { FormulaTable } from "@/components/formulas";
 import { DataTable, RowHead, Section, Td, Th, VerdictPill } from "@/components/daytrade-ui";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
@@ -170,6 +171,10 @@ export default function DaytradeMethodPage() {
             Not modelled: finding shares to short, trading halts, the short-sale restriction, taxes, and the effect of
             our own orders on the price.
           </p>
+        </Section>
+
+        <Section id="formulas" eyebrow="Formulas" title="How each number is calculated" note="The assumptions are ours where the paper leaves a choice.">
+          <FormulaTable section="daytrade" />
         </Section>
 
         <Section

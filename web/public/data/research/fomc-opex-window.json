@@ -28,17 +28,17 @@
  },
  "decision": "Holds TQQQ from FOMC decision +3 through +20 and from monthly OpEx +1 through +3, BIL otherwise, halving exposure when the 20/100-day realised-vol ratio exceeds 1.25. The calendar is hardcoded ex-ante through 2026; the return edge is concentrated in 2020-2023 and it lags calm bulls.",
  "rules": [
-  "85 scheduled FOMC decision days, from 2016-01-27 through 2026-09-16",
-  "130 monthly OpEx dates, 2016 through 2026-10-16, hardcoded from the",
-  "An entry target is set on the prior session's last bar and filled at the next",
-  "A pure scale change inside a live block is rebalanced at the next open. This",
+  "85 scheduled FOMC decision days, from 2016-01-27 through 2026-09-16 (the last scheduled decision before the 2026-10-23 holdout end), hardcoded from the Fed's published meeting calendars. The 2016-2023 development panel contains 63 of them; the 22 dates from 2024-01-31 through 2026-09-16 are ex-ante schedule entries for the holdout. The unscheduled emergency meetings (2020-03-03, 2020-03-15) are excluded because they were not knowable in advance. The scheduled 2020-03-18 meeting was cancelled and is excluded from the centre; a sensitivity adds it.",
+  "130 monthly OpEx dates, 2016 through 2026-10-16, hardcoded from the third-Friday rule with holiday rolls. The development panel contains 96; the 34 dates from 2024-01-19 through 2026-10-16 are ex-ante schedule entries for the holdout. The only holiday roll in the extension is 2025-04-17 (Good Friday 2025-04-18); the development rolls are 2019-04-18 and 2022-04-14.",
+  "An entry target is set on the prior session's last bar and filled at the next session's 09:30 open. A calendar block end is sold at the 15:59 open, so the position is not carried overnight after the window.",
+  "A pure scale change inside a live block is rebalanced at the next open. This keeps the volatility signal causal: session k uses the ratio through the close of k-1.",
   "A session in both windows is held once, not double-weighted.",
   "No stop, no trend filter, no shorting, no leverage beyond 100% TQQQ.",
-  "The December 2023 FOMC window runs past the sample and is truncated at"
+  "The December 2023 FOMC window runs past the sample and is truncated at 2023-12-29: 62 complete FOMC cycles, 1 truncated."
  ],
  "papers": [
   {
-   "label": "Garcia-Ares et al. (2025), Option returns: a tale of the expiration rollover day",
+   "label": "Garcia-Ares & Muravyev (2025), Option returns: a tale of the expiration rollover day",
    "url": "https://www.fma.org/assets/docs/Derivatives2025/GarciaAres.pdf"
   }
  ],
@@ -46,12 +46,13 @@
   "origin": "No paper tests this exact rule. The linked papers support the components listed in Provenance.",
   "mechanism": "Holds TQQQ from FOMC decision +3 through +20 and from monthly OpEx +1 through +3, BIL otherwise, halving exposure when the 20/100-day realised-vol ratio exceeds 1.25. The calendar is hardcoded ex-ante through 2026; the return edge is concentrated in 2020-2023 and it lags calm bulls.",
   "steps": [
-   "85 scheduled FOMC decision days, from 2016-01-27 through 2026-09-16",
-   "130 monthly OpEx dates, 2016 through 2026-10-16, hardcoded from the",
-   "An entry target is set on the prior session's last bar and filled at the next",
-   "A pure scale change inside a live block is rebalanced at the next open. This",
+   "85 scheduled FOMC decision days, from 2016-01-27 through 2026-09-16 (the last scheduled decision before the 2026-10-23 holdout end), hardcoded from the Fed's published meeting calendars. The 2016-2023 development panel contains 63 of them; the 22 dates from 2024-01-31 through 2026-09-16 are ex-ante schedule entries for the holdout. The unscheduled emergency meetings (2020-03-03, 2020-03-15) are excluded because they were not knowable in advance. The scheduled 2020-03-18 meeting was cancelled and is excluded from the centre; a sensitivity adds it.",
+   "130 monthly OpEx dates, 2016 through 2026-10-16, hardcoded from the third-Friday rule with holiday rolls. The development panel contains 96; the 34 dates from 2024-01-19 through 2026-10-16 are ex-ante schedule entries for the holdout. The only holiday roll in the extension is 2025-04-17 (Good Friday 2025-04-18); the development rolls are 2019-04-18 and 2022-04-14.",
+   "An entry target is set on the prior session's last bar and filled at the next session's 09:30 open. A calendar block end is sold at the 15:59 open, so the position is not carried overnight after the window.",
+   "A pure scale change inside a live block is rebalanced at the next open. This keeps the volatility signal causal: session k uses the ratio through the close of k-1.",
    "A session in both windows is held once, not double-weighted.",
-   "No stop, no trend filter, no shorting, no leverage beyond 100% TQQQ."
+   "No stop, no trend filter, no shorting, no leverage beyond 100% TQQQ.",
+   "The December 2023 FOMC window runs past the sample and is truncated at 2023-12-29: 62 complete FOMC cycles, 1 truncated."
   ],
   "why": "Owns TQQQ in the FOMC intermeeting drift and the post-OpEx flow window, with a volatility throttle.",
   "falsifiers": [
@@ -67,7 +68,7 @@
  "provenance_cards": [
   {
    "idea": "Option-expiry rollover creates concentrated order flow on the third Friday and following Monday.",
-   "source": "Garcia-Ares et al. (2025), Option returns: a tale of the expiration rollover day",
+   "source": "Garcia-Ares & Muravyev (2025), Option returns: a tale of the expiration rollover day",
    "url": "https://www.fma.org/assets/docs/Derivatives2025/GarciaAres.pdf",
    "source_type": "parent literature",
    "role": "supports",

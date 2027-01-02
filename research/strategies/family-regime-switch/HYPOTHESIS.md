@@ -23,7 +23,7 @@ ratio-froth on both CAGR and drawdown.
 
 ## Rules
 
-- Long-only TQQQ/BIL, weights ≥0, sum ≤1, 2% band, 1 bp headline.
+- Long-only QQQ/TQQQ/BIL, weights ≥0, sum ≤1, 2% band, 1 bp headline.
 - Calm sessions inherit close-location's minute weights.
 - Stress sessions inherit ratio-froth's minute weights.
 - No shorting, no leverage beyond TQQQ, no look-ahead.

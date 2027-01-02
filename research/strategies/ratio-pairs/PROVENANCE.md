@@ -19,8 +19,6 @@ source's support for the specific claim, not about the strategy's profitability.
 - **Avellaneda & Zhang (2010), "Path-Dependence of Leveraged ETF Returns",
   SIAM J. Financial Mathematics.**
   <https://epubs.siam.org/doi/10.1137/090760805>
-  Also the author PDF:
-  <https://math.nyu.edu/inmemoriam/avellaneda/LETFRISKPROF.pdf>
   - *Claim used:* `L_t/L_0 = (S_t/S_0)^b · exp((b−b²)/2 · V_t + financing)`,
     with `V_t` the realised variance. For `b = 3`, `log(TQQQ/QQQ) =
     2·log(QQQ) − 3·V_t`, so the ratio's detrended level is a joint measure of

@@ -28,10 +28,10 @@
  },
  "decision": "Holds TQQQ while the fast trend is up, scales the sleeve inversely to realised TQQQ volatility, and exits on a 2.5% intraday stop with a five-session cooldown. The full-window edge is trend and crash timing; the 2019 range-bound bull was a severe whipsaw.",
  "rules": [
-  "Two-speed daily trend. Enter TQQQ when QQQ's 15:59 close is above its",
-  "Volatility target. TQQQ weight is multiplied by",
-  "Daily crash cooldown. After a QQQ daily log return ≤ −3.5%, go to BIL",
-  "Intraday QQQ crash brake. While long, if QQQ's 1-minute close falls"
+  "Two-speed daily trend. Enter TQQQ when QQQ's 15:59 close is above its 20-day EMA. Exit when QQQ's 15:59 close is 2.5% below its 50-day EMA. The 2.5% buffer is hysteresis; the 20-day entry is the fast leg, the 50-day exit is the slow leg. No 165-day (or 100–250-day) moving average is used.",
+  "Volatility target. TQQQ weight is multiplied by min(1, 0.85 / vol20), where vol20 is annualised TQQQ daily-return volatility over the prior 20 sessions. The remainder is BIL.",
+  "Daily crash cooldown. After a QQQ daily log return ≤ −3.5%, go to BIL at the next open and stay out for 5 sessions.",
+  "Intraday QQQ crash brake. While long, if QQQ's 1-minute close falls 2.5% below the session open, exit at the next minute and stay BIL for the rest of the session and the night. Re-enter at the next open if the daily target is still on. This is a QQQ 2.5% stop, not the old TQQQ 4% stop; a 4% QQQ stop is too wide to matter (ablation below)."
  ],
  "papers": [
   {
@@ -63,10 +63,10 @@
   "origin": "The idea is adapted from Faber (2007), A Quantitative Approach to Tactical Asset Allocation; Gayed & Bilello (2016), Leverage for the Long Run.",
   "mechanism": "Holds TQQQ while the fast trend is up, scales the sleeve inversely to realised TQQQ volatility, and exits on a 2.5% intraday stop with a five-session cooldown. The full-window edge is trend and crash timing; the 2019 range-bound bull was a severe whipsaw.",
   "steps": [
-   "Two-speed daily trend. Enter TQQQ when QQQ's 15:59 close is above its",
-   "Volatility target. TQQQ weight is multiplied by",
-   "Daily crash cooldown. After a QQQ daily log return ≤ −3.5%, go to BIL",
-   "Intraday QQQ crash brake. While long, if QQQ's 1-minute close falls"
+   "Two-speed daily trend. Enter TQQQ when QQQ's 15:59 close is above its 20-day EMA. Exit when QQQ's 15:59 close is 2.5% below its 50-day EMA. The 2.5% buffer is hysteresis; the 20-day entry is the fast leg, the 50-day exit is the slow leg. No 165-day (or 100–250-day) moving average is used.",
+   "Volatility target. TQQQ weight is multiplied by min(1, 0.85 / vol20), where vol20 is annualised TQQQ daily-return volatility over the prior 20 sessions. The remainder is BIL.",
+   "Daily crash cooldown. After a QQQ daily log return ≤ −3.5%, go to BIL at the next open and stay out for 5 sessions.",
+   "Intraday QQQ crash brake. While long, if QQQ's 1-minute close falls 2.5% below the session open, exit at the next minute and stay BIL for the rest of the session and the night. Re-enter at the next open if the daily target is still on. This is a QQQ 2.5% stop, not the old TQQQ 4% stop; a 4% QQQ stop is too wide to matter (ablation below)."
   ],
   "why": "A 20/50-session QQQ trend gate on TQQQ, sized to an 85% volatility budget with a fast crash brake.",
   "falsifiers": [

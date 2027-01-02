@@ -13,16 +13,16 @@ and **tested and rejected** is kept separate.
 - **Links:** NY Fed Staff Report 917 —
   https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr917.pdf ;
   SSRN — https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3546173
-- **Exact claim used:** “overnight (intraday) returns predict subsequent
-  overnight (intraday) returns positively, while overnight (intraday) returns
-  predict subsequent intraday (overnight) returns negatively.” The paper also
-  documents that U.S. equity returns are large and positive during the opening
-  hours of European markets, positive in 20 of 23 years since 1998.
-- **Role:** inspired the `S_on = Σ(overnight − intraday)` signal. The sign is
-  the paper's continuation/reversal pattern: a positive overnight-minus-intraday
+- **Claim used:** the paper cites Lou, Polk & Skouras for the pattern that a
+  stock's overnight (intraday) returns continue overnight (intraday) and reverse
+  in the other session. That evidence is about single stocks, not the index. The
+  paper's own finding is that U.S. equity returns are large and positive during the opening
+  hours of European markets, positive in 20 of the 23 years 1998–2020.
+- **Role:** inspired the `S_on = Σ(overnight − intraday)` signal. The sign
+  follows the single-stock pattern: a positive overnight-minus-intraday
   spread is the state in which the overnight drift is stronger than the
   intraday drift.
-- **Confidence:** high for the claim; medium for the weekly aggregation (the
+- **Confidence:** medium for the claim, which is used on an index here; medium for the weekly aggregation (the
   paper works at the daily/intraday level, not weekly).
 
 ### 2. The overnight/intraday decomposition
@@ -56,9 +56,10 @@ and **tested and rejected** is kept separate.
 - **Source:** Bogousslavsky (2021), *The Cross-Section of Intraday and
   Overnight Returns*, *Journal of Financial Economics* 141, 172–194.
 - **Link:** https://doi.org/10.1016/j.jfineco.2020.07.020
-- **Exact claim used:** “high overnight returns of industry ETFs are associated
-  with sentiment-based trading.”
-- **Role:** supports the deferred cross-sectional sector version (9 SPDR
+- **Claim used:** arbitrageurs cut positions before the close because holding
+  overnight is riskier and costlier, so returns differ between day and night.
+  It concerns single stocks and does not test sector ETFs.
+- **Role:** background for the deferred cross-sectional sector version (9 SPDR
   sectors, long top 3 overnight). It is **not** used in the primary
   single-asset ladder. It is the first fallback if the single-asset strategy
   correlates too highly with the old base.

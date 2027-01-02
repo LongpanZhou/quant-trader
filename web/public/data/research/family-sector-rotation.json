@@ -1,8 +1,8 @@
 {
  "slug": "family-sector-rotation",
  "name": "Growth/defensive rotation",
- "tagline": "XLK/XLU sector leadership",
- "summary": "New sector-rotation family; full-window holdout.",
+ "tagline": "Holds TQQQ while technology stocks lead utilities.",
+ "summary": "Averages how unusual the 20- and 60-session changes of the XLK/XLU ratio are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
  "metrics": {
   "cagr": 0.2986214478144329,
   "dd": 0.44789171186205445,
@@ -26,10 +26,10 @@
   "spec": true,
   "provenance": true
  },
- "decision": "New sector-rotation family; full-window holdout.",
+ "decision": "Averages how unusual the 20- and 60-session changes of the XLK/XLU ratio are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
  "rules": [
   "m20_t = R_t - R_{t-20} and m60_t = R_t - R_{t-60}.",
-  "z20_t is the z-score of m20_t against its trailing 252 observations",
+  "z20_t is the z-score of m20_t against its trailing 252 observations (minimum 120); z60_t is the same for m60_t.",
   "score_t = (z20_t + z60_t) / 2.",
   "TQQQ if score_t >= +0.50",
   "BIL if score_t <= -0.50",
@@ -45,16 +45,18 @@
  ],
  "brief": {
   "origin": "No paper tests this exact rule. The linked papers support the components listed in Provenance.",
-  "mechanism": "TQQQ is a constant 3x wrapper on QQQ, so its return is dominated by the Nasdaq-100 trend. But the composition of that trend matters. When technology (XLK) is leading utilities (XLU), the market is paying for growth and duration; the risk appetite that supports a 3x Nasdaq position is broad and persistent. When utilities are leading technology, investors are moving toward defensive cash flows and rate-sensitive safety; that is a risk-off state in which a 3x daily-reset wrapper is poorly compensated.",
+  "mechanism": "Averages how unusual the 20- and 60-session changes of the XLK/XLU ratio are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
   "steps": [
    "m20_t = R_t - R_{t-20} and m60_t = R_t - R_{t-60}.",
-   "z20_t is the z-score of m20_t against its trailing 252 observations",
+   "z20_t is the z-score of m20_t against its trailing 252 observations (minimum 120); z60_t is the same for m60_t.",
    "score_t = (z20_t + z60_t) / 2.",
    "TQQQ if score_t >= +0.50",
    "BIL if score_t <= -0.50",
-   "QQQ otherwise."
+   "QQQ otherwise.",
+   "During the z-score warm-up (score not finite), hold QQQ, never TQQQ.",
+   "Weights are long-only fractions of equity and sum to 1."
   ],
-  "why": "If the result is in these ranges with a positive placebo and a materially worse static blend, the XLK/XLU object carries information. The main risks are (a) the 20-day leg is noisy and generates turnover, (b) 2021-2022 sector leadership whipsawed, and (c) the signal may partly proxy a QQQ momentum switch. The report states these plainly.",
+  "why": "Idea: investors prefer technology to utilities when they want risk, so the XLK/XLU ratio shows their appetite.",
   "falsifiers": [
    "1 bp CAGR <= 36.72% or 1 bp max DD >= 82.29% (the published TQQQ bar).",
    "10 bp CAGR <= 36.72% (the edge is a cost artefact).",

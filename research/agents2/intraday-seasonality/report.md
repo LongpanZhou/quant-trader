@@ -215,7 +215,7 @@ Supporting descriptive detail:
   its **15:00-15:30 block is negative in both halves** (−3.28 / −6.63 bp). That is the one
   calendar effect that survives the split, and the carve does cut 10y DD to 40.87%. It
   simply cannot pay ~100 fills a year. The academic OpEx-week effect (Stivers & Sun 2013,
-  <https://doi.org/10.1016/j.jbankfin.2013.07.007>) is a *positive* weekly drift; the
+  <https://doi.org/10.1016/j.jbankfin.2013.07.030>) is a *positive* weekly drift; the
   modern out-of-sample evidence says it is gone
   (<https://chartinglens.com/blog/options-expiration-week-stock-returns>), which matches
   what I see.
