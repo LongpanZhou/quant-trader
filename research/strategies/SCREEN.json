@@ -7,9 +7,10 @@
   "C": "the years before 2016 (rebuilt data); only where the rebuilt data is close enough",
   "D": "2016-2026 with 5 bp costs",
   "E": "2016-2026 without its best year",
-  "F": "Sharpe ratio changes by more than 0.15 when prices move by half a basis point"
+  "F": "Sharpe ratio changes by more than 0.15 when prices move by half a basis point",
+  "G": "the same rule, unchanged, in ten foreign stock markets against holding the local index (research/foundations/PLAN.md); only rules that need daily prices alone"
  },
- "note": "reviewed = archived by judgement with one failed check; the reason says why. No strategy beats QQQ once the number of strategies tried is counted, so the rest are under observation, not proven.",
+ "note": "reviewed = archived by judgement with one failed check; the reason says why. No strategy beats QQQ once the number of strategies tried is counted, so the rest are under observation, not proven. Failing G archives a strategy by itself: it is the only check on data nobody tuned on.",
  "strategies": {
   "dual-speed-regime": {
    "archived": true,
@@ -179,9 +180,11 @@
    "reason": "It did not beat QQQ after risk in 2024 onward."
   },
   "family-regime-switch": {
-   "archived": false,
-   "failed": [],
-   "reason": "It beat QQQ after risk in every check that could be run. Its settings were chosen on those same years, including 2024-2026, so it has never been tested on unseen data."
+   "archived": true,
+   "failed": [
+    "G"
+   ],
+   "reason": "Run unchanged in ten foreign stock markets, it beat holding the local index after risk in only 5, and was slightly worse on average. Its US settings were chosen on the same years it is scored on."
   },
   "family-retail-rotation": {
    "archived": true,
@@ -222,11 +225,12 @@
    "reason": "It did not beat QQQ after risk in 2024 onward and 2016-2026 with 5 bp costs."
   },
   "family-short-reversal": {
-   "archived": false,
+   "archived": true,
    "failed": [
-    "C"
+    "C",
+    "G"
    ],
-   "reason": "It did not beat QQQ after risk in the years before 2016 (rebuilt data)."
+   "reason": "Run unchanged in ten foreign stock markets, it beat holding the local index after risk in only 3, and was slightly worse on average. Its US settings were chosen on the same years it is scored on."
   },
   "family-skew-change": {
    "archived": true,
@@ -342,11 +346,12 @@
    "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
   },
   "nasdaq-leveraged-trend": {
-   "archived": false,
+   "archived": true,
    "failed": [
-    "B"
+    "B",
+    "G"
    ],
-   "reason": "It did not beat QQQ after risk in 2024 onward."
+   "reason": "Run unchanged in ten foreign stock markets, it beat holding the local index after risk in only 5, and was slightly worse on average. Its US settings were chosen on the same years it is scored on."
   },
   "overnight-crash-filter": {
    "archived": true,
@@ -359,9 +364,11 @@
    "reason": "The paper's own rule, with shorts and their costs, did not beat QQQ after risk in any check."
   },
   "ratio-froth": {
-   "archived": false,
-   "failed": [],
-   "reason": "It beat QQQ after risk in every check that could be run. Its settings were chosen on those same years, including 2024-2026, so it has never been tested on unseen data."
+   "archived": true,
+   "failed": [
+    "G"
+   ],
+   "reason": "Run unchanged in ten foreign stock markets, it beat holding the local index after risk in only 5, and was slightly worse on average. Its US settings were chosen on the same years it is scored on."
   },
   "ratio-pairs": {
    "archived": true,
@@ -402,7 +409,7 @@
    "failed": [
     "B"
    ],
-   "reason": "It did not beat QQQ after risk in 2024 onward."
+   "reason": "It did not beat QQQ after risk in 2024 onward. In ten foreign markets it was better than the local index in 6, too few to count as proof, and the gain disappears when its stops fill 0.2% worse."
   },
   "vol-term-structure": {
    "archived": true,

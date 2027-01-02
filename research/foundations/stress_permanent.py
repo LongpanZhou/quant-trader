@@ -14,6 +14,7 @@ import pandas as pd
 import foreign_test as F
 import published_rules as P
 from fetch_foreign import OUT, get, yahoo
+from foundations_stats import ols
 
 
 def main() -> None:
@@ -49,7 +50,7 @@ def main() -> None:
         u = t.copy()
         u[c] = 0.0
         variants[f"{c} replaced by T-bills"] = u
-        variants[f"only {c}"] = t.where(t.columns == c, 0.0)
+        variants[f"only {c}"] = t * (t.columns == c)
     idx = pd.Series(r.index, index=r.index).groupby(r.index.to_period("M")).last()
     for m in (3, 6, 9):
         variants[f"reset in month {m}"] = pd.DataFrame(.25, index=[pd.Timestamp("2000-08-31"), *[d for d in idx if d.month == m and d > pd.Timestamp("2000-09-30")]], columns=r.columns)
@@ -60,6 +61,11 @@ def main() -> None:
         out["variants"][n] = [round(sh(y), 2), round(sh(y.loc[:"2013-10-31"]), 2), round(sh(y.loc["2013-10-31":]), 2)]
         print(f"  {n:32s} full/first/second half", out["variants"][n])
 
+    out["alpha_from"] = {}
+    for a in ("2000-09-05", "2003-01-01", "2010-01-01", "2016-01-01"):
+        c, tv, _ = ols(x.loc[a:].to_numpy(), q.loc[a:].to_numpy()[:, None])
+        out["alpha_from"][a] = [round(float(c[0] * 252), 4), round(float(tv[0]), 2)]
+    print("yearly intercept on QQQ and its t value, from each date", out["alpha_from"])
     print("QQQ with the permanent portfolio, daily weights, no extra borrowing")
     out["mix"] = {}
     for a in (1, .75, .5, .25, 0):
@@ -82,7 +88,8 @@ def main() -> None:
     ms = lambda v: round(float(v.mean() / v.std() * 12 ** .5), 2)
     out["1987_2000_monthly"] = {"permanent": ms(pp), "nasdaq100": ms(M.ndx - M.rf), "sp500": ms(M.us - M.rf)}
     print("before the book, 1987-01 to 2000-08, monthly (gold is a monthly average)", out["1987_2000_monthly"])
-    y = (x + rf).groupby(x.index.year).apply(lambda v: (1 + v).prod() - 1)
+    y = x + rf.loc[start:]
+    y = y.groupby(y.index.year).apply(lambda v: (1 + v).prod() - 1)
     out["years"] = {int(k): round(float(v), 3) for k, v in y.items()}
     print("calendar years", out["years"])
     (Path(__file__).parent / "stress_permanent.json").write_text(json.dumps(out, indent=1) + "\n")

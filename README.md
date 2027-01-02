@@ -62,8 +62,11 @@ On 2027-01-01 every strategy was compared with holding QQQ by Sharpe ratio after
 T-bill return: 2016-2023, from 2024, before 2016 (where the rebuilt data is close enough),
 at 5 bp costs, and without its best year, plus a small price-shift test. Failing two or
 more checks archives a strategy: 34 did, and `ratio-pairs` and `dual-speed-regime` were
-archived on review. **10 stay under observation, 36 are archived.** Counting how many
-strategies were tried, none clearly beats QQQ. Archived pages, code and daily curves stay.
+archived on review. The rules that need only daily prices were then run unchanged in ten foreign
+stock markets; `ratio-froth`, `family-regime-switch`, `family-short-reversal` and
+`nasdaq-leveraged-trend` did not beat the local index and were archived too.
+**6 stay under observation, 40 are archived.** None is proven to beat QQQ
+(`research/foundations/RESULTS.md`). Archived pages, code and daily curves stay.
 The result and the reason for each one are in `research/strategies/SCREEN.json`, which the
 exporters read.
 
