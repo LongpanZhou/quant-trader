@@ -29,3 +29,6 @@ Seven rules are frozen today: the six under observation and the 200-day rule on 
 - Before use it is checked by simulation on reshuffled past returns with the gap set to zero: at most 5% of the seven-rule families may contain a false pass within ten years.
   The same simulation gives the time a real gap of 0.3, 0.5 or 0.8 needs to show.
 - A frozen rule whose code changes starts again from zero.
+
+**Changed on 2027-01-02, before any session of 2027 was scored:** the first calibration gave no false passes but hardly ever found even a gap of 0.8 within ten years, because one
+sensitivity setting was used for all rules. Each rule now gets its own, from the variance of its gap before 2027, so that the test is sharpest after about five years. Thresholds are unchanged.

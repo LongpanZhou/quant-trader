@@ -1,0 +1,41 @@
+{
+ "start": "2027-01-01",
+ "rules": {
+  "vol-scaled-crash-stop": {
+   "volatility": 0.024428262328682684,
+   "gap_variance": 0.40949682817410943,
+   "code": "6582c53971d22df7"
+  },
+  "fomc-opex-window": {
+   "volatility": 0.024711697128945817,
+   "gap_variance": 0.64975097335458,
+   "code": "e7f8a6f358ed6075"
+  },
+  "family-crypto-risk-appetite": {
+   "volatility": 0.024958995414050632,
+   "gap_variance": 0.7873917223950787,
+   "code": "428e46f51f005340"
+  },
+  "family-rebalance-flow": {
+   "volatility": 0.02866992789568782,
+   "gap_variance": 0.2437011015749015,
+   "code": "0448ffac7ac8d5f5"
+  },
+  "fast-trend-vol": {
+   "volatility": 0.02788905528479803,
+   "gap_variance": 0.6315337861133656,
+   "code": "2fabcf6b52a12def"
+  },
+  "relative-value-tqqq": {
+   "volatility": 0.030846086916724528,
+   "gap_variance": 0.2092328792416204,
+   "code": "47e038e2954b52de"
+  },
+  "200-day average on QQQ": {
+   "volatility": 0.010591210747520861,
+   "gap_variance": 0.49030430730446145,
+   "code": "245d1523f13f6616"
+  }
+ },
+ "qqq_volatility": 0.014014195126490716
+}

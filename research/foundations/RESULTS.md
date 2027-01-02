@@ -92,3 +92,23 @@ The foreign step was not run: no rule reached it.
 Four rounds, 24 rules, every bar set beforehand. **No rule is shown to beat QQQ after risk, or to be stable in every period, on data it was not
 chosen on.** The batch was declared the last one on this history: with more tries a pass by luck becomes likely. What can still add evidence is
 time: days after 2026-10-23.
+
+## More validation (PLAN5.md)
+
+**A. Overfitting in the library.** Picking the best of the 46 curves on half of 2016-2026 and holding it on the other half: its Sharpe ratio fell by 0.42 at the median, and it did worse than QQQ in 21% of
+12,870 splits. The probability of backtest overfitting is 23%. This is a floor: the settings were tuned on all of these years. The curve picked most often (56%),
+family-regime-switch, is one that failed abroad.
+
+**B. The 200-day rule on 24 foreign indexes: missed both bars.**
+
+| Since 1993 or first usable year | 200-day rule | Index |
+|---|---|---|
+| Average Sharpe ratio | 0.37 | 0.34 |
+| Higher in | 14 of 24 (16 needed) | |
+| "Stable" in | 3 of 24 (16 needed) | |
+| Average worst drawdown | 32% | 57% |
+
+The drawdown was smaller in **24 of 24**. That is the one effect here that showed up everywhere: the rule cuts large losses. It does not raise the Sharpe ratio reliably (p 0.35).
+
+**C. Forward test, running from the first session of 2027.** `forward.py` scores seven frozen rules after each daily update; the result is in the summary of the daily job. In simulation the chance of any
+false pass in ten years is 0.5%. The price is time: a true Sharpe gap of 0.8 takes between 3 and more than 10 years to show, one of 0.3 usually more than ten.

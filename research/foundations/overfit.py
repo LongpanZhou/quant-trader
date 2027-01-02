@@ -10,14 +10,24 @@ ROOT = Path(__file__).resolve().parents[2]
 BLOCKS = 16
 
 
+def daily_close(symbol: str, last: pd.Timestamp) -> pd.Series:
+    """Adjusted closes: the file the daily job keeps up to date if it is there, else the frozen one. Stops if it ends before `last`."""
+    f = f"intraday-hf/{symbol}-1d-yahoo.parquet"
+    live = ROOT / "data" / "live" / f
+    p = pd.read_parquet(live if live.exists() else ROOT / "data" / f)
+    s = pd.Series(p.adjclose.to_numpy(float), index=pd.to_datetime(p.date).dt.tz_localize(None).dt.normalize())
+    if s.index[-1] < last:
+        raise SystemExit(f"{symbol} daily prices end {s.index[-1].date()}, the curves {last.date()}")
+    return s
+
+
 def library(end: str = "2026-10-23") -> tuple[pd.DataFrame, pd.Series]:
     """Daily returns of every published curve, QQQ and TQQQ, and the T-bill fund."""
     a = json.loads((ROOT / "web/public/data/compare/all.json").read_text(encoding="utf-8"))
     idx = pd.to_datetime(a["dates"])
     d = pd.DataFrame({s["id"]: pd.Series(s["values"], index=idx, dtype=float).pct_change() for s in a["series"]}).iloc[1:]
-    b = pd.read_parquet(ROOT / "data/intraday-hf/BIL-1d-yahoo.parquet")
-    rf = pd.Series(b.adjclose.to_numpy(float), index=pd.to_datetime(b.date)).pct_change().reindex(d.index).fillna(0)
-    return d.loc[:end], rf.loc[:end]
+    d = d.loc[:end]
+    return d, daily_close("BIL", d.index[-1]).pct_change().reindex(d.index).fillna(0)
 
 
 def main() -> None:
