@@ -207,8 +207,8 @@
    "name": "Crypto risk appetite",
    "tagline": "Holds TQQQ while Bitcoin momentum is stronger than usual.",
    "summary": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
-   "verdict": "Verified - new external family",
-   "reason": "Full 46.50% CAGR / 52.02% DD / 1.18 Sharpe; 293 fills; above the TQQQ bar.",
+   "verdict": "Corrected - price dates were a day early",
+   "reason": "2016-2026 with corrected dates: 39.9% CAGR / 60.8% DD. The earlier 46.50% / 52.02% saw the next day's Bitcoin price.",
    "family": "crypto-risk-appetite",
    "visible": true
   },
@@ -237,8 +237,8 @@
    "name": "Yen carry",
    "tagline": "Holds TQQQ while the dollar has risen against the yen over 40 sessions.",
    "summary": "When USD/JPY is higher than 40 sessions ago, hold TQQQ; when the yen has strengthened, hold T-bills.",
-   "verdict": "Verified - external family",
-   "reason": "External family added 2026-11-28. Full 18.21% CAGR / 71.47% DD / 0.59 Sharpe; 399 full fills.",
+   "verdict": "Corrected - price dates were a day early",
+   "reason": "2016-2026 with corrected dates: 17.4% CAGR / 76.8% DD. The earlier 18.21% / 71.47% saw the next day's yen price.",
    "family": "yen-carry",
    "visible": true
   },

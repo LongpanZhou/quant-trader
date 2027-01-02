@@ -10,8 +10,8 @@
  },
  "status": "verified-full",
  "assessment": {
-  "verdict": "Verified - external family",
-  "reason": "External family added 2026-11-28. Full 18.21% CAGR / 71.47% DD / 0.59 Sharpe; 399 full fills."
+  "verdict": "Corrected - price dates were a day early",
+  "reason": "2016-2026 with corrected dates: 17.4% CAGR / 76.8% DD. The earlier 18.21% / 71.47% saw the next day's yen price."
  },
  "paths": {
   "report": "research/strategies/family-yen-carry/report.md",
