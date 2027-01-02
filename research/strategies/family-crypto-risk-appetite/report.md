@@ -1,156 +1,116 @@
 # Crypto risk appetite — development report
 
-**Verdict: dev pass.** The BTC 20/60-day risk-appetite switch earns **53.66%
-CAGR / 52.33% max DD / 1.28 Sharpe** at 1 bp over 2016-2023. It beats the
-published TQQQ CAGR bar (36.72%) at 1, 5 and 10 bp (53.66% / 52.12% / 50.21%),
-has all three subperiods positive, and is strongly non-random (placebo 99th
-percentile). It is the only one of the three families that clears every
-pre-registered kill check. The caveats are real: 2022 is -42.4%, 2023 alone is
-+310.4%, and the 60-day-only variant is weak. 2024-2026 is untouched.
+> **Record replaced on 2027-01-01.** The first report used Bitcoin prices dated one day early, so the signal saw the
+> next day's price: 53.66% CAGR on the development window and 46.50% over 2016-2026. Every number below was
+> recomputed with the corrected dates. The rule and its parameters are unchanged.
+
+**Verdict: dev pass, by a small margin.** The BTC 20/60-day risk-appetite switch earns **41.53%
+CAGR / 61.21% max DD / 1.07 Sharpe** at 1 bp over 2016-2023. It beats the
+published TQQQ CAGR bar (36.72%) at 1, 5 and 10 bp (41.53% / 40.17% / 38.49%) and
+has all three subperiods positive. It is above 96 of 100 random shifts. 2022 is -57.7% and 2023 alone is
++275.6%.
+
+The full window, 2016-01-04 to 2026-10-23, returns 39.89% a year with a 60.73% drawdown; 2024 onwards returns
+38.02% a year, below TQQQ's 44.93%.
 
 ## Development metrics
 
 | Cost | CAGR | Max DD | Sharpe | Sortino | Vol | Exposure | Fills | Turnover |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 bp | 53.66% | 52.33% | 1.28 | 1.85 | 39.9% | 100.0% | 201 | 1,152x |
-| 5 bp | 52.12% | 52.94% | 1.25 | 1.82 | 39.9% | 100.0% | 201 | 1,088x |
-| 10 bp | 50.21% | 53.68% | 1.22 | 1.77 | 39.9% | 100.0% | 201 | 1,013x |
+| 1 bp | 41.53% | 61.21% | 1.07 | 1.53 | 40.2% | 100.0% | 193 | 844x |
+| 5 bp | 40.17% | 62.01% | 1.04 | 1.50 | 40.2% | 100.0% | 193 | 804x |
+| 10 bp | 38.49% | 62.98% | 1.01 | 1.45 | 40.2% | 100.0% | 193 | 756x |
 
-There are **201 fills across 101 independent fill days** (about 25 fills and
-13 events per year). This is just above the 100-fill / 30-event floor; the
-strategy is a low-activity regime switch, not a high-turnover system. Average
-weights are **8.9% QQQ (warm-up only), 47.7% TQQQ, 43.3% BIL**.
-
-The cost drag is only 3.45 pp from 1 bp to 10 bp because the state changes are
-infrequent and the book is binary. The result is not cost-fragile.
+There are **193 fills across 97 independent fill days**, a low-activity regime switch. Average weights are
+**8.9% QQQ (warm-up only), 47.8% TQQQ, 43.2% BIL**. Costs of 10 bp instead of 1 bp take 3.05 pp.
 
 ## Subperiods and years
 
 | Window | CAGR | Max DD | Sharpe |
 |---|---:|---:|---:|
-| 2016-2019 | 32.78% | 30.62% | 1.20 |
-| 2020-2021 | 107.81% | 30.46% | 1.69 |
-| 2022-2023 | 52.58% | 52.02% | 1.09 |
+| 2016-2019 | 35.63% | 30.62% | 1.28 |
+| 2020-2021 | 72.93% | 42.08% | 1.31 |
+| 2022-2023 | 26.35% | 60.45% | 0.71 |
 
 | Year | Return |
 |---|---:|
-| 2016 | +4.0% |
-| 2017 | +96.1% |
-| 2018 | +15.9% |
-| 2019 | +21.5% |
-| 2020 | +173.3% |
-| 2021 | +64.3% |
-| 2022 | -42.4% |
-| 2023 | +310.4% |
+| 2016 | +6.4% |
+| 2017 | +82.3% |
+| 2018 | +30.4% |
+| 2019 | +33.4% |
+| 2020 | +88.8% |
+| 2021 | +58.1% |
+| 2022 | -57.7% |
+| 2023 | +275.6% |
 
-All three subperiods are positive, but the path is uneven. 2022 is -42.4%:
-BTC had several bear-market rallies that flipped the signal to TQQQ before
-further equity declines. 2023 is +310.4%: BTC momentum turned negative in
-mid-July and stayed negative through late October, so the strategy held BIL
-through the Aug-Oct QQQ drawdown and re-entered before the November-December
-rally. Excluding 2023, the CAGR is **33.90%** with a 0.94 Sharpe.
-
-The 2023 dependence is the main caveat. The strategy is not a smooth
-all-weather compounder; it is a regime switch that can have a large single
-year.
+Without 2023 the development CAGR is **23.06%** with a 0.72 Sharpe.
 
 ## Plateau (8 pre-registered cells)
 
 | Windows | TQQQ z | BIL z | CAGR | Max DD | Sharpe | Fills | Turnover |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **20/60** | **0.00** | **0.00** | **53.66%** | **52.3%** | **1.28** | **201** | **1,152x** |
-| 20/60 | 0.00 | -0.25 | 46.71% | 61.3% | 1.15 | 389 | 2,373x |
-| 20/60 | +0.25 | 0.00 | 51.18% | 57.0% | 1.35 | 393 | 2,546x |
-| 20/60 | +0.25 | -0.25 | 44.58% | 65.3% | 1.21 | 455 | 2,918x |
-| 20 only | 0.00 | 0.00 | 49.43% | 47.6% | 1.20 | 309 | 1,815x |
-| 20 only | +0.25 | -0.25 | 46.09% | 56.8% | 1.22 | 509 | 3,193x |
-| 60 only | 0.00 | 0.00 | 20.44% | 83.7% | 0.67 | 145 | 536x |
-| 60 only | +0.25 | -0.25 | 31.09% | 72.8% | 0.91 | 281 | 1,115x |
+| 20/60 | +0.00 | +0.00 | 41.53% | 61.2% | 1.07 | 193 | 844x |
+| 20/60 | +0.00 | -0.25 | 40.33% | 62.6% | 1.04 | 357 | 1,739x |
+| 20/60 | +0.25 | +0.00 | 44.39% | 48.5% | 1.21 | 407 | 1,864x |
+| 20/60 | +0.25 | -0.25 | 43.40% | 52.8% | 1.18 | 439 | 2,180x |
+| 20 only | +0.00 | +0.00 | 44.85% | 57.7% | 1.12 | 317 | 1,860x |
+| 20 only | +0.25 | -0.25 | 45.29% | 52.0% | 1.20 | 505 | 2,832x |
+| 60 only | +0.00 | +0.00 | 34.61% | 63.9% | 0.94 | 149 | 688x |
+| 60 only | +0.25 | -0.25 | 31.30% | 64.8% | 0.91 | 275 | 985x |
 
-The six 20/60-blend and 20-only cells span **44.58% to 53.66%**, all above the
-1 bp bar. The 60-only cells collapse to 20.44% and 31.09% and breach the
-drawdown bar (83.7% and 72.8%). The fast 20-day BTC leg is essential; the
-60-day leg alone is not a viable risk-appetite signal. The primary is the best
-cell, but it is also the mechanism centre (positive/negative trend, no neutral
-band), not a corner selected after the fact.
-
-The threshold neighbours show the expected trade-off: adding a neutral QQQ
-band (`+0.25/-0.25`) lowers CAGR to 44.58% and raises DD to 65.3%, while
-keeping more QQQ exposure. The binary switch is the better expression of this
-signal.
+The first row is the published rule; it ranks 5 of 8. The six 20/60 and 20-only cells span 40.33% to 45.29%, all
+above the 1 bp bar. The two 60-only cells (34.61% and 31.30%) are below it, so the 20-day leg matters most.
 
 ## Placebo and static attribution
 
-* **Circular-shift placebo (100 shifts):** median CAGR 16.7%, 95th percentile
-  41.4%; the real 53.66% is above 99 of 100 shifts (percentile 0.99). Median
-  placebo Sharpe 0.56 vs the real 1.28 (97th percentile). Median placebo max
-  DD 69.1% vs the real 52.3%.
-* **Static book at the average weights (8.9/47.7/43.3):** 24.55% CAGR / 53.6%
-  DD / 0.83 Sharpe. The timing adds **29.11 pp** of CAGR and 0.45 Sharpe. This
-  is the largest timing contribution of the three families.
+* **Circular-shift placebo (100 shifts):** median CAGR 17.0%, 95th percentile 40.7%; the real result is at the
+  96th percentile by CAGR and the 92nd by Sharpe.
+* **Static book at the average weights:** 24.52% CAGR / 53.6% DD / 0.82 Sharpe. The timing adds
+  17.0 pp of CAGR.
 
 ## Correlation to the nine current winners
 
 | Winner | Correlation |
 |---|---:|
-| ratio-froth | 0.566 |
-| vol-scaled-crash-stop | 0.624 |
-| relative-value-tqqq | 0.670 |
-| fomc-opex-window | 0.544 |
-| family-session-timing | 0.558 |
+| ratio-froth | 0.546 |
+| vol-scaled-crash-stop | 0.603 |
+| relative-value-tqqq | 0.667 |
+| fomc-opex-window | 0.540 |
+| family-session-timing | 0.552 |
 | family-short-reversal | 0.497 |
-| family-rebalance-flow | 0.675 |
-| family-intraday-microstructure-day | 0.415 |
-| family-ml-microstructure | 0.614 |
+| family-rebalance-flow | 0.674 |
+| family-intraday-microstructure-day | 0.407 |
+| family-ml-microstructure | 0.605 |
 
-Range **0.42 to 0.67**. The highest are `family-rebalance-flow` (0.675) and
-`relative-value-tqqq` (0.670); the lowest is
-`family-intraday-microstructure-day` (0.415). No correlation approaches 0.95.
-Daily-return correlation with the other two new families is 0.59 (sector) and
-0.51 (breadth).
+Daily-return correlation with the other two families of the same batch is 0.59 (sector) and 0.51 (breadth).
 
-A same-map **QQQ 20/60 momentum** control (binary TQQQ/BIL) earns 28.64% CAGR /
-64.3% DD / 0.87 Sharpe and correlates **0.582** with this strategy. The BTC
-signal adds 25.0 pp of CAGR; it is not a QQQ price-trend proxy. The correlation
-is moderate because both are risk-on/off switches, but the timing and the
-magnitude are different.
+A same-map **QQQ 20/60 momentum** control (binary TQQQ/BIL) earns 28.46% CAGR / 64.3% DD / 0.87 Sharpe and
+correlates 0.556 with this strategy. The BTC signal adds 13.1 pp of CAGR over it.
 
 ## Kill criteria
 
 | Criterion | Result | Pass? |
 |---|---|---:|
-| 1 bp CAGR > 36.72% | 53.66% | yes |
-| 1 bp max DD < 82.29% | 52.33% | yes |
-| 10 bp CAGR > 36.72% | 50.21% | yes |
-| Placebo percentile >= 90% | 99% | yes |
-| Max winner correlation <= 0.95 | 0.675 | yes |
-| >= 100 fills / >= 30 events | 201 / 101 | yes |
+| 1 bp CAGR > 36.72% | 41.53% | yes |
+| 1 bp max DD < 82.29% | 61.21% | yes |
+| 10 bp CAGR > 36.72% | 38.49% | yes |
+| Placebo percentile >= 90% | 96% | yes |
+| Max winner correlation <= 0.95 | 0.674 | yes |
+| >= 100 fills / >= 30 events | 193 / 97 | yes |
 | No negative subperiod | all positive | yes |
-| Static blend not within 1 pp | 24.55% vs 53.66% | yes |
+| Static blend not within 1 pp | 24.52% vs 41.53% | yes |
 | Causality audit | 25/25 perturb, 25/25 mapping | yes |
 
-The verdict is **dev_pass**. The margin over the TQQQ bar is 16.9 pp at 1 bp
-and 13.5 pp at 10 bp, so this is not a marginal pass.
+The margin over the TQQQ bar is 4.8 pp at 1 bp and 1.8 pp at 10 bp. The causality audit did not catch
+the early dates: it checks the code, and the error was in the price file.
 
 ## Caveats
 
-* **2023 dependence.** 2023 is +310.4%; excluding it, CAGR is 33.90% and
-  Sharpe 0.94. The full-window headline is flattered by one exceptional year.
-* **2022 drawdown.** -42.4% in 2022. BTC bear-market rallies repeatedly turned
-  the signal on before equity declines resumed. The max DD is 52.3%, not a
-  crash-proof profile.
-* **The 60-day-only variant fails.** 20.44% CAGR / 83.7% DD. The fast 20-day
-  leg carries the edge; this is a fast risk-appetite switch, not a slow trend.
-* **Activity is just above the floor.** 201 fills / 101 events. A slightly
-  slower signal would fall below the 100-fill floor.
-* **Timestamp correction.** The one-session BTC lag is required because Yahoo
-  BTC daily bars close after the US equity close. Without the lag the result
-  is higher; that version is not causal and is not used.
-* **2016 is a warm-up year.** The z-score needs about 180 sessions, so early
-  2016 is QQQ; +4.0% is not a full TQQQ year.
-* **No crypto position.** BTC is a signal series only; the traded assets are
-  QQQ, TQQQ and BIL.
-* **Development only.** No 2024-2026 data was read.
+* **2023 dependence.** 2023 is +275.6%; without it, CAGR is 23.06%.
+* **2022 drawdown.** -57.7% in 2022, and a 61.2% worst drawdown.
+* **Timestamp.** The one-session BTC lag is required because Yahoo BTC daily bars close after the US equity close.
+* **2016 is a warm-up year.** The z-score needs about 180 sessions, so early 2016 is QQQ.
+* **No crypto position.** BTC is a signal series only; the traded assets are QQQ, TQQQ and BIL.
 
 ## Reproduce
 

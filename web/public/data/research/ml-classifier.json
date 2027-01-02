@@ -11,7 +11,7 @@
  "status": "verified-full",
  "assessment": {
   "verdict": "plausible-but-weak",
-  "reason": "QQQ-like: 20.7% dev vs QQQ 18.9%, Sharpe 0.81 vs 0.90; 23-feature k-means → forward-return map is own and the “unsupervised” label is misleading."
+  "reason": "QQQ-like: 20.7% in 2017-2023 vs QQQ 20.1%, Sharpe 0.81 vs 0.90; 23-feature k-means → forward-return map is own and the “unsupervised” label is misleading."
  },
  "paths": {
   "report": "research/strategies/ml-classifier/report.md",

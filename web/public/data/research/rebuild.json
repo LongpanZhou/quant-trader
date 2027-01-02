@@ -48,15 +48,6 @@
    "sharpe": 0.9826642885844419
   },
   {
-   "slug": "family-crypto-risk-appetite",
-   "name": "Crypto risk appetite",
-   "tagline": "Holds TQQQ while Bitcoin momentum is stronger than usual.",
-   "summary": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
-   "cagr": 0.4650144942518337,
-   "dd": 0.5202003167296143,
-   "sharpe": 1.176235974730921
-  },
-  {
    "slug": "family-session-timing",
    "name": "Session-timing TQQQ",
    "tagline": "Holds TQQQ every night and through the first half hour, and buys earlier on up days.",
@@ -136,6 +127,15 @@
    "cagr": 0.4050250296214024,
    "dd": 0.5153813039431854,
    "sharpe": 0.9436170928461253
+  },
+  {
+   "slug": "family-crypto-risk-appetite",
+   "name": "Crypto risk appetite",
+   "tagline": "Holds TQQQ while Bitcoin momentum is stronger than usual.",
+   "summary": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
+   "cagr": 0.39886948919346543,
+   "dd": 0.6073023771045546,
+   "sharpe": 1.0481648367005518
   },
   {
    "slug": "family-rates-volatility",
@@ -331,9 +331,9 @@
    "name": "Yen carry",
    "tagline": "Holds TQQQ while the dollar has risen against the yen over 40 sessions.",
    "summary": "When USD/JPY is higher than 40 sessions ago, hold TQQQ; when the yen has strengthened, hold T-bills.",
-   "cagr": 0.18205562483857207,
-   "dd": 0.7146786989622318,
-   "sharpe": 0.5915139333785726
+   "cagr": 0.17346363638431228,
+   "dd": 0.7680076873177772,
+   "sharpe": 0.5779882109865344
   },
   {
    "slug": "time-of-day",

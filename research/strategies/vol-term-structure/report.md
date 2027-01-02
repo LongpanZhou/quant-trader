@@ -88,6 +88,8 @@ which benchmark convention is used.
 | 2022 | −30.83% | −79.39% | +48.56 | 18.1% |
 | 2023 | +143.31% | +192.05% | −48.74 | 72.4% |
 
+Each year runs from its first bar to its last close, so the gap over New Year is not counted and the years do not multiply to the total.
+
 The profile is exactly what the mechanism predicts: it lags strong low-vol
 bulls (2017, 2019, 2023), survives the two bear markets (2018, 2022), and makes
 its excess return in the 2020 crash/recovery. 2022 exposure of 18.1% is the

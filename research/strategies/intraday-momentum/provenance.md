@@ -83,7 +83,7 @@ and **tested and rejected** is kept separate.
 
 - **Source:** Cheng & Madhavan (2009), *The Dynamics of Leveraged and Inverse
   Exchange-Traded Funds*, *Journal of Investment Management* 7(4).
-- **Link:** https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995
+- **Link:** https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120
 - **Exact claim used:** daily re-leveraging creates path dependence and
   end-of-day rebalancing flows; leveraged ETFs are not buy-and-hold vehicles.
 - **Role:** supports using QQQ (not TQQQ) for the signal, and the report's

@@ -1,5 +1,8 @@
 # Family overlap audit
 
+> The `family-crypto-risk-appetite` and `family-yen-carry` rows were measured before their price dates were
+> corrected on 2027-01-01 and have not been measured again.
+
 | New | Max corr | Against | Max alpha/yr | Alpha t | Jaccard | Against |
 |---|---:|---|---:|---:|---:|---|
 | `family-gold-miner-stress` | 0.69 | `relative-value-tqqq` | +10.46% | 0.75 | 0.54 | `family-session-timing` |

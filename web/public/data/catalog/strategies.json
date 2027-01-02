@@ -147,35 +147,6 @@
    }
   },
   {
-   "id": "family-crypto-risk-appetite",
-   "slug": "family-crypto-risk-appetite",
-   "name": "Crypto risk appetite",
-   "status": "Strategy",
-   "tagline": "Holds TQQQ while Bitcoin momentum is stronger than usual.",
-   "summary": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
-   "href": "/strategies/family-crypto-risk-appetite",
-   "adjustable": false,
-   "accent": "#9ae6a5",
-   "tags": [],
-   "long": {
-    "start": "2015-09-17",
-    "cagr": 0.3658838091967307,
-    "dd": 0.6081487094225877,
-    "sharpe": 0.981594327274154,
-    "grade": "rough"
-   },
-   "window": "2016-2026",
-   "cagr": 0.4650144942518337,
-   "dd": 0.5202003167296143,
-   "sharpe": 1.176235974730921,
-   "metrics": {
-    "cagr10": 0.4650144942518337,
-    "dd10": 0.5202003167296143,
-    "cagr5": 0.4650144942518337,
-    "dd5": 0.5202003167296143
-   }
-  },
-  {
    "id": "family-session-timing",
    "slug": "family-session-timing",
    "name": "Session-timing TQQQ",
@@ -434,6 +405,35 @@
     "dd10": 0.5153813039431854,
     "cagr5": 0.4050250296214024,
     "dd5": 0.5153813039431854
+   }
+  },
+  {
+   "id": "family-crypto-risk-appetite",
+   "slug": "family-crypto-risk-appetite",
+   "name": "Crypto risk appetite",
+   "status": "Strategy",
+   "tagline": "Holds TQQQ while Bitcoin momentum is stronger than usual.",
+   "summary": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
+   "href": "/strategies/family-crypto-risk-appetite",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "long": {
+    "start": "2015-09-17",
+    "cagr": 0.3658838091967307,
+    "dd": 0.6081487094225877,
+    "sharpe": 0.981594327274154,
+    "grade": "rough"
+   },
+   "window": "2016-2026",
+   "cagr": 0.39886948919346543,
+   "dd": 0.6073023771045546,
+   "sharpe": 1.0481648367005518,
+   "metrics": {
+    "cagr10": 0.39886948919346543,
+    "dd10": 0.6073023771045546,
+    "cagr5": 0.39886948919346543,
+    "dd5": 0.6073023771045546
    }
   },
   {
@@ -1074,14 +1074,14 @@
     "grade": "close"
    },
    "window": "2016-2026",
-   "cagr": 0.18205562483857207,
-   "dd": 0.7146786989622318,
-   "sharpe": 0.5915139333785726,
+   "cagr": 0.17346363638431228,
+   "dd": 0.7680076873177772,
+   "sharpe": 0.5779882109865344,
    "metrics": {
-    "cagr10": 0.18205562483857207,
-    "dd10": 0.7146786989622318,
-    "cagr5": 0.18205562483857207,
-    "dd5": 0.7146786989622318
+    "cagr10": 0.17346363638431228,
+    "dd10": 0.7680076873177772,
+    "cagr5": 0.17346363638431228,
+    "dd5": 0.7680076873177772
    }
   },
   {

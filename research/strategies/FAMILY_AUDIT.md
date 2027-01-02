@@ -63,7 +63,7 @@ full 2016-2026 daily-close; the one-shot 2024-2026 holdout is included.
 | credit-spread | 33.17% | 77.46% | 0.85 | 183 | below |
 | sector-rotation | 29.86% | 48.79% | 0.94 | 719 | below |
 | readth | 34.21% | 64.66% | 0.94 | 743 | below |
-| crypto-risk-appetite | 46.50% | 52.33% | 1.19 | 293 | above |
+| crypto-risk-appetite (corrected 2027-01-01) | 39.89% | 61.21% | 1.07 | 301 | above |
 | small-cap-relative | 47.02% | 78.08% | 1.01 | 511 | above |
 | international-relative | 48.44% | 60.93% | 1.06 | 359 | above |
 | 

@@ -164,7 +164,7 @@ for a direction change. Fallbacks are in §13.
 | `S_on = Σ(overnight − intraday)` | Boyarchenko, Larsen & Whelan (2023), *The Overnight Drift*, RFS 36(9) — [NY Fed SR917](https://www.newyorkfed.org/medialibrary/media/research/staff_reports/sr917.pdf), [SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3546173) | inspired rule |
 | Overnight and intraday are separate premia | Lou, Polk & Skouras (2019), *A Tug of War*, JFE 134(1) — [DOI](https://doi.org/10.1016/j.jfineco.2019.03.011) | supports assumption |
 | `S_fh = Σ first_hour` | Gao, Han, Li & Zhou (2018), *Market Intraday Momentum*, JFE 129(2) — [DOI](https://doi.org/10.1016/j.jfineco.2018.05.009) | inspired rule |
-| QQQ as the signal asset; TQQQ path caveat | Cheng & Madhavan (2009), *The Dynamics of Leveraged and Inverse ETFs* — [SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995) | supports assumption |
+| QQQ as the signal asset; TQQQ path caveat | Cheng & Madhavan (2009), *The Dynamics of Leveraged and Inverse ETFs* — [SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120) | supports assumption |
 | Cross-sectional sector fallback | Bogousslavsky (2021), *The Cross-Section of Intraday and Overnight Returns*, JFE 141 — [DOI](https://doi.org/10.1016/j.jfineco.2020.07.020) | fallback only |
 | 26-week median, 5-session holding, 3-state ladder, vol caps | Own test / no external source | design choices |
 | Last-30-minute timing | Gao et al. (2018) | **tested and rejected** in this sample |

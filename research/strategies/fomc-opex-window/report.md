@@ -162,6 +162,8 @@ consistent but noisier.
 | 2022 | +19.8% | -79.4% | the main risk-management year |
 | 2023 | +54.3% | +192.1% | lags the AI bull |
 
+Each year runs from its first bar to its last close, so the gap over New Year is not counted and the years do not multiply to the total.
+
 The profile is consistent: wins in flat/down years, lags in strong bull years.
 It beats TQQQ in 4 of 8 years; the wins are the crisis years.
 

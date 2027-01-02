@@ -42,6 +42,8 @@ state changes are expensive.
 | 2022 | -57.2% |
 | 2023 | +82.5% |
 
+Each year runs from the close of its first session to its last close, so the move into the first session of a year is not counted and the years do not multiply to the total.
+
 The family worked well in 2016-2021, then broke in 2022. The breadth signal
 turned defensive too late and then whipsawed; 2022 is -57.2% and the 2022-2023
 subperiod is negative. 2023 recovers +82.5%, but not enough to repair the

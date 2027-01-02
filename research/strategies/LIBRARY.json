@@ -826,16 +826,16 @@
     "sharpe": 0.809411
    },
    "full": {
-    "cagr": 0.1793,
-    "max_dd": 0.366,
-    "sharpe": 0.7
+    "cagr": 0.161464,
+    "max_dd": 0.366039,
+    "sharpe": 0.667994
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "Corrected monthly-refit curve 17.93% replaces the frozen 2023-12 extension.",
+   "note": "Monthly-refit curve, 16.15% a year over 2016-2026. Dev covers 2017-01-03..2023-12-29, the first dates with a fitted model.",
    "source": "research/strategies/ml-classifier/report.md"
   },
   {
@@ -1033,7 +1033,7 @@
    "status": "verified-full",
    "visible": true,
    "family_winner": true,
-   "note": "Full 49.54% / 66.46% DD / 0.99 Sharpe, holdout 62.12%; audit exact. The rolling exit chains dip clusters (mean 9.2 sessions), 2022 loses 62.8%, and the DD is high; stops/vol sizing did not improve it.",
+   "note": "Full 49.54% / 66.46% DD / 0.99 Sharpe, holdout 62.12%; audit exact. The rolling exit chains dip clusters (mean 9.2 sessions), 2022 loses 62.2%, and the DD is high; stops/vol sizing did not improve it.",
    "source": "research/strategies/family-short-reversal/report.md"
   },
   {
@@ -1241,21 +1241,21 @@
    "tagline": "BTC momentum risk appetite",
    "summary": "New crypto-risk-appetite family; full-window holdout.",
    "dev": {
-    "cagr": 0.5366300835576194,
-    "max_dd": 0.5202003167296143,
-    "sharpe": 1.2607816745865885
+    "cagr": 0.41535840590374096,
+    "max_dd": 0.6073023771045546,
+    "sharpe": 1.0451926335563022
    },
    "full": {
-    "cagr": 0.4650144942518337,
-    "max_dd": 0.5202003167296143,
-    "sharpe": 1.176235974730921
+    "cagr": 0.39886948919346543,
+    "max_dd": 0.6073023771045546,
+    "sharpe": 1.0481648367005518
    },
    "above_tqqq": true,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": true,
-   "note": "External-data family added 2026-11-28. Full 46.50% CAGR / 52.02% DD / 1.18 Sharpe; 293 full fills. One-shot 2024-2026 holdout.",
+   "note": "Record replaced on 2027-01-01. Full 39.89% CAGR / 60.73% DD / 1.05 Sharpe; 301 full fills. The first record (2026-11-28) used Bitcoin prices dated one day early.",
    "source": "research/strategies/family-crypto-risk-appetite/report.md"
   },
   {
@@ -1313,21 +1313,21 @@
    "tagline": "USDJPY carry/safe-haven impulse",
    "summary": "External yen-carry family; full-window holdout.",
    "dev": {
-    "cagr": 0.12289233488108908,
-    "max_dd": 0.7146786989622318,
-    "sharpe": 0.4832411427879998
+    "cagr": 0.09717173428313086,
+    "max_dd": 0.7680076873177772,
+    "sharpe": 0.43470594683294334
    },
    "full": {
-    "cagr": 0.18205562483857207,
-    "max_dd": 0.7146786989622318,
-    "sharpe": 0.5915139333785726
+    "cagr": 0.17346363638431228,
+    "max_dd": 0.7680076873177772,
+    "sharpe": 0.5779882109865344
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "External family added 2026-11-28. Full 18.21% CAGR / 71.47% DD / 0.59 Sharpe; 399 full fills.",
+   "note": "Record replaced on 2027-01-01. Full 17.35% CAGR / 76.80% DD / 0.58 Sharpe; 401 full fills. The first record (2026-11-28) used yen prices dated one day early.",
    "source": "research/strategies/family-yen-carry/report.md"
   },
   {

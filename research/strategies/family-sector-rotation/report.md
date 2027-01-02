@@ -45,6 +45,8 @@ is the family's central weakness.
 | 2022 | -13.5% |
 | 2023 | +104.1% |
 
+Each year runs from the close of its first session to its last close, so the move into the first session of a year is not counted and the years do not multiply to the total.
+
 All three subperiods are positive, so the subperiod kill does not fire. But
 2021 and 2022 are negative years: the sector signal was early in 2021 and
 whipsawed in 2022. The result is carried by 2020 (+185%) and 2023 (+104%).

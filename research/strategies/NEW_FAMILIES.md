@@ -9,9 +9,9 @@ against the existing winners. The separate beater is the regime-switch overlay.
 
 | # | Family | Full CAGR | Full DD | Sharpe | Fills | Winner |
 |---:|---|---:|---:|---:|---:|:--:|
-| 1 | `crypto-risk-appetite` | 46.50% | 52.33% | 1.19 | 293 | yes |
-| 2 | `change-point` | 45.29% | 54.10% | 1.13 | 229 | yes |
-| 3 | `hurst-persistence` | 43.00% | 56.25% | 1.04 | 437 | yes |
+| 1 | `change-point` | 45.29% | 54.10% | 1.13 | 229 | yes |
+| 2 | `hurst-persistence` | 43.00% | 56.25% | 1.04 | 437 | yes |
+| 3 | `crypto-risk-appetite` | 39.89% | 61.21% | 1.07 | 301 | yes |
 | 4 | `rates-volatility` | 38.80% | 43.01% | 1.05 | 355 | yes |
 | 5 | `energy-rotation` | 36.48% | 72.74% | 0.90 | 447 | no |
 | 6 | `efa-spy` | 35.59% | 63.39% | 0.93 | 165 | no |
@@ -27,8 +27,10 @@ against the existing winners. The separate beater is the regime-switch overlay.
 | 16 | `gold-miner-stress` | 24.04% | 65.72% | 0.68 | 429 | no |
 | 17 | `breakeven` | 19.67% | 76.11% | 0.65 | 557 | no |
 | 18 | `hyg-spy` | 19.37% | 78.60% | 0.66 | 383 | no |
-| 19 | `yen-carry` | 18.21% | 71.47% | 0.59 | 399 | no |
+| 19 | `yen-carry` | 17.35% | 76.80% | 0.58 | 401 | no |
 | 20 | `sector-dispersion` | 16.76% | 68.95% | 0.61 | 273 | no |
+
+`crypto-risk-appetite` and `yen-carry` were recomputed on 2027-01-01: their first records used prices dated one day early.
 
 ## Beating ratio-froth
 

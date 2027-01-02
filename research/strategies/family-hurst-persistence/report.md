@@ -53,6 +53,8 @@ Nasdaq beta, not a diversifying alpha.
 | 2022 | **+7.4%** | -79.4% | 8.8% | high-H state is almost entirely cash |
 | 2023 | +42.0% | +192.0% | 40.0% | lags the AI melt-up |
 
+Each year runs from its first bar to its last close, so the gap over New Year is not counted and the years do not multiply to the total.
+
 The strategy is a **defensive regime overlay**: it wins in 2018 and 2022 by
 being out, lags the calm melt-ups of 2017, 2021 and 2023, and is fully
 invested in the 2020 crash-recovery. The 2016 zero is a warm-up artefact: a

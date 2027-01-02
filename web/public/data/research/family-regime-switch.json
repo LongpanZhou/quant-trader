@@ -39,7 +39,7 @@
   },
   {
    "label": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
-   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120"
   },
   {
    "label": "Moreira & Muir (2017), Volatility-Managed Portfolios",
@@ -138,7 +138,7 @@
   {
    "idea": "Daily re-leveraging makes LETF risk state-dependent.",
    "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
-   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120",
    "source_type": "parent literature",
    "role": "supports",
    "role_detail": "Supports the LETF component",

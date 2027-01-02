@@ -64,6 +64,8 @@ sleeve.
 | 2022 | **−62.8%** | −79.4% | lost less than TQQQ, still catastrophic |
 | 2023 | +112.5% | +192.0% | lagged the 2023 melt-up |
 
+Each year runs from its first bar to its last close, so the gap over New Year is not counted and the years do not multiply to the total.
+
 Six of eight years are positive, but the profile is exactly what a dip-buying
 overlay should look like: it wins in crash-recovery years (2016, 2020, 2021),
 loses heavily in bear years (2018, 2022), and lags in calm melt-ups (2017,

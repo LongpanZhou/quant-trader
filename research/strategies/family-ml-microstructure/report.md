@@ -221,6 +221,8 @@ full-sample scaling and no holdout loading.
 | 2022 | -31.4% | -79.7% | +48.3 pp |
 | 2023 | 134.8% | 204.9% | -70.1 pp |
 
+Each year runs from the close of its first session to its last close, so the move into the first session of a year is not counted and the years do not multiply to the total.
+
 The pattern is the familiar one: the strategy gives up a lot of upside in
 strong bull years (2019, 2020, 2023) and earns its compounding edge by losing
 much less in 2018 and 2022. It is not a broad all-weather alpha. The 2021 and

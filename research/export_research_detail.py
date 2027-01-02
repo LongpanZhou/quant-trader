@@ -95,16 +95,14 @@ BRIEF_OVERRIDES = {
     "family-crypto-risk-appetite": {
         "why": "Idea: Bitcoin trades around the clock and reacts quickly to changes in risk appetite, so its recent trend may show when leverage is rewarded.",
         "caveat": (
-            "The four figures above are too good. They were computed with Bitcoin prices dated one day early, so the signal saw the next "
-            "day's price. With the dates corrected, the rule returned 39.9% a year over 2016-2026, not 46.5%, with a 60.8% drawdown, not 52.0%. "
-            "The chart and the library use the corrected prices. 2023 alone returned 276% and carries much of the record; 2022 lost 58%."
+            "2023 alone returned 276% and carries much of the record; 2022 lost 58%. Until 2027-01-01 this page showed 46.5% a year with a 52.0% "
+            "drawdown, because the Bitcoin prices were dated one day early and the signal saw the next day's price."
         ),
     },
     "family-yen-carry": {
         "caveat": (
-            "The four figures above were computed with yen prices dated one day early, so the signal saw the next day's price. With the dates "
-            "corrected, the rule returned 17.4% a year over 2016-2026, not 18.2%, with a 76.8% drawdown, not 71.5%. The chart and the library "
-            "use the corrected prices."
+            "It returned less than half of TQQQ's 37.5% a year, and lost 65% in 2022. Until 2027-01-01 this page showed 18.2% a year with a 71.5% "
+            "drawdown, because the yen prices were dated one day early and the signal saw the next day's price."
         ),
     },
     "family-sector-rotation": {

@@ -50,6 +50,8 @@ winners ranges from **0.380 to 0.655**.
 | 2022 | **-17.8%** | -79.4% | 31.1% | down-breaks cut exposure |
 | 2023 | +130.3% | +192.0% | 62.4% | strong but lags |
 
+Each year runs from its first bar to its last close, so the gap over New Year is not counted and the years do not multiply to the total.
+
 The profile is a trend-following overlay: it wins in directional years and
 loses less than TQQQ in 2022, but it is *worse* than TQQQ in 2018 because the
 CUSUM keeps declaring up-breaks inside a bear market. That is the whipsaw

@@ -4,14 +4,14 @@
  "tagline": "Holds TQQQ while the dollar has risen against the yen over 40 sessions.",
  "summary": "When USD/JPY is higher than 40 sessions ago, hold TQQQ; when the yen has strengthened, hold T-bills.",
  "metrics": {
-  "cagr": 0.18205562483857207,
-  "dd": 0.7146786989622318,
-  "sharpe": 0.5915139333785726
+  "cagr": 0.17346363638431228,
+  "dd": 0.7680076873177772,
+  "sharpe": 0.5779882109865344
  },
  "status": "verified-full",
  "assessment": {
-  "verdict": "Corrected - price dates were a day early",
-  "reason": "2016-2026 with corrected dates: 17.4% CAGR / 76.8% DD. The earlier 18.21% / 71.47% saw the next day's yen price."
+  "verdict": "Below TQQQ",
+  "reason": "2016-2026: 17.35% CAGR / 76.80% DD, against 37.5% a year for TQQQ."
  },
  "paths": {
   "report": "research/strategies/family-yen-carry/report.md",
@@ -39,7 +39,7 @@
    "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
    "The edge disappearing at 5-10 bp costs."
   ],
-  "caveat": "The four figures above were computed with yen prices dated one day early, so the signal saw the next day's price. With the dates corrected, the rule returned 17.4% a year over 2016-2026, not 18.2%, with a 76.8% drawdown, not 71.5%. The chart and the library use the corrected prices."
+  "caveat": "It returned less than half of TQQQ's 37.5% a year, and lost 65% in 2022. Until 2027-01-01 this page showed 18.2% a year with a 71.5% drawdown, because the yen prices were dated one day early and the signal saw the next day's price."
  },
  "provenance_cards": [
   {
@@ -49,14 +49,14 @@
    "source_type": "Own test",
    "role": "own test",
    "role_detail": "",
-   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 18.2% CAGR / 71.5% max drawdown / 0.59 Sharpe at 1 bp.",
+   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 17.3% CAGR / 76.8% max drawdown / 0.58 Sharpe at 1 bp.",
    "confidence": ""
   }
  ],
  "rejected_sources": [],
- "report_md": "# Yen carry — report\n\n**Slug:** `family-yen-carry`  \n**Dev:** 12.29% CAGR / 72.99% DD / 0.48 Sharpe, 311 fills.  \n**Full:** 18.21% CAGR / 71.47% DD / 0.59 Sharpe, 399 fills.  \n\nUSDJPY 40-session direction: positive -> TQQQ, negative -> BIL. The family is\nactive but well below the TQQQ CAGR bar; it is a low-correlation FX research\nrecord, not a winner. The full holdout was 36.87% CAGR with a 36.71% drawdown.\n",
+ "report_md": "# Yen carry — report\n\n**Slug:** `family-yen-carry`  \n**Dev:** 9.72% CAGR / 76.80% DD / 0.43 Sharpe, 305 fills.  \n**Full:** 17.35% CAGR / 76.80% DD / 0.58 Sharpe, 401 fills.  \n\nUSDJPY 40-session direction: positive -> TQQQ, negative -> BIL. The family is\nactive but well below the TQQQ CAGR bar; it is a low-correlation FX research\nrecord, not a winner. The 2024-2026 holdout was 42.16%\nCAGR with a 32.16% drawdown.\n\nRecord replaced on 2027-01-01: the first one (18.21% a year) used yen prices dated one day early.\n",
  "hypothesis_md": "# Yen carry / safe-haven impulse\n\n**Slug:** `family-yen-carry`  \n**Family:** yen-carry  \n**Primary object:** USDJPY 40-session change.\n\nA sharply stronger yen is a global carry-unwind/safe-haven signal; a stable or\nrising USDJPY supports risk appetite. Hold TQQQ when the 40-session USDJPY\nchange is positive, BIL when negative. Signal at close; next-open fill;\nlong-only, 2% band, 1 bp headline.\n",
  "spec_md": "",
- "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 18.2% CAGR / 71.5% max drawdown / 0.59 Sharpe at 1 bp.",
+ "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 17.3% CAGR / 76.8% max drawdown / 0.58 Sharpe at 1 bp.",
  "code": "\"\"\"yen replacement family.\"\"\"\nfrom __future__ import annotations\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nimport ext_style\n\ndef build_weights(ts, opens, closes):\n    return ext_style.make_weights(ts, opens, closes, \"yen\")\n\nif __name__ == \"__main__\":\n    ext_style.run_main(\"yen\")\n"
 }

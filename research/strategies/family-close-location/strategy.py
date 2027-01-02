@@ -262,7 +262,7 @@ def load_winner_returns(slug):
     before any value is converted or inspected; only the development segment
     is used.
     """
-    path = ROOT / "research" / "new" / "curves" / f"{slug}.json"
+    path = ROOT / "research" / "strategies" / "curves" / f"{slug}.json"
     d = json.loads(path.read_text())
     dates = pd.to_datetime(d["dates"])
     keep = dates <= pd.Timestamp(DEV_END)

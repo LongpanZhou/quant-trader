@@ -61,7 +61,7 @@ Coverage: 24 strategies, 31 distinct papers.
 |---|---|---|---|
 | [Brunnermeier & Sannikov (2014), A Macroeconomic Model with a Financial Sector](https://www.aeaweb.org/articles?id=10.1257%2Faer.104.2.379) | caveat | The volatility paradox: low measured risk can build leverage and make the system fragile. | The paper warns that calm periods can be fragile. This rule takes its most aggressive position when the market is calm. |
 | [Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns](https://epubs.siam.org/doi/10.1137/090760805) | supports | LETF returns are path-dependent and variance-sensitive. | Explains why both sleeves are LETF strategies and why the stress sleeve matters. |
-| [Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995) | supports | Daily re-leveraging makes LETF risk state-dependent. | Mechanics only; the overlay itself is an internal construction. |
+| [Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120) | supports | Daily re-leveraging makes LETF risk state-dependent. | Mechanics only; the overlay itself is an internal construction. |
 | [Moreira & Muir (2017), Volatility-Managed Portfolios](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431) | supports | Volatility-managed exposure reduces risk in high-vol states. | The rule only switches at VIX 25; it is not the continuous volatility scaling tested in the paper. |
 
 ## `family-retail-rotation`
@@ -136,14 +136,14 @@ Coverage: 24 strategies, 31 distinct papers.
 | [Faber (2007), A Quantitative Approach to Tactical Asset Allocation](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461) | inspired | The 165-day trend gate: hold TQQQ above the long average, BIL below it. | Faber's 10-month SMA rule is the canonical moving-average trend filter. It supports the gate, not the exact 165-day length or the 4% stop. |
 | [Gayed & Bilello (2016), Leverage for the Long Run](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2741701) | inspired | Trend-followed leverage: leveraged equities above the long average, T-bills below. | The closest published ancestor of the TQQQ trend rule: the same shape, tested on a long sample with a leverage caveat. |
 | [Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns](https://epubs.siam.org/doi/10.1137/090760805) | supports | LETF returns are path-dependent; the drag rises with realised variance. | Explains why the TQQQ/QQQ ratio and drawdown matter; does not test this exact froth overlay. |
-| [Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995) | supports | Daily re-leveraging and end-of-day rebalancing make LETF returns path-dependent. | Documents the daily-reset mechanics behind TQQQ's path dependence. |
+| [Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120) | supports | Daily re-leveraging and end-of-day rebalancing make LETF returns path-dependent. | Documents the daily-reset mechanics behind TQQQ's path dependence. |
 
 ## `relative-value-tqqq`
 
 | Paper | Role | What it supports | Evidence / limit |
 |---|---|---|---|
 | [Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns](https://epubs.siam.org/doi/10.1137/090760805) | inspired | The TQQQ/QQQ ratio is a path-dependent leverage-cycle object. | The ratio momentum signal is a momentum version of the ratio identity; the paper does not test this exact rule. |
-| [Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995) | supports | Daily-reset leverage and rebalancing drive the ratio. | Explains why the ratio, not the price trend alone, carries leverage information. |
+| [Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120) | supports | Daily-reset leverage and rebalancing drive the ratio. | Explains why the ratio, not the price trend alone, carries leverage information. |
 | [Moreira & Muir (2017), Volatility-Managed Portfolios](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431) | supports | Scale exposure by trailing volatility. | The strategy uses QQQ realised volatility to decide whether 3x is being paid for. |
 
 ## `vol-term-structure`
@@ -152,7 +152,7 @@ Coverage: 24 strategies, 31 distinct papers.
 |---|---|---|---|
 | [Moreira & Muir (2017), Volatility-Managed Portfolios](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431) | inspired | Scale exposure by trailing realised variance. | The RV20/RV60 term-structure split is a variant of volatility-managed exposure. |
 | [Cederburg, O'Doherty, Wang & Yan (2020), On the performance of volatility-managed portfolios](https://doi.org/10.1016/j.jfineco.2020.04.015) | caveat | Volatility management is not a free lunch out of sample. | The edge must survive costs and the holdout; the paper is the caution, not the proof. |
-| [Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995) | supports | LETF returns are path-dependent because of daily re-leveraging. | Explains why a 3x fund needs a volatility/term-structure sleeve. |
+| [Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120) | supports | LETF returns are path-dependent because of daily re-leveraging. | Explains why a 3x fund needs a volatility/term-structure sleeve. |
 | [Avellaneda & Zhang (2010), Path-Dependence of Leveraged ETF Returns](https://epubs.siam.org/doi/10.1137/090760805) | supports | The LETF drag is a function of realised variance. | The term-structure sleeve is motivated by the same variance drag. |
 
 ## `family-hurst-persistence`

@@ -284,8 +284,8 @@ A strategy is assigned to the family of its **entry gate**, not its exit or sizi
 
 ## Data and provenance caveats
 
-- **Original-27 full curves are a mix of pre-tune and post-tune code.** `research/strategies/audit/curve_integrity.md` finds 18 valid curves, 8 stale curves, and 1 wrong 2024-2026 extension (`ml-classifier`). The metrics above use the published `all.json` curve as instructed, so the seven stale names (`daily-regime-minute-entry`, `donchian-breakout`, `drawdown-regime`, `drawdown-stop-overlay`, `gap-capitulation-reversal`, `dynamic-leverage-throttle`, `ensemble-signals`) do not reconcile with their post-tune `result.json` dev numbers.
-- **Old dev vs full can disagree for a second reason.** The `dev` column is the current `result.json`; the `full` column is the published curve. For the seven stale names the curve is the pre-tune freeze and `result.json` is the post-tune rerun.
+- **Published curves and the current code agree.** On 2027-01-01 the curve of every visible strategy was compared with the daily rebuild that runs the current code. Returns differ by at most 2.2 points a year, because the price sources differ; `dual-speed-regime` is the exception until its chart is rebuilt with the fixed code. The older names whose curves came from earlier code are no longer in the library.
+- **`ml-classifier`** dev covers 2017-2023, because the first model is fitted after 2016; the full column starts on 2016-01-04.
 - **`vol-scaled-crash-stop`** originally had a `result.json` dev block that was actually the full 2016-2026 run. The current file reports the true dev 57.84%; this catalog uses that value and the published full curve 51.32%.
 - **`ratio-froth`** has no revisit `result.json` or `report.md`; its full metrics come from `all.json` and its provenance is `web/public/data/research/ratio-froth.json`. It is a legacy 165-day base + overlay, not a standalone strategy.
 - **New-programme full metrics** are daily-close (`holdout.json -> windows.full.daily`), not the 1 bp intraday headline. That is why a few values differ by a few basis points from `PASSERS.md` (e.g. `tqqq-52week-high` DD 39.43% daily vs 40.59% 1 bp).
