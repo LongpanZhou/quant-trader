@@ -22,7 +22,7 @@ GTAA, risk parity and time-series momentum failed.
 | Growth a year | 6.5% | 8.1% |
 | Worst drawdown | 16% | 80% |
 
-It passed all five conditions. Return that QQQ does not explain: 3.6% a year (t 3.0, 0.005 after Holm). In place of US stocks, 8 of 10 foreign
+It passed all five conditions set for 2000-2026. Return that QQQ does not explain: 3.6% a year (t 3.0, 0.005 after Holm). In place of US stocks, 8 of 10 foreign
 indexes did better inside it than alone.
 
 ## What weakens that
@@ -40,10 +40,23 @@ Checked after seeing the result (stress_permanent.py):
 
 What does not break it: the reset month, monthly resets, 20 bp costs.
 
+## The same portfolio in 1972-2000: not stable
+
+A later check (stress_early.py) held it to the "stable" bar below on the years before the book. 1972-1986 had not been looked at.
+
+| After cash | 1972-2000 | 2000-2026 |
+|---|---|---|
+| Sharpe ratio | 0.41 (US stocks 0.48) | 0.73 (QQQ 0.39) |
+| Five-year windows above zero | 86% | 100% |
+| Worst drawdown | 16% | 16% |
+| Worst ten-year Sharpe ratio | -0.17 | 0.46 |
+
+The bar asks for 0.5 and 95%. So its steady return after cash belongs to the years since 2000. What held in both periods is the small drawdown.
+
 ## Verdict
 
-The permanent portfolio is a dependable way to hold money with a small drawdown: 65 of 65 ten-year windows had a positive Sharpe ratio (lowest 0.46;
-QQQ's lowest was below zero). It is not a way to earn more than QQQ.
+The permanent portfolio has kept losses small for 54 years. Its return above T-bills is not dependable: it was near zero or below for a whole
+decade before 2000. It is not a way to earn more than QQQ.
 
 ## Mixing it with QQQ: failed on unseen data
 
@@ -61,9 +74,21 @@ had not been looked at. It met two of its five conditions, so it is not called r
 The split is by period, not by market. Gold and long Treasuries helped after 2000 (and in 1972-1986), and did not in 1987-2000. All 14 wins share the same gold and bond
 returns, so they are close to one observation. The mix always lowered the drawdown; a higher Sharpe ratio is not dependable.
 
+## Twelve more published rules, one batch: none passed
+
+PLAN4.md set two bars, "beats QQQ" and "stable", with every p-value corrected for all 24 rules tried. Scored after publication only.
+
+- **Beats QQQ:** none. The closest gaps are industry momentum (+0.21), the 200-day average (+0.10) and big past winners (+0.06); all three were behind in their later half. The best
+  corrected p-value is 1.0.
+- **Stable:** none of the twelve. The 200-day average on the unlevered Nasdaq came closest: Sharpe 0.65 since 1993, 96% of five-year windows above zero, drawdown 37%
+  against 81%. It misses one point by a hair (94.5% of windows at twice the cost, 95% needed), and its Sharpe ratio has been behind the Nasdaq's in the later half.
+- Five rules show a Sharpe ratio of 0.77 to 0.97. That is mostly the Nasdaq's own good run: it had 0.81 to 0.92 over the same months.
+- The tests could only have detected gaps of 0.16 to 0.69, so a small real edge may have been missed.
+
+The foreign step was not run: no rule reached it.
+
 ## Where the search stands
 
-Three rounds, twelve rules, every bar set beforehand. **No rule is shown to beat QQQ after risk on data it was not chosen on.**
-Trying more rules on the same history would sooner or later produce a pass by luck, so the search stops here. What can
-still add evidence is time: days after 2026-10-23 for the six rules under observation. A Sharpe gap as small as the mix's (0.05 to 0.1) would take
-decades to confirm.
+Four rounds, 24 rules, every bar set beforehand. **No rule is shown to beat QQQ after risk, or to be stable in every period, on data it was not
+chosen on.** The batch was declared the last one on this history: with more tries a pass by luck becomes likely. What can still add evidence is
+time: days after 2026-10-23.
