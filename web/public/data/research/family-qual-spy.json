@@ -4,14 +4,14 @@
  "tagline": "QUAL/SPY quality-factor leadership",
  "summary": "When the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
  "metrics": {
-  "cagr": 0.35033441703925594,
-  "dd": 0.5426421549492829,
-  "sharpe": 0.9052321346774828
+  "cagr": 0.33667962189568,
+  "dd": 0.5426420835028178,
+  "sharpe": 0.8801698801494896
  },
  "status": "verified-full",
  "assessment": {
   "verdict": "Verified - low-overlap family",
-  "reason": "Low-overlap family added 2026-11-28. Full 35.03% CAGR / 54.26% DD / 0.91 Sharpe; 217 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55."
+  "reason": "Low-overlap family added 2026-11-28. Full 33.67% CAGR / 54.26% DD / 0.88 Sharpe; 229 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55."
  },
  "paths": {
   "report": "research/strategies/family-qual-spy/report.md",
@@ -55,14 +55,14 @@
    "source_type": "Own test",
    "role": "own test",
    "role_detail": "",
-   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 35.0% CAGR / 54.3% max drawdown / 0.91 Sharpe at 1 bp.",
+   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 33.7% CAGR / 54.3% max drawdown / 0.88 Sharpe at 1 bp.",
    "confidence": ""
   }
  ],
  "rejected_sources": [],
- "report_md": "# Quality factor leadership — report\n\n**Dev:** 44.79% CAGR / 54.26% DD / 1.08 Sharpe.  \n**Full:** 35.03% CAGR / 54.26% DD / 0.91 Sharpe; 217 full fills.  \n**2024-2026 holdout:** 10.85% CAGR / 46.52% DD / 0.45 Sharpe.\n\n## Rules\n\nWhen the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.\n\n## Why it is distinct\n\nThe primary object is the quality factor, not growth/value or low-vol. It is a distinct factor gate with low overlap to style-rotation. Maximum signal Jaccard against the nine existing winners is below 0.56 and maximum raw correlation is below 0.63.\n\n## Caveats\n\n- The full result is below the TQQQ CAGR bar; this is an active research family, not a winner.\n- The 2024-2026 holdout is reported above exactly as run; it is not used to tune the parameters.\n- External daily series are committed under `data/external/`.\n",
+ "report_md": "# Quality factor leadership — report\n\n> **Record replaced on 2027-01-01.** The first record gave 35.03% a year over 2016-2026. Its signals stopped on 2026-09-21 and the last value was\n> carried to 2026-10-23. With complete data: 33.67% a year, 54.26% drawdown, 0.88 Sharpe;\n> 6.72% a year from 2024.\n\n**Dev:** 44.79% CAGR / 54.26% DD / 1.08 Sharpe.  \n**Full:** 33.67% CAGR / 54.26% DD / 0.88 Sharpe; 229 full fills.  \n**2024-2026 holdout:** 6.72% CAGR / 46.52% DD / 0.37 Sharpe.\n\n## Rules\n\nWhen the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.\n\n## Why it is distinct\n\nThe primary object is the quality factor, not growth/value or low-vol. It is a distinct factor gate with low overlap to style-rotation. Maximum signal Jaccard against the nine existing winners is below 0.56 and maximum raw correlation is below 0.63.\n\n## Caveats\n\n- The full result is below the TQQQ CAGR bar; this is an active research family, not a winner.\n- The 2024-2026 holdout is reported above exactly as run; it is not used to tune the parameters.\n- External daily series are committed under `data/external/`.\n",
  "hypothesis_md": "# Quality factor leadership\n\n**Slug:** `family-qual-spy`  \n**Family:** qual-spy  \n**Primary object:** QUAL/SPY 60-session leadership  \n**Window:** 2016-01-04 .. 2023-12-29 development; full holdout 2024-01-02..2026-10-23.\n\n## Claim\n\nWhen the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.\n\n## Rules\n\n- Signal uses the external daily series through the prior session; it is lagged one session.\n- Target is written at the session close and filled at the next QQQ/TQQQ open.\n- Long-only TQQQ/BIL, weights >=0, sum <=1, 2% band, 1 bp headline.\n- 252-session percentile rank with a 0.45/0.55 deadband.\n- No price-trend, realised-vol, calendar, opening-range, ML or risk-sizing gate.\n\n## Falsifiers\n\n- Full CAGR <=5% or fewer than 100 full fills (or 30 events).\n- Signal Jaccard >0.70 against an existing winner.\n- Raw daily-return correlation >0.70 against an existing winner.\n\n## Caveat\n\nThe primary object is the quality factor, not growth/value or low-vol. It is a distinct factor gate with low overlap to style-rotation.\n",
  "spec_md": "## Rules\n\nWhen the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
- "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 35.0% CAGR / 54.3% max drawdown / 0.91 Sharpe at 1 bp.",
+ "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 33.7% CAGR / 54.3% max drawdown / 0.88 Sharpe at 1 bp.",
  "code": "\"\"\"qual_spy low-overlap external family.\"\"\"\nfrom __future__ import annotations\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nimport ext_alt\n\ndef build_weights(ts, opens, closes):\n    return ext_alt.make_weights(ts, opens, closes, \"qual_spy\")\n\nif __name__ == \"__main__\":\n    ext_alt.run_main(\"qual_spy\")\n"
 }

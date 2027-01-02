@@ -24,14 +24,11 @@ rolling-signal warm-up. A later run_from is a warm-up or a data limit, not missi
 | fast-trend-vol | 1999-03-10 | 1999-03-10 | 0 | - |
 | fomc-opex-window | 1999-03-10 | 1999-03-10 | 0 | - |
 | intraday-mean-reversion | 1999-03-10 | 1999-03-10 | 0 | - |
-| intraday-momentum | 1999-03-10 | 1999-03-10 | 0 | - |
 | intraday-seasonality | 1999-03-10 | 1999-03-10 | 0 | - |
-| letf-rebalance-flow | 1999-03-10 | 1999-03-10 | 0 | - |
 | ml-classifier | 1999-03-10 | 1999-03-10 | 0 | - |
 | ml-crash-overlay-winner | 1999-03-10 | 1999-03-10 | 0 | - |
 | nasdaq-3x-simple | 1999-03-10 | 1999-03-10 | 0 | - |
 | nasdaq-leveraged-trend | 1999-03-10 | 1999-03-10 | 0 | - |
-| overnight-crash-filter | 1999-03-10 | 1999-03-10 | 0 | - |
 | ratio-froth | 1999-03-10 | 1999-03-10 | 0 | - |
 | ratio-pairs | 1999-03-10 | 1999-03-10 | 0 | - |
 | relative-value-tqqq | 1999-03-10 | 1999-03-10 | 0 | - |

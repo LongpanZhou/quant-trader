@@ -1,8 +1,12 @@
 # Breakeven inflation — report
 
+> **Record replaced on 2027-01-01.** The first record gave 19.67% a year over 2016-2026. Its signals stopped on 2026-09-21 and the last value was
+> carried to 2026-10-23. With complete data: 18.41% a year, 74.96% drawdown, 0.62 Sharpe;
+> -11.48% a year from 2024.
+
 **Dev:** 31.23% CAGR / 60.28% DD / 0.87 Sharpe.  
-**Full:** 19.67% CAGR / 74.96% DD / 0.65 Sharpe; 557 full fills.  
-**2024-2026 holdout:** -7.88% CAGR / 65.62% DD / 0.00 Sharpe.
+**Full:** 18.41% CAGR / 74.96% DD / 0.62 Sharpe; 561 full fills.  
+**2024-2026 holdout:** -11.48% CAGR / 65.60% DD / -0.09 Sharpe.
 
 ## Rules
 

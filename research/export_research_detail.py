@@ -49,6 +49,26 @@ VERIFIED_OVERRIDES = {
 }
 
 BRIEF_CAVEATS = {
+    "ratio-froth": (
+        "Its settings were picked on data that includes 2024-2026: the 200-day average and the 0.18 limit are one of 35 pairs scored on "
+        "2017-2026 and 2021-2026, and the base rule came from the same years. No part of 2017-2026 is an independent test. Only sessions after "
+        "October 23, 2026 are."
+    ),
+    "vol-scaled-crash-stop": (
+        "Its stop distance (0.7 of the average daily range, 2.5% to 4%) was picked from a sweep on 2017-2026, so its 2024-2026 result is not an "
+        "independent test. Only sessions after October 23, 2026 are."
+    ),
+    "nasdaq-leveraged-trend": (
+        "The 165-day average and the 40% volatility target were picked from a five-year sweep that ends in October 2026, so its 2024-2026 result "
+        "is not an independent test. Only sessions after October 23, 2026 are."
+    ),
+    "vol-term-structure": (
+        "It takes its 165-day trend length from a five-year sweep that ends in October 2026, so its 2024-2026 result is only partly independent."
+    ),
+    "family-intraday-microstructure-day": (
+        "It was kept because its full 2016-2026 result passed, and that depends on 2024-2026, so those years are not an independent test. It "
+        "trades often: at 5 bp per side it makes 17.2% a year instead of 41%."
+    ),
     "family-regime-switch": (
         "The lead over the full window depends on the period: 2025 20.27% vs ratio-froth 78.20%; "
         "2026 to October 23 5.36% vs 23.75%; the year to October 23, 2026 19.82% vs 39.81%; "
@@ -148,16 +168,6 @@ BRIEF_OVERRIDES = {
             "Groups past days into three market states without being told what they mean, then holds the asset that did best after "
             "similar days. The groups are rebuilt each month from past data only."
         ),
-    },
-    "overnight-crash-filter": {
-        "mechanism": "Holds TQQQ overnight after QQQ rises during the day, and QQQ during the day after it gaps down overnight.",
-        "steps": [
-            "Night: if QQQ at 15:58 is above its 09:30 open, buy TQQQ at 15:59 and sell at the next 09:30 open.",
-            "Day: if QQQ opens below the prior close, buy QQQ at 09:31 and sell at 15:59, at half the size rule below.",
-            "Size: 4% divided by three times the daily volatility of that leg over the past 20 sessions, at most 100%.",
-            "Skip a leg when its own volatility, or QQQ's close-to-close volatility, is above 40% a year.",
-            "Cash at all other times. There is no stop.",
-        ],
     },
     "risk-parity-hrp": {
         "mechanism": (

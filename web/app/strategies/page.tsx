@@ -80,7 +80,7 @@ export default function StrategyLibraryPage() {
             />
             <MethodCard
               title="Validation split"
-              text={`${devYears} is the development window; ${holdoutYears} is the one-shot holdout for the original research. Parameters are not tuned on the holdout.`}
+              text={`${devYears} is the development window; ${holdoutYears} was meant as a one-time test. Most rules were set before it was run, but at least six were tuned or kept using those years, and the results were then used to pick which strategies to show. Only sessions after ${manifest.researchFreeze} are an independent test.`}
             />
             <MethodCard
               title="Custom ranges"

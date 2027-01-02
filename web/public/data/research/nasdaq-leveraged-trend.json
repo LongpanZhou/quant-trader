@@ -52,7 +52,7 @@
    "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
    "The edge disappearing at 5-10 bp costs."
   ],
-  "caveat": ""
+  "caveat": "The 165-day average and the 40% volatility target were picked from a five-year sweep that ends in October 2026, so its 2024-2026 result is not an independent test. Only sessions after October 23, 2026 are."
  },
  "provenance_cards": [
   {

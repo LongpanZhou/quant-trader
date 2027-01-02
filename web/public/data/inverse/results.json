@@ -16,12 +16,12 @@
   }
  },
  "summary": {
-  "tested": 46,
-  "below_tqqq": 28,
-  "below_qqq": 10,
+  "tested": 43,
+  "below_tqqq": 25,
+  "below_qqq": 8,
   "inverse_above_tqqq": 1,
-  "inverse_above_qqq": 4,
-  "improved": 6,
+  "inverse_above_qqq": 3,
+  "improved": 4,
   "credible": 1
  },
  "below_tqqq": [
@@ -449,43 +449,6 @@
     "dd": 0.7745212232142954,
     "sharpe": 0.4136586966618737,
     "multiple": 2.1618188515193166
-   },
-   "tqqq": {
-    "cagr": 0.3503585988539215,
-    "dd": 0.816598505244237,
-    "sharpe": 0.7878310867060735,
-    "multiple": 21.433783199782827
-   },
-   "qqq": {
-    "cagr": 0.1943464234083243,
-    "dd": 0.3511873526490369,
-    "sharpe": 0.8922499823509872,
-    "multiple": 6.124002997220194
-   },
-   "below_tqqq": true,
-   "below_qqq": false,
-   "improved": false,
-   "inverse_above_tqqq": false,
-   "inverse_above_qqq": false,
-   "artifact": false
-  },
-  {
-   "slug": "intraday-momentum",
-   "name": "Time-of-day leverage ladder",
-   "family": "session-timing",
-   "start": "2016-10-07",
-   "end": "2026-12-21",
-   "original": {
-    "cagr": 0.2678373340450346,
-    "dd": 0.4895036213352396,
-    "sharpe": 0.9239176780201513,
-    "multiple": 11.263081341489142
-   },
-   "inverse": {
-    "cagr": -0.041440856649467284,
-    "dd": 0.7873122861392005,
-    "sharpe": 0.007015926675666266,
-    "multiple": 0.6492918525587612
    },
    "tqqq": {
     "cagr": 0.3503585988539215,
@@ -946,80 +909,6 @@
    "below_tqqq": true,
    "below_qqq": true,
    "improved": false,
-   "inverse_above_tqqq": false,
-   "inverse_above_qqq": false,
-   "artifact": false
-  },
-  {
-   "slug": "letf-rebalance-flow",
-   "name": "Relative Nasdaq flow dip",
-   "family": "rebalance-flow",
-   "start": "2016-10-07",
-   "end": "2026-12-21",
-   "original": {
-    "cagr": 0.13614851397635253,
-    "dd": 0.43003180725875156,
-    "sharpe": 0.5535132871782694,
-    "multiple": 3.678393103159609
-   },
-   "inverse": {
-    "cagr": 0.19792532718083566,
-    "dd": 0.8452734757049034,
-    "sharpe": 0.6066601567556291,
-    "multiple": 6.313857521424237
-   },
-   "tqqq": {
-    "cagr": 0.3503585988539215,
-    "dd": 0.816598505244237,
-    "sharpe": 0.7878310867060735,
-    "multiple": 21.433783199782827
-   },
-   "qqq": {
-    "cagr": 0.1943464234083243,
-    "dd": 0.3511873526490369,
-    "sharpe": 0.8922499823509872,
-    "multiple": 6.124002997220194
-   },
-   "below_tqqq": true,
-   "below_qqq": true,
-   "improved": true,
-   "inverse_above_tqqq": false,
-   "inverse_above_qqq": true,
-   "artifact": false
-  },
-  {
-   "slug": "overnight-crash-filter",
-   "name": "Night continuation / day reversal",
-   "family": "session-timing",
-   "start": "2016-10-07",
-   "end": "2026-12-21",
-   "original": {
-    "cagr": 0.1334425056983053,
-    "dd": 0.2617986824289994,
-    "sharpe": 0.9425482591891512,
-    "multiple": 3.589969934245829
-   },
-   "inverse": {
-    "cagr": 0.15946460364662807,
-    "dd": 0.743039489636095,
-    "sharpe": 0.5485208694003058,
-    "multiple": 4.525656037680187
-   },
-   "tqqq": {
-    "cagr": 0.3503585988539215,
-    "dd": 0.816598505244237,
-    "sharpe": 0.7878310867060735,
-    "multiple": 21.433783199782827
-   },
-   "qqq": {
-    "cagr": 0.1943464234083243,
-    "dd": 0.3511873526490369,
-    "sharpe": 0.8922499823509872,
-    "multiple": 6.124002997220194
-   },
-   "below_tqqq": true,
-   "below_qqq": true,
-   "improved": true,
    "inverse_above_tqqq": false,
    "inverse_above_qqq": false,
    "artifact": false
@@ -1877,43 +1766,6 @@
    "artifact": false
   },
   {
-   "slug": "letf-rebalance-flow",
-   "name": "Relative Nasdaq flow dip",
-   "family": "rebalance-flow",
-   "start": "2016-10-07",
-   "end": "2026-12-21",
-   "original": {
-    "cagr": 0.13614851397635253,
-    "dd": 0.43003180725875156,
-    "sharpe": 0.5535132871782694,
-    "multiple": 3.678393103159609
-   },
-   "inverse": {
-    "cagr": 0.19792532718083566,
-    "dd": 0.8452734757049034,
-    "sharpe": 0.6066601567556291,
-    "multiple": 6.313857521424237
-   },
-   "tqqq": {
-    "cagr": 0.3503585988539215,
-    "dd": 0.816598505244237,
-    "sharpe": 0.7878310867060735,
-    "multiple": 21.433783199782827
-   },
-   "qqq": {
-    "cagr": 0.1943464234083243,
-    "dd": 0.3511873526490369,
-    "sharpe": 0.8922499823509872,
-    "multiple": 6.124002997220194
-   },
-   "below_tqqq": true,
-   "below_qqq": true,
-   "improved": true,
-   "inverse_above_tqqq": false,
-   "inverse_above_qqq": true,
-   "artifact": false
-  },
-  {
    "slug": "family-yen-carry",
    "name": "Yen carry",
    "family": "yen-carry",
@@ -1930,43 +1782,6 @@
     "dd": 0.654107595904031,
     "sharpe": 0.5782323598902137,
     "multiple": 5.048776735652111
-   },
-   "tqqq": {
-    "cagr": 0.3503585988539215,
-    "dd": 0.816598505244237,
-    "sharpe": 0.7878310867060735,
-    "multiple": 21.433783199782827
-   },
-   "qqq": {
-    "cagr": 0.1943464234083243,
-    "dd": 0.3511873526490369,
-    "sharpe": 0.8922499823509872,
-    "multiple": 6.124002997220194
-   },
-   "below_tqqq": true,
-   "below_qqq": true,
-   "improved": true,
-   "inverse_above_tqqq": false,
-   "inverse_above_qqq": false,
-   "artifact": false
-  },
-  {
-   "slug": "overnight-crash-filter",
-   "name": "Night continuation / day reversal",
-   "family": "session-timing",
-   "start": "2016-10-07",
-   "end": "2026-12-21",
-   "original": {
-    "cagr": 0.1334425056983053,
-    "dd": 0.2617986824289994,
-    "sharpe": 0.9425482591891512,
-    "multiple": 3.589969934245829
-   },
-   "inverse": {
-    "cagr": 0.15946460364662807,
-    "dd": 0.743039489636095,
-    "sharpe": 0.5485208694003058,
-    "multiple": 4.525656037680187
    },
    "tqqq": {
     "cagr": 0.3503585988539215,

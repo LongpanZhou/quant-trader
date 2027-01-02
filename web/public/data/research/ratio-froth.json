@@ -66,7 +66,7 @@
    "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
    "The edge disappearing at 5-10 bp costs."
   ],
-  "caveat": "This is a legacy 165-day-base strategy, not a new independent family. It is the trend-vol family winner only because its verified full CAGR is higher than fast-trend-vol's."
+  "caveat": "Its settings were picked on data that includes 2024-2026: the 200-day average and the 0.18 limit are one of 35 pairs scored on 2017-2026 and 2021-2026, and the base rule came from the same years. No part of 2017-2026 is an independent test. Only sessions after October 23, 2026 are."
  },
  "provenance_cards": [
   {

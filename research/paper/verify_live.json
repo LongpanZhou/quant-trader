@@ -1055,39 +1055,6 @@
   "seam_note": null,
   "ok": true
  },
- "intraday-momentum": {
-  "slug": "intraday-momentum",
-  "mode": "minute",
-  "live_end": "2026-11-27",
-  "mid_end": "2026-11-11",
-  "seam_max_diff": 0.0,
-  "seam_rows_differ": 0,
-  "seam_first_diff": null,
-  "causal_open": {
-   "max_diff": 0.0,
-   "rows": 0,
-   "first": null
-  },
-  "causal_intraday": {
-   "max_diff": 0.0,
-   "rows": 0,
-   "first": null
-  },
-  "causal_max_diff": 0.0,
-  "causal_rows_differ": 0,
-  "causal_first_diff": null,
-  "new_minutes": 9181,
-  "weight_changes_new": 3,
-  "weight_changes_per_day_research": 0.10044150110375276,
-  "month_return": -0.1148737000579827,
-  "last_target": [
-   1.0,
-   0.0,
-   0.0
-  ],
-  "seam_note": null,
-  "ok": true
- },
  "intraday-seasonality": {
   "slug": "intraday-seasonality",
   "mode": "minute",
@@ -1113,39 +1080,6 @@
   "weight_changes_new": 14,
   "weight_changes_per_day_research": 0.2656364974245769,
   "month_return": -0.005697843338817288,
-  "last_target": [
-   0.0,
-   0.0,
-   1.0
-  ],
-  "seam_note": null,
-  "ok": true
- },
- "letf-rebalance-flow": {
-  "slug": "letf-rebalance-flow",
-  "mode": "minute",
-  "live_end": "2026-11-27",
-  "mid_end": "2026-11-11",
-  "seam_max_diff": 0.0,
-  "seam_rows_differ": 0,
-  "seam_first_diff": null,
-  "causal_open": {
-   "max_diff": 0.0,
-   "rows": 0,
-   "first": null
-  },
-  "causal_intraday": {
-   "max_diff": 0.0,
-   "rows": 0,
-   "first": null
-  },
-  "causal_max_diff": 0.0,
-  "causal_rows_differ": 0,
-  "causal_first_diff": null,
-  "new_minutes": 9181,
-  "weight_changes_new": 7,
-  "weight_changes_per_day_research": 0.15047829286239883,
-  "month_return": 0.1071431586241407,
   "last_target": [
    0.0,
    0.0,
@@ -1282,39 +1216,6 @@
    0.0,
    0.0,
    1.0
-  ],
-  "seam_note": null,
-  "ok": true
- },
- "overnight-crash-filter": {
-  "slug": "overnight-crash-filter",
-  "mode": "minute",
-  "live_end": "2026-11-27",
-  "mid_end": "2026-11-11",
-  "seam_max_diff": 0.0,
-  "seam_rows_differ": 0,
-  "seam_first_diff": null,
-  "causal_open": {
-   "max_diff": 0.0,
-   "rows": 0,
-   "first": null
-  },
-  "causal_intraday": {
-   "max_diff": 0.0,
-   "rows": 0,
-   "first": null
-  },
-  "causal_max_diff": 0.0,
-  "causal_rows_differ": 0,
-  "causal_first_diff": null,
-  "new_minutes": 9181,
-  "weight_changes_new": 20,
-  "weight_changes_per_day_research": 1.4400294334069168,
-  "month_return": -0.05032501215981344,
-  "last_target": [
-   0.0,
-   0.0,
-   0.0
   ],
   "seam_note": null,
   "ok": true

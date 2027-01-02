@@ -743,30 +743,6 @@
    "source": "research/strategies/intraday-mean-reversion/report.md"
   },
   {
-   "slug": "intraday-momentum",
-   "name": "Time-of-day leverage ladder",
-   "family": "session-timing",
-   "tagline": "A weekly 3x/1x/0x ladder on the overnight-minus-intraday spread and the first-hour return.",
-   "summary": "Goes to TQQQ when both time-of-day signals are above their 26-week medians, QQQ when one is, and BIL when neither is. The first-hour signal is inverted in its own diagnostics (true -1.19 bp vs false +68.79 bp), and the 0.616 correlation to the old base fails the independence rule.",
-   "dev": {
-    "cagr": 0.135098,
-    "max_dd": 0.63975,
-    "sharpe": 0.570982
-   },
-   "full": {
-    "cagr": 0.146548,
-    "max_dd": 0.635511,
-    "sharpe": 0.611912
-   },
-   "above_tqqq": false,
-   "dev_above_tqqq": null,
-   "status": "verified-full",
-   "visible": true,
-   "family_winner": false,
-   "note": "Frozen-code full rerun reproduces the published curve exactly (0.00 pp CAGR/DD, 0.000 Sharpe).",
-   "source": "research/strategies/intraday-momentum/report.md"
-  },
-  {
    "slug": "intraday-seasonality",
    "name": "Close-flow exhaustion",
    "family": "rebalance-flow",
@@ -789,30 +765,6 @@
    "family_winner": false,
    "note": "Frozen-code full rerun reproduces the published curve exactly (0.00 pp CAGR/DD, 0.000 Sharpe).",
    "source": "research/strategies/intraday-seasonality/report.md"
-  },
-  {
-   "slug": "letf-rebalance-flow",
-   "name": "Relative Nasdaq flow dip",
-   "family": "rebalance-flow",
-   "tagline": "Buys TQQQ for three sessions when Nasdaq underperforms SPY at the close.",
-   "summary": "Treats a z-score below -1.25 in the QQQ-SPY daily relative return as temporary leveraged-ETF and flow pressure that reverses over three sessions. The 13.2% dev CAGR is only the 72nd percentile of a random-entry placebo, and hold=3 is a cliff.",
-   "dev": {
-    "cagr": 0.131986,
-    "max_dd": 0.418002,
-    "sharpe": 0.52412
-   },
-   "full": {
-    "cagr": 0.078047,
-    "max_dd": 0.429797,
-    "sharpe": 0.395085
-   },
-   "above_tqqq": false,
-   "dev_above_tqqq": null,
-   "status": "verified-full",
-   "visible": true,
-   "family_winner": false,
-   "note": "Frozen-code full rerun reproduces the published curve exactly (0.00 pp CAGR/DD, 0.000 Sharpe).",
-   "source": "research/strategies/letf-rebalance-flow/report.md"
   },
   {
    "slug": "ml-classifier",
@@ -861,30 +813,6 @@
    "family_winner": false,
    "note": "Frozen-code full rerun reproduces the published curve exactly (0.00 pp CAGR/DD, 0.000 Sharpe).",
    "source": "research/strategies/ml-crash-overlay-winner/report.md"
-  },
-  {
-   "slug": "overnight-crash-filter",
-   "name": "Night continuation / day reversal",
-   "family": "session-timing",
-   "tagline": "Night continues an up day; the day reverses a down night, sized by a 3-sigma gap budget.",
-   "summary": "Uses block-conditional positions to capture the overnight and intraday premia without a moving-average regime. The predictor is a ~7-year EWMA rather than yesterday's sign (F1 t=0.23), and a static vol-matched mix dominates.",
-   "dev": {
-    "cagr": 0.103695,
-    "max_dd": 0.276174,
-    "sharpe": 0.762072
-   },
-   "full": {
-    "cagr": 0.113394,
-    "max_dd": 0.269777,
-    "sharpe": 0.808603
-   },
-   "above_tqqq": false,
-   "dev_above_tqqq": null,
-   "status": "verified-full",
-   "visible": true,
-   "family_winner": false,
-   "note": "Frozen-code full rerun reproduces the published curve exactly (0.00 pp CAGR/DD, 0.000 Sharpe).",
-   "source": "research/strategies/overnight-crash-filter/report.md"
   },
   {
    "slug": "ratio-pairs",
@@ -1193,21 +1121,21 @@
    "tagline": "XLK/XLU sector leadership",
    "summary": "New sector-rotation family; full-window holdout.",
    "dev": {
-    "cagr": 0.37651129965227437,
-    "max_dd": 0.44789171186205445,
-    "sharpe": 1.095763186693268
+    "cagr": 0.3767719698134089,
+    "max_dd": 0.4486163538203999,
+    "sharpe": 1.0961661291107203
    },
    "full": {
-    "cagr": 0.2986214478144329,
-    "max_dd": 0.44789171186205445,
-    "sharpe": 0.9423807591618618
+    "cagr": 0.3051474763041975,
+    "max_dd": 0.4486163538203999,
+    "sharpe": 0.9592922707110835
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "External-data family added 2026-11-28. Full 29.86% CAGR / 44.79% DD / 0.94 Sharpe; 719 full fills. One-shot 2024-2026 holdout.",
+   "note": "Record replaced on 2027-01-01. Full 30.51% CAGR / 44.86% DD / 0.96 Sharpe; 721 full fills. The first record (29.86%) used signals that stopped on 2026-09-21.",
    "source": "research/strategies/family-sector-rotation/report.md"
   },
   {
@@ -1217,21 +1145,21 @@
    "tagline": "RSP/SPY breadth",
    "summary": "New breadth family; full-window holdout.",
    "dev": {
-    "cagr": 0.35626560203663993,
-    "max_dd": 0.6362344976121757,
-    "sharpe": 0.9780397484259369
+    "cagr": 0.3556204199391464,
+    "max_dd": 0.6366400535462957,
+    "sharpe": 0.976940591068315
    },
    "full": {
-    "cagr": 0.34205260338363885,
-    "max_dd": 0.6362344976121757,
-    "sharpe": 0.9227543633330384
+    "cagr": 0.33771832297926907,
+    "max_dd": 0.6366400535462957,
+    "sharpe": 0.9146990998023625
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "External-data family added 2026-11-28. Full 34.21% CAGR / 63.62% DD / 0.92 Sharpe; 743 full fills. One-shot 2024-2026 holdout.",
+   "note": "Record replaced on 2027-01-01. Full 33.77% CAGR / 63.66% DD / 0.91 Sharpe; 745 full fills. The first record (34.21%) used signals that stopped on 2026-09-21.",
    "source": "research/strategies/family-breadth/report.md"
   },
   {
@@ -1289,21 +1217,21 @@
    "tagline": "XLE/XLK energy-vs-tech leadership",
    "summary": "New energy-rotation family; full-window holdout.",
    "dev": {
-    "cagr": 0.2921106303465837,
-    "max_dd": 0.6989160359593212,
-    "sharpe": 0.7686372372349034
+    "cagr": 0.2917839097624062,
+    "max_dd": 0.6989160196326081,
+    "sharpe": 0.7678834038464406
    },
    "full": {
-    "cagr": 0.3648214527298852,
-    "max_dd": 0.6989160359593212,
-    "sharpe": 0.8963920562277656
+    "cagr": 0.3732825113080922,
+    "max_dd": 0.6989160196326081,
+    "sharpe": 0.9101987800577072
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "External-data family added 2026-11-28. Full 36.48% CAGR / 69.89% DD / 0.90 Sharpe; 447 full fills. One-shot 2024-2026 holdout.",
+   "note": "Record replaced on 2027-01-01. Full 37.33% CAGR / 69.89% DD / 0.91 Sharpe; 449 full fills. The first record (36.48%) used signals that stopped on 2026-09-21.",
    "source": "research/strategies/family-energy-rotation/report.md"
   },
   {
@@ -1415,21 +1343,21 @@
    "tagline": "CBOE SKEW 20-session change as a contrarian tail-risk gate",
    "summary": "When tail-risk hedging demand is rising (SKEW 20-session change in its top half), buy TQQQ; otherwise BIL.",
    "dev": {
-    "cagr": 0.43880081986572694,
-    "max_dd": 0.543259796845558,
-    "sharpe": 1.0810333805800119
+    "cagr": 0.4360583487407368,
+    "max_dd": 0.5465768555376387,
+    "sharpe": 1.086476906038934
    },
    "full": {
-    "cagr": 0.3219627227872712,
-    "max_dd": 0.543259796845558,
-    "sharpe": 0.8971269221924456
+    "cagr": 0.29328657068619934,
+    "max_dd": 0.5465768555376387,
+    "sharpe": 0.8451290115120929
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "Low-overlap family added 2026-11-28. Full 32.20% CAGR / 54.33% DD / 0.90 Sharpe; 577 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55.",
+   "note": "Record replaced on 2027-01-01. Full 29.33% CAGR / 54.66% DD / 0.85 Sharpe; 607 full fills. The first record (32.20%) used SKEW closes that were a session late, and signals that stopped on 2026-09-21.",
    "source": "research/strategies/family-skew-change/report.md"
   },
   {
@@ -1463,21 +1391,21 @@
    "tagline": "QUAL/SPY quality-factor leadership",
    "summary": "When the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "dev": {
-    "cagr": 0.44790044964991527,
-    "max_dd": 0.5426421549492829,
-    "sharpe": 1.0776381941570572
+    "cagr": 0.4473458607325824,
+    "max_dd": 0.5426420835028178,
+    "sharpe": 1.0768378032478796
    },
    "full": {
-    "cagr": 0.35033441703925594,
-    "max_dd": 0.5426421549492829,
-    "sharpe": 0.9052321346774828
+    "cagr": 0.33667962189568,
+    "max_dd": 0.5426420835028178,
+    "sharpe": 0.8801698801494896
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "Low-overlap family added 2026-11-28. Full 35.03% CAGR / 54.26% DD / 0.91 Sharpe; 217 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55.",
+   "note": "Record replaced on 2027-01-01. Full 33.67% CAGR / 54.26% DD / 0.88 Sharpe; 229 full fills. The first record (35.03%) used signals that stopped on 2026-09-21.",
    "source": "research/strategies/family-qual-spy/report.md"
   },
   {
@@ -1487,21 +1415,21 @@
    "tagline": "HYG/SPY high-yield credit leadership",
    "summary": "When high-yield credit lags equities (HYG/SPY 20-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "dev": {
-    "cagr": 0.21787013266454136,
-    "max_dd": 0.7799808326851819,
-    "sharpe": 0.6881622311360721
+    "cagr": 0.21139419236724133,
+    "max_dd": 0.7801249569341397,
+    "sharpe": 0.6950900684027543
    },
    "full": {
-    "cagr": 0.1936833465856398,
-    "max_dd": 0.7799808326851819,
-    "sharpe": 0.6496437015470999
+    "cagr": 0.18029218820283477,
+    "max_dd": 0.7801249569341397,
+    "sharpe": 0.6335254198781944
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "Low-overlap family added 2026-11-28. Full 19.37% CAGR / 78.00% DD / 0.65 Sharpe; 383 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55.",
+   "note": "Record replaced on 2027-01-01. Full 18.03% CAGR / 78.01% DD / 0.63 Sharpe; 383 full fills. The first record (19.37%) used signals that stopped on 2026-09-21.",
    "source": "research/strategies/family-hyg-spy/report.md"
   },
   {
@@ -1511,21 +1439,21 @@
    "tagline": "MTUM/SPY 60-session momentum-factor leadership",
    "summary": "When the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "dev": {
-    "cagr": 0.3823749730259143,
-    "max_dd": 0.579655793549277,
-    "sharpe": 0.9244795248411917
+    "cagr": 0.3582951221771258,
+    "max_dd": 0.581531321880832,
+    "sharpe": 0.9115130956132651
    },
    "full": {
-    "cagr": 0.34062227056316474,
-    "max_dd": 0.579655793549277,
-    "sharpe": 0.883185939327871
+    "cagr": 0.32801827266012507,
+    "max_dd": 0.581531321880832,
+    "sharpe": 0.8813867565452985
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "Low-overlap family added 2026-11-28. Full 34.06% CAGR / 57.97% DD / 0.88 Sharpe; 179 full fills. Max winner correlation 0.67, signal Jaccard 0.57.",
+   "note": "Record replaced on 2027-01-01. Full 32.80% CAGR / 58.15% DD / 0.88 Sharpe; 179 full fills. The first record (34.06%) used signals that stopped on 2026-09-21.",
    "source": "research/strategies/family-mtum-spy/report.md"
   },
   {
@@ -1535,21 +1463,21 @@
    "tagline": "TIP/IEF 10-session inflation-compensation impulse",
    "summary": "When inflation compensation is rising (TIP/IEF 10-session change in its top half), buy TQQQ; otherwise BIL.",
    "dev": {
-    "cagr": 0.31225021307327694,
-    "max_dd": 0.6027594110299699,
-    "sharpe": 0.8673485847886345
+    "cagr": 0.3119416622193796,
+    "max_dd": 0.6031512494589568,
+    "sharpe": 0.866853831435875
    },
    "full": {
-    "cagr": 0.1966727829093673,
-    "max_dd": 0.7495812016988255,
-    "sharpe": 0.6459373923565775
+    "cagr": 0.18414650223740048,
+    "max_dd": 0.7495876657660366,
+    "sharpe": 0.6198381068045289
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "Low-overlap family added 2026-11-28. Full 19.67% CAGR / 74.96% DD / 0.65 Sharpe; 557 full fills. Max winner correlation 0.60, signal Jaccard 0.48.",
+   "note": "Record replaced on 2027-01-01. Full 18.41% CAGR / 74.96% DD / 0.62 Sharpe; 561 full fills. The first record (19.67%) used signals that stopped on 2026-09-21.",
    "source": "research/strategies/family-breakeven/report.md"
   },
   {
@@ -1559,21 +1487,21 @@
    "tagline": "Cross-sectional dispersion of 10 sector ETFs",
    "summary": "When sector dispersion is low (broad macro-driven move), buy TQQQ; when dispersion is high, hold BIL.",
    "dev": {
-    "cagr": 0.23230144985671375,
-    "max_dd": 0.6786315294409623,
-    "sharpe": 0.7313012811508488
+    "cagr": 0.23396166940467156,
+    "max_dd": 0.6784909026607577,
+    "sharpe": 0.762758746942082
    },
    "full": {
-    "cagr": 0.16758217931823682,
-    "max_dd": 0.6786315294409623,
-    "sharpe": 0.6076093157261201
+    "cagr": 0.1741791523999361,
+    "max_dd": 0.6784909026607577,
+    "sharpe": 0.6410593792271616
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "Low-overlap family added 2026-11-28. Full 16.76% CAGR / 67.86% DD / 0.61 Sharpe; 273 full fills. Max winner correlation 0.64, signal Jaccard 0.55.",
+   "note": "Record replaced on 2027-01-01. Full 17.42% CAGR / 67.85% DD / 0.64 Sharpe; 273 full fills. The first record (16.76%) used signals that stopped on 2026-09-21.",
    "source": "research/strategies/family-sector-dispersion/report.md"
   },
   {

@@ -27,6 +27,11 @@ for provenance; `LIBRARY.json` is authoritative for current status, metrics and
 repair fields.  `dev` there is the frozen 2016-2023 result (1 bp headline);
 `full` is the 2016-2026 daily-close result.
 
+> **2027-01-01:** `overnight-crash-filter`, `intraday-momentum` and `letf-rebalance-flow` were removed because
+> their sources do not support their rules and they fail their own tests; see
+> `research/archive/removed/README.md`. They still appear in the older tables below. `LIBRARY.json` now has 65 records.
+> Nine cross-asset records were recomputed the same day (`NEW_FAMILIES.md` lists them).
+
 ## trend-vol (8)
 
 _QQQ trend (EMA/Donchian/52-week high/momentum, plus the legacy ratio overlay) decides when to own TQQQ; volatility targeting sizes the sleeve._

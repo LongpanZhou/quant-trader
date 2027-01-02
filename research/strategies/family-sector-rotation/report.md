@@ -1,5 +1,9 @@
 # Sector rotation — development report
 
+> **Record replaced on 2027-01-01.** The first record gave 29.86% a year over 2016-2026. Its signals stopped on 2026-09-21 and the last value was
+> carried to 2026-10-23. With complete data: 30.51% a year, 44.86% drawdown, 0.96 Sharpe;
+> 12.59% a year from 2024.
+
 **Verdict: fail (cost-fragile, narrow plateau).** The XLK/XLU leadership state
 earns **37.65% CAGR / 48.79% max DD / 1.09 Sharpe** at 1 bp over 2016-2023.
 That clears the published TQQQ CAGR bar (36.72%) by only 0.93 pp, cuts the

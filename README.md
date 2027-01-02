@@ -5,7 +5,7 @@ A research library and paper-trading system for leveraged Nasdaq strategies.
 **Live site:** https://longpanzhou.github.io/quant-trader/ (updated after every US
 trading day; see [docs/deploy.md](docs/deploy.md)).
 
-- **Research library** (Python): 46 strategies, each with its own code, report,
+- **Research library** (Python): 43 strategies, each with its own code, report,
   provenance and backtest curve.
 - **Paper-trading engine** (Rust): runs strategies from TOML configs against
   Alpaca's *paper* endpoint only.
@@ -27,8 +27,8 @@ signals only. One extra bot strategy, `sp500-2x-trend`, trades SPY, SSO and SHY.
 
 | | |
 |---|---:|
-| Research strategies | **46** |
-| Curves on the compare page (46 strategies + TQQQ + QQQ) | **48** |
+| Research strategies | **43** |
+| Curves on the compare page (43 strategies + TQQQ + QQQ) | **45** |
 | Default comparison window | **2016-10-07 → newest session** (2026-12-21 for the figures below) |
 | Strategies above TQQQ on that window (TQQQ: 35.04% CAGR) | **19** |
 | Strategies above QQQ on that window (QQQ: 19.43% CAGR) | **34** |
@@ -72,7 +72,10 @@ results are **in-sample**, not out-of-sample evidence:
 | `family-intraday-microstructure-day` | kept as a winner because its full-window result passes, which its own report says depends on 2024-2026 |
 | `ml-classifier` | not tuned on it, but until 2026-12 its monthly refits stopped at 2023-12, so 2024-2026 used a frozen model; now refit monthly through the newest session |
 
-The other strategies' holdouts stand as documented. For every strategy, the
+The other strategies' settings were not chosen on 2024-2026 as far as their reports
+show, but the results of those years were used to pick family winners, to drop weak
+strategies and to build `family-regime-switch`. The best ones therefore look better
+than they should. For every strategy, the
 sessions after the 2026-10-23 research freeze are genuinely out-of-sample: no
 code or parameter was chosen with them.
 
@@ -112,8 +115,8 @@ A dark research portal built with Next.js and Recharts.
 
 | Page | Route | What it shows |
 |---|---|---|
-| Home | `/` | Library counts and 47 long-term system cards (46 research + the S&P 500 bot) |
-| Long-term | `/compare` | One growth chart with all 48 curves, date pickers, log/linear toggle, family and above-TQQQ/QQQ filters, and market-event bands |
+| Home | `/` | Library counts and 43 long-term system cards |
+| Long-term | `/compare` | One growth chart with all 45 curves, date pickers, log/linear toggle, family and above-TQQQ/QQQ filters, and market-event bands |
 | Library | `/strategies` | A card per long-term system with CAGR, max drawdown and Sharpe for the selected range, plus a [Methodology](#methodology) section |
 | System page | `/strategies/<slug>` | Research brief, provenance, metrics, a custom-range chart, the audit, the full report and the code. Old `/research/...` links redirect here. |
 | Backtest lab | `/lab` | Rerun any research strategy's Python code with your own dates and parameters |
@@ -210,8 +213,8 @@ docs/                   notes, methodology and screenshots
   the opposite direction lost money. Their development results are in-sample.
 - **Winner policy:** one verified above-TQQQ winner per strategy category. Ties
   go to the higher Sharpe, then the lower drawdown.
-- **Provenance:** 34 strategy pages link outside sources. All 46 have source
-  cards for each part, and 35 mark at least one part as our own test. The
+- **Provenance:** 31 strategy pages link outside sources. All 43 have source
+  cards for each part, and 33 mark at least one part as our own test. The
   mapping is in `research/strategies/PARENT_PAPERS.md`. Citations are never
   inferred.
 

@@ -57,7 +57,7 @@
    "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
    "The edge disappearing at 5-10 bp costs."
   ],
-  "caveat": ""
+  "caveat": "It was kept because its full 2016-2026 result passed, and that depends on 2024-2026, so those years are not an independent test. It trades often: at 5 bp per side it makes 17.2% a year instead of 41%."
  },
  "provenance_cards": [
   {

@@ -232,24 +232,10 @@
   "verified": true,
   "note": "final value within -0.01% of the published curve"
  },
- "intraday-momentum": {
-  "slug": "intraday-momentum",
-  "mode": "minute",
-  "seconds": 0.1,
-  "match": "exact",
-  "verified": true
- },
  "intraday-seasonality": {
   "slug": "intraday-seasonality",
   "mode": "minute",
   "seconds": 0.5,
-  "match": "exact",
-  "verified": true
- },
- "letf-rebalance-flow": {
-  "slug": "letf-rebalance-flow",
-  "mode": "minute",
-  "seconds": 0.4,
   "match": "exact",
   "verified": true
  },
@@ -278,13 +264,6 @@
  "nasdaq-leveraged-trend": {
   "slug": "nasdaq-leveraged-trend",
   "mode": "daily",
-  "seconds": 0.2,
-  "match": "exact",
-  "verified": true
- },
- "overnight-crash-filter": {
-  "slug": "overnight-crash-filter",
-  "mode": "minute",
   "seconds": 0.2,
   "match": "exact",
   "verified": true

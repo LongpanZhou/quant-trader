@@ -44,6 +44,18 @@ on rerun: their signals are now genuinely lagged by one session
 (`family-crypto-risk-appetite` fell from about 48% to about 40% CAGR on the
 default window).
 
+## Fixed: `^SKEW` and `^VIX` closes
+
+Yahoo's `^SKEW` history gives the previous session's value on about 300 days
+(74 in 2019, 110 in 2020, 115 in 2021) and leaves out 56 sessions. Its `^VIX`
+close of 2026-02-06 is 20.37; Cboe published 17.76. Since 2027-01-01
+`fetch_external.official` replaces both with the closes in Cboe's own files
+(`cdn.cboe.com/api/global/us_indices/daily_prices/`), for new downloads and for
+rows already stored. If Cboe cannot be reached the stored file is kept. The
+values were late, never early, so the old `family-skew-change` record did not
+see the future. `^VIX3M` (2 days off by at most 0.15) and `^VVIX` (11 days)
+still come from Yahoo; no published strategy reads them.
+
 ## Staleness guard
 
 `research/external.py` forward-fills a series onto the QQQ session calendar for

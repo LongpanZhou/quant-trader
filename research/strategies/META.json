@@ -188,7 +188,7 @@
    "tagline": "Holds TQQQ while technology stocks lead utilities.",
    "summary": "Averages how unusual the 20- and 60-session changes of the XLK/XLU ratio are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
    "verdict": "Verified - new external family",
-   "reason": "Full 29.86% CAGR / 44.79% DD / 0.94 Sharpe; 719 fills; below the TQQQ bar.",
+   "reason": "Full 30.51% CAGR / 44.86% DD / 0.96 Sharpe; 721 fills; below the TQQQ bar.",
    "family": "sector-rotation",
    "visible": true
   },
@@ -198,7 +198,7 @@
    "tagline": "Holds TQQQ while the average S&P 500 stock keeps up with the index.",
    "summary": "Averages how unusual the 20- and 60-session changes of the equal-weight to cap-weight S&P 500 ratio (RSP/SPY) are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
    "verdict": "Verified - new external family",
-   "reason": "Full 34.21% CAGR / 63.62% DD / 0.92 Sharpe; 743 fills; below the TQQQ bar.",
+   "reason": "Full 33.77% CAGR / 63.66% DD / 0.91 Sharpe; 745 fills; below the TQQQ bar.",
    "family": "breadth",
    "visible": true
   },
@@ -228,7 +228,7 @@
    "tagline": "Holds TQQQ unless energy stocks are beating technology stocks.",
    "summary": "When the XLE/XLK ratio has not risen over 20 sessions, hold TQQQ; when energy leads, hold T-bills.",
    "verdict": "Verified - new external family",
-   "reason": "Full 36.48% CAGR / 69.89% DD / 0.90 Sharpe; 447 fills; below the TQQQ bar.",
+   "reason": "Full 37.33% CAGR / 69.89% DD / 0.91 Sharpe; 449 fills; below the TQQQ bar.",
    "family": "energy-rotation",
    "visible": true
   },
@@ -278,7 +278,7 @@
    "tagline": "CBOE SKEW 20-session change as a contrarian tail-risk gate",
    "summary": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
    "verdict": "Verified - low-overlap family",
-   "reason": "Low-overlap family added 2026-11-28. Full 32.20% CAGR / 54.33% DD / 0.90 Sharpe; 577 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55.",
+   "reason": "Low-overlap family added 2026-11-28. Full 29.33% CAGR / 54.66% DD / 0.85 Sharpe; 607 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55.",
    "family": "skew-change",
    "visible": true
   },
@@ -298,7 +298,7 @@
    "tagline": "QUAL/SPY quality-factor leadership",
    "summary": "When the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "verdict": "Verified - low-overlap family",
-   "reason": "Low-overlap family added 2026-11-28. Full 35.03% CAGR / 54.26% DD / 0.91 Sharpe; 217 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55.",
+   "reason": "Low-overlap family added 2026-11-28. Full 33.67% CAGR / 54.26% DD / 0.88 Sharpe; 229 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55.",
    "family": "qual-spy",
    "visible": true
   },
@@ -308,7 +308,7 @@
    "tagline": "HYG/SPY high-yield credit leadership",
    "summary": "When high-yield credit lags equities (HYG/SPY 20-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "verdict": "Verified - low-overlap family",
-   "reason": "Low-overlap family added 2026-11-28. Full 19.37% CAGR / 78.00% DD / 0.65 Sharpe; 383 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55.",
+   "reason": "Low-overlap family added 2026-11-28. Full 18.03% CAGR / 78.01% DD / 0.63 Sharpe; 383 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55.",
    "family": "hyg-spy",
    "visible": true
   },
@@ -318,7 +318,7 @@
    "tagline": "MTUM/SPY 60-session momentum-factor leadership",
    "summary": "When the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "verdict": "Verified - low-overlap family",
-   "reason": "Low-overlap family added 2026-11-28. Full 34.06% CAGR / 57.97% DD / 0.88 Sharpe; 179 full fills. Max winner correlation 0.67, signal Jaccard 0.57.",
+   "reason": "Low-overlap family added 2026-11-28. Full 32.80% CAGR / 58.15% DD / 0.88 Sharpe; 179 full fills. Max winner correlation 0.67, signal Jaccard 0.57.",
    "family": "mtum-spy",
    "visible": true
   },
@@ -328,7 +328,7 @@
    "tagline": "TIP/IEF 10-session inflation-compensation impulse",
    "summary": "When inflation compensation is rising (TIP/IEF 10-session change in its top half), buy TQQQ; otherwise BIL.",
    "verdict": "Verified - low-overlap family",
-   "reason": "Low-overlap family added 2026-11-28. Full 19.67% CAGR / 74.96% DD / 0.65 Sharpe; 557 full fills. Max winner correlation 0.60, signal Jaccard 0.48.",
+   "reason": "Low-overlap family added 2026-11-28. Full 18.41% CAGR / 74.96% DD / 0.62 Sharpe; 561 full fills. Max winner correlation 0.60, signal Jaccard 0.48.",
    "family": "breakeven",
    "visible": true
   },
@@ -338,7 +338,7 @@
    "tagline": "Cross-sectional dispersion of 10 sector ETFs",
    "summary": "When sector dispersion is low (broad macro-driven move), buy TQQQ; when dispersion is high, hold BIL.",
    "verdict": "Verified - low-overlap family",
-   "reason": "Low-overlap family added 2026-11-28. Full 16.76% CAGR / 67.86% DD / 0.61 Sharpe; 273 full fills. Max winner correlation 0.64, signal Jaccard 0.55.",
+   "reason": "Low-overlap family added 2026-11-28. Full 17.42% CAGR / 67.85% DD / 0.64 Sharpe; 273 full fills. Max winner correlation 0.64, signal Jaccard 0.55.",
    "family": "sector-dispersion",
    "visible": true
   },

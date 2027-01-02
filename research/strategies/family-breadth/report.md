@@ -1,5 +1,9 @@
 # Breadth — development report
 
+> **Record replaced on 2027-01-01.** The first record gave 34.21% a year over 2016-2026. Its signals stopped on 2026-09-21 and the last value was
+> carried to 2026-10-23. With complete data: 33.77% a year, 63.66% drawdown, 0.91 Sharpe;
+> 31.38% a year from 2024.
+
 **Verdict: fail.** The RSP/SPY breadth state earns **35.62% CAGR / 64.66% max
 DD / 1.00 Sharpe** at 1 bp over 2016-2023. It misses the published TQQQ CAGR
 bar (36.72%) by 1.10 pp, falls to 32.01% at 5 bp and 27.63% at 10 bp, and has a

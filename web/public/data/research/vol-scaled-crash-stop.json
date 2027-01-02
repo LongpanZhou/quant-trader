@@ -91,7 +91,7 @@
    "Tail-only artefact: the event mean is not significantly below zero (bootstrap p(mean >= 0) > 0.10) or the result depends on fewer than 10 events.",
    "Cost-fragile: 5 bp net Sharpe < 0.5, or 10 bp net CAGR below BIL."
   ],
-  "caveat": ""
+  "caveat": "Its stop distance (0.7 of the average daily range, 2.5% to 4%) was picked from a sweep on 2017-2026, so its 2024-2026 result is not an independent test. Only sessions after October 23, 2026 are."
  },
  "provenance_cards": [
   {

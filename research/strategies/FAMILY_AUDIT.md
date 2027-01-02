@@ -61,15 +61,15 @@ full 2016-2026 daily-close; the one-shot 2024-2026 holdout is included.
 |---|---:|---:|---:|---:|:--:|
 | ix-term-structure | 38.68% | 65.45% | 0.94 | 241 | above |
 | credit-spread | 33.17% | 77.46% | 0.85 | 183 | below |
-| sector-rotation | 29.86% | 48.79% | 0.94 | 719 | below |
-| readth | 34.21% | 64.66% | 0.94 | 743 | below |
+| sector-rotation | 30.51% | 48.86% | 0.96 | 721 | below |
+| readth | 33.77% | 64.71% | 0.94 | 745 | below |
 | crypto-risk-appetite (corrected 2027-01-01) | 39.89% | 61.21% | 1.07 | 301 | above |
 | small-cap-relative | 47.02% | 78.08% | 1.01 | 511 | above |
 | international-relative | 48.44% | 60.93% | 1.06 | 359 | above |
 | 
 ates-volatility | 38.80% | 43.01% | 1.05 | 355 | above |
 | copper-gold | 28.60% | 73.53% | 0.76 | 347 | below |
-| energy-rotation | 36.48% | 72.74% | 0.90 | 447 | below |
+| energy-rotation | 37.33% | 72.74% | 0.91 | 449 | below |
 
 Kept from the original additions: tail-hedge, close-location,
 policy-liquidity, volume-skew, vol-of-volume, change-point, Hurst,
@@ -89,10 +89,10 @@ unused data dimensions:
 
 | Removed | Corr | Added | Corr | Jaccard | Full CAGR | Holdout CAGR |
 |---|---:|---|---:|---:|---:|---:|
-| ol-of-volume | 0.84 | skew-change | 0.60 | 0.48 | 32.19% | 4.00% |
+| ol-of-volume | 0.84 | skew-change | 0.60 | 0.48 | 29.33% | -3.90% |
 | oil-shock | 0.80 | efa-spy | 0.60 | 0.44 | 35.59% | 37.16% |
-| lowvol-rotation | 0.79 | qual-spy | 0.61 | 0.49 | 35.03% | 10.85% |
-| eta-rotation | 0.77 | hyg-spy | 0.63 | 0.54 | 19.37% | 12.79% |
+| lowvol-rotation | 0.79 | qual-spy | 0.61 | 0.49 | 33.67% | 6.71% |
+| eta-rotation | 0.77 | hyg-spy | 0.63 | 0.54 | 18.03% | 9.65% |
 
 Primary objects: CBOE SKEW tail-risk pricing, EFA/SPY developed-market
 relative, QUAL/SPY quality-factor leadership, HYG/SPY credit-equity risk
@@ -107,9 +107,9 @@ They were replaced with low-overlap gates:
 | Removed | Corr | Added | Corr | Jaccard | Full CAGR | Holdout CAGR |
 |---|---:|---|---:|---:|---:|---:|
 | 
-ealized-skew | 0.74 | mtum-spy | 0.67 | 0.57 | 34.06% | 22.99% |
-| 	qqq-decay | 0.73 | reakeven | 0.60 | 0.48 | 19.67% | -7.88% |
-| style-rotation | 0.71 | sector-dispersion | 0.64 | 0.55 | 16.76% | 1.15% |
+ealized-skew | 0.74 | mtum-spy | 0.67 | 0.57 | 32.80% | 24.68% |
+| 	qqq-decay | 0.73 | reakeven | 0.60 | 0.48 | 18.41% | -11.48% |
+| style-rotation | 0.71 | sector-dispersion | 0.64 | 0.55 | 17.42% | 2.97% |
 
 Result: every non-beater addition is now at or below 0.69 raw correlation.
 close-location (0.77) is the only exception, and it is the only ratio-froth
