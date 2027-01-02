@@ -1,16 +1,14 @@
-"""Leveraged-fund rebalancing: join it into the close, or buy what it pushed down.
+"""Leveraged-fund rebalancing: trade with it into the close.
 
 Follows Barbon, Beckmeyer, Buraschi & Moerke, "Liquidity Provision to Leveraged ETFs and Equity
-Options Rebalancing Flows": leveraged funds must trade in the direction of the day's move, this
-moves prices in the last 30 minutes (Table 6), and the effect is gone by 10:00 the next day (Table 4).
+Options Rebalancing Flows", equation 6 and the HmL-Omega strategy of Table 6. A fund with leverage L
+and assets A must trade L(L-1) x A x (the index's return to 15:30) before the close. Divide the sum over
+funds by the average dollar volume of the last half hour. Long the top tenth from 15:30 to the close,
+short the bottom tenth.
 
-Own adaptations: the paper ranks single stocks against each other, this ranks QQQ's day against its
-own last 252 sessions; the required trade is L(L-1) x assets x the day's return, and assets are taken
-as constant within that year, so the ranking is by the return to 15:30; no short side.
-
-Return to 15:30 in the top tenth: TQQQ from 15:30 to 15:59.
-Return to 15:30 in the bottom tenth: TQQQ from 15:59 to 10:00 the next session.
-Cash otherwise. Early-close days are skipped.
+Differences from the paper: it ranks some 1,000 stocks against each other each day, using index weights we
+do not have; this ranks QQQ's day against its own last 252 sessions (at least 60). Funds are ProShares' five
+Nasdaq-100 funds. Out at the 15:59 open, because the engine has no closing auction. Early closes are skipped.
 """
 from __future__ import annotations
 
@@ -22,42 +20,49 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import bt  # noqa: E402
+import external  # noqa: E402
 
-DECIDE, LATE, MORNING = 15 * 60 + 29, 15 * 60 + 58, 9 * 60 + 59  # the bars whose close sends the order
+DECIDE, EXIT = 15 * 60 + 29, 15 * 60 + 58  # the bars whose close sends the order
 WINDOW, MIN_DAYS, TAIL = 252, 60, 0.10
+VOLUME_DAYS = 21  # the paper's last month
 
 
-def day_table(ts, closes):
-    """Per session: first and last bar, the bars at 15:29 and 15:58 (-1 if missing), return to 15:30,
-    and +1 / -1 when it is in the top / bottom tenth of the sessions before it."""
+def fund_demand(days: pd.DatetimeIndex) -> np.ndarray:
+    """Sum of L(L-1) x assets known before each session (the previous session's assets), in dollars."""
+    df = pd.read_csv(external.EXT / "NDX_LETF.csv", parse_dates=["date"])
+    s = df.set_index("date")["demand"].astype(float)
+    return external.fill_to_sessions(s[s.index <= days[-1]], days, "NDX_LETF").shift().to_numpy()
+
+
+def late_volume(days: pd.DatetimeIndex) -> np.ndarray:
+    """QQQ's average dollar volume from 15:30 to the close over the month before each session."""
+    q = bt.load_1m("QQQ")
+    t = q["ts"].dt
+    q = q[(t.hour * 60 + t.minute).to_numpy() > DECIDE]
+    dollars = (q["close"] * q["volume"]).groupby(pd.to_datetime(q["date"]).to_numpy()).sum()
+    return dollars.rolling(VOLUME_DAYS).mean().shift().reindex(days).ffill().to_numpy()
+
+
+def build_weights(ts, opens, closes):
+    """(n, 3) target weights for QQQ, TQQQ, BIL; a negative weight is a short."""
     _, first, last = bt.day_bounds(ts)
     t = pd.DatetimeIndex(ts).tz_convert("America/New_York")
     minute = np.asarray(t.hour * 60 + t.minute)
-    at, late, r = (np.full(len(first), v) for v in (-1, -1, np.nan))
+    days = external.session_index(ts)
+    at, out, r = (np.full(len(first), v) for v in (-1, -1, np.nan))
     for k, (a, b) in enumerate(zip(first, last)):
         day = minute[a:b + 1]
-        i, j = np.searchsorted(day, (DECIDE, LATE))
+        i, j = np.searchsorted(day, (DECIDE, EXIT))
         if i < len(day) and day[i] == DECIDE:
             at[k] = a + i
             if k:
                 r[k] = closes[a + i, 0] / closes[last[k - 1], 0] - 1
-        if j < len(day) and day[j] == LATE:
-            late[k] = a + j
-    past = pd.Series(r).shift().rolling(WINDOW, min_periods=MIN_DAYS)
-    side = np.where((r > past.quantile(1 - TAIL)) & (r > 0), 1, np.where((r < past.quantile(TAIL)) & (r < 0), -1, 0))
-    return first, last, minute, at, late, r, side
-
-
-def build_weights(ts, opens, closes):
-    """(n, 3) target weights for QQQ, TQQQ, BIL."""
-    first, last, minute, at, late, r, side = day_table(ts, closes)
+        if j < len(day) and day[j] == EXIT:
+            out[k] = a + j
+    omega = fund_demand(days) * r / late_volume(days)
+    past = pd.Series(omega).shift().rolling(WINDOW, min_periods=MIN_DAYS)
+    side = np.where(omega > past.quantile(1 - TAIL), 1, np.where(omega < past.quantile(TAIL), -1, 0))
     w = np.zeros((len(ts), 3))
     for k in np.flatnonzero(side):
-        if side[k] > 0:
-            w[at[k]:(late[k] if late[k] >= 0 else last[k]), 1] = 1.0
-        elif late[k] >= 0:
-            w[late[k]:last[k] + 1, 1] = 1.0
-            if k + 1 < len(first):
-                a, b = first[k + 1], last[k + 1]
-                w[a:a + np.searchsorted(minute[a:b + 1], MORNING), 1] = 1.0
-    return w, {"r": r, "side": side}
+        w[at[k]:(out[k] if out[k] >= 0 else last[k]), 0] = side[k]
+    return w, {"omega": omega, "side": side, "r": r}

@@ -1,11 +1,13 @@
-"""Slow overnight average: hold less of the market after years of high overnight returns.
+"""Slow overnight average: long the market after years of low overnight returns, short after high ones.
 
 Follows Lou, Polk & Skouras, "The Day Destroys the Night, Night Extends the Day", section 5.2 and
 Table V, Panel B. Their investment in the market is minus the standardised, exponentially weighted
 average of monthly overnight returns (lambda = 1/121, a half-life of about 7 years), standardised
 with past data only and after a four-year burn-in.
 
-Own adaptation: this book cannot short, so the exposure is 1 - z, kept between 0 and 3.
+The exposure is the paper's -z. Only the account's limits change it: at most 3 long (TQQQ) and
+2 short (50% margin). It trades QQQ; the paper's market is all US stocks. Equity not in QQQ or TQQQ
+sits in T-bills.
 
 On the first session of each quarter, after the close, use the months up to the end of the last
 quarter; the order fills at the next open. SPY gives the signal, as in the paper.
@@ -24,7 +26,7 @@ import external  # noqa: E402
 
 LAMBDA = 1 / 121      # the paper's value
 BURN_IN = 48          # months, the paper's four years
-MAX_EXPOSURE = 3.0    # what TQQQ allows
+MAX_LONG, MAX_SHORT = 3.0, 2.0
 EARLY = HERE / "spy_overnight_1993_2015.csv"  # before data/external/SPY.parquet begins
 
 
@@ -50,7 +52,7 @@ def z_score(monthly: pd.Series) -> pd.Series:
 
 
 def build_weights(ts, opens, closes, end=None):
-    """(n, 3) target weights for QQQ, TQQQ, BIL."""
+    """(n, 3) target weights for QQQ, TQQQ, BIL; a negative weight is a short."""
     days = external.session_index(ts)
     z = z_score(monthly_overnight(end))
     quarter = days.to_period("Q")
@@ -62,7 +64,7 @@ def build_weights(ts, opens, closes, end=None):
             known = z[z.index <= (quarter[k] - 1).asfreq("M", "end")]
             if len(known) and known.index[-1] != (quarter[k] - 1).asfreq("M", "end"):
                 raise ValueError(f"SPY months stop at {known.index[-1]}, needed for {quarter[k]}")
-            e = float(np.clip(1 - known.iloc[-1], 0, MAX_EXPOSURE)) if len(known) and np.isfinite(known.iloc[-1]) else 1.0
+            e = float(np.clip(-known.iloc[-1], -MAX_SHORT, MAX_LONG)) if len(known) and np.isfinite(known.iloc[-1]) else 0.0
         exposure[k] = e
-        targets[k] = (e, 0, 1 - e) if e <= 1 else ((3 - e) / 2, (e - 1) / 2, 0)
+        targets[k] = (e, 0, 1 - max(e, 0)) if e <= 1 else ((3 - e) / 2, (e - 1) / 2, 0)
     return external.daily_targets_to_weights(ts, targets), {"exposure": exposure, "days": days}

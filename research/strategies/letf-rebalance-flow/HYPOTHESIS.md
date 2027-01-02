@@ -1,21 +1,27 @@
-# Leveraged-fund rebalancing: written before the first run, 2027-01-01
+# Leveraged-fund rebalancing: fixed on 2027-01-01, before this rule's first run with costs
 
 **Why it was replaced.** The first version bought TQQQ for three sessions after QQQ fell behind SPY. Its main source finds
 pressure in the last 30 minutes that is gone by the next morning. The first version is in
 `research/archive/replaced/letf-rebalance-flow/`.
 
-**Rule.** Barbon, Beckmeyer, Buraschi & Moerke, [Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows](https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf):
-Table 6 (long the top tenth of rebalancing demand from 15:30 to the close) and Table 4 (the effect reverses by 10:00 the next day).
+**Rule.** Equation 6 and the HmL-Omega strategy (Table 6) of Barbon, Beckmeyer, Buraschi & Moerke, [Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows](https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf):
+long the top tenth of the funds' required trading from 15:30 to the close, short the bottom tenth. The funds' daily assets are
+ProShares' own published history.
 
-**Own choices.** QQQ's day is ranked against its last 252 sessions (at least 60) instead of stocks against each other; fund
-assets are taken as constant within that window; long only, with TQQQ; out at the 15:59 open; early closes skipped.
+**What differs, and it matters.** The paper ranks about 1,000 stocks against each other each day, with every US leveraged index fund and
+each index's weights. Those data are sold, not free. This ranks QQQ's day against its own last 252 sessions, for the five
+ProShares Nasdaq-100 funds. It is an application of the paper, not a copy of it.
 
-**Evidence against it.** The paper finds the effect shrinking over time and a Sharpe ratio of 0.05 after costs for this leg.
-Ivanov & Lenkey (2018) find it economically small because fund flows offset it.
+**Does the paper reproduce?** Before costs, 15:30 to the close:
 
-**Already known.** `intraday-seasonality` had found on 2016-2023 that buying a day down more than 1% at 15:30 and selling at the next
-open earned about 1% a year. This is not a fresh look at this data.
+| | Long/short a year | Sharpe |
+|---|---:|---:|
+| Paper, single stocks, 2012 to 2019 | 5.78% | 2.51 (0.05 after costs) |
+| Here, QQQ, 2016 to 2019 | 1.12% (t 0.88) | 0.45 |
+| Here, 2020 to 2026-10 | 1.63% (t 0.94) | 0.36 |
+| Here, 2024 to 2026-10 | -1.01% (t -0.74) | -0.45 |
 
-**Test, 2016-2023.** QQQ's return in each leg, less the mean of the same time slot on all other days: pooled mean above zero, t of 2 or more.
+Same sign as the paper to 2023, never significant, negative since 2024. Ivanov & Lenkey (2018) find the effect economically
+small because fund flows offset it.
 
 **One version, one run.** No other value will be tried. The result is published whichever way it comes out.

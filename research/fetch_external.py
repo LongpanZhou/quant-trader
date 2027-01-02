@@ -179,6 +179,25 @@ def append_new(old: pd.DataFrame, new: pd.DataFrame, symbol: str) -> pd.DataFram
     return pd.concat([old[(od < last).to_numpy()], fresh], ignore_index=True)
 
 
+LETF = {"QLD": 2, "TQQQ": 3, "PSQ": -1, "QID": -2, "SQQQ": -3}  # ProShares' Nasdaq-100 funds and their leverage
+
+
+def fetch_letf() -> pd.DataFrame:
+    """Dollars the Nasdaq-100 leveraged funds must trade per 100% move of the index, by day:
+    the sum of L(L-1) x assets, from the issuer's own daily history."""
+    total = None
+    for ticker, lev in LETF.items():
+        url = f"https://accounts.profunds.com/etfdata/ByFund/{ticker}-historical_nav.csv"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            df = pd.read_csv(io.BytesIO(r.read()))
+        s = pd.to_numeric(df["Assets Under Management"], errors="coerce")
+        s.index = pd.to_datetime(df["Date"])
+        s = s.dropna().sort_index() * lev * (lev - 1)
+        total = s if total is None else total.add(s, fill_value=0)
+    return total.round().astype("int64").rename("demand").rename_axis("date").reset_index()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--refresh", action="store_true",
@@ -209,6 +228,14 @@ def main() -> None:
         except Exception as exc:
             print(f"{symbol}: FAILED {exc}")
         time.sleep(0.5)
+    path = OUT / "NDX_LETF.csv"  # not a price series, so not a .parquet like the others
+    if args.refresh or args.update or not path.exists():
+        try:
+            df = fetch_letf()
+            df.to_csv(path, index=False, lineterminator="\n")
+            print(f"NDX_LETF: full, {len(df)} rows {df.date.min().date()}..{df.date.max().date()}")
+        except Exception as exc:
+            print(f"NDX_LETF: FAILED {exc}")
 
 
 if __name__ == "__main__":

@@ -95,7 +95,8 @@ MAX_DAILY_MOVE = 0.60
 # +56..66% day for several strategies), and that history never changes.
 MIN_BARS = 385       # regular session (390 one-minute bars)
 MIN_BARS_HALF = 205  # NYSE 13:00 close (210)
-INVERSE_SKIP = {"family-close-location", "family-intraday-microstructure-day"}  # inverse_default.py ignores them
+INVERSE_SKIP = {"family-close-location", "family-intraday-microstructure-day",  # inverse_default.py ignores them
+                "overnight-crash-filter", "intraday-momentum", "letf-rebalance-flow"}  # these three already go short
 
 
 def log(msg: str) -> None:

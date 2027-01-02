@@ -4,10 +4,9 @@ Follows Baltussen, Da, Lammers & Martens (2021), "Hedging demand and market intr
 Journal of Financial Economics 142(1): the return from the previous close to 30 minutes before the
 close predicts the last 30 minutes with the same sign.
 
-Own adaptation: this book cannot short, so it only takes the up days, with TQQQ.
-
-If QQQ's 15:29 bar closes above the previous session's close, buy TQQQ at 15:30 and sell it at the
-15:59 open. Cash otherwise. Early-close days are skipped.
+The rule is the paper's equation 12: if QQQ's 15:29 bar closes above the previous session's close, buy
+QQQ at 15:30, otherwise short it, with the whole account. Out at the 15:59 open, because the engine has no
+closing auction. Cash the rest of the day. Early-close days are skipped. The paper uses futures.
 """
 from __future__ import annotations
 
@@ -42,10 +41,10 @@ def rest_of_day(ts, closes):
 
 
 def build_weights(ts, opens, closes):
-    """(n, 3) target weights for QQQ, TQQQ, BIL."""
+    """(n, 3) target weights for QQQ, TQQQ, BIL; a negative weight is a short."""
     at, out, r = rest_of_day(ts, closes)
     _, _, last = bt.day_bounds(ts)
     w = np.zeros((len(ts), 3))
-    for k in np.flatnonzero(r > 0):
-        w[at[k]:(out[k] if out[k] >= 0 else last[k]), 1] = 1.0
+    for k in np.flatnonzero(np.isfinite(r)):
+        w[at[k]:(out[k] if out[k] >= 0 else last[k]), 0] = 1.0 if r[k] > 0 else -1.0
     return w, {"r": r, "at": at, "out": out}

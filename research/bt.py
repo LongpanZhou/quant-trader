@@ -396,6 +396,132 @@ def _check_inputs(opens, closes, weights):
     return weights, n, k
 
 
+# --------------------------------------------------------------------------- #
+# Short positions
+# --------------------------------------------------------------------------- #
+BORROW_RATE = 0.005  # a year; QQQ usually costs about 0.25% at Interactive Brokers
+MAX_SHORT = 2.0      # Regulation T: 50% initial margin
+
+
+def signed_trades(shares, cash, px, target, band, slip) -> tuple[float, list[tuple[int, str, float, float]]]:
+    """Move `shares` (changed in place) toward `target`, where a negative weight is a short.
+
+    Sales and new shorts first, then purchases and covers; the same 2% band, slippage and order as
+    `simulate_python`, and identical to it for long-only weights. Short proceeds stay with the broker
+    as collateral: they never pay for purchases. Returns the cash and (column, side, shares, price)."""
+    done = []
+    book = cash
+    for s in range(len(px)):
+        book += shares[s] * px[s]
+    if not book > 0:
+        return cash, done
+    want = []
+    for s in range(len(px)):
+        now, goal = shares[s] * px[s], target[s] * book
+        if target[s] == 0:
+            gap = -now
+        else:
+            gap = goal - now
+            same_side = shares[s] * target[s] > 0
+            if same_side and abs(gap) <= band * book:
+                gap = 0.0
+        want.append(gap)
+    for s, gap in enumerate(want):
+        if gap >= 0:
+            continue
+        qty = shares[s] if target[s] == 0 else -gap / px[s]
+        price = px[s] * (1.0 - slip)
+        cash += qty * price
+        shares[s] -= qty
+        if abs(shares[s]) < 1e-10:
+            shares[s] = 0.0
+        done.append((s, "sell", qty, price))
+    for s, gap in enumerate(want):
+        if gap <= 0:
+            continue
+        price = px[s] * (1.0 + slip)
+        cover = min(-shares[s], gap / px[s]) if shares[s] < 0 else 0.0
+        if cover:
+            cash -= cover * price
+            shares[s] += cover
+            if abs(shares[s]) < 1e-10:
+                shares[s] = 0.0
+        rest = gap - cover * px[s]
+        own = cash + sum(min(shares[j], 0.0) * px[j] for j in range(len(px)))  # without the short proceeds
+        buy = min(rest / price, own / price) if target[s] > 0 else 0.0
+        if buy > 1e-12:
+            cash -= buy * price
+            shares[s] += buy
+        else:
+            buy = 0.0
+        if cover + buy > 0:
+            done.append((s, "buy", cover + buy, price))
+    return cash, done
+
+
+def borrow_fee(short_value: float, days: int, rate: float = BORROW_RATE) -> float:
+    """Fee for keeping a short overnight: 102% of its value, calendar days over 360 (the brokers' rule).
+    A short opened and covered in one session pays none."""
+    return 1.02 * short_value * rate * days / 360
+
+
+def simulate_signed(ts, opens, closes, weights, band=0.02, slippage_bps=1.0, start_equity=START_EQUITY,
+                    fill_log=False, borrow_rate=BORROW_RATE) -> dict:
+    """`simulate` for weights with shorts. Costs of a short: slippage on the sale and on the cover, and
+    the borrow fee each night. Prices include dividends, so a short already pays them. Its proceeds earn
+    no interest. Longs may add up to 1, shorts to MAX_SHORT. The account stops at zero."""
+    w = np.asarray(weights, dtype=float)
+    n, k = w.shape
+    if opens.shape != (n, k) or closes.shape != (n, k):
+        raise ValueError("opens/closes/weights shapes do not match")
+    if not np.isfinite(w).all():
+        raise ValueError("weights contain non-finite values")
+    if n and (np.clip(w, 0, None).sum(axis=1).max() > 1.001 or np.clip(w, None, 0).sum(axis=1).min() < -MAX_SHORT - 1e-9):
+        raise ValueError(f"longs must sum to <= 1 and shorts to <= {MAX_SHORT:g}")
+    day = pd.DatetimeIndex(ts).tz_localize(None).normalize().to_numpy().astype("datetime64[D]").astype(np.int64)
+    slip = slippage_bps / 10_000.0
+    nonzero = np.flatnonzero((w != 0).any(axis=1))
+    o, c, rows = opens.tolist(), closes.tolist(), w.tolist()
+    shares, cash = [0.0] * k, float(start_equity)
+    equity, cash_curve = np.full(n, np.nan), np.full(n, np.nan)
+    if n:
+        equity[0] = cash_curve[0] = cash
+    fills, traded, fees, log = 0, 0.0, 0.0, []
+    i = 0
+    while i < n - 1:
+        if not any(shares) and not any(rows[i]):  # flat and staying flat: jump to the next order
+            j = np.searchsorted(nonzero, i)
+            stop = int(nonzero[j]) if j < len(nonzero) else n - 1
+            equity[i + 1:stop + 1] = cash_curve[i + 1:stop + 1] = cash
+            i = stop
+            continue
+        if day[i + 1] != day[i]:
+            short = -sum(min(shares[s], 0.0) * c[i][s] for s in range(k))
+            if short:
+                fee = borrow_fee(short, int(day[i + 1] - day[i]), borrow_rate)
+                cash -= fee
+                fees += fee
+        cash, done = signed_trades(shares, cash, o[i + 1], rows[i], band, slip)
+        for s, side, qty, price in done:
+            fills += 1
+            traded += qty * price
+            if fill_log:
+                log.append({"ts": ts[i + 1], "notional": float(qty * price), "symbol": s, "side": side})
+        value = cash
+        for s in range(k):
+            value += shares[s] * c[i + 1][s]
+        if value <= 0:  # the broker closes the account
+            equity[i + 1:] = cash_curve[i + 1:] = 0.0
+            break
+        equity[i + 1], cash_curve[i + 1] = value, cash
+        i += 1
+    out = {"ts": ts, "equity": equity, "cash": cash_curve, "fills": fills, "turnover": traded / start_equity,
+           "borrow_fees": fees}
+    if fill_log:
+        out["fills_log"] = log
+    return out
+
+
 def simulate(
     ts: pd.DatetimeIndex,
     opens: np.ndarray,
@@ -406,7 +532,7 @@ def simulate(
     start_equity: float = START_EQUITY,
     fill_log: bool = False,
 ) -> dict:
-    """Long-only next-open simulator.
+    """Next-open simulator. Weights with a short go to `simulate_signed`.
 
     `weights[i]` is the target set from the close of bar i and is executed at
     the open of bar i+1. Weights are fractions of current equity.
@@ -418,6 +544,8 @@ def simulate(
     the compiled simulator when it is available; a Python pass is then used
     only for the log.  Without simcore, the Python result is used directly.
     """
+    if np.size(weights) and np.min(weights) < -1e-9:
+        return simulate_signed(ts, opens, closes, weights, band, slippage_bps, start_equity, fill_log)
     if _SIMCORE is None:
         return simulate_python(ts, opens, closes, weights, band, slippage_bps,
                                start_equity, fill_log=fill_log)
@@ -459,6 +587,8 @@ def simulate_many(
     Same results as calling `simulate` on each one. Memory: 8*n*k bytes per
     weight matrix plus 16*n per result (about 40 MB each on the 1-minute panel).
     """
+    if any(np.size(w) and np.min(w) < -1e-9 for w in weights_list):
+        return [simulate(ts, opens, closes, w, band, slippage_bps, start_equity) for w in weights_list]
     if _SIMCORE is None:
         return [simulate_python(ts, opens, closes, w, band, slippage_bps, start_equity)
                 for w in weights_list]
