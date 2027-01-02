@@ -180,3 +180,28 @@ market in all three regions (pick +0.04 to +0.08, p 0.004; hedge +0.10 to +0.23,
 | long-short: best against worst | 0.72 | 0.30 | 0.46 | 0.65 | 0.60 / 0.13 | -0.22 / 1.06 |
 
 Costs take more than half of the long-short return, and nothing is left of it after 2013. The long form has been an ordinary stock fund (correlation with QQQ 0.85).
+
+## QQQ plus a slow long-short stock book (PLAN10.md): the best candidate so far, not accepted
+
+QQQ held in full, plus 100 long and 100 short in the 96 slow published signals, each used only after its paper. After costs, 1999-04 to 2025-12:
+
+| | With the book | QQQ alone |
+|---|---|---|
+| Sharpe ratio, all years | **0.59** | 0.46 |
+| 1999-2012 | 0.29 | 0.13 |
+| 2013-2025 | 1.09 | 1.06 |
+| 2016-2025 | 1.00 | 0.95 |
+| Growth a year | 12.5% | 10.3% |
+| Worst drawdown | 66% | 81% |
+
+Points met: 2 and 3, so it is ahead of QQQ in every period at normal costs. Points missed:
+
+- 1: p is 0.0016 and the bar was 0.0014 (36 tries). A near miss, and the idea came from the same US history, so this p-value flatters it.
+- 4: at twice the costs 2013-2025 is 0.01 behind QQQ.
+- 5 to 8: **abroad there is nothing.** Average Sharpe 0.409 against 0.404 for the local market (p 0.42), ahead in 13 of 22 countries (15 needed), +0.03 before 2013 and -0.03 after, -0.09 at twice the costs.
+  Before costs the gap is +0.10. The abroad costs are an assumption and a high one, since turnover could not be measured there.
+
+Most of the US gain is from 1999-2012 (2.8% a year of extra return overall, t 4.3; since 2013 0.8%, t 1.1). The book leans against the Nasdaq (beta -0.15), which paid off when it fell 81%. In practice it
+takes a margin account, 200% long and 100% short, and hundreds of positions. Not counted: taxes, margin limits, shares that cannot be borrowed. Counted too high: trades of different signals are not netted.
+
+Ten plans, 36 tries. The bar was met by none. Any further rule on the same US history starts with a higher bar and a greater chance of a lucky pass.
