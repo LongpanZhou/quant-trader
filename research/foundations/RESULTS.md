@@ -112,3 +112,22 @@ The drawdown was smaller in **24 of 24**. That is the one effect here that showe
 
 **C. Forward test, running from the first session of 2027.** `forward.py` scores seven frozen rules after each daily update; the result is in the summary of the daily job. In simulation the chance of any
 false pass in ten years is 0.5%. The price is time: a true Sharpe gap of 0.8 takes between 3 and more than 10 years to show, one of 0.3 usually more than ten.
+
+## The 200-day rule on 100 years of history (PLAN6.md): five of six points, so the claim is not called proven
+
+The claim: the rule avoids large losses through timing, not only by holding cash 27% of the time. Shuffled markets keep the real returns and volatility but have no long swings.
+
+| | Rule | Index | |
+|---|---|---|---|
+| US market 1927-2026, worst drawdown | 41% | 84% | larger cut than in 99.8% of shuffled markets: met |
+| 1927-1959 / 1960-1992 / 1993-2026 | 41 / 30 / 24% | 84 / 48 / 55% | met |
+| 49 US industries, average | 60% | 87% | smaller in 48, and in 47 than with random timing: met |
+| 24 foreign indexes, average | 37% | 61% | larger cut than in 94.0% of shuffles of the 22 with data since 1999, 99.8% needed: **missed** |
+| Growth a year, US / abroad | 10.0 / 8.0% | 10.2 / 8.7% | within 2 points: met |
+| 100, 150, 250 and 300 days | 36 to 53% | 84% | met |
+
+- Out of the market as often but at random times, the US drawdown would have been about 76%. Timing did most of the work.
+- **What it costs has gone up.** From 1993 it grew 8.7% a year against 10.9%, from 2010 9.3% against 14.1%. The Sharpe ratio was 0.55 against 0.52 and 0.67 against 0.75. The equal growth over the century comes from
+  before 1960.
+- It was behind the index in 54 of 100 years. It pays in a few: 1931, 1974, 2008. It trades about six times a year. Taxes are not counted.
+- The paper used the Dow to 1986, so the US result before 1987 is not independent evidence.
