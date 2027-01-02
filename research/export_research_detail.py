@@ -63,13 +63,15 @@ BRIEF_OVERRIDES = {
         "steps": [
             "Build 60-minute QQQ bars and two averages of their closes, EMA(10) and EMA(30).",
             "Buy TQQQ when EMA(10) is above EMA(30): 100% when the gap is above 0.30%, otherwise 50%. The rest stays in cash.",
-            "Hold through the night while the trend is up. Sell when EMA(10) falls below EMA(30).",
+            "Keep the position overnight while the trend is up, but sell at 9:31 each morning and buy back at 10:30 if the trend still holds. Sell when EMA(10) falls below EMA(30).",
             "Also sell when TQQQ's 60-minute close is more than 2.5 x ATR(14) below its highest 60-minute close since entry, and do not buy again that day.",
         ],
         "caveat": (
             "Two versions exist. The chart, the library and the code on this page use the version that holds "
             "overnight, chosen after seeing its 2016-2023 result: 24.8% a year from January 2016 to October 23, 2026. "
-            "The four figures above are the earlier version that sold every afternoon: 5.15% a year on the same dates."
+            "The four figures above are the earlier version that sold every afternoon: 5.15% a year on the same dates. "
+            "The morning sale looks like a coding error, since the code's own notes say the position is kept. It more than doubles the number of holding periods, "
+            "so costs matter: about 12% a year at 5 bp per side."
         ),
     },
     "event-risk-overlay": {
