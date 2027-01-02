@@ -21,6 +21,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from foundations_stats import ols
+
 ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "web" / "public" / "data"
 
@@ -38,19 +40,6 @@ def fund(w: pd.Series, risky: pd.DataFrame, cash: pd.DataFrame, bps: float = 1.0
     night = old * (risky.o / risky.c.shift() - 1) + (1 - old) * (cash.o / cash.c.shift() - 1)
     day = new * (risky.c / risky.o - 1) + (1 - new) * (cash.c / cash.o - 1)
     return (1 + night) * (1 + day) - 1 - 2 * (new - old).abs() * bps / 1e4
-
-
-def ols(y: np.ndarray, x: np.ndarray, lags: int = 20):
-    x = np.column_stack([np.ones(len(y)), x])
-    inv = np.linalg.inv(x.T @ x)
-    b = inv @ x.T @ y
-    e = y - x @ b
-    g = x * e[:, None]
-    s = g.T @ g
-    for k in range(1, lags + 1):
-        m = g[k:].T @ g[:-k]
-        s += (1 - k / (lags + 1)) * (m + m.T)
-    return b, b / np.sqrt(np.diag(inv @ s @ inv)), 1 - e.var() / y.var()
 
 
 def main() -> None:
