@@ -145,6 +145,17 @@ The claim: the rule avoids large losses through timing, not only by holding cash
 All four points failed for every rule in both groups, in both halves. Their lead on QQQ is best read as luck in choosing. Ten securities (XLY PG HD MRK MMM LLY ABT UPS AXP BRK.B) were
 dropped by the data check before any rule was run on them. Costs matter on cheap shares, where one cent is several basis points: part of the loss is cost, not direction.
 
+**Fault found after the run.** The minute data of seven funds (XLK XLI XLB XLV XLP XLU EWJ) jumps back and forth in some years (one-minute returns with a yearly lag-1 correlation below -0.2), which
+makes any rule that follows a move lose too much. The table above includes them and overstates the loss. Without them the average gap in the funds is:
+
+| Rule | Gap as run | Gap without the seven | Better in |
+|---|---|---|---|
+| `relvol` | -0.16 | -0.14 | 6 of 21 |
+| `noise` | -0.65 | -0.24 | 2 of 15 |
+| `pair` | -0.39 | -0.16 | 1 of 15 |
+
+The verdict is the same. None of the seven is in the NYSE group, so its numbers stand.
+
 ## Ranking many stocks by four famous traits (PLAN8.md): not accepted
 
 Cheap, strong, profitable and slow to expand, in equal parts, large companies. Sharpe ratios after cash, 1999-04 to 2026-10; QQQ has 0.46.
