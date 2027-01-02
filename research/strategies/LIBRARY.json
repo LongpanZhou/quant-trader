@@ -674,31 +674,25 @@
    "slug": "dual-speed-regime",
    "name": "Intraday 60-minute trend",
    "family": "intraday-microstructure",
-   "tagline": "QQQ's 60-minute EMA cross measures intraday trend persistence; hold TQQQ only while that trend is up.",
-   "summary": "An intraday-only, trend-tiered TQQQ position designed to be independent of the overnight base. The pre-registered intraday-only version earns 5.4% at 1 bp and -16.7% at 5 bp; the shipped overnight variant's 28.8% is 90% TQQQ overnight drift.",
+   "tagline": "Holds TQQQ while QQQ's 60-minute trend is up, nights included, and half as much when the trend is weak.",
+   "summary": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
    "dev": {
-    "cagr": 0.287622,
-    "max_dd": 0.454538,
-    "sharpe": 1.07025
+    "cagr": 0.41244,
+    "max_dd": 0.488594,
+    "sharpe": 1.2994
    },
    "full": {
-    "cagr": 0.051535,
-    "max_dd": 0.369273,
-    "sharpe": 0.347622
+    "cagr": 0.338765,
+    "max_dd": 0.481128,
+    "sharpe": 1.132184
    },
    "above_tqqq": false,
    "dev_above_tqqq": null,
    "status": "verified-full",
    "visible": true,
    "family_winner": false,
-   "note": "Verified against the published pre-tune freeze; current code is a later variant. Published curve unchanged.",
-   "source": "research/strategies/dual-speed-regime/report.md",
-   "long_1999": {
-    "cagr": -0.1602,
-    "dd": 0.9998,
-    "sharpe": -0.24,
-    "note": "1999-2026 corrected panel: -16.02% CAGR / 99.98% DD / -0.24 Sharpe."
-   }
+   "note": "Curve replaced on 2027-01-01: the overnight version, after fixing a bug that sold at 9:31 and bought back at 10:30 every morning. The earlier published curve (5.15% a year) was flat every night.",
+   "source": "research/strategies/dual-speed-regime/report.md"
   },
   {
    "slug": "event-risk-overlay",

@@ -1,17 +1,16 @@
-"""Standalone intraday 60-minute EMA trend strategy (revisit of `dual-speed-regime`).
+"""60-minute EMA trend strategy, held overnight (revisit of `dual-speed-regime`).
 
-This is NOT the old 165-day regime with the overlay removed. The old base is gone.
-The 60-minute QQQ EMA cross owns an intraday-only TQQQ position:
-
-  * flat 09:30-10:29 and 15:30-16:00, flat every night;
-  * long TQQQ only while QQQ's 60-minute EMA(10) is above EMA(30);
-  * 100% TQQQ in a strong trend (spread > +0.30%), 50% otherwise, BIL for the rest;
-  * exit on a trend flip, a 2.5 x ATR(14) trailing stop, or the 15:29 hard flat;
+  * long TQQQ only while QQQ's 60-minute EMA(10) is above EMA(30), nights included;
+  * 100% TQQQ in a strong trend (spread > +0.30%), 50% otherwise, cash for the rest;
+  * exit on a trend flip or a 2.5 x ATR(14) trailing stop on TQQQ;
   * no re-entry on a day after an ATR stop.
 
-No QQQ/TQQQ/SPY/NDX 100-250-day moving average is used anywhere in the position
-logic. The 165-day series appears only in `baseline_165_for_correlation`, a
-measurement benchmark required by the brief; `build_weights` never calls it.
+The first design was flat every night (`overnight=False, idle="bil"`). Holding
+overnight was chosen on 2016-2023, so those years are in-sample. Until 2027-01-01
+a bug sold the position at 9:31 every morning and bought it back at 10:30.
+
+The 165-day series appears only in `baseline_165_for_correlation`, a measurement
+benchmark; `build_weights` never calls it.
 
 Development period: 2016-01-04 .. 2023-12-29. Holdout is not computed here.
 
@@ -139,6 +138,10 @@ def build_weights(ts, opens, closes, fast: int = FAST, slow: int = SLOW,
             high = np.nan
         stopped = False
         traded_today = in_pos
+        # The first bar closes at 10:29. Until then keep what was held at the
+        # previous close; leaving zero here sold at 9:31 and bought back at 10:30.
+        if nb:
+            hold[f:ends[j]] = size
         for m in range(nb):
             b = j + m
             e = ends[b]
@@ -285,7 +288,7 @@ def main():
         "original": "research/agents2/dual-speed-regime",
         "status": "pending_test",
         "idea": "QQQ's 60-minute EMA cross measures intraday trend persistence; "
-                "hold TQQQ only while that trend is up and flat overnight.",
+                "hold TQQQ only while that trend is up, nights included.",
         "hypothesis": "An intraday-only, trend-tiered TQQQ position has development "
                       "correlation below 0.60 with the 165-day overnight base and a "
                       "positive Sharpe after 5 bp costs.",

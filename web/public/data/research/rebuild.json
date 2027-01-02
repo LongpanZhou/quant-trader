@@ -219,6 +219,15 @@
    "sharpe": 0.883185939327871
   },
   {
+   "slug": "dual-speed-regime",
+   "name": "Intraday 60-minute trend",
+   "tagline": "Holds TQQQ while QQQ's 60-minute trend is up, nights included, and half as much when the trend is weak.",
+   "summary": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
+   "cagr": 0.338764780512953,
+   "dd": 0.4811280771030694,
+   "sharpe": 1.1321843761659607
+  },
+  {
    "slug": "family-financials-rotation",
    "name": "Financials rotation",
    "tagline": "Holds TQQQ while financial stocks lead technology stocks.",
@@ -406,15 +415,6 @@
    "cagr": 0.06493151446145395,
    "dd": 0.1789000564137989,
    "sharpe": 0.6922421795500426
-  },
-  {
-   "slug": "dual-speed-regime",
-   "name": "Intraday 60-minute trend",
-   "tagline": "Holds TQQQ while QQQ's 60-minute trend is up, nights included, and half as much when the trend is weak.",
-   "summary": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
-   "cagr": 0.05153512944557814,
-   "dd": 0.36927344747894875,
-   "sharpe": 0.3476221609356034
   }
  ]
 }

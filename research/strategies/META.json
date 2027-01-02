@@ -388,8 +388,8 @@
    "family": "intraday-microstructure",
    "tagline": "Holds TQQQ while QQQ's 60-minute trend is up, nights included, and half as much when the trend is weak.",
    "summary": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
-   "verdict": "Verified - intraday microstructure",
-   "reason": "The version that sold every afternoon made 5.15% a year over 2016-2026 (36.93% drawdown, 0.35 Sharpe). The charted version holds overnight.",
+   "verdict": "Below TQQQ - development years carry it",
+   "reason": "2016-2026: 33.88% CAGR / 48.11% DD / 1.13 Sharpe. From 2024: 15.0% a year with a 31.6% drawdown.",
    "visible": true
   }
  ],
