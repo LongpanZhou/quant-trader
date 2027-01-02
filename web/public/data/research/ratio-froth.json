@@ -14,9 +14,11 @@
   "reason": "2016-2023: 61.56% CAGR / 36.65% drawdown / 1.45 Sharpe; 2024-2026: 65.40% / 26.50% / 1.40; 2016-2026: 62.21% / 36.65% / 1.43, at 1 bp."
  },
  "screen": {
-  "archived": false,
-  "failed": [],
-  "reason": "It beat QQQ after risk in every check that could be run. Its settings were chosen on those same years, including 2024-2026, so it has never been tested on unseen data."
+  "archived": true,
+  "failed": [
+   "G"
+  ],
+  "reason": "Run unchanged in ten foreign stock markets, it beat holding the local index after risk in only 5, and was slightly worse on average. Its US settings were chosen on the same years it is scored on."
  },
  "paths": {
   "report": "research/strategies/ratio-froth/report.md",

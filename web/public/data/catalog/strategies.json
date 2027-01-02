@@ -10,7 +10,7 @@
    "summary": "Use close-location when QQQ is above its 150-session MA and VIX <=25; otherwise use ratio-froth.",
    "href": "/strategies/family-regime-switch",
    "adjustable": false,
-   "archived": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -40,7 +40,7 @@
    "summary": "TQQQ while QQQ closed above its 165-day average, T-bills otherwise. When the TQQQ/QQQ price ratio is more than 0.18 (in logs) above its 200-day average, QQQ replaces TQQQ. If QQQ opens the day below 1.01 times its 20-day average, a 4% fall of TQQQ from its open moves everything to T-bills until the next day.",
    "href": "/strategies/ratio-froth",
    "adjustable": false,
-   "archived": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -130,7 +130,7 @@
    "summary": "A short-horizon mean-reversion strategy: QQQ down two sessions or down 1.5% over three sessions at the close triggers a TQQQ entry at the next open; the exit rolls forward if another dip signal fires. No trend, stop or vol target in the primary.",
    "href": "/strategies/family-short-reversal",
    "adjustable": false,
-   "archived": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -520,7 +520,7 @@
    "summary": "Python port of the Rust bot's live rule. On each daily close, if QQQ is above its 165-day average the book holds a QQQ/TQQQ blend sized to a 40% annual volatility budget (20-day realised volatility, at most 3x); otherwise it holds BIL. Trades at the next open. Matches the Rust backtest with 0.998 daily-return correlation.",
    "href": "/strategies/nasdaq-leveraged-trend",
    "adjustable": true,
-   "archived": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [
     "QQQ",

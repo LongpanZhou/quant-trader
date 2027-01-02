@@ -133535,7 +133535,7 @@
    "benchmark": false,
    "family": "regime-switch",
    "family_winner": true,
-   "archived": false
+   "archived": true
   },
   {
    "id": "ratio-froth",
@@ -133546,7 +133546,7 @@
    "benchmark": false,
    "family": "trend-vol",
    "family_winner": true,
-   "archived": false
+   "archived": true
   },
   {
    "id": "fomc-opex-window",
@@ -133579,7 +133579,7 @@
    "benchmark": false,
    "family": "short-reversal",
    "family_winner": true,
-   "archived": false
+   "archived": true
   },
   {
    "id": "family-session-timing",
@@ -133722,7 +133722,7 @@
    "benchmark": false,
    "family": "trend-vol",
    "family_winner": false,
-   "archived": false
+   "archived": true
   },
   {
    "id": "family-efa-spy",

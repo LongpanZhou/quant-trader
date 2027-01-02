@@ -14,11 +14,12 @@
   "reason": "Same rule as bot.toml in this folder; the Python curve matches the Rust engine's curve on the same window. Below the TQQQ CAGR bar, with a much smaller drawdown."
  },
  "screen": {
-  "archived": false,
+  "archived": true,
   "failed": [
-   "B"
+   "B",
+   "G"
   ],
-  "reason": "It did not beat QQQ after risk in 2024 onward."
+  "reason": "Run unchanged in ten foreign stock markets, it beat holding the local index after risk in only 5, and was slightly worse on average. Its US settings were chosen on the same years it is scored on."
  },
  "paths": {
   "report": null,

@@ -10,7 +10,7 @@
    "cagr": 0.6358812197640149,
    "dd": 0.3122192281257977,
    "sharpe": 1.572709905823126,
-   "archived": false
+   "archived": true
   },
   {
    "slug": "ratio-froth",
@@ -20,7 +20,7 @@
    "cagr": 0.622138391674053,
    "dd": 0.3665052096417841,
    "sharpe": 1.4293032127870318,
-   "archived": false
+   "archived": true
   },
   {
    "slug": "fomc-opex-window",
@@ -50,7 +50,7 @@
    "cagr": 0.4964753614991819,
    "dd": 0.6645687105826557,
    "sharpe": 0.9826642885844419,
-   "archived": false
+   "archived": true
   },
   {
    "slug": "family-session-timing",
@@ -180,7 +180,7 @@
    "cagr": 0.3577991685200952,
    "dd": 0.3718164242046945,
    "sharpe": 1.0319435550874494,
-   "archived": false
+   "archived": true
   },
   {
    "slug": "family-efa-spy",

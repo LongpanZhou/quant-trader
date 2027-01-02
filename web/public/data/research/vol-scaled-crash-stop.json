@@ -18,7 +18,7 @@
   "failed": [
    "B"
   ],
-  "reason": "It did not beat QQQ after risk in 2024 onward."
+  "reason": "It did not beat QQQ after risk in 2024 onward. In ten foreign markets it was better than the local index in 6, too few to count as proof, and the gain disappears when its stops fill 0.2% worse."
  },
  "paths": {
   "report": "research/strategies/vol-scaled-crash-stop/report.md",

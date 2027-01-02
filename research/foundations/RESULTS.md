@@ -1,0 +1,69 @@
+# What holds up, 2027-01-01
+
+The bars were written and committed before each run (PLAN.md, PLAN2.md). Sharpe ratios are after cash.
+
+## The library: nothing passed
+
+Five library rules and two textbook ones were run unchanged in ten foreign markets. None passed.
+
+- Failed: ratio-froth, family-regime-switch, family-short-reversal, nasdaq-leveraged-trend, and the textbook 200-day trend and
+  40% volatility target on a 3x fund.
+- Undecided: vol-scaled-crash-stop. Better in 6 of 10 markets, average Sharpe 0.45 against 0.35. Its stop is what helps, and the gain
+  disappears with stops filled 0.2% worse at 10 bp a side.
+
+## Published rules, scored only after publication: one of four passed
+
+The **permanent portfolio** (Browne 1999): a quarter each in US stocks, long Treasuries, gold and T-bills, reset once a year.
+GTAA, risk parity and time-series momentum failed.
+
+| 2000-09 to 2026 | Permanent portfolio | QQQ |
+|---|---|---|
+| Sharpe ratio | 0.67 | 0.36 |
+| Growth a year | 6.5% | 8.1% |
+| Worst drawdown | 16% | 80% |
+
+It passed all five conditions. Return that QQQ does not explain: 3.6% a year (t 3.0, 0.005 after Holm). In place of US stocks, 8 of 10 foreign
+indexes did better inside it than alone.
+
+## What weakens that
+
+Checked after seeing the result (stress_permanent.py):
+
+- **It has not beaten QQQ lately.** From any start year from 2008 on, QQQ has the higher Sharpe ratio (2010: 0.83 against 0.73). The win over the
+  whole window needs the 2000-2002 crash.
+- The Sharpe gap over QQQ is 0.31 with a 95% range of -0.07 to 0.65.
+- The unexplained return shrinks with the start date: t 2.3 from 2003, 1.6 from 2010, 1.0 from 2016.
+- Before the book, 1987 to 2000, it lost clearly: 0.38 against 0.89 for the Nasdaq 100.
+- Levered to QQQ's volatility (3.7 times) it grew 14.7% a year but fell 63%. Twice its size in real funds since 2010: 9.9% a year against
+  18.6% for QQQ, Sharpe 0.63 against 0.85.
+- Long Treasuries have added nothing since late 2013; stocks and gold carried it.
+
+What does not break it: the reset month, monthly resets, 20 bp costs.
+
+## Verdict
+
+The permanent portfolio is a dependable way to hold money with a small drawdown: 65 of 65 ten-year windows had a positive Sharpe ratio (lowest 0.46;
+QQQ's lowest was below zero). It is not a way to earn more than QQQ.
+
+## Mixing it with QQQ: failed on unseen data
+
+Half QQQ, half permanent portfolio looked better than QQQ in 2000-2026 (from 2010: Sharpe 0.90 against 0.83). PLAN3.md fixed a test on data that
+had not been looked at. It met two of its five conditions, so it is not called reliable.
+
+| Unseen data | Mix | Index alone | |
+|---|---|---|---|
+| Nasdaq, 1972-2000 | 0.53 | 0.48 | p 0.24, needed 0.05 |
+| of which 1972-1986 | 0.38 | 0.21 | |
+| of which 1987-2000 | 0.69 | 0.75 | behind |
+| 14 new markets, 2000-2026 | better in 14 | | average gap 0.16, p 0.001 |
+| 7 markets before 2000 | better in 0 | | average gap -0.05 |
+
+The split is by period, not by market. Gold and long Treasuries helped after 2000 (and in 1972-1986), and did not in 1987-2000. All 14 wins share the same gold and bond
+returns, so they are close to one observation. The mix always lowered the drawdown; a higher Sharpe ratio is not dependable.
+
+## Where the search stands
+
+Three rounds, twelve rules, every bar set beforehand. **No rule is shown to beat QQQ after risk on data it was not chosen on.**
+Trying more rules on the same history would sooner or later produce a pass by luck, so the search stops here. What can
+still add evidence is time: days after 2026-10-23 for the six rules under observation. A Sharpe gap as small as the mix's (0.05 to 0.1) would take
+decades to confirm.
