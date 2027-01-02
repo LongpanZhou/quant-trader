@@ -169,3 +169,14 @@ Cheap, strong, profitable and slow to expand, in equal parts, large companies. S
 
 Each one is ahead over the whole period and behind since 2013: the lead comes from the Nasdaq's 81% fall after 2000. Abroad, where the traits were not found, both forms were ahead of the local
 market in all three regions (pick +0.04 to +0.08, p 0.004; hedge +0.10 to +0.23, p 0.09), short of the corrected bar of 0.0016.
+
+## Every published stock signal, each used only after publication (PLAN9.md): not accepted
+
+179 signals, 37 live in 1999 and 164 in 2025, equal money in each. Sharpe ratios after cash and measured trading costs, 1999-04 to 2025-12:
+
+| Form | Before costs | After costs | QQQ | p | 1999-2012, form / QQQ | 2013-2025, form / QQQ |
+|---|---|---|---|---|---|---|
+| long: the best fifth | 0.51 | 0.48 | 0.46 | 0.46 | 0.26 / 0.13 | 0.75 / 1.06 |
+| long-short: best against worst | 0.72 | 0.30 | 0.46 | 0.65 | 0.60 / 0.13 | -0.22 / 1.06 |
+
+Costs take more than half of the long-short return, and nothing is left of it after 2013. The long form has been an ordinary stock fund (correlation with QQQ 0.85).
