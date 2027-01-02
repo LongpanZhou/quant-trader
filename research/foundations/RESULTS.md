@@ -205,3 +205,18 @@ Most of the US gain is from 1999-2012 (2.8% a year of extra return overall, t 4.
 takes a margin account, 200% long and 100% short, and hundreds of positions. Not counted: taxes, margin limits, shares that cannot be borrowed. Counted too high: trades of different signals are not netted.
 
 Ten plans, 36 tries. The bar was met by none. Any further rule on the same US history starts with a higher bar and a greater chance of a lucky pass.
+
+## Strong-night stocks, bought at the close and sold in the morning (PLAN11.md): does not work
+
+After costs, 2016-02 to 2026-10. QQQ has a Sharpe ratio of 0.85 over these days.
+
+| Form | Sharpe | Gap 2016-2020 | Gap 2021-2026 |
+|---|---|---|---|
+| switch: top fifth at night, QQQ by day | 0.47 | -0.31 | -0.42 |
+| overlay: QQQ, plus long-short at night | 0.27 | -0.53 | -0.60 |
+
+- In the Nasdaq-100 the strongest fifth earned 3.6 bp a night more than the average stock (t 3.3) and 2.6 bp more than QQQ. The switch costs about 5.6 bp a day, twice that.
+- In about 360 S&P 500 stocks outside the Nasdaq-100 the effect is **zero**: -0.05 bp a night (t -0.07). One standard error is about 0.7 bp, so an effect large enough to pay for the trading is ruled out there.
+- The paper's effect (1993-2013, all but the smallest stocks) is not visible in large companies since 2016. 158 of 768 past members have no minute data, mostly delisted companies.
+
+Eleven plans, 38 tries, none accepted. The best candidate is still the slow long-short book of PLAN10.md.
