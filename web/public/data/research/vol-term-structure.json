@@ -13,6 +13,14 @@
   "verdict": "Verified - trend/vol timing",
   "reason": "Passes the full-window bar and causality audit. All 8 grid cells pass, but a 3-session execution delay drops dev CAGR to 33.6%; the edge is crash avoidance concentrated in 2020, and a simpler trend+spike sibling earns more raw CAGR."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "C"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward and the years before 2016 (rebuilt data)."
+ },
  "paths": {
   "report": "research/strategies/vol-term-structure/report.md",
   "hypothesis": "research/strategies/vol-term-structure/HYPOTHESIS.md",

@@ -13,6 +13,13 @@
   "verdict": "Verified - short reversal",
   "reason": "Full 49.65% / 66.46% DD / 0.98 Sharpe, 2024-2026 60.81%; audit exact. The rolling exit chains dip clusters (mean 9.2 sessions), 2022 loses 62.2%, and the DD is high; stops/vol sizing did not improve it."
  },
+ "screen": {
+  "archived": false,
+  "failed": [
+   "C"
+  ],
+  "reason": "It did not beat QQQ after risk in the years before 2016 (rebuilt data)."
+ },
  "paths": {
   "report": "research/strategies/family-short-reversal/report.md",
   "hypothesis": "research/strategies/family-short-reversal/HYPOTHESIS.md",

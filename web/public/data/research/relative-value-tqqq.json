@@ -13,6 +13,13 @@
   "verdict": "Verified - variance-adjusted beta timing",
   "reason": "Passes the full-window bar and causality audit. The ratio momentum is 99.7% explained by QQQ trend and variance, and 2022 is worse than QQQ; it is a leverage-cycle meter, not independent alpha."
  },
+ "screen": {
+  "archived": false,
+  "failed": [
+   "B"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward."
+ },
  "paths": {
   "report": "research/strategies/relative-value-tqqq/report.md",
   "hypothesis": "research/strategies/relative-value-tqqq/HYPOTHESIS.md",

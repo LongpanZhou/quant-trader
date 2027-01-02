@@ -13,6 +13,11 @@
   "verdict": "Verified - period-dependent overlay",
   "reason": "Full 2016-2026: 63.59% / 31.22% / 1.57 vs ratio-froth 62.21% / 36.65% / 1.43. The lead is not current: 2025 20.27% vs 78.20%, 2026 to October 23 5.36% vs 23.75%, the year to October 23, 2026 19.82% vs 39.81%. A mix of two strategies made by hand; a research record, not a live edge."
  },
+ "screen": {
+  "archived": false,
+  "failed": [],
+  "reason": "It beat QQQ after risk in every check that could be run. Its settings were chosen on those same years, including 2024-2026, so it has never been tested on unseen data."
+ },
  "paths": {
   "report": "research/strategies/family-regime-switch/report.md",
   "hypothesis": "research/strategies/family-regime-switch/HYPOTHESIS.md",

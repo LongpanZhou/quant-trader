@@ -13,6 +13,13 @@
   "verdict": "Verified - vol crash stop",
   "reason": "2016-2023: 57.65% CAGR / 37.88% drawdown / 1.39 Sharpe; 2024-2026: 34.89% CAGR; 2016-2026: 51.32% / 37.88% / 1.26, at 1 bp."
  },
+ "screen": {
+  "archived": false,
+  "failed": [
+   "B"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward."
+ },
  "paths": {
   "report": "research/strategies/vol-scaled-crash-stop/report.md",
   "hypothesis": "research/strategies/vol-scaled-crash-stop/HYPOTHESIS.md",

@@ -20,6 +20,7 @@ PARENT_PAPERS = (
 )
 WEB = ROOT / "web"
 INDEX = WEB / "public" / "data" / "research" / "rebuild.json"
+SCREEN = json.loads((NEW / "SCREEN.json").read_text(encoding="utf-8"))["strategies"]
 AUDIT = ROOT / "research" / "archive" / "revisit" / "WHY_UNDERPERFORM.md"
 OUT = WEB / "public" / "data" / "research"
 META = {s["slug"]: s for s in json.loads((NEW / "META.json").read_text(encoding="utf-8"))["strategies"]}
@@ -1071,6 +1072,7 @@ def main() -> None:
             },
             "status": LIBRARY_STATUS.get(slug, "verified-full"),
             "assessment": assessment,
+            "screen": SCREEN.get(slug),
             "paths": {
                 "report": rel(report_path),
                 "hypothesis": rel(hyp_path),

@@ -13,6 +13,16 @@
   "verdict": "Verified - new external family",
   "reason": "Full 30.51% CAGR / 44.86% DD / 0.96 Sharpe; 721 fills; below the TQQQ bar."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": "research/strategies/family-sector-rotation/report.md",
   "hypothesis": "research/strategies/family-sector-rotation/HYPOTHESIS.md",

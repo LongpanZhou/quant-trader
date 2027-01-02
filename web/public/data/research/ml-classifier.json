@@ -13,6 +13,17 @@
   "verdict": "plausible-but-weak",
   "reason": "QQQ-like: 20.7% in 2017-2023 vs QQQ 20.1%, Sharpe 0.81 vs 0.90; 23-feature k-means → forward-return map is own and the “unsupervised” label is misleading."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": "research/strategies/ml-classifier/report.md",
   "hypothesis": null,

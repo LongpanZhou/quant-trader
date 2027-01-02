@@ -13,6 +13,14 @@
   "verdict": "Verified - intraday microstructure (1 bp only)",
   "reason": "2016-2026: 40.97% CAGR / 47.42% DD / 1.05 Sharpe, holdout 32.55%; 1 bp only."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "D"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward and 2016-2026 with 5 bp costs."
+ },
  "paths": {
   "report": "research/strategies/family-intraday-microstructure-day/report.md",
   "hypothesis": "research/strategies/family-intraday-microstructure-day/HYPOTHESIS.md",

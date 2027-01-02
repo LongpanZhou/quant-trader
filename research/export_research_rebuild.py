@@ -12,6 +12,8 @@ ALL = ROOT / "web" / "public" / "data" / "compare" / "all.json"
 OUT = ROOT / "web" / "public" / "data" / "research" / "rebuild.json"
 META = {s["slug"]: s for s in json.loads((NEW / "META.json").read_text(encoding="utf-8"))["strategies"]}
 
+SCREEN = json.loads((NEW / "SCREEN.json").read_text(encoding="utf-8"))["strategies"]
+
 
 def main():
     all_data = json.loads(ALL.read_text())
@@ -46,6 +48,7 @@ def main():
             "cagr": m["cagr"],
             "dd": m["dd"],
             "sharpe": m["sharpe"],
+            "archived": SCREEN.get(slug, {}).get("archived", False),
         })
     rows.sort(key=lambda r: -r["cagr"])
     OUT.write_text(json.dumps({

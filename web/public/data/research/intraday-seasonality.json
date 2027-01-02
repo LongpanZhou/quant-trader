@@ -13,6 +13,14 @@
   "verdict": "plausible-but-weak",
   "reason": "275 events, +70 bp, t=2.39; but the overnight leg earns −0.38%; the edge is next-day intraday dip-buying; −1.0% is the grid peak; 10 bp CAGR 7.6%."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "D"
+  ],
+  "reason": "It did not beat QQQ after risk in 2016-2023 and 2016-2026 with 5 bp costs."
+ },
  "paths": {
   "report": "research/strategies/intraday-seasonality/report.md",
   "hypothesis": "research/strategies/intraday-seasonality/HYPOTHESIS.md",

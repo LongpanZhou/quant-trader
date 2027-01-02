@@ -13,6 +13,11 @@
   "verdict": "Verified - trend/ratio overlay",
   "reason": "2016-2023: 61.56% CAGR / 36.65% drawdown / 1.45 Sharpe; 2024-2026: 65.40% / 26.50% / 1.40; 2016-2026: 62.21% / 36.65% / 1.43, at 1 bp."
  },
+ "screen": {
+  "archived": false,
+  "failed": [],
+  "reason": "It beat QQQ after risk in every check that could be run. Its settings were chosen on those same years, including 2024-2026, so it has never been tested on unseen data."
+ },
  "paths": {
   "report": "research/strategies/ratio-froth/report.md",
   "hypothesis": "research/strategies/ratio-froth/HYPOTHESIS.md",

@@ -13,6 +13,13 @@
   "verdict": "Verified - trend/vol (Rust bot rule)",
   "reason": "Same rule as bot.toml in this folder; the Python curve matches the Rust engine's curve on the same window. Below the TQQQ CAGR bar, with a much smaller drawdown."
  },
+ "screen": {
+  "archived": false,
+  "failed": [
+   "B"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward."
+ },
  "paths": {
   "report": null,
   "hypothesis": "research/strategies/nasdaq-leveraged-trend/HYPOTHESIS.md",

@@ -2,7 +2,7 @@ import { withBase } from "@/lib/base-path";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { StrategyCatalog } from "@/components/strategy-catalog";
 import { Pill } from "@/components/ui";
-import { catalogCounts } from "@/lib/research-count";
+import { archivedCount, catalogCounts } from "@/lib/research-count";
 import { defaultWindowText, longDate } from "@/lib/manifest";
 import { loadManifest } from "@/lib/manifest.server";
 
@@ -11,6 +11,7 @@ export const revalidate = 300;
 
 export default function Page() {
   const { total, adjustable } = catalogCounts();
+  const archived = archivedCount();
   const manifest = loadManifest();
   return (
     <div className="min-h-screen">
@@ -42,7 +43,8 @@ export default function Page() {
                 Research data through {longDate(manifest.asOf)}
               </div>
               <div className="flex flex-wrap gap-2 lg:justify-end">
-                <Pill>{total} long-term systems</Pill>
+                <Pill>{total - archived} under observation</Pill>
+                <Pill>{archived} archived</Pill>
                 <Pill>{adjustable} adjustable</Pill>
                 <Pill>1 bp costs</Pill>
               </div>
@@ -85,7 +87,7 @@ export default function Page() {
               </h2>
             </div>
             <p className="max-w-md text-[11px] leading-relaxed text-zinc-500">
-              Every long-term system is listed the same way. The {adjustable} marked adjustable are also
+              A system that failed two or more checks against QQQ is archived; its page stays. The {adjustable} marked adjustable are also
               traded by the Rust bot, so the lab can rerun them with new settings.
             </p>
           </div>

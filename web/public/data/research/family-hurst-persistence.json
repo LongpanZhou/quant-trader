@@ -13,6 +13,14 @@
   "verdict": "Verified - new family",
   "reason": "Full 43.00% CAGR / 56.25% DD / 1.05 Sharpe; 437 fills; above the TQQQ bar."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "C"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward and the years before 2016 (rebuilt data)."
+ },
  "paths": {
   "report": "research/strategies/family-hurst-persistence/report.md",
   "hypothesis": "research/strategies/family-hurst-persistence/HYPOTHESIS.md",

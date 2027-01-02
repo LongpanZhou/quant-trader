@@ -44,6 +44,8 @@ export type Detail = {
   metrics: { cagr: number | null; dd: number | null; sharpe: number | null };
   window?: string;
   archive?: boolean;
+  /** Result of the screening in research/strategies/SCREEN.json. */
+  screen?: { archived: boolean; reason: string } | null;
   has_curve?: boolean;
   status?: string;
   assessment: { verdict?: string; reason?: string };
@@ -1000,7 +1002,8 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
 
       <section className={`panel-soft p-5 sm:p-6 ${embedded ? "hidden" : ""}`}>
         <div className="flex flex-wrap items-center gap-2">
-          {detail.archive ? <Pill>Archived</Pill> : null}
+          {detail.archive || detail.screen?.archived ? <Pill>Archived</Pill> : null}
+          {detail.screen && !detail.screen.archived ? <Pill>Under observation</Pill> : null}
           {detail.status ? <Pill>{detail.status === "Strategy" ? "Long-term" : detail.status}</Pill> : null}
           {detail.assessment.verdict ? <Pill>{detail.assessment.verdict}</Pill> : null}
           <span className="text-[11px] text-zinc-500">
@@ -1049,6 +1052,15 @@ export function ResearchDetail({ detail, embedded = false }: { detail: Detail; e
         <div className="panel-soft p-4 text-[12px] leading-relaxed text-zinc-400">
           This is a development-only or below-bar system. It is kept in the
           archive for completeness and is not part of the 2016-2026 above-TQQQ ranking.
+        </div>
+      ) : null}
+
+      {detail.screen ? (
+        <div className="panel-soft p-4 text-[12px] leading-relaxed text-zinc-400">
+          <span className="font-medium text-zinc-200">
+            {detail.screen.archived ? "Why it is archived." : "Under observation, not proven."}
+          </span>{" "}
+          {detail.screen.reason}
         </div>
       ) : null}
 

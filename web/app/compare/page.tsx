@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AllStrategiesChart } from "@/components/all-strategies-chart";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
-import { researchStrategyCount } from "@/lib/research-count";
+import { archivedCount, researchStrategyCount } from "@/lib/research-count";
 
 export const metadata: Metadata = {
   title: "Long-term systems, one graph  -  quant-trader",
@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 export default function ComparePage() {
   const researchCount = researchStrategyCount();
+  const archived = archivedCount();
   return (
     <div className="min-h-screen">
       <div className="pointer-events-none fixed inset-0 grid-lines opacity-40" />
@@ -34,7 +35,8 @@ export default function ComparePage() {
             <p className="mt-5 max-w-2xl text-[14px] leading-relaxed text-zinc-400">
               {researchCount} long-term systems on one shared window, with the same rules, costs and
               metrics. Set any start and end date, then compare every system on that exact
-              period. TQQQ and QQQ are shown for reference.
+              period. The chart opens with the {researchCount - archived} under observation; one button adds
+              the {archived} archived. TQQQ and QQQ are shown for reference.
             </p>
           </div>
         </section>

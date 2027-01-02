@@ -13,6 +13,13 @@
   "verdict": "Verified - calendar event",
   "reason": "Full 52.77% / 40.64% DD / 1.28 Sharpe, holdout 40.99%; audit exact. 2020-2023 concentrated; ex-2020 only about 0.8 pp above the dev bar. Vol throttle is a sizing overlay, not the edge."
  },
+ "screen": {
+  "archived": false,
+  "failed": [
+   "C"
+  ],
+  "reason": "It did not beat QQQ after risk in the years before 2016 (rebuilt data)."
+ },
  "paths": {
   "report": "research/strategies/fomc-opex-window/report.md",
   "hypothesis": "research/strategies/fomc-opex-window/HYPOTHESIS.md",

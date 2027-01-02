@@ -13,6 +13,17 @@
   "verdict": "Verified - external family",
   "reason": "External family added 2026-11-28. Full 24.97% CAGR / 58.89% DD / 0.75 Sharpe; 333 full fills."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": "research/strategies/family-homebuilder-rotation/report.md",
   "hypothesis": "research/strategies/family-homebuilder-rotation/HYPOTHESIS.md",

@@ -43,6 +43,8 @@ type Metric = {
   benchmark: boolean;
   family?: string;
   family_winner?: boolean;
+  /** Failed the screening (research/strategies/SCREEN.json): off the chart until asked for. */
+  archived?: boolean;
   data_from?: string;
   run_from?: string;
   hasData?: boolean;
@@ -708,7 +710,8 @@ function hoverStyle(id: string | null) {
 
 /** One chart, risk/return map and table for a set of systems. Without a payload it loads the long-term comparison. */
 export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: ComparePayload; copy?: CompareCopy }) {
-  const [data, setData] = useState<ComparePayload | null>(null);
+  const [loadedData, setData] = useState<ComparePayload | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [scale, setScale] = useState<"linear" | "log">("log");
@@ -739,18 +742,30 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
   }, [manifest, payload]);
 
   useEffect(() => {
-    if (data) {
+    if (loadedData) {
       const fallbackStart =
-        data.start < defaultStart && data.end >= defaultStart ? defaultStart : data.start;
+        loadedData.start < defaultStart && loadedData.end >= defaultStart ? defaultStart : loadedData.start;
       const start =
-        queryStart && queryStart >= data.start && queryStart <= data.end
+        queryStart && queryStart >= loadedData.start && queryStart <= loadedData.end
           ? queryStart
           : fallbackStart;
-      const end = queryEnd && queryEnd >= data.start && queryEnd <= data.end ? queryEnd : data.end;
+      const end = queryEnd && queryEnd >= loadedData.start && queryEnd <= loadedData.end ? queryEnd : loadedData.end;
       setRangeStart(start);
       setRangeEnd(end);
     }
-  }, [data, queryStart, queryEnd, defaultStart]);
+  }, [loadedData, queryStart, queryEnd, defaultStart]);
+
+  const archivedCount = loadedData?.metrics.filter((metric) => metric.archived).length ?? 0;
+  const data = useMemo(() => {
+    if (!loadedData || showArchived) return loadedData;
+    const off = new Set(loadedData.metrics.filter((metric) => metric.archived).map((metric) => metric.id));
+    if (off.size === 0) return loadedData;
+    return {
+      ...loadedData,
+      series: loadedData.series.filter((curve) => !off.has(curve.id)),
+      metrics: loadedData.metrics.filter((metric) => !off.has(metric.id)),
+    };
+  }, [loadedData, showArchived]);
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -1124,6 +1139,23 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
                 aria-label="Compare end date"
               />
             </label>
+            {archivedCount > 0 ? (
+              <button
+                type="button"
+                aria-pressed={showArchived}
+                onClick={() => {
+                  setShowArchived((on) => !on);
+                  showAll();
+                }}
+                className={`rounded-full border px-2.5 py-1 text-[10px] transition ${
+                  showArchived
+                    ? "border-emerald-300/30 bg-emerald-300/[0.08] text-emerald-100"
+                    : "border-white/10 text-zinc-400 hover:border-white/20 hover:text-zinc-100"
+                }`}
+              >
+                {showArchived ? "Hide archived" : `Show ${archivedCount} archived`}
+              </button>
+            ) : null}
             <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
               {(["linear", "log"] as const).map((option) => (
                 <button

@@ -3,7 +3,7 @@ import { FormulaTable } from "@/components/formulas";
 import { ResearchLibrary } from "@/components/research-library";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
-import { researchStrategyCount } from "@/lib/research-count";
+import { archivedCount, researchStrategyCount } from "@/lib/research-count";
 import { pct } from "@/lib/format";
 import { provenanceCounts, recentReturns } from "@/lib/library-facts";
 import { defaultWindowText } from "@/lib/manifest";
@@ -20,6 +20,7 @@ export const revalidate = 300;
 
 export default function StrategyLibraryPage() {
   const researchCount = researchStrategyCount();
+  const archived = archivedCount();
   const manifest = loadManifest();
   const { linked, own } = provenanceCounts();
   const periods = recentReturns(["family-regime-switch", "ratio-froth"], manifest.realMinutesStart);
@@ -34,7 +35,8 @@ export default function StrategyLibraryPage() {
           <div className="max-w-3xl">
             <div className="mb-4 flex flex-wrap gap-2">
               <Pill tone="green">Library</Pill>
-              <Pill>{researchCount} long-term systems</Pill>
+              <Pill>{researchCount - archived} under observation</Pill>
+              <Pill>{archived} archived</Pill>
               <Pill>Same rules</Pill>
             </div>
             <h1 className="display text-[2.7rem] font-semibold text-zinc-50 sm:text-[3.6rem]">
@@ -81,6 +83,10 @@ export default function StrategyLibraryPage() {
             <MethodCard
               title="Validation split"
               text={`${devYears} is the development window; ${holdoutYears} was meant as a one-time test. Most rules were set before it was run, but at least six were tuned or kept using those years, and the results were then used to pick which strategies to show. Only sessions after ${manifest.researchFreeze} are an independent test.`}
+            />
+            <MethodCard
+              title="What gets archived"
+              text="Each system is compared with holding QQQ, by Sharpe ratio after the T-bill return: in 2016-2023, from 2024, before 2016 where the rebuilt data is close enough, at 5 bp costs, and without its best year. One more check moves prices by half a basis point. Failing two or more archives it; two others were archived on review. Counting how many were tried, no system clearly beats QQQ."
             />
             <MethodCard
               title="Custom ranges"

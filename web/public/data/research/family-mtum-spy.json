@@ -13,6 +13,15 @@
   "verdict": "Verified - low-overlap family",
   "reason": "Low-overlap family added 2026-11-28. Full 32.80% CAGR / 58.15% DD / 0.88 Sharpe; 179 full fills. Max winner correlation 0.67, signal Jaccard 0.57."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": "research/strategies/family-mtum-spy/report.md",
   "hypothesis": "research/strategies/family-mtum-spy/HYPOTHESIS.md",

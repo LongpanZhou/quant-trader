@@ -13,6 +13,13 @@
   "verdict": "Verified - trend/vol timing",
   "reason": "Passes the full-window CAGR and drawdown bar, 8/8 grid cells, zero pre-cut weight drift. The pass is carried by 2020 and 2023 and by avoiding 2022; 2019 lost to TQQQ on both return and drawdown."
  },
+ "screen": {
+  "archived": false,
+  "failed": [
+   "B"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward."
+ },
  "paths": {
   "report": "research/strategies/fast-trend-vol/report.md",
   "hypothesis": "research/strategies/fast-trend-vol/HYPOTHESIS.md",

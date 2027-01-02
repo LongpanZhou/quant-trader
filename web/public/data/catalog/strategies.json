@@ -10,6 +10,7 @@
    "summary": "Use close-location when QQQ is above its 150-session MA and VIX <=25; otherwise use ratio-froth.",
    "href": "/strategies/family-regime-switch",
    "adjustable": false,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -39,6 +40,7 @@
    "summary": "TQQQ while QQQ closed above its 165-day average, T-bills otherwise. When the TQQQ/QQQ price ratio is more than 0.18 (in logs) above its 200-day average, QQQ replaces TQQQ. If QQQ opens the day below 1.01 times its 20-day average, a 4% fall of TQQQ from its open moves everything to T-bills until the next day.",
    "href": "/strategies/ratio-froth",
    "adjustable": false,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -68,6 +70,7 @@
    "summary": "Holds TQQQ from FOMC decision +3 through +20 and from monthly OpEx +1 through +3, BIL otherwise, halving exposure when the 20/100-day realised-vol ratio exceeds 1.25. The calendar is hardcoded ex-ante through 2026; the return edge is concentrated in 2020-2023 and it lags calm bulls.",
    "href": "/strategies/fomc-opex-window",
    "adjustable": false,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -97,6 +100,7 @@
    "summary": "Always-long TQQQ, with an inverse-vol position size and a one-sided ATR barrier that exits to BIL for the rest of the trigger session and the night, should beat the old 165-day base's drawdown with a daily-return correlation below 0.60.",
    "href": "/strategies/vol-scaled-crash-stop",
    "adjustable": false,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -126,6 +130,7 @@
    "summary": "A short-horizon mean-reversion strategy: QQQ down two sessions or down 1.5% over three sessions at the close triggers a TQQQ entry at the next open; the exit rolls forward if another dip signal fires. No trend, stop or vol target in the primary.",
    "href": "/strategies/family-short-reversal",
    "adjustable": false,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -155,6 +160,7 @@
    "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
    "href": "/strategies/family-session-timing",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -184,6 +190,7 @@
    "summary": "A mechanical flow strategy: after a big QQQ up day whose last 30 minutes are also up, TQQQ closes with forced rebalancing demand and tends to reverse; the strategy sits in BIL for the next session, otherwise holds a 50%-vol-target TQQQ position.",
    "href": "/strategies/family-rebalance-flow",
    "adjustable": false,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -213,6 +220,7 @@
    "summary": "A cumulative-sum (CUSUM) test counts QQQ up days against down days. When the up count passes 3, hold TQQQ for 20 sessions; when the down count passes 3, go to T-bills.",
    "href": "/strategies/family-change-point",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -242,6 +250,7 @@
    "summary": "Holds TQQQ while the fast trend is up, scales the sleeve inversely to realised TQQQ volatility, and exits on a 2.5% intraday stop with a five-session cooldown. The full-window edge is trend and crash timing; the 2019 range-bound bull was a severe whipsaw.",
    "href": "/strategies/fast-trend-vol",
    "adjustable": false,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -271,6 +280,7 @@
    "summary": "Estimates QQQ's Hurst exponent from the variance of 5-day against 1-day returns over 252 sessions. Hold TQQQ when it is in the lowest 30% of its own history, or below the 70th percentile with QQQ up over five sessions; otherwise T-bills.",
    "href": "/strategies/family-hurst-persistence",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -300,6 +310,7 @@
    "summary": "Holds half the book on the QQQ trend and half on a calm term structure (short vol below long vol), drops to cash when short/long vol spikes, and sizes the remainder to the regime. The term structure buys drawdown and Sharpe, not raw CAGR over a simpler trend+spike rule.",
    "href": "/strategies/vol-term-structure",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -329,6 +340,7 @@
    "summary": "Uses close-location and volume-ratio features over five-session windows, refits monthly, and holds a vol-targeted TQQQ position when the predicted return exceeds a fraction of the trailing mean. No daily vol/drawdown/trend features in the primary.",
    "href": "/strategies/family-ml-microstructure",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -358,6 +370,7 @@
    "summary": "At 09:35, a TQQQ gap above 0.25% plus a positive first five minutes, or at 10:00 a TQQQ first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
    "href": "/strategies/family-intraday-microstructure-day",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -387,6 +400,7 @@
    "summary": "Uses ratio momentum and QQQ realised volatility to decide whether 3x compounding is being paid for, holding TQQQ in strong regimes and unlevered QQQ otherwise. The ratio signal is almost entirely explained by QQQ trend and variance.",
    "href": "/strategies/relative-value-tqqq",
    "adjustable": false,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -416,6 +430,7 @@
    "summary": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
    "href": "/strategies/family-crypto-risk-appetite",
    "adjustable": false,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -445,6 +460,7 @@
    "summary": "When the MOVE index of Treasury volatility is below its 252-session median, hold TQQQ; otherwise T-bills.",
    "href": "/strategies/family-rates-volatility",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -474,6 +490,7 @@
    "summary": "When the XLE/XLK ratio has not risen over 20 sessions, hold TQQQ; when energy leads, hold T-bills.",
    "href": "/strategies/family-energy-rotation",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -503,6 +520,7 @@
    "summary": "Python port of the Rust bot's live rule. On each daily close, if QQQ is above its 165-day average the book holds a QQQ/TQQQ blend sized to a 40% annual volatility budget (20-day realised volatility, at most 3x); otherwise it holds BIL. Trades at the next open. Matches the Rust backtest with 0.998 daily-return correlation.",
    "href": "/strategies/nasdaq-leveraged-trend",
    "adjustable": true,
+   "archived": false,
    "accent": "#9ae6a5",
    "tags": [
     "QQQ",
@@ -537,6 +555,7 @@
    "summary": "When developed markets lead the US (EFA/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "href": "/strategies/family-efa-spy",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -566,6 +585,7 @@
    "summary": "Python port of the Rust bot's simple 3x rule: no volatility target, full TQQQ in an uptrend, BIL otherwise. It shows what the volatility target in Nasdaq Leveraged Trend adds. Matches the Rust backtest with 0.9995 daily-return correlation.",
    "href": "/strategies/nasdaq-3x-simple",
    "adjustable": true,
+   "archived": true,
    "accent": "#fcd34d",
    "tags": [
     "QQQ",
@@ -600,6 +620,7 @@
    "summary": "Compares QQQ's volume in rising minutes with its volume in falling minutes. When the balance is below the 40th percentile of the past 60 sessions, hold TQQQ for the next session; otherwise stay out.",
    "href": "/strategies/family-volume-skew",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -629,6 +650,7 @@
    "summary": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
    "href": "/strategies/dual-speed-regime",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -658,6 +680,7 @@
    "summary": "Averages how unusual the 20- and 60-session changes of the equal-weight to cap-weight S&P 500 ratio (RSP/SPY) are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
    "href": "/strategies/family-breadth",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -687,6 +710,7 @@
    "summary": "When the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "href": "/strategies/family-qual-spy",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -716,6 +740,7 @@
    "summary": "When the XLF/XLK ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
    "href": "/strategies/family-financials-rotation",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -745,6 +770,7 @@
    "summary": "When the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "href": "/strategies/family-mtum-spy",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -774,6 +800,7 @@
    "summary": "Averages how unusual the 20- and 60-session changes of the XLK/XLU ratio are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
    "href": "/strategies/family-sector-rotation",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -803,6 +830,7 @@
    "summary": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
    "href": "/strategies/family-skew-change",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -832,6 +860,7 @@
    "summary": "When the XRT/SPY ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
    "href": "/strategies/family-retail-rotation",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -861,6 +890,7 @@
    "summary": "TQQQ bought at the 15:59 print after an orderly intraday QQQ decline outperforms cash over the next session.",
    "href": "/strategies/intraday-seasonality",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -890,6 +920,7 @@
    "summary": "When the XHB/SPY ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
    "href": "/strategies/family-homebuilder-rotation",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -919,6 +950,7 @@
    "summary": "When gold miners lag bullion over 20 sessions, buy TQQQ contrarian; otherwise BIL.",
    "href": "/strategies/family-gold-miner-stress",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -948,6 +980,7 @@
    "summary": "Dealer roll and gamma unwind create a recurring negative intraday drift on the expiry session, so a calendar-only strategy that holds TQQQ around the cycle but never through the expiry session earns a flow premium that is uncorrelated with trend following.",
    "href": "/strategies/event-risk-overlay",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -977,6 +1010,7 @@
    "summary": "Hold QQQ by default, cash in ratio froth or variance expansion, and a bounded 40% TQQQ sleeve only after a deep ratio discount turns up.",
    "href": "/strategies/ratio-pairs",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1006,6 +1040,7 @@
    "summary": "When inflation compensation is rising (TIP/IEF 10-session change in its top half), buy TQQQ; otherwise BIL.",
    "href": "/strategies/family-breakeven",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1035,6 +1070,7 @@
    "summary": "When high-yield credit lags equities (HYG/SPY 20-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "href": "/strategies/family-hyg-spy",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1064,6 +1100,7 @@
    "summary": "When sector dispersion is low (broad macro-driven move), buy TQQQ; when dispersion is high, hold BIL.",
    "href": "/strategies/family-sector-dispersion",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1093,6 +1130,7 @@
    "summary": "When USD/JPY is higher than 40 sessions ago, hold TQQQ; when the yen has strengthened, hold T-bills.",
    "href": "/strategies/family-yen-carry",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1122,6 +1160,7 @@
    "summary": "Block return is decreasing in the last-30-minute QQQ return; conditioning plus a self-referential vol gate beats holding every night.",
    "href": "/strategies/time-of-day",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1151,6 +1190,7 @@
    "summary": "A causal k-means fit on short-horizon market-state features identifies persistent regimes; the historically strongest regime deserves TQQQ, the second QQQ, the rest BIL.",
    "href": "/strategies/ml-classifier",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1180,6 +1220,7 @@
    "summary": "A causal classifier of the worst-quartile 5-session decay can time when to use TQQQ instead of QQQ, and when to hold BIL, with a lower drawdown than the old 165-day TQQQ base and correlation < 0.60.",
    "href": "/strategies/ml-crash-overlay-winner",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1209,6 +1250,7 @@
    "summary": "A capitulation session transfers stock from forced sellers to liquidity providers; the compensation is realised in the next session's open-to-close, not in the trigger session or its overnight gap.",
    "href": "/strategies/intraday-mean-reversion",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1238,6 +1280,7 @@
    "summary": "The conditional Sharpe ratio of the equity factor rises after a transient vol spike and not in a persistent high-vol regime.",
    "href": "/strategies/risk-parity-hrp",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "long": {
@@ -1267,6 +1310,7 @@
    "summary": "Averages SPY's monthly overnight returns with a half-life of about seven years and holds minus the standardised value: long when it is low, short when it is high. This is the rule in Lou, Polk and Skouras's paper, traded in QQQ. It was short for most of 2016-2026 while QQQ rose.",
    "href": "/strategies/overnight-crash-filter",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "window": "2016-2026",
@@ -1289,6 +1333,7 @@
    "summary": "Works out how much ProShares' five leveraged Nasdaq-100 funds must buy or sell before the close, from their real assets and the day's move. Long QQQ for the last half hour in the top tenth, short in the bottom tenth. It applies the rule of Barbon and co-authors to one index; the paper ranks about 1,000 stocks with data we do not have.",
    "href": "/strategies/letf-rebalance-flow",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "window": "2016-2026",
@@ -1311,6 +1356,7 @@
    "summary": "The rule in Baltussen, Da, Lammers and Martens (2021): the return since yesterday's close sets the side of a trade for the last 30 minutes. It reproduces on QQQ before costs until May 2020, where the paper ends, and earns nothing after that. Trading every day then costs more than it makes.",
    "href": "/strategies/intraday-momentum",
    "adjustable": false,
+   "archived": true,
    "accent": "#9ae6a5",
    "tags": [],
    "window": "2016-2026",

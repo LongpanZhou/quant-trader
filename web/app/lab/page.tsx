@@ -16,6 +16,7 @@ type StrategyRow = {
   slug: string;
   name: string;
   tagline: string;
+  archived?: boolean;
   cagr: number;
   dd: number;
   sharpe: number;
@@ -215,6 +216,7 @@ export default function LabPage() {
                 {strategies.map((s) => (
                   <option key={s.slug} value={s.slug}>
                     {s.name}
+                    {s.archived ? " (archived)" : ""}
                   </option>
                 ))}
               </select>

@@ -13,6 +13,16 @@
   "verdict": "Verified - low-overlap family",
   "reason": "Low-overlap family added 2026-11-28. Full 29.33% CAGR / 54.66% DD / 0.85 Sharpe; 607 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": "research/strategies/family-skew-change/report.md",
   "hypothesis": "research/strategies/family-skew-change/HYPOTHESIS.md",

@@ -13,6 +13,16 @@
   "verdict": "Failed - does not pay after costs",
   "reason": "Full 2016-2026: -0.16% CAGR / 12.63% DD / -0.03 Sharpe; 1197 fills at 1 bp. From 2024: -2.18% CAGR / 6.40% DD / -0.99 Sharpe. QQQ made 19.64% a year."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "B",
+   "D",
+   "E"
+  ],
+  "reason": "The paper's own rule, with shorts and their costs, did not beat QQQ after risk in any check."
+ },
  "paths": {
   "report": "research/strategies/letf-rebalance-flow/report.md",
   "hypothesis": "research/strategies/letf-rebalance-flow/HYPOTHESIS.md",

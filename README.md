@@ -56,6 +56,17 @@ in-sample (see [Holdout status](#holdout-status)).
 > 65.40% in the published record, both in-sample) and in 2026 to the research
 > freeze (0.79% vs 29.83%). Treat it as a research overlay, not a live edge.
 
+### Under observation and archived
+
+On 2027-01-01 every strategy was compared with holding QQQ by Sharpe ratio after the
+T-bill return: 2016-2023, from 2024, before 2016 (where the rebuilt data is close enough),
+at 5 bp costs, and without its best year, plus a small price-shift test. Failing two or
+more checks archives a strategy: 34 did, and `ratio-pairs` and `dual-speed-regime` were
+archived on review. **10 stay under observation, 36 are archived.** Counting how many
+strategies were tried, none clearly beats QQQ. Archived pages, code and daily curves stay.
+The result and the reason for each one are in `research/strategies/SCREEN.json`, which the
+exporters read.
+
 ### Holdout status
 
 2024-2026 was meant as a one-shot holdout, but the strategies' own reports show

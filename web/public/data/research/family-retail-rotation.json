@@ -13,6 +13,16 @@
   "verdict": "Verified - external family",
   "reason": "External family added 2026-11-28. Full 27.82% CAGR / 55.22% DD / 0.90 Sharpe; 329 full fills."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2016-2023, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": "research/strategies/family-retail-rotation/report.md",
   "hypothesis": "research/strategies/family-retail-rotation/HYPOTHESIS.md",

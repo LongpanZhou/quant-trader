@@ -13,6 +13,14 @@
   "verdict": "Verified - new family",
   "reason": "Full 45.29% CAGR / 54.10% DD / 1.14 Sharpe; 229 fills; above the TQQQ bar."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "C"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward and the years before 2016 (rebuilt data)."
+ },
  "paths": {
   "report": "research/strategies/family-change-point/report.md",
   "hypothesis": "research/strategies/family-change-point/HYPOTHESIS.md",

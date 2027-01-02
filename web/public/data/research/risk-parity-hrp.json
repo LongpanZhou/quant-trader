@@ -13,6 +13,16 @@
   "verdict": "overlay-only",
   "reason": "QQQ/TQQQ correlation 0.999 makes ERC a leverage choice; only 8 spike events; corr 0.78; Sharpe 0.69 < QQQ 0.92."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "B",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": "research/strategies/risk-parity-hrp/report.md",
   "hypothesis": "research/strategies/risk-parity-hrp/HYPOTHESIS.md",

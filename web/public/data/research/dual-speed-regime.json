@@ -13,6 +13,14 @@
   "verdict": "Below TQQQ - development years carry it",
   "reason": "2016-2026: 33.88% CAGR / 48.11% DD / 1.13 Sharpe. From 2024: 15.0% a year with a 31.6% drawdown."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B"
+  ],
+  "reason": "Its return comes from 2016-2023. From 2024 it earned about half of QQQ's return for its risk, and it has no frozen test of its own.",
+  "reviewed": true
+ },
  "paths": {
   "report": "research/strategies/dual-speed-regime/report.md",
   "hypothesis": "research/strategies/dual-speed-regime/HYPOTHESIS.md",

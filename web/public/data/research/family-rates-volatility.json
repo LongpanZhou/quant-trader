@@ -13,6 +13,14 @@
   "verdict": "Verified - new external family",
   "reason": "Full 38.80% CAGR / 41.94% DD / 1.06 Sharpe; 355 fills; above the TQQQ bar."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "C"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward and the years before 2016 (rebuilt data)."
+ },
  "paths": {
   "report": "research/strategies/family-rates-volatility/report.md",
   "hypothesis": "research/strategies/family-rates-volatility/HYPOTHESIS.md",

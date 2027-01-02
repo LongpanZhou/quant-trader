@@ -13,6 +13,14 @@
   "verdict": "Verified - new family, below bar",
   "reason": "Full 34.39% CAGR / 46.36% DD / 1.03 Sharpe; 2,124 fills; independent volume-asymmetry signal."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "D"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward and 2016-2026 with 5 bp costs."
+ },
  "paths": {
   "report": "research/strategies/family-volume-skew/report.md",
   "hypothesis": "research/strategies/family-volume-skew/HYPOTHESIS.md",

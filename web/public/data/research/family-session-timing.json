@@ -13,6 +13,14 @@
   "verdict": "Verified - session timing (cost-fragile)",
   "reason": "2016-2026: 46.26% CAGR / 41.42% DD / 1.16 Sharpe, holdout 23.39%; cost-fragile."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "D"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward and 2016-2026 with 5 bp costs."
+ },
  "paths": {
   "report": "research/strategies/family-session-timing/report.md",
   "hypothesis": "research/strategies/family-session-timing/HYPOTHESIS.md",

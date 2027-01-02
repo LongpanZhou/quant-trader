@@ -13,6 +13,18 @@
   "verdict": "overlay-only",
   "reason": "Decay difference between TQQQ and QQQ states is 1–2 bp, p=0.47; a simple 20-day vol rule earns Sharpe 1.13 vs 0.81."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E",
+   "F"
+  ],
+  "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year. Its result also changes a lot when prices move by half a basis point."
+ },
  "paths": {
   "report": "research/strategies/ml-crash-overlay-winner/report.md",
   "hypothesis": null,

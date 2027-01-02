@@ -13,6 +13,11 @@
   "verdict": "Above TQQQ - one year carries much of it",
   "reason": "2016-2026: 39.89% CAGR / 60.73% DD, against 37.5% a year for TQQQ. 2023 alone returned 276%."
  },
+ "screen": {
+  "archived": false,
+  "failed": [],
+  "reason": "It beat QQQ after risk in every check that could be run. The margin is small and could be chance, and 2023 alone returned 276%."
+ },
  "paths": {
   "report": "research/strategies/family-crypto-risk-appetite/report.md",
   "hypothesis": "research/strategies/family-crypto-risk-appetite/HYPOTHESIS.md",
