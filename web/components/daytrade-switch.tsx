@@ -1,5 +1,6 @@
 import { DataTable, RowHead, Section, signTone, Td, Th } from "@/components/daytrade-ui";
 import { withBase } from "@/lib/base-path";
+import { dayArchived } from "@/lib/daytrade-screen";
 import { num, pct } from "@/lib/format";
 import { longDate } from "@/lib/manifest";
 import type { SwitchIndex } from "@/lib/daytrade";
@@ -24,6 +25,7 @@ export function DaytradeResults({ index }: { index: SwitchIndex }) {
           <tr>
             <Th left> </Th>
             <Th>Beats QQQ</Th>
+            <Th>Status</Th>
             {periods.map((p) => [
               <Th key={`${p}c`}>{p} CAGR</Th>,
               <Th key={`${p}s`}>Sharpe</Th>,
@@ -35,6 +37,7 @@ export function DaytradeResults({ index }: { index: SwitchIndex }) {
         <tbody>
           <tr className="border-t border-white/[0.06]">
             <RowHead>Holding QQQ</RowHead>
+            <Td> </Td>
             <Td> </Td>
             {periods.map((p) => [
               <Td key={`${p}c`}>{pct(held[p].qqq.cagr)}</Td>,
@@ -51,6 +54,7 @@ export function DaytradeResults({ index }: { index: SwitchIndex }) {
                 </a>
               </RowHead>
               <Td className={row.beats ? "text-emerald-200" : "text-zinc-400"}>{row.beats ? "yes" : "no"}</Td>
+              <Td className="text-zinc-400">{dayArchived(row.slug) ? "archived" : "observing"}</Td>
               {periods.map((p) => [
                 <Td key={`${p}c`} className={signTone(row.periods[p].main.cagr)}>
                   {pct(row.periods[p].main.cagr)}
@@ -66,7 +70,8 @@ export function DaytradeResults({ index }: { index: SwitchIndex }) {
       <p className="mt-3 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
         &quot;Beats&quot; means a higher return and Sharpe ratio with no deeper drawdown. &quot;Luck&quot; is the chance that the best of {rows.length} worthless rules would add this much; under 5% is a good sign. {num(index.variants_tried)} variants have been
         tried in this project, so some of these leads may be luck. Doubling needs a margin account. Around TQQQ, without borrowing, only opening volume
-        and its mix with noise area beat holding TQQQ in both periods. The mix was put together after its parts were known. None has traded live.
+        and its mix with noise area beat holding TQQQ in both periods. The mix was put together after its parts were known. None has traded live.{" "}
+        <a href={withBase("/daytrade/method#formulas")} className="text-sky-300 hover:text-sky-200">Formulas and sources</a>.
       </p>
     </Section>
 

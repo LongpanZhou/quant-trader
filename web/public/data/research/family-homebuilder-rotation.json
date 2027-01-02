@@ -1,8 +1,8 @@
 {
  "slug": "family-homebuilder-rotation",
  "name": "Homebuilder rotation",
- "tagline": "XHB/SPY housing-cycle leadership",
- "summary": "External homebuilder-rotation family; full-window holdout.",
+ "tagline": "Holds TQQQ while homebuilders lead the S&P 500.",
+ "summary": "When the XHB/SPY ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
  "metrics": {
   "cagr": 0.2497474041962453,
   "dd": 0.5888929037439536,
@@ -12,6 +12,17 @@
  "assessment": {
   "verdict": "Verified - external family",
   "reason": "External family added 2026-11-28. Full 24.97% CAGR / 58.89% DD / 0.75 Sharpe; 333 full fills."
+ },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
  },
  "paths": {
   "report": "research/strategies/family-homebuilder-rotation/report.md",
@@ -26,7 +37,7 @@
   "spec": true,
   "provenance": true
  },
- "decision": "External homebuilder-rotation family; full-window holdout.",
+ "decision": "When the XHB/SPY ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
  "rules": [],
  "papers": [
   {
@@ -36,7 +47,7 @@
  ],
  "brief": {
   "origin": "No paper tests this exact rule. The linked papers support the components listed in Provenance.",
-  "mechanism": "Hold TQQQ when homebuilders (XHB) lead the broad market (SPY) over 60 sessions; otherwise BIL.",
+  "mechanism": "When the XHB/SPY ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
   "steps": [],
   "why": "Hold TQQQ when homebuilders (XHB) lead the broad market (SPY) over 60 sessions; otherwise BIL.",
   "falsifiers": [

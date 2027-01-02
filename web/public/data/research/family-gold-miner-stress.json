@@ -13,6 +13,17 @@
   "verdict": "Verified - low-overlap family",
   "reason": "Low-overlap family added 2026-11-28. Full 24.04% CAGR / 65.72% DD / 0.68 Sharpe; 429 full fills. Max winner correlation 0.69, signal Jaccard 0.54. Holdout 25.90%."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": "research/strategies/family-gold-miner-stress/report.md",
   "hypothesis": "research/strategies/family-gold-miner-stress/HYPOTHESIS.md",

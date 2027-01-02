@@ -207,13 +207,12 @@ Placeholders to fill:
 See `HYPOTHESIS.md` §5 for the full table. The load-bearing sources are:
 
 - Cheng & Madhavan (2009) — the daily-reset trade size, `L(L−1)·r·NAV`.
-- Mathis & Moerke (2022), <https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf>
+- Barbon, Beckmeyer, Buraschi & Moerke (2022), <https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf>
   — end-of-day flow pressure and its transitory nature.
 - Lenkey (2024), <https://doi.org/10.3934/QFE.2024031> — a sceptical survey; used
   as a caveat on the economic magnitude.
 - ETF.com, <https://www.etf.com/sections/equity/one-bad-day-levered-qqq-etf-case-study>
-  and Strasmore, <https://www.strasmore.com/blog/leveraged-etf-rebalancing-and-the-close>
-  — the institutional mechanics.
+  — the size of the daily rebalancing trade.
 - Gao, Han, Li & Zhou (2018), <https://doi.org/10.1016/j.jfineco.2018.05.009>
   — related literature; the literal first-half-hour rule did not survive here.
 - Own test / no external source — the −1% signal and the one-session reversal

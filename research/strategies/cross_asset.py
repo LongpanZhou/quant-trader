@@ -40,7 +40,7 @@ DEV_END = pd.Timestamp(END)
 BARS_PER_YEAR = 252 * 390
 BAND = 0.02
 WARM_START = pd.Timestamp("2015-01-02")
-CURVES = ROOT / "research" / "new" / "curves"
+CURVES = ROOT / "research" / "strategies" / "curves"
 
 # Published development bar (winner.md / FAMILY_POLICY.md).
 TQQQ_BAR_CAGR = 0.3672
@@ -211,13 +211,15 @@ def winner_corr(ret: pd.Series) -> dict:
 
 
 def yearly(eq: pd.Series) -> dict:
-    out = {}
+    """Calendar-year returns, from the last close of the year before."""
+    out, last = {}, None
     for year in range(2016, 2024):
         m = eq.index.year == year
         if int(np.sum(m)) < 2:
             continue
         e = eq[m].values
-        out[str(year)] = float(e[-1] / e[0] - 1.0)
+        out[str(year)] = float(e[-1] / (e[0] if last is None else last) - 1.0)
+        last = e[-1]
     return out
 
 

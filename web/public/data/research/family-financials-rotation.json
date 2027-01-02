@@ -1,8 +1,8 @@
 {
  "slug": "family-financials-rotation",
  "name": "Financials rotation",
- "tagline": "XLF/XLK financials-vs-tech leadership",
- "summary": "External financials-rotation family; full-window holdout.",
+ "tagline": "Holds TQQQ while financial stocks lead technology stocks.",
+ "summary": "When the XLF/XLK ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
  "metrics": {
   "cagr": 0.3360082702948668,
   "dd": 0.5392569079845981,
@@ -11,7 +11,17 @@
  "status": "verified-full",
  "assessment": {
   "verdict": "Verified - external family",
-  "reason": "2016-2026: 33.60% CAGR / 53.93% DD / 0.90 Sharpe; 333 full fills. Corrected 1999-2026: -9.30% CAGR / 99.96% DD / 0.14 Sharpe."
+  "reason": "2016-2026: 33.60% CAGR / 53.93% DD / 0.90 Sharpe; 333 full fills."
+ },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "A",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2016-2023, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
  },
  "paths": {
   "report": "research/strategies/family-financials-rotation/report.md",
@@ -26,7 +36,7 @@
   "spec": true,
   "provenance": false
  },
- "decision": "External financials-rotation family; full-window holdout.",
+ "decision": "When the XLF/XLK ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
  "rules": [],
  "papers": [
   {
@@ -36,7 +46,7 @@
  ],
  "brief": {
   "origin": "No paper tests this exact rule. The linked papers support the components listed in Provenance.",
-  "mechanism": "Hold TQQQ when financials (XLF) lead technology (XLK) over 60 sessions; otherwise BIL.",
+  "mechanism": "When the XLF/XLK ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
   "steps": [],
   "why": "Hold TQQQ when financials (XLF) lead technology (XLK) over 60 sessions; otherwise BIL.",
   "falsifiers": [

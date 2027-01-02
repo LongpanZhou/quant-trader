@@ -14,6 +14,17 @@ export function researchStrategyCount(): number {
   }
 }
 
+/** How many library strategies are archived (research/strategies/SCREEN.json). */
+export function archivedCount(): number {
+  try {
+    const file = path.join(process.cwd(), "public", "data", "research", "rebuild.json");
+    const data = JSON.parse(fs.readFileSync(file, "utf8")) as { strategies?: { archived?: boolean }[] };
+    return (data.strategies ?? []).filter((s) => s.archived).length;
+  } catch {
+    return 0;
+  }
+}
+
 /** Count every catalog strategy, and those the lab can rerun (they have a bot.toml). */
 export function catalogCounts(): { total: number; adjustable: number } {
   try {

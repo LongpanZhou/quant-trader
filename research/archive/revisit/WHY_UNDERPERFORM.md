@@ -121,7 +121,7 @@ five strategies moved to overlay-only — so the final table below supersedes it
 | 11 | `overnight-crash-filter` | unsupported | “Day Destroys the Night” predictor is a ~7-year EWMA, not yesterday’s sign; F1 t=0.23, F2 t=−0.51; static vol-matched mix dominates. |
 | 12 | `drawdown-regime` | plausible-but-weak | 8 episodes; 3 of 5 2022-23 episodes lost 12–14%; 49% DD; Sharpe 0.78 vs 0.92 for a constant 14% TQQQ mix. |
 | 13 | `donchian-breakout` | plausible-but-weak | Pre-registered 5-min version lost 3.4%/yr; the shipped 1-hour version was chosen after; only +0.8 pp over a leverage-matched static mix. |
-| 14 | `ml-classifier` | plausible-but-weak | QQQ-like: 20.7% dev vs QQQ 18.9%, Sharpe 0.81 vs 0.90; 23-feature k-means → forward-return map is own and the “unsupervised” label is misleading. |
+| 14 | `ml-classifier` | plausible-but-weak | QQQ-like: 20.7% in 2017-2023 vs QQQ 20.1%, Sharpe 0.81 vs 0.90; 23-feature k-means → forward-return map is own and the “unsupervised” label is misleading. |
 | 15 | `letf-rebalance-flow` | unsupported | 13.2% CAGR is the 72nd percentile of a random-entry placebo (z=0.53); hold=3 is a cliff (h2 +0.3%, h3 13.2%); QQQ-beta version similar. |
 | 16 | `gap-capitulation-reversal` | plausible-but-weak | 30 events, +6.03%, t=2.89; but 1.2× volume cap is knife-edge (1.0→2.80%, 1.5→1.25%); 20/24 trades are QQQ; stop removed post-holdout. |
 | 17 | `dynamic-leverage-throttle` | plausible-but-weak | 6 entries (own gate ≥12); 5.2%/yr; all six cluster on known stress dates; effectively cash-plus. |

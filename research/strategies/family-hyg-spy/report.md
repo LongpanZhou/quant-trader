@@ -1,8 +1,12 @@
 # Credit-equity risk appetite — report
 
+> **Record replaced on 2027-01-01.** The first record gave 19.37% a year over 2016-2026. Its signals stopped on 2026-09-21 and the last value was
+> carried to 2026-10-23. With complete data: 18.03% a year, 78.01% drawdown, 0.63 Sharpe;
+> 10.67% a year from 2024.
+
 **Dev:** 21.79% CAGR / 78.00% DD / 0.69 Sharpe.  
-**Full:** 19.37% CAGR / 78.00% DD / 0.65 Sharpe; 383 full fills.  
-**2024-2026 holdout:** 13.84% CAGR / 41.33% DD / 0.55 Sharpe.
+**Full:** 18.03% CAGR / 78.01% DD / 0.63 Sharpe; 383 full fills.  
+**2024-2026 holdout:** 10.67% CAGR / 43.01% DD / 0.47 Sharpe.
 
 ## Rules
 

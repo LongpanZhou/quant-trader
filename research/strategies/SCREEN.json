@@ -1,0 +1,416 @@
+{
+ "date": "2027-01-01",
+ "rule": "Each check compares the Sharpe ratio after the T-bill return with QQQ over the same days. Failing two or more checks archives a strategy. The checks were fixed before they were run.",
+ "checks": {
+  "A": "2016-2023",
+  "B": "2024 onward",
+  "C": "the years before 2016 (rebuilt data); only where the rebuilt data is close enough",
+  "D": "2016-2026 with 5 bp costs",
+  "E": "2016-2026 without its best year",
+  "F": "Sharpe ratio changes by more than 0.15 when prices move by half a basis point"
+ },
+ "note": "reviewed = archived by judgement with one failed check; the reason says why. No strategy beats QQQ once the number of strategies tried is counted, so the rest are under observation, not proven.",
+ "strategies": {
+  "dual-speed-regime": {
+   "archived": true,
+   "failed": [
+    "B"
+   ],
+   "reason": "Its return comes from 2016-2023. From 2024 it earned about half of QQQ's return for its risk, and it has no frozen test of its own.",
+   "reviewed": true
+  },
+  "event-risk-overlay": {
+   "archived": true,
+   "failed": [
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-breadth": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-breakeven": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-change-point": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward and the years before 2016 (rebuilt data)."
+  },
+  "family-crypto-risk-appetite": {
+   "archived": false,
+   "failed": [],
+   "reason": "It beat QQQ after risk in every check that could be run. The margin is small and could be chance, and 2023 alone returned 276%."
+  },
+  "family-efa-spy": {
+   "archived": true,
+   "failed": [
+    "B",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward and 2016-2026 without its best year."
+  },
+  "family-energy-rotation": {
+   "archived": true,
+   "failed": [
+    "A",
+    "C",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, the years before 2016 (rebuilt data) and 2016-2026 without its best year."
+  },
+  "family-financials-rotation": {
+   "archived": true,
+   "failed": [
+    "A",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-gold-miner-stress": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-homebuilder-rotation": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-hurst-persistence": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward and the years before 2016 (rebuilt data)."
+  },
+  "family-hyg-spy": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-intraday-microstructure-day": {
+   "archived": true,
+   "failed": [
+    "B",
+    "D"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward and 2016-2026 with 5 bp costs."
+  },
+  "family-ml-microstructure": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward and the years before 2016 (rebuilt data)."
+  },
+  "family-mtum-spy": {
+   "archived": true,
+   "failed": [
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-qual-spy": {
+   "archived": true,
+   "failed": [
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-rates-volatility": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward and the years before 2016 (rebuilt data)."
+  },
+  "family-rebalance-flow": {
+   "archived": false,
+   "failed": [
+    "B"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward."
+  },
+  "family-regime-switch": {
+   "archived": false,
+   "failed": [],
+   "reason": "It beat QQQ after risk in every check that could be run. Its settings were chosen on those same years, including 2024-2026, so it has never been tested on unseen data."
+  },
+  "family-retail-rotation": {
+   "archived": true,
+   "failed": [
+    "A",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-sector-dispersion": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-sector-rotation": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-session-timing": {
+   "archived": true,
+   "failed": [
+    "B",
+    "D"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward and 2016-2026 with 5 bp costs."
+  },
+  "family-short-reversal": {
+   "archived": false,
+   "failed": [
+    "C"
+   ],
+   "reason": "It did not beat QQQ after risk in the years before 2016 (rebuilt data)."
+  },
+  "family-skew-change": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "family-volume-skew": {
+   "archived": true,
+   "failed": [
+    "B",
+    "D"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward and 2016-2026 with 5 bp costs."
+  },
+  "family-yen-carry": {
+   "archived": true,
+   "failed": [
+    "A",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "fast-trend-vol": {
+   "archived": false,
+   "failed": [
+    "B"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward."
+  },
+  "fomc-opex-window": {
+   "archived": false,
+   "failed": [
+    "C"
+   ],
+   "reason": "It did not beat QQQ after risk in the years before 2016 (rebuilt data)."
+  },
+  "intraday-mean-reversion": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "intraday-momentum": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "The paper's own rule, with shorts and their costs, did not beat QQQ after risk in any check."
+  },
+  "intraday-seasonality": {
+   "archived": true,
+   "failed": [
+    "A",
+    "D"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023 and 2016-2026 with 5 bp costs."
+  },
+  "letf-rebalance-flow": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "The paper's own rule, with shorts and their costs, did not beat QQQ after risk in any check."
+  },
+  "ml-classifier": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "ml-crash-overlay-winner": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year. Its result also changes a lot when prices move by half a basis point."
+  },
+  "nasdaq-3x-simple": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "nasdaq-leveraged-trend": {
+   "archived": false,
+   "failed": [
+    "B"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward."
+  },
+  "overnight-crash-filter": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "The paper's own rule, with shorts and their costs, did not beat QQQ after risk in any check."
+  },
+  "ratio-froth": {
+   "archived": false,
+   "failed": [],
+   "reason": "It beat QQQ after risk in every check that could be run. Its settings were chosen on those same years, including 2024-2026, so it has never been tested on unseen data."
+  },
+  "ratio-pairs": {
+   "archived": true,
+   "failed": [
+    "C"
+   ],
+   "reason": "Its own audit explains almost all of its return by simply holding QQQ, and it did not beat QQQ after risk in the years before 2016 (rebuilt data).",
+   "reviewed": true
+  },
+  "relative-value-tqqq": {
+   "archived": false,
+   "failed": [
+    "B"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward."
+  },
+  "risk-parity-hrp": {
+   "archived": true,
+   "failed": [
+    "A",
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2016-2023, 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "time-of-day": {
+   "archived": true,
+   "failed": [
+    "B",
+    "D",
+    "E"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+  },
+  "vol-scaled-crash-stop": {
+   "archived": false,
+   "failed": [
+    "B"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward."
+  },
+  "vol-term-structure": {
+   "archived": true,
+   "failed": [
+    "B",
+    "C"
+   ],
+   "reason": "It did not beat QQQ after risk in 2024 onward and the years before 2016 (rebuilt data)."
+  }
+ }
+}

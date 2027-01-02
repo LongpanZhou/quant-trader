@@ -206,6 +206,8 @@ The two halves are consistent: 2016-2019 earns 51.26% CAGR with a 38.96% DD;
 | 2022 | -47.75% | -79.39% | +31.64 pp |
 | 2023 | +113.72% | +192.05% | -78.33 pp |
 
+Each year runs from its first bar to its last close, so the gap over New Year is not counted and the years do not multiply to the total.
+
 The pattern is exactly what a risk-managed TQQQ should look like: it wins in
 the two bad years (2018, 2022) and in 2020, roughly matches in 2016/2017/2021,
 and gives up a lot in the smooth bull years 2019 and 2023. The 2022 loss is

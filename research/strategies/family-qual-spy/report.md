@@ -1,8 +1,12 @@
 # Quality factor leadership — report
 
+> **Record replaced on 2027-01-01.** The first record gave 35.03% a year over 2016-2026. Its signals stopped on 2026-09-21 and the last value was
+> carried to 2026-10-23. With complete data: 33.67% a year, 54.26% drawdown, 0.88 Sharpe;
+> 6.72% a year from 2024.
+
 **Dev:** 44.79% CAGR / 54.26% DD / 1.08 Sharpe.  
-**Full:** 35.03% CAGR / 54.26% DD / 0.91 Sharpe; 217 full fills.  
-**2024-2026 holdout:** 10.85% CAGR / 46.52% DD / 0.45 Sharpe.
+**Full:** 33.67% CAGR / 54.26% DD / 0.88 Sharpe; 229 full fills.  
+**2024-2026 holdout:** 6.72% CAGR / 46.52% DD / 0.37 Sharpe.
 
 ## Rules
 

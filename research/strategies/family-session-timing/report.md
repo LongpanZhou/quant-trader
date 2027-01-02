@@ -229,6 +229,8 @@ comparable to 2020-2021's +33.1 pp.
 | 2022 | -32.2% | -79.4% |
 | 2023 | +74.9% | +192.0% |
 
+Each year runs from its first bar to its last close, so the gap over New Year is not counted and the years do not multiply to the total.
+
 The profile is the expected one for a risk-managed TQQQ beta: it wins in
 2016, 2018, 2020, 2021 and 2022, and lags badly in the strong bull years
 2017, 2019 and 2023. The 2023 lag is 117 pp. The CAGR edge comes from

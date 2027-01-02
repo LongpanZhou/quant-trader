@@ -41,7 +41,7 @@ import sys
 import time
 import traceback
 import warnings
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -200,6 +200,14 @@ class Account:
         created = self.s["created"][:10]
         today = f"{datetime.now(NY):%Y-%m-%d}"
         notes = []
+        days = (date.fromisoformat(today) - date.fromisoformat((self.s["marked_at"] or today)[:10])).days
+        if days > 0 and self.s.get("short_value"):
+            import bt
+
+            fee = bt.borrow_fee(self.s["short_value"], days)
+            self.s["cash"] -= fee
+            self.s["short_value"] = 0.0  # charged once; the next mark sets it again
+            notes.append(f"borrow fee for {days} night(s) -> ${fee:,.2f}")
         for sym in SYMBOLS:
             for d in events.get(sym, {}).get("dividends", []):
                 key = f"div:{sym}:{d['date']}"
@@ -217,48 +225,15 @@ class Account:
         return notes
 
     def rebalance(self, target: list[float], px: dict[str, float]) -> list[dict]:
-        """Move toward `target` weights: exits/sells first, then buys (bt.simulate_python)."""
-        slip = SLIPPAGE_BPS / 10_000.0
+        """Move toward `target` weights: sales first, then purchases (bt.signed_trades)."""
+        import bt
+
         sh = self.s["shares"]
-        book = self.s["cash"] + sum(sh[s] * px[s] for s in SYMBOLS)
-        if not book > 0:
-            return []
-        fills = []
-        for k, s in enumerate(SYMBOLS):
-            if sh[s] <= 0:
-                continue
-            if target[k] == 0:
-                qty = sh[s]
-            else:
-                excess = sh[s] * px[s] - target[k] * book
-                if excess <= BAND * book:
-                    continue
-                qty = excess / px[s]
-            qty = min(qty, sh[s])
-            if qty <= 0:
-                continue
-            price = px[s] * (1.0 - slip)
-            self.s["cash"] += qty * price
-            sh[s] -= qty
-            if sh[s] < 1e-10:
-                sh[s] = 0.0
-            fills.append({"side": "sell", "symbol": s, "qty": qty, "price": price})
-        for k, s in enumerate(SYMBOLS):
-            if target[k] <= 0:
-                continue
-            current = sh[s] * px[s]
-            shortfall = target[k] * book - current
-            if sh[s] > 0 and shortfall <= BAND * book:
-                continue
-            if shortfall <= 0:
-                continue
-            price = px[s] * (1.0 + slip)
-            qty = min(shortfall / price, self.s["cash"] / price)
-            if qty <= 1e-12:
-                continue
-            self.s["cash"] -= qty * price
-            sh[s] += qty
-            fills.append({"side": "buy", "symbol": s, "qty": qty, "price": price})
+        held = [sh[s] for s in SYMBOLS]
+        self.s["cash"], done = bt.signed_trades(held, self.s["cash"], [px[s] for s in SYMBOLS], target, BAND,
+                                                SLIPPAGE_BPS / 10_000.0)
+        sh.update(zip(SYMBOLS, held))
+        fills = [{"side": side, "symbol": SYMBOLS[k], "qty": qty, "price": price} for k, side, qty, price in done]
         self.s["fills"] += len(fills)
         if fills:
             self.dir.mkdir(parents=True, exist_ok=True)
@@ -278,6 +253,7 @@ class Account:
     def mark(self, px: dict[str, float]) -> float:
         eq = self.equity(px)
         self.s["equity"] = eq
+        self.s["short_value"] = -sum(min(self.s["shares"][s], 0.0) * px[s] for s in SYMBOLS)
         self.s["marked_at"] = datetime.now(NY).isoformat(timespec="seconds")
         self.dir.mkdir(parents=True, exist_ok=True)
         path = self.dir / "equity.csv"

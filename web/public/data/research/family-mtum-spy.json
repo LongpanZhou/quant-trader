@@ -4,14 +4,23 @@
  "tagline": "MTUM/SPY 60-session momentum-factor leadership",
  "summary": "When the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
  "metrics": {
-  "cagr": 0.34062227056316474,
-  "dd": 0.579655793549277,
-  "sharpe": 0.883185939327871
+  "cagr": 0.32801827266012507,
+  "dd": 0.581531321880832,
+  "sharpe": 0.8813867565452985
  },
  "status": "verified-full",
  "assessment": {
   "verdict": "Verified - low-overlap family",
-  "reason": "Low-overlap family added 2026-11-28. Full 34.06% CAGR / 57.97% DD / 0.88 Sharpe; 179 full fills. Max winner correlation 0.67, signal Jaccard 0.57."
+  "reason": "Low-overlap family added 2026-11-28. Full 32.80% CAGR / 58.15% DD / 0.88 Sharpe; 179 full fills. Max winner correlation 0.67, signal Jaccard 0.57."
+ },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
  },
  "paths": {
   "report": "research/strategies/family-mtum-spy/report.md",
@@ -55,14 +64,14 @@
    "source_type": "Own test",
    "role": "own test",
    "role_detail": "",
-   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 34.1% CAGR / 58.0% max drawdown / 0.88 Sharpe at 1 bp.",
+   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 32.8% CAGR / 58.2% max drawdown / 0.88 Sharpe at 1 bp.",
    "confidence": ""
   }
  ],
  "rejected_sources": [],
- "report_md": "# Momentum factor leadership — report\n\n**Dev:** 38.24% CAGR / 57.97% DD / 0.92 Sharpe.  \n**Full:** 34.06% CAGR / 57.97% DD / 0.88 Sharpe; 179 full fills.  \n**2024-2026 holdout:** 23.00% CAGR / 37.39% DD / 0.75 Sharpe.\n\n## Rules\n\nWhen the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.\n\n## Why it is distinct\n\nThe primary object is the momentum factor, not growth/value or quality. Correlation with style-rotation is 0.39 and Jaccard 0.36. Maximum signal Jaccard against the nine existing winners is 0.57 and maximum raw correlation is 0.67.\n\n## Caveats\n\n- Full CAGR is below the TQQQ bar; this is an active research family, not a winner.\n- The 2024-2026 holdout is reported exactly as run; it is not used to tune parameters.\n- External daily series are committed under `data/external/`.\n",
+ "report_md": "# Momentum factor leadership — report\n\n> **Record replaced on 2027-01-01.** The first record gave 34.06% a year over 2016-2026. Its signals stopped on 2026-09-21 and the last value was\n> carried to 2026-10-23. With complete data: 32.80% a year, 58.15% drawdown, 0.88 Sharpe;\n> 24.69% a year from 2024.\n\n**Dev:** 38.24% CAGR / 57.97% DD / 0.92 Sharpe.  \n**Full:** 32.80% CAGR / 58.15% DD / 0.88 Sharpe; 179 full fills.  \n**2024-2026 holdout:** 24.69% CAGR / 37.39% DD / 0.79 Sharpe.\n\n## Rules\n\nWhen the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.\n\n## Why it is distinct\n\nThe primary object is the momentum factor, not growth/value or quality. Correlation with style-rotation is 0.39 and Jaccard 0.36. Maximum signal Jaccard against the nine existing winners is 0.57 and maximum raw correlation is 0.67.\n\n## Caveats\n\n- Full CAGR is below the TQQQ bar; this is an active research family, not a winner.\n- The 2024-2026 holdout is reported exactly as run; it is not used to tune parameters.\n- External daily series are committed under `data/external/`.\n",
  "hypothesis_md": "# Momentum factor leadership\n\n**Slug:** `family-mtum-spy`  \n**Family:** mtum-spy  \n**Primary object:** MTUM/SPY 60-session momentum-factor leadership  \n**Window:** 2016-01-04 .. 2023-12-29 development; full holdout 2024-01-02..2026-10-23.\n\n## Claim\n\nWhen the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.\n\n## Rules\n\n- Signal uses the external daily series through the prior session; it is lagged one session.\n- Target is written at the session close and filled at the next QQQ/TQQQ open.\n- Long-only TQQQ/BIL, weights >=0, sum <=1, 2% band, 1 bp headline.\n- 252-session percentile rank with a 0.45/0.55 deadband.\n- No price-trend, realised-vol, calendar, opening-range, ML or risk-sizing gate.\n\n## Falsifiers\n\n- Full CAGR <=5% or fewer than 100 full fills (or 30 events).\n- Signal Jaccard >0.70 against an existing winner.\n- Raw daily-return correlation >0.70 against an existing winner.\n\n## Caveat\n\nThe primary object is the momentum factor, not growth/value or quality. Correlation with style-rotation is 0.39 and Jaccard 0.36.\n",
  "spec_md": "## Rules\n\nWhen the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
- "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 34.1% CAGR / 58.0% max drawdown / 0.88 Sharpe at 1 bp.",
+ "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 32.8% CAGR / 58.2% max drawdown / 0.88 Sharpe at 1 bp.",
  "code": "\"\"\"mtum_spy low-overlap external family.\"\"\"\nfrom __future__ import annotations\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nimport ext_alt\n\ndef build_weights(ts, opens, closes):\n    return ext_alt.make_weights(ts, opens, closes, \"mtum_spy\")\n\nif __name__ == \"__main__\":\n    ext_alt.run_main(\"mtum_spy\")\n"
 }

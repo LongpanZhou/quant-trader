@@ -2,16 +2,26 @@
  "slug": "family-skew-change",
  "name": "SKEW tail-risk impulse",
  "tagline": "CBOE SKEW 20-session change as a contrarian tail-risk gate",
- "summary": "When tail-risk hedging demand is rising (SKEW 20-session change in its top half), buy TQQQ; otherwise BIL.",
+ "summary": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
  "metrics": {
-  "cagr": 0.3219627227872712,
-  "dd": 0.543259796845558,
-  "sharpe": 0.8971269221924456
+  "cagr": 0.29328657068619934,
+  "dd": 0.5465768555376387,
+  "sharpe": 0.8451290115120929
  },
  "status": "verified-full",
  "assessment": {
   "verdict": "Verified - low-overlap family",
-  "reason": "Low-overlap family added 2026-11-28. Full 32.20% CAGR / 54.33% DD / 0.90 Sharpe; 577 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55."
+  "reason": "Low-overlap family added 2026-11-28. Full 29.33% CAGR / 54.66% DD / 0.85 Sharpe; 607 full fills. Max winner correlation <=0.63, signal Jaccard <=0.55."
+ },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
  },
  "paths": {
   "report": "research/strategies/family-skew-change/report.md",
@@ -26,12 +36,12 @@
   "spec": true,
   "provenance": true
  },
- "decision": "When tail-risk hedging demand is rising (SKEW 20-session change in its top half), buy TQQQ; otherwise BIL.",
+ "decision": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
  "rules": [],
  "papers": [],
  "brief": {
   "origin": "No external paper is linked. This is an internal research hypothesis: the rule was generated and tested inside this project, so its origin is the project's own hypothesis, not a published paper.",
-  "mechanism": "When tail-risk hedging demand is rising (SKEW 20-session change in its top half), buy TQQQ; otherwise BIL.",
+  "mechanism": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
   "steps": [
    "Signal uses the external daily series through the prior session; it is lagged one session.",
    "Target is written at the session close and filled at the next QQQ/TQQQ open.",
@@ -55,14 +65,14 @@
    "source_type": "Own test",
    "role": "own test",
    "role_detail": "",
-   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 32.2% CAGR / 54.3% max drawdown / 0.90 Sharpe at 1 bp.",
+   "evidence": "Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 29.3% CAGR / 54.7% max drawdown / 0.85 Sharpe at 1 bp.",
    "confidence": ""
   }
  ],
  "rejected_sources": [],
- "report_md": "# SKEW tail-risk impulse — report\n\n**Dev:** 43.88% CAGR / 54.33% DD / 1.08 Sharpe.  \n**Full:** 32.20% CAGR / 54.33% DD / 0.90 Sharpe; 577 full fills.  \n**2024-2026 holdout:** 4.00% CAGR / 42.79% DD / 0.29 Sharpe.\n\n## Rules\n\nWhen the 20-session change in CBOE SKEW is in its top half, tail-risk hedging demand is rising; buy TQQQ contrarian. Otherwise hold BIL.\n\n## Why it is distinct\n\nThe gate is tail-risk pricing, not realised volatility. It can buy into fear peaks that a volatility filter would avoid. Maximum signal Jaccard against the nine existing winners is below 0.56 and maximum raw correlation is below 0.63.\n\n## Caveats\n\n- The full result is below the TQQQ CAGR bar; this is an active research family, not a winner.\n- The 2024-2026 holdout is reported above exactly as run; it is not used to tune the parameters.\n- External daily series are committed under `data/external/`.\n",
+ "report_md": "# SKEW tail-risk impulse — report\n\n> **Record replaced on 2027-01-01.** The first record gave 32.20% a year over 2016-2026. Its signals stopped on 2026-09-21 and the last value was\n> carried to 2026-10-23; its SKEW closes were also a session late on about 300 days. It now uses Cboe's own closes. With complete data: 29.33% a year, 54.66% drawdown, 0.85 Sharpe;\n> -3.90% a year from 2024.\n\n**Dev:** 43.61% CAGR / 54.66% DD / 1.09 Sharpe.  \n**Full:** 29.33% CAGR / 54.66% DD / 0.85 Sharpe; 607 full fills.  \n**2024-2026 holdout:** -3.90% CAGR / 40.28% DD / 0.07 Sharpe.\n\n## Rules\n\nWhen the 20-session change in CBOE SKEW is in its top half, tail-risk hedging demand is rising; buy TQQQ contrarian. Otherwise hold BIL.\n\n## Why it is distinct\n\nThe gate is tail-risk pricing, not realised volatility. It can buy into fear peaks that a volatility filter would avoid. Maximum signal Jaccard against the nine existing winners is below 0.56 and maximum raw correlation is below 0.63.\n\n## Caveats\n\n- The full result is below the TQQQ CAGR bar; this is an active research family, not a winner.\n- The 2024-2026 holdout is reported above exactly as run; it is not used to tune the parameters.\n- External daily series are committed under `data/external/`.\n",
  "hypothesis_md": "# SKEW tail-risk impulse\n\n**Slug:** `family-skew-change`  \n**Family:** skew-change  \n**Primary object:** CBOE SKEW 20-session change  \n**Window:** 2016-01-04 .. 2023-12-29 development; full holdout 2024-01-02..2026-10-23.\n\n## Claim\n\nWhen the 20-session change in CBOE SKEW is in its top half, tail-risk hedging demand is rising; buy TQQQ contrarian. Otherwise hold BIL.\n\n## Rules\n\n- Signal uses the external daily series through the prior session; it is lagged one session.\n- Target is written at the session close and filled at the next QQQ/TQQQ open.\n- Long-only TQQQ/BIL, weights >=0, sum <=1, 2% band, 1 bp headline.\n- 252-session percentile rank with a 0.45/0.55 deadband.\n- No price-trend, realised-vol, calendar, opening-range, ML or risk-sizing gate.\n\n## Falsifiers\n\n- Full CAGR <=5% or fewer than 100 full fills (or 30 events).\n- Signal Jaccard >0.70 against an existing winner.\n- Raw daily-return correlation >0.70 against an existing winner.\n\n## Caveat\n\nThe gate is tail-risk pricing, not realised volatility. It can buy into fear peaks that a volatility filter would avoid.\n",
  "spec_md": "## Rules\n\nWhen the 20-session change in CBOE SKEW is in its top half, tail-risk hedging demand is rising; buy TQQQ contrarian. Otherwise hold BIL.",
- "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 32.2% CAGR / 54.3% max drawdown / 0.90 Sharpe at 1 bp.",
+ "provenance_md": "## Own test\n\n- **quant-trader research program** - Internal hypothesis tested on the 2016-2023 development window and a one-shot 2024-2026 holdout. Full 2016-2026: 29.3% CAGR / 54.7% max drawdown / 0.85 Sharpe at 1 bp.",
  "code": "\"\"\"skew_change low-overlap external family.\"\"\"\nfrom __future__ import annotations\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, str(Path(__file__).resolve().parents[1]))\nimport ext_alt\n\ndef build_weights(ts, opens, closes):\n    return ext_alt.make_weights(ts, opens, closes, \"skew_change\")\n\nif __name__ == \"__main__\":\n    ext_alt.run_main(\"skew_change\")\n"
 }

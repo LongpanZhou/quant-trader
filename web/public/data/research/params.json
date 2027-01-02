@@ -910,127 +910,13 @@
    "fields": []
   },
   "intraday-momentum": {
-   "fields": [
-    {
-     "key": "rebalance_every",
-     "label": "Rebalance every",
-     "type": "int",
-     "default": 5,
-     "editable": false
-    },
-    {
-     "key": "median_weeks",
-     "label": "Median weeks",
-     "type": "int",
-     "default": 26,
-     "editable": false
-    },
-    {
-     "key": "min_history",
-     "label": "Min history",
-     "type": "int",
-     "default": 13,
-     "editable": false
-    },
-    {
-     "key": "vol_window",
-     "label": "Vol window",
-     "type": "int",
-     "default": 20,
-     "editable": false
-    },
-    {
-     "key": "vol_cap_qqq",
-     "label": "Vol cap qqq",
-     "type": "float",
-     "default": 0.6,
-     "editable": false
-    },
-    {
-     "key": "vol_cap_bil",
-     "label": "Vol cap bil",
-     "type": "float",
-     "default": 0.8,
-     "editable": false
-    },
-    {
-     "key": "fh_bars",
-     "label": "Fh bars",
-     "type": "int",
-     "default": 60,
-     "editable": false
-    }
-   ]
+   "fields": []
   },
   "intraday-mean-reversion": {
    "fields": []
   },
   "overnight-crash-filter": {
-   "fields": [
-    {
-     "key": "vol_win",
-     "label": "Vol win",
-     "type": "int",
-     "default": 20,
-     "editable": false
-    },
-    {
-     "key": "vol_ceil",
-     "label": "Vol ceil",
-     "type": "float",
-     "default": 0.4,
-     "editable": false
-    },
-    {
-     "key": "target_gap",
-     "label": "Target gap",
-     "type": "float",
-     "default": 0.04,
-     "editable": false
-    },
-    {
-     "key": "z",
-     "label": "Z",
-     "type": "float",
-     "default": 3.0,
-     "editable": false
-    },
-    {
-     "key": "day_scale",
-     "label": "Day scale",
-     "type": "float",
-     "default": 0.5,
-     "editable": false
-    },
-    {
-     "key": "morning_min",
-     "label": "Morning min",
-     "type": "int",
-     "default": 0,
-     "editable": false
-    },
-    {
-     "key": "night_leg",
-     "label": "Night leg",
-     "type": "bool",
-     "default": true,
-     "editable": false
-    },
-    {
-     "key": "day_leg",
-     "label": "Day leg",
-     "type": "bool",
-     "default": true,
-     "editable": false
-    },
-    {
-     "key": "night_cond",
-     "label": "Night cond",
-     "type": "bool",
-     "default": true,
-     "editable": false
-    }
-   ]
+   "fields": []
   },
   "letf-rebalance-flow": {
    "fields": []

@@ -27,6 +27,10 @@ for provenance; `LIBRARY.json` is authoritative for current status, metrics and
 repair fields.  `dev` there is the frozen 2016-2023 result (1 bp headline);
 `full` is the 2016-2026 daily-close result.
 
+> **2027-01-01:** `overnight-crash-filter`, `intraday-momentum` and `letf-rebalance-flow` got new rules that follow
+> their papers, with shorts; the first versions are in `research/archive/replaced/`. `LIBRARY.json` has 68 records.
+> Nine cross-asset records were recomputed the same day (`NEW_FAMILIES.md` lists them).
+
 ## trend-vol (8)
 
 _QQQ trend (EMA/Donchian/52-week high/momentum, plus the legacy ratio overlay) decides when to own TQQQ; volatility targeting sizes the sleeve._
@@ -103,8 +107,8 @@ _The overnight vs intraday session block is the unit; the clock, not the price t
 |---|---|---|---|:--:|---|:--:|
 | Overnight drift filter | `overnight-drift-filter` | 44.29% / 59.71% / 1.12 | 37.07% / 58.35% / 0.97 | no | failed |  |
 | Closing-pressure overnight carry | `time-of-day` | 19.70% / 31.81% / 0.97 | 17.21% / 31.78% / 0.89 | no | failed |  |
-| Time-of-day leverage ladder | `intraday-momentum` | 13.51% / 63.98% / 0.57 | 14.65% / 63.55% / 0.61 | no | failed |  |
-| Night continuation / day reversal | `overnight-crash-filter` | 10.37% / 27.62% / 0.76 | 11.34% / 26.98% / 0.81 | no | failed |  |
+| Last half hour follows the day | `intraday-momentum` | -0.65% / 11.52% / -0.09 | -3.03% / 31.63% / -0.58 | no | failed |  |
+| Slow overnight average | `overnight-crash-filter` | 2.07% / 31.92% / 0.22 | 0.13% / 31.92% / 0.07 | no | failed |  |
 | Overnight + intraday trend | `overnight-intraday-trend` | 64.63% / 35.66% / 1.42 | — | no (dev yes) | dev-only |  |
 
 ## short-reversal (3)
@@ -123,7 +127,7 @@ _Intraday bar, range and volume structure (ORB, 60-minute trend, order flow) wit
 
 | Strategy | slug | Dev CAGR / DD / Sharpe | Full CAGR / DD / Sharpe | Above TQQQ | Status | Winner |
 |---|---|---|---|:--:|---|:--:|
-| Intraday 60-minute trend | `dual-speed-regime` | 28.76% / 45.45% / 1.07 | 5.15% / 36.93% / 0.35 | no | failed |  |
+| Intraday 60-minute trend | `dual-speed-regime` | 41.24% / 48.86% / 1.30 | 33.88% / 48.11% / 1.13 | no | failed |  |
 | Participation exhaustion | `volume-orderflow` | 0.87% / 16.66% / 0.15 | 2.49% / 13.11% / 0.36 | no | failed |  |
 | Crash-continuation short | `daily-regime-minute-entry` | 0.91% / 61.74% / 0.15 | 2.04% / 62.82% / 0.20 | no | failed |  |
 | Opening-range failed-breakdown reclaim | `opening-range-breakout` | -2.10% / 17.22% / -0.53 | -1.32% / 19.99% / -0.33 | no | failed |  |
@@ -136,7 +140,7 @@ _Mechanical leveraged-ETF / closing-flow pressure creates a temporary overshoot 
 | Strategy | slug | Dev CAGR / DD / Sharpe | Full CAGR / DD / Sharpe | Above TQQQ | Status | Winner |
 |---|---|---|---|:--:|---|:--:|
 | Close-flow exhaustion | `intraday-seasonality` | 21.84% / 43.75% / 0.75 | 26.41% / 39.24% / 0.96 | no | verified-full |  |
-| Relative Nasdaq flow dip | `letf-rebalance-flow` | 13.20% / 41.80% / 0.52 | 7.80% / 42.98% / 0.40 | no | failed |  |
+| Leveraged-fund rebalancing | `letf-rebalance-flow` | 0.62% / 10.68% / 0.19 | -0.16% / 12.63% / -0.03 | no | failed |  |
 | LETF overshoot recovery | `stop-reentry-recovery` | 1.26% / 1.81% / 0.80 | 2.05% / 1.25% / 5.09 | no | failed |  |
 
 ## ml-microstructure (2)
@@ -233,18 +237,18 @@ Rule: one above-TQQQ keeper per family, chosen by highest full CAGR, then Sharpe
 | event-recovery | `gap-capitulation-reversal` Quiet capitulation | 8.30% / 10.26% / 0.88 | 4.64% / 10.63% / 0.82 | verified-full |
 | event-recovery | `vol-kelly-overlay` Vol-spike reflation | 1.81% / 19.22% / 0.25 | 1.03% / 16.50% / 0.17 | failed |
 | calendar | `event-risk-overlay` OpEx cycle | 26.94% / 39.04% / 1.08 | 22.20% / 36.97% / 0.96 | failed |
-| session-timing | `intraday-momentum` Time-of-day leverage ladder | 13.51% / 63.98% / 0.57 | 14.65% / 63.55% / 0.61 | failed |
-| session-timing | `overnight-crash-filter` Night continuation / day reversal | 10.37% / 27.62% / 0.76 | 11.34% / 26.98% / 0.81 | failed |
+| session-timing | `intraday-momentum` Last half hour follows the day | -0.65% / 11.52% / -0.09 | -3.03% / 31.63% / -0.58 | failed |
+| session-timing | `overnight-crash-filter` Slow overnight average | 2.07% / 31.92% / 0.22 | 0.13% / 31.92% / 0.07 | failed |
 | session-timing | `time-of-day` Closing-pressure overnight carry | 19.70% / 31.81% / 0.97 | 17.21% / 31.78% / 0.89 | failed |
 | short-reversal | `drawdown-stop-overlay` Failed-breakdown spring | -9.25% / 63.09% / -0.27 | -2.37% / 55.33% / 0.06 | failed |
 | short-reversal | `gap-fill-fade` Failed gap-up fade | 1.43% / 0.48% / 0.94 | 2.21% / 0.38% / 6.53 | failed |
 | short-reversal | `intraday-mean-reversion` Post-capitulation reversal | 11.31% / 31.47% / 0.58 | 12.41% / 21.48% / 0.71 | verified-full |
 | intraday-microstructure | `daily-regime-minute-entry` Crash-continuation short | 0.91% / 61.74% / 0.15 | 2.04% / 62.82% / 0.20 | failed |
-| intraday-microstructure | `dual-speed-regime` Intraday 60-minute trend | 28.76% / 45.45% / 1.07 | 5.15% / 36.93% / 0.35 | failed |
+| intraday-microstructure | `dual-speed-regime` Intraday 60-minute trend | 41.24% / 48.86% / 1.30 | 33.88% / 48.11% / 1.13 | failed |
 | intraday-microstructure | `opening-range-breakout` Opening-range failed-breakdown reclaim | -2.10% / 17.22% / -0.53 | -1.32% / 19.99% / -0.33 | failed |
 | intraday-microstructure | `volume-orderflow` Participation exhaustion | 0.87% / 16.66% / 0.15 | 2.49% / 13.11% / 0.36 | failed |
 | rebalance-flow | `intraday-seasonality` Close-flow exhaustion | 21.84% / 43.75% / 0.75 | 26.41% / 39.24% / 0.96 | verified-full |
-| rebalance-flow | `letf-rebalance-flow` Relative Nasdaq flow dip | 13.20% / 41.80% / 0.52 | 7.80% / 42.98% / 0.40 | failed |
+| rebalance-flow | `letf-rebalance-flow` Leveraged-fund rebalancing | 0.62% / 10.68% / 0.19 | -0.16% / 12.63% / -0.03 | failed |
 | rebalance-flow | `stop-reentry-recovery` LETF overshoot recovery | 1.26% / 1.81% / 0.80 | 2.05% / 1.25% / 5.09 | failed |
 | ml-microstructure | `ml-classifier` Unsupervised regime allocator | 20.69% / 36.04% / 0.81 | 16.15% / 36.60% / 0.67 | failed |
 | ml-microstructure | `ml-crash-overlay-winner` Leverage-decay timing | 15.80% / 22.42% / 0.81 | 15.07% / 23.33% / 0.76 | failed |
@@ -284,8 +288,8 @@ A strategy is assigned to the family of its **entry gate**, not its exit or sizi
 
 ## Data and provenance caveats
 
-- **Original-27 full curves are a mix of pre-tune and post-tune code.** `research/strategies/audit/curve_integrity.md` finds 18 valid curves, 8 stale curves, and 1 wrong 2024-2026 extension (`ml-classifier`). The metrics above use the published `all.json` curve as instructed, so the eight stale names (`daily-regime-minute-entry`, `donchian-breakout`, `drawdown-regime`, `drawdown-stop-overlay`, `dual-speed-regime`, `gap-capitulation-reversal`, `dynamic-leverage-throttle`, `ensemble-signals`) do not reconcile with their post-tune `result.json` dev numbers.
-- **Old dev vs full can disagree for a second reason.** The `dev` column is the current `result.json`; the `full` column is the published curve. For the eight stale names the curve is the pre-tune freeze and `result.json` is the post-tune rerun.
+- **Published curves and the current code agree.** On 2027-01-01 the curve of every visible strategy was compared with the daily rebuild that runs the current code. Returns differ by at most 2.2 points a year, because the price sources differ; `dual-speed-regime` is the exception until its chart is rebuilt with the fixed code. The older names whose curves came from earlier code are no longer in the library.
+- **`ml-classifier`** dev covers 2017-2023, because the first model is fitted after 2016; the full column starts on 2016-01-04.
 - **`vol-scaled-crash-stop`** originally had a `result.json` dev block that was actually the full 2016-2026 run. The current file reports the true dev 57.84%; this catalog uses that value and the published full curve 51.32%.
 - **`ratio-froth`** has no revisit `result.json` or `report.md`; its full metrics come from `all.json` and its provenance is `web/public/data/research/ratio-froth.json`. It is a legacy 165-day base + overlay, not a standalone strategy.
 - **New-programme full metrics** are daily-close (`holdout.json -> windows.full.daily`), not the 1 bp intraday headline. That is why a few values differ by a few basis points from `PASSERS.md` (e.g. `tqqq-52week-high` DD 39.43% daily vs 40.59% 1 bp).

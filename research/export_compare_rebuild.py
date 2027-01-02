@@ -28,7 +28,7 @@ REASON = {
     "donchian-breakout": "Negative dev CAGR; 5/10 bp destroy it.",
     "drawdown-regime": "Negative dev CAGR; the deep-drawdown re-risk is too rare and mistimed.",
     "drawdown-stop-overlay": "Negative dev CAGR; the stop only helped the old base.",
-    "dual-speed-regime": "5.4% CAGR and Sharpe 0.36; below QQQ on risk-adjusted terms.",
+    "dual-speed-regime": "33.9% CAGR and Sharpe 1.13 over 2016-2026; 15.0% a year from 2024.",
     "dynamic-leverage-throttle": "2.65% CAGR with only 5 entries.",
     "ensemble-signals": "Negative dev CAGR; the vol state machine loses without the base.",
     "event-risk-overlay": "26.94%/39.04% and corr 0.34, but fails its own DD>30% gate.",

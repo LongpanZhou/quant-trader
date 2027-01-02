@@ -302,8 +302,8 @@ def weights(slug: str, mod, mode: str, end: str, minute_panel, daily_panel=None)
 def _check(w: np.ndarray) -> np.ndarray:
     if not np.isfinite(w).all():
         raise ValueError("weights contain non-finite values")
-    if (w < -1e-9).any() or (w.sum(axis=1) > 1.001).any():
-        raise ValueError("weights must be non-negative and sum to <= 1")
+    if (np.clip(w, 0, None).sum(axis=1) > 1.001).any() or (np.clip(w, None, 0).sum(axis=1) < -bt.MAX_SHORT - 1e-9).any():
+        raise ValueError(f"longs must sum to <= 1 and shorts to <= {bt.MAX_SHORT:g}")
     return w
 
 

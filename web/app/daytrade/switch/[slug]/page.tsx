@@ -7,6 +7,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill, StatCard } from "@/components/ui";
 import { withBase } from "@/lib/base-path";
 import type { SwitchPeriod } from "@/lib/daytrade";
+import { dayScreen } from "@/lib/daytrade-screen";
 import { loadSwitchIndex } from "@/lib/daytrade.server";
 import { num, pct } from "@/lib/format";
 import { longDate } from "@/lib/manifest";
@@ -76,6 +77,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </a>
           <div className="mt-4 flex flex-wrap gap-2">
             <Pill tone={row.beats ? "green" : "red"}>{row.beats ? "Beat QQQ in both periods" : "Did not beat QQQ"}</Pill>
+            <Pill>{dayScreen(row.slug)?.archived ? "Archived" : "Under observation"}</Pill>
             <Pill>Session switch</Pill>
             <Pill>
               {papers} linked {papers === 1 ? "paper" : "papers"}
@@ -104,6 +106,10 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         </section>
 
         <Section eyebrow="Caveat" title="Read this before the numbers">
+          <p className="mb-3 max-w-4xl text-[13px] leading-relaxed text-zinc-200">
+            {dayScreen(row.slug)?.archived ? "Archived. " : ""}
+            {dayScreen(row.slug)?.reason}
+          </p>
           <p className="max-w-4xl text-[13px] leading-relaxed text-zinc-200">{row.caveat}</p>
         </Section>
 
@@ -218,7 +224,8 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </div>
           <p className="mt-3 max-w-4xl text-[12px] leading-relaxed text-zinc-400">
             The luck figure corrects for the {index.rows.length} rules shown, not for all {num(index.variants_tried)} variants tried in this project, so the real one is higher. The
-            rules were picked on 2016–2023, which flatters the first period. These tables stop at {longDate(index.research_end)}.
+            rules were picked on 2016–2023, which flatters the first period. These tables stop at {longDate(index.research_end)}.{" "}
+            <a href={withBase("/daytrade/method#formulas")} className="text-sky-300 hover:text-sky-200">Formulas and sources</a>.
           </p>
         </Section>
 

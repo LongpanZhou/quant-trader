@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-22",
+ "generated": "2027-01-01",
  "window": "2016-2026",
  "strategies": [
   {
@@ -9,16 +9,18 @@
    "summary": "Use close-location when QQQ is above its 150-session MA and VIX <=25; otherwise use ratio-froth.",
    "cagr": 0.6358812197640149,
    "dd": 0.3122192281257977,
-   "sharpe": 1.572709905823126
+   "sharpe": 1.572709905823126,
+   "archived": false
   },
   {
    "slug": "ratio-froth",
    "name": "Ratio froth",
-   "tagline": "The original 165-day shared-base leader, included as a system for the same-window comparison.",
-   "summary": "No separate treatment; same 2016-2026 window and metrics.",
+   "tagline": "Holds TQQQ while QQQ is above its 165-day average, plain QQQ when the TQQQ/QQQ ratio is stretched, and T-bills below the average.",
+   "summary": "TQQQ while QQQ closed above its 165-day average, T-bills otherwise. When the TQQQ/QQQ price ratio is more than 0.18 (in logs) above its 200-day average, QQQ replaces TQQQ. If QQQ opens the day below 1.01 times its 20-day average, a 4% fall of TQQQ from its open moves everything to T-bills until the next day.",
    "cagr": 0.622138391674053,
    "dd": 0.3665052096417841,
-   "sharpe": 1.4293032127870318
+   "sharpe": 1.4293032127870318,
+   "archived": false
   },
   {
    "slug": "fomc-opex-window",
@@ -27,7 +29,8 @@
    "summary": "Holds TQQQ from FOMC decision +3 through +20 and from monthly OpEx +1 through +3, BIL otherwise, halving exposure when the 20/100-day realised-vol ratio exceeds 1.25. The calendar is hardcoded ex-ante through 2026; the return edge is concentrated in 2020-2023 and it lags calm bulls.",
    "cagr": 0.5276942891932654,
    "dd": 0.4064137933887617,
-   "sharpe": 1.2791610304167658
+   "sharpe": 1.2791610304167658,
+   "archived": false
   },
   {
    "slug": "vol-scaled-crash-stop",
@@ -36,7 +39,8 @@
    "summary": "Always-long TQQQ, with an inverse-vol position size and a one-sided ATR barrier that exits to BIL for the rest of the trigger session and the night, should beat the old 165-day base's drawdown with a daily-return correlation below 0.60.",
    "cagr": 0.513228000797648,
    "dd": 0.37878038411882764,
-   "sharpe": 1.2649272669012215
+   "sharpe": 1.2649272669012215,
+   "archived": false
   },
   {
    "slug": "family-short-reversal",
@@ -45,25 +49,18 @@
    "summary": "A short-horizon mean-reversion strategy: QQQ down two sessions or down 1.5% over three sessions at the close triggers a TQQQ entry at the next open; the exit rolls forward if another dip signal fires. No trend, stop or vol target in the primary.",
    "cagr": 0.4964753614991819,
    "dd": 0.6645687105826557,
-   "sharpe": 0.9826642885844419
-  },
-  {
-   "slug": "family-crypto-risk-appetite",
-   "name": "Crypto risk appetite",
-   "tagline": "BTC momentum risk appetite",
-   "summary": "New crypto-risk-appetite family; full-window holdout.",
-   "cagr": 0.4650144942518337,
-   "dd": 0.5202003167296143,
-   "sharpe": 1.176235974730921
+   "sharpe": 0.9826642885844419,
+   "archived": false
   },
   {
    "slug": "family-session-timing",
    "name": "Session-timing TQQQ",
-   "tagline": "Holds TQQQ from late afternoon through the overnight and opening drive, skipping midday and weak-close nights.",
+   "tagline": "Holds TQQQ every night and through the first half hour, and buys earlier on up days.",
    "summary": "Enters at 14:30 when TQQQ is up on the session, otherwise at 15:59, holds through the overnight and the next 09:30-10:00, and exits at 10:00; size is scaled by QQQ 10-day vol. The edge is the overnight/opening-drive premium, not a daily trend.",
    "cagr": 0.4625915827166389,
    "dd": 0.41417213608723935,
-   "sharpe": 1.1636275786064603
+   "sharpe": 1.1636275786064603,
+   "archived": true
   },
   {
    "slug": "family-rebalance-flow",
@@ -72,16 +69,18 @@
    "summary": "A mechanical flow strategy: after a big QQQ up day whose last 30 minutes are also up, TQQQ closes with forced rebalancing demand and tends to reverse; the strategy sits in BIL for the next session, otherwise holds a 50%-vol-target TQQQ position.",
    "cagr": 0.4555174517566305,
    "dd": 0.5091740340743235,
-   "sharpe": 1.0567479892707654
+   "sharpe": 1.0567479892707654,
+   "archived": false
   },
   {
    "slug": "family-change-point",
    "name": "Change-point regime",
-   "tagline": "Online structural-break detection",
-   "summary": "The stated bar is TQQQ 36.72% CAGR / 82.29% max DD / 0.82 Sharpe. The local 1-minute benchmark is 36.15% / 82.29% / 0.80. The primary clears both at 1 bp, 5 bp and 10 bp, with a materially lower drawdown and lower volatility.",
+   "tagline": "Holds TQQQ for 20 sessions after a run of QQQ up days and T-bills after a run of down days.",
+   "summary": "A cumulative-sum (CUSUM) test counts QQQ up days against down days. When the up count passes 3, hold TQQQ for 20 sessions; when the down count passes 3, go to T-bills.",
    "cagr": 0.45293742387586544,
    "dd": 0.5409739695081073,
-   "sharpe": 1.1364352461246676
+   "sharpe": 1.1364352461246676,
+   "archived": true
   },
   {
    "slug": "fast-trend-vol",
@@ -90,16 +89,18 @@
    "summary": "Holds TQQQ while the fast trend is up, scales the sleeve inversely to realised TQQQ volatility, and exits on a 2.5% intraday stop with a five-session cooldown. The full-window edge is trend and crash timing; the 2019 range-bound bull was a severe whipsaw.",
    "cagr": 0.44614598213901213,
    "dd": 0.4025879247706894,
-   "sharpe": 1.058504873492197
+   "sharpe": 1.058504873492197,
+   "archived": false
   },
   {
    "slug": "family-hurst-persistence",
    "name": "Hurst persistence",
-   "tagline": "Hurst/variance-ratio regime",
-   "summary": "The stated bar is TQQQ 36.72% CAGR / 82.29% max DD / 0.82 Sharpe on daily closes. The local 1-minute bt.benchmark TQQQ is 36.15% / 82.29% / 0.80; the 0.57 pp difference is a mark-convention difference. The primary clears both at 1 bp, 5 bp and 10 bp.",
+   "tagline": "Holds TQQQ when QQQ's daily returns tend to reverse, or when they do not trend strongly and the week is up.",
+   "summary": "Estimates QQQ's Hurst exponent from the variance of 5-day against 1-day returns over 252 sessions. Hold TQQQ when it is in the lowest 30% of its own history, or below the 70th percentile with QQQ up over five sessions; otherwise T-bills.",
    "cagr": 0.430036508310808,
    "dd": 0.5625289246942228,
-   "sharpe": 1.0500413963031756
+   "sharpe": 1.0500413963031756,
+   "archived": true
   },
   {
    "slug": "vol-term-structure",
@@ -108,7 +109,8 @@
    "summary": "Holds half the book on the QQQ trend and half on a calm term structure (short vol below long vol), drops to cash when short/long vol spikes, and sizes the remainder to the regime. The term structure buys drawdown and Sharpe, not raw CAGR over a simpler trend+spike rule.",
    "cagr": 0.4248092715440892,
    "dd": 0.35795913584596806,
-   "sharpe": 1.1509971557524818
+   "sharpe": 1.1509971557524818,
+   "archived": true
   },
   {
    "slug": "family-ml-microstructure",
@@ -117,7 +119,8 @@
    "summary": "Uses close-location and volume-ratio features over five-session windows, refits monthly, and holds a vol-targeted TQQQ position when the predicted return exceeds a fraction of the trailing mean. No daily vol/drawdown/trend features in the primary.",
    "cagr": 0.4102827251643695,
    "dd": 0.445130573442328,
-   "sharpe": 1.0162395551379146
+   "sharpe": 1.0162395551379146,
+   "archived": true
   },
   {
    "slug": "family-intraday-microstructure-day",
@@ -126,7 +129,8 @@
    "summary": "At 09:35, a TQQQ gap above 0.25% plus a positive first five minutes, or at 10:00 a TQQQ first-30-minute gain above 0.5%, buys TQQQ; an 8% close-based trailing stop exits, otherwise the position is closed at 15:59. No overnight position.",
    "cagr": 0.4097402402080119,
    "dd": 0.47421582898762205,
-   "sharpe": 1.0544340411353903
+   "sharpe": 1.0544340411353903,
+   "archived": true
   },
   {
    "slug": "relative-value-tqqq",
@@ -135,25 +139,38 @@
    "summary": "Uses ratio momentum and QQQ realised volatility to decide whether 3x compounding is being paid for, holding TQQQ in strong regimes and unlevered QQQ otherwise. The ratio signal is almost entirely explained by QQQ trend and variance.",
    "cagr": 0.4050250296214024,
    "dd": 0.5153813039431854,
-   "sharpe": 0.9436170928461253
+   "sharpe": 0.9436170928461253,
+   "archived": false
+  },
+  {
+   "slug": "family-crypto-risk-appetite",
+   "name": "Crypto risk appetite",
+   "tagline": "Holds TQQQ while Bitcoin momentum is stronger than usual.",
+   "summary": "Averages how unusual Bitcoin's 20- and 60-session changes are against the past 252 sessions (z-scores). Positive: TQQQ. Negative: T-bills.",
+   "cagr": 0.39886948919346543,
+   "dd": 0.6073023771045546,
+   "sharpe": 1.0481648367005518,
+   "archived": false
   },
   {
    "slug": "family-rates-volatility",
    "name": "Rates volatility",
-   "tagline": "MOVE rates-vol regime",
-   "summary": "New rates-volatility family; full-window holdout.",
+   "tagline": "Holds TQQQ while Treasury-market volatility is below its one-year median.",
+   "summary": "When the MOVE index of Treasury volatility is below its 252-session median, hold TQQQ; otherwise T-bills.",
    "cagr": 0.38803898709404727,
    "dd": 0.4193533311417291,
-   "sharpe": 1.0598529763317859
+   "sharpe": 1.0598529763317859,
+   "archived": true
   },
   {
    "slug": "family-energy-rotation",
    "name": "Energy rotation",
-   "tagline": "XLE/XLK energy-vs-tech leadership",
-   "summary": "New energy-rotation family; full-window holdout.",
-   "cagr": 0.3648214527298852,
-   "dd": 0.6989160359593212,
-   "sharpe": 0.8963920562277656
+   "tagline": "Holds TQQQ unless energy stocks are beating technology stocks.",
+   "summary": "When the XLE/XLK ratio has not risen over 20 sessions, hold TQQQ; when energy leads, hold T-bills.",
+   "cagr": 0.3732825113080922,
+   "dd": 0.6989160196326081,
+   "sharpe": 0.9101987800577072,
+   "archived": true
   },
   {
    "slug": "nasdaq-leveraged-trend",
@@ -162,7 +179,8 @@
    "summary": "Python port of the Rust bot's live rule. On each daily close, if QQQ is above its 165-day average the book holds a QQQ/TQQQ blend sized to a 40% annual volatility budget (20-day realised volatility, at most 3x); otherwise it holds BIL. Trades at the next open. Matches the Rust backtest with 0.998 daily-return correlation.",
    "cagr": 0.3577991685200952,
    "dd": 0.3718164242046945,
-   "sharpe": 1.0319435550874494
+   "sharpe": 1.0319435550874494,
+   "archived": false
   },
   {
    "slug": "family-efa-spy",
@@ -171,7 +189,8 @@
    "summary": "When developed markets lead the US (EFA/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
    "cagr": 0.35587502103742064,
    "dd": 0.5922345837615999,
-   "sharpe": 0.9139778904400119
+   "sharpe": 0.9139778904400119,
+   "archived": true
   },
   {
    "slug": "nasdaq-3x-simple",
@@ -180,79 +199,98 @@
    "summary": "Python port of the Rust bot's simple 3x rule: no volatility target, full TQQQ in an uptrend, BIL otherwise. It shows what the volatility target in Nasdaq Leveraged Trend adds. Matches the Rust backtest with 0.9995 daily-return correlation.",
    "cagr": 0.3528910576626276,
    "dd": 0.5659135169494769,
-   "sharpe": 0.8676162200583482
+   "sharpe": 0.8676162200583482,
+   "archived": true
+  },
+  {
+   "slug": "family-volume-skew",
+   "name": "Volume skew",
+   "tagline": "Holds TQQQ for the session after a day when unusually little volume traded in rising minutes.",
+   "summary": "Compares QQQ's volume in rising minutes with its volume in falling minutes. When the balance is below the 40th percentile of the past 60 sessions, hold TQQQ for the next session; otherwise stay out.",
+   "cagr": 0.34390739057174313,
+   "dd": 0.4636365186057386,
+   "sharpe": 1.0313117201844226,
+   "archived": true
+  },
+  {
+   "slug": "dual-speed-regime",
+   "name": "Intraday 60-minute trend",
+   "tagline": "Holds TQQQ while QQQ's 60-minute trend is up, nights included, and half as much when the trend is weak.",
+   "summary": "Compares a fast and a slow average of QQQ's 60-minute closes. While the fast one is higher it holds TQQQ, overnight too, with a stop that follows the price up; otherwise it holds cash.",
+   "cagr": 0.338764780512953,
+   "dd": 0.4811280771030694,
+   "sharpe": 1.1321843761659607,
+   "archived": true
+  },
+  {
+   "slug": "family-breadth",
+   "name": "Equal-weight breadth",
+   "tagline": "Holds TQQQ while the average S&P 500 stock keeps up with the index.",
+   "summary": "Averages how unusual the 20- and 60-session changes of the equal-weight to cap-weight S&P 500 ratio (RSP/SPY) are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
+   "cagr": 0.33771832297926907,
+   "dd": 0.6366400535462957,
+   "sharpe": 0.9146990998023625,
+   "archived": true
   },
   {
    "slug": "family-qual-spy",
    "name": "Quality factor leadership",
    "tagline": "QUAL/SPY quality-factor leadership",
    "summary": "When the quality factor leads the broad market (QUAL/SPY 60-session change in its top half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
-   "cagr": 0.35033441703925594,
-   "dd": 0.5426421549492829,
-   "sharpe": 0.9052321346774828
+   "cagr": 0.33667962189568,
+   "dd": 0.5426420835028178,
+   "sharpe": 0.8801698801494896,
+   "archived": true
   },
   {
-   "slug": "family-volume-skew",
-   "name": "Volume skew",
-   "tagline": "QQQ up/down volume asymmetry below its prior-60-session 40th percentile.",
-   "summary": "When up-volume minus down-volume is unusually skewed, buy TQQQ for the next session; BIL otherwise. A distinct volume-asymmetry family with low correlation to the winners; active but below the full CAGR bar.",
-   "cagr": 0.34390739057174313,
-   "dd": 0.4636365186057386,
-   "sharpe": 1.0313117201844226
-  },
-  {
-   "slug": "family-breadth",
-   "name": "Equal-weight breadth",
-   "tagline": "RSP/SPY breadth",
-   "summary": "New breadth family; full-window holdout.",
-   "cagr": 0.34205260338363885,
-   "dd": 0.6362344976121757,
-   "sharpe": 0.9227543633330384
+   "slug": "family-financials-rotation",
+   "name": "Financials rotation",
+   "tagline": "Holds TQQQ while financial stocks lead technology stocks.",
+   "summary": "When the XLF/XLK ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
+   "cagr": 0.3360082702948668,
+   "dd": 0.5392569079845981,
+   "sharpe": 0.8953409885502899,
+   "archived": true
   },
   {
    "slug": "family-mtum-spy",
    "name": "Momentum factor leadership",
    "tagline": "MTUM/SPY 60-session momentum-factor leadership",
    "summary": "When the momentum factor lags the broad market (MTUM/SPY 60-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
-   "cagr": 0.34062227056316474,
-   "dd": 0.579655793549277,
-   "sharpe": 0.883185939327871
+   "cagr": 0.32801827266012507,
+   "dd": 0.581531321880832,
+   "sharpe": 0.8813867565452985,
+   "archived": true
   },
   {
-   "slug": "family-financials-rotation",
-   "name": "Financials rotation",
-   "tagline": "XLF/XLK financials-vs-tech leadership",
-   "summary": "External financials-rotation family; full-window holdout.",
-   "cagr": 0.3360082702948668,
-   "dd": 0.5392569079845981,
-   "sharpe": 0.8953409885502899
+   "slug": "family-sector-rotation",
+   "name": "Growth/defensive rotation",
+   "tagline": "Holds TQQQ while technology stocks lead utilities.",
+   "summary": "Averages how unusual the 20- and 60-session changes of the XLK/XLU ratio are against the past 252 sessions (z-scores). Above +0.5: TQQQ. Below -0.5: T-bills. In between: QQQ.",
+   "cagr": 0.3051474763041975,
+   "dd": 0.4486163538203999,
+   "sharpe": 0.9592922707110835,
+   "archived": true
   },
   {
    "slug": "family-skew-change",
    "name": "SKEW tail-risk impulse",
    "tagline": "CBOE SKEW 20-session change as a contrarian tail-risk gate",
-   "summary": "When tail-risk hedging demand is rising (SKEW 20-session change in its top half), buy TQQQ; otherwise BIL.",
-   "cagr": 0.3219627227872712,
-   "dd": 0.543259796845558,
-   "sharpe": 0.8971269221924456
-  },
-  {
-   "slug": "family-sector-rotation",
-   "name": "Growth/defensive rotation",
-   "tagline": "XLK/XLU sector leadership",
-   "summary": "New sector-rotation family; full-window holdout.",
-   "cagr": 0.2986214478144329,
-   "dd": 0.44789171186205445,
-   "sharpe": 0.9423807591618618
+   "summary": "When the CBOE SKEW index has risen more than usual over 20 sessions (top half of the past year), hold TQQQ; otherwise T-bills. The direction was chosen on the 2016-2023 development data, so treat those results as in-sample.",
+   "cagr": 0.29328657068619934,
+   "dd": 0.5465768555376387,
+   "sharpe": 0.8451290115120929,
+   "archived": true
   },
   {
    "slug": "family-retail-rotation",
    "name": "Retail rotation",
-   "tagline": "XRT/SPY consumer leadership",
-   "summary": "External retail-rotation family; full-window holdout.",
+   "tagline": "Holds TQQQ while retail stocks lead the S&P 500.",
+   "summary": "When the XRT/SPY ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
    "cagr": 0.278195382237278,
    "dd": 0.5521812613789022,
-   "sharpe": 0.8990940312943363
+   "sharpe": 0.8990940312943363,
+   "archived": true
   },
   {
    "slug": "intraday-seasonality",
@@ -261,16 +299,18 @@
    "summary": "TQQQ bought at the 15:59 print after an orderly intraday QQQ decline outperforms cash over the next session.",
    "cagr": 0.26413419137875205,
    "dd": 0.39236922880122205,
-   "sharpe": 0.9569086320487205
+   "sharpe": 0.9569086320487205,
+   "archived": true
   },
   {
    "slug": "family-homebuilder-rotation",
    "name": "Homebuilder rotation",
-   "tagline": "XHB/SPY housing-cycle leadership",
-   "summary": "External homebuilder-rotation family; full-window holdout.",
+   "tagline": "Holds TQQQ while homebuilders lead the S&P 500.",
+   "summary": "When the XHB/SPY ratio has risen over 60 sessions, hold TQQQ; otherwise T-bills.",
    "cagr": 0.2497474041962453,
    "dd": 0.5888929037439536,
-   "sharpe": 0.7512867222586379
+   "sharpe": 0.7512867222586379,
+   "archived": true
   },
   {
    "slug": "family-gold-miner-stress",
@@ -279,7 +319,8 @@
    "summary": "When gold miners lag bullion over 20 sessions, buy TQQQ contrarian; otherwise BIL.",
    "cagr": 0.2404423150401438,
    "dd": 0.6571795285907429,
-   "sharpe": 0.6807315306798234
+   "sharpe": 0.6807315306798234,
+   "archived": true
   },
   {
    "slug": "event-risk-overlay",
@@ -288,7 +329,8 @@
    "summary": "Dealer roll and gamma unwind create a recurring negative intraday drift on the expiry session, so a calendar-only strategy that holds TQQQ around the cycle but never through the expiry session earns a flow premium that is uncorrelated with trend following.",
    "cagr": 0.22204158785002037,
    "dd": 0.36972926463260625,
-   "sharpe": 0.962359908485912
+   "sharpe": 0.962359908485912,
+   "archived": true
   },
   {
    "slug": "ratio-pairs",
@@ -297,34 +339,48 @@
    "summary": "Hold QQQ by default, cash in ratio froth or variance expansion, and a bounded 40% TQQQ sleeve only after a deep ratio discount turns up.",
    "cagr": 0.2042383750727359,
    "dd": 0.33942548338752876,
-   "sharpe": 1.1340444026468461
+   "sharpe": 1.1340444026468461,
+   "archived": true
   },
   {
    "slug": "family-breakeven",
    "name": "Breakeven inflation",
    "tagline": "TIP/IEF 10-session inflation-compensation impulse",
    "summary": "When inflation compensation is rising (TIP/IEF 10-session change in its top half), buy TQQQ; otherwise BIL.",
-   "cagr": 0.1966727829093673,
-   "dd": 0.7495812016988255,
-   "sharpe": 0.6459373923565775
+   "cagr": 0.18414650223740048,
+   "dd": 0.7495876657660366,
+   "sharpe": 0.6198381068045289,
+   "archived": true
   },
   {
    "slug": "family-hyg-spy",
    "name": "Credit-equity risk appetite",
    "tagline": "HYG/SPY high-yield credit leadership",
    "summary": "When high-yield credit lags equities (HYG/SPY 20-session change in its bottom half), buy TQQQ; otherwise BIL. The direction was chosen on the 2016-2023 development data (the opposite direction lost money there), so treat its results as in-sample.",
-   "cagr": 0.1936833465856398,
-   "dd": 0.7799808326851819,
-   "sharpe": 0.6496437015470999
+   "cagr": 0.18029218820283477,
+   "dd": 0.7801249569341397,
+   "sharpe": 0.6335254198781944,
+   "archived": true
+  },
+  {
+   "slug": "family-sector-dispersion",
+   "name": "Sector dispersion",
+   "tagline": "Cross-sectional dispersion of 10 sector ETFs",
+   "summary": "When sector dispersion is low (broad macro-driven move), buy TQQQ; when dispersion is high, hold BIL.",
+   "cagr": 0.1741791523999361,
+   "dd": 0.6784909026607577,
+   "sharpe": 0.6410593792271616,
+   "archived": true
   },
   {
    "slug": "family-yen-carry",
    "name": "Yen carry",
-   "tagline": "USDJPY carry/safe-haven impulse",
-   "summary": "External yen-carry family; full-window holdout.",
-   "cagr": 0.18205562483857207,
-   "dd": 0.7146786989622318,
-   "sharpe": 0.5915139333785726
+   "tagline": "Holds TQQQ while the dollar has risen against the yen over 40 sessions.",
+   "summary": "When USD/JPY is higher than 40 sessions ago, hold TQQQ; when the yen has strengthened, hold T-bills.",
+   "cagr": 0.17346363638431228,
+   "dd": 0.7680076873177772,
+   "sharpe": 0.5779882109865344,
+   "archived": true
   },
   {
    "slug": "time-of-day",
@@ -333,16 +389,8 @@
    "summary": "Block return is decreasing in the last-30-minute QQQ return; conditioning plus a self-referential vol gate beats holding every night.",
    "cagr": 0.1720686466450867,
    "dd": 0.31778000954771257,
-   "sharpe": 0.8901603484581297
-  },
-  {
-   "slug": "family-sector-dispersion",
-   "name": "Sector dispersion",
-   "tagline": "Cross-sectional dispersion of 10 sector ETFs",
-   "summary": "When sector dispersion is low (broad macro-driven move), buy TQQQ; when dispersion is high, hold BIL.",
-   "cagr": 0.16758217931823682,
-   "dd": 0.6786315294409623,
-   "sharpe": 0.6076093157261201
+   "sharpe": 0.8901603484581297,
+   "archived": true
   },
   {
    "slug": "ml-classifier",
@@ -351,7 +399,8 @@
    "summary": "A causal k-means fit on short-horizon market-state features identifies persistent regimes; the historically strongest regime deserves TQQQ, the second QQQ, the rest BIL.",
    "cagr": 0.16146368725304394,
    "dd": 0.3660388035467561,
-   "sharpe": 0.6679942633274778
+   "sharpe": 0.6679942633274778,
+   "archived": true
   },
   {
    "slug": "ml-crash-overlay-winner",
@@ -360,16 +409,8 @@
    "summary": "A causal classifier of the worst-quartile 5-session decay can time when to use TQQQ instead of QQQ, and when to hold BIL, with a lower drawdown than the old 165-day TQQQ base and correlation < 0.60.",
    "cagr": 0.15069195280188397,
    "dd": 0.23327381019605842,
-   "sharpe": 0.7621205520867631
-  },
-  {
-   "slug": "intraday-momentum",
-   "name": "Time-of-day leverage ladder",
-   "tagline": "A weekly three-state leverage ladder on the Nasdaq-100: 3x TQQQ when the overnight-minus-intraday spread and the first-hour return are both above their 26-week medians, 1x QQQ when only one is, and BIL otherwise.",
-   "summary": "Weeks with an unusually strong overnight-vs-intraday spread and first-hour momentum have a stronger time-of-day drift; a 3x/1x/0x ladder should beat static QQQ/TQQQ on a risk-adjusted basis with low correlation to the 165-day price-trend base.",
-   "cagr": 0.14654800584623517,
-   "dd": 0.6355113529285439,
-   "sharpe": 0.6119122198650161
+   "sharpe": 0.7621205520867631,
+   "archived": true
   },
   {
    "slug": "intraday-mean-reversion",
@@ -378,25 +419,8 @@
    "summary": "A capitulation session transfers stock from forced sellers to liquidity providers; the compensation is realised in the next session's open-to-close, not in the trigger session or its overnight gap.",
    "cagr": 0.12405987325644818,
    "dd": 0.21481480260812214,
-   "sharpe": 0.7073053215818224
-  },
-  {
-   "slug": "overnight-crash-filter",
-   "name": "Night continuation / day reversal",
-   "tagline": "Night continues an up day; the day reverses a down night; size by a 3-sigma gap budget.",
-   "summary": "Block-conditional positions capture the overnight/intraday premium without a moving-average regime.",
-   "cagr": 0.11339372110200974,
-   "dd": 0.2697769077466272,
-   "sharpe": 0.8086034236537867
-  },
-  {
-   "slug": "letf-rebalance-flow",
-   "name": "Relative Nasdaq flow dip",
-   "tagline": "Nasdaq underperformance vs SPY at the close is temporary LETF/flow pressure; buy TQQQ for a three-session reversal.",
-   "summary": "z(QQQ-SPY daily relative return) < -1.25 predicts positive next-three-session TQQQ returns with <0.60 correlation to the old 165-day baseline.",
-   "cagr": 0.0780472822338596,
-   "dd": 0.42979669886652716,
-   "sharpe": 0.3950846487084748
+   "sharpe": 0.7073053215818224,
+   "archived": true
   },
   {
    "slug": "risk-parity-hrp",
@@ -405,16 +429,38 @@
    "summary": "The conditional Sharpe ratio of the equity factor rises after a transient vol spike and not in a persistent high-vol regime.",
    "cagr": 0.06493151446145395,
    "dd": 0.1789000564137989,
-   "sharpe": 0.6922421795500426
+   "sharpe": 0.6922421795500426,
+   "archived": true
   },
   {
-   "slug": "dual-speed-regime",
-   "name": "Intraday 60-minute trend",
-   "tagline": "QQQ's 60-minute EMA cross measures intraday trend persistence; hold TQQQ only while that trend is up.",
-   "summary": "An intraday-only, trend-tiered TQQQ position designed to be independent of the overnight base. The pre-registered intraday-only version earns 5.4% at 1 bp and -16.7% at 5 bp; the shipped overnight variant's 28.8% is 90% TQQQ overnight drift.",
-   "cagr": 0.05153512944557814,
-   "dd": 0.36927344747894875,
-   "sharpe": 0.3476221609356034
+   "slug": "overnight-crash-filter",
+   "name": "Slow overnight average",
+   "tagline": "Long QQQ after years of low overnight returns, short after years of high ones; reset once a quarter.",
+   "summary": "Averages SPY's monthly overnight returns with a half-life of about seven years and holds minus the standardised value: long when it is low, short when it is high. This is the rule in Lou, Polk and Skouras's paper, traded in QQQ. It was short for most of 2016-2026 while QQQ rose.",
+   "cagr": 0.0013007175982313601,
+   "dd": 0.3192084034964835,
+   "sharpe": 0.07449956562070625,
+   "archived": true
+  },
+  {
+   "slug": "letf-rebalance-flow",
+   "name": "Leveraged-fund rebalancing",
+   "tagline": "Trades the last half hour in the direction leveraged Nasdaq funds must rebalance, on the days they must trade most.",
+   "summary": "Works out how much ProShares' five leveraged Nasdaq-100 funds must buy or sell before the close, from their real assets and the day's move. Long QQQ for the last half hour in the top tenth, short in the bottom tenth. It applies the rule of Barbon and co-authors to one index; the paper ranks about 1,000 stocks with data we do not have.",
+   "cagr": -0.0015994248592594573,
+   "dd": 0.12634597899613587,
+   "sharpe": -0.031327154871526985,
+   "archived": true
+  },
+  {
+   "slug": "intraday-momentum",
+   "name": "Last half hour follows the day",
+   "tagline": "At 15:30, goes long QQQ if it is up on the day and short if it is down, until the close.",
+   "summary": "The rule in Baltussen, Da, Lammers and Martens (2021): the return since yesterday's close sets the side of a trade for the last 30 minutes. It reproduces on QQQ before costs until May 2020, where the paper ends, and earns nothing after that. Trading every day then costs more than it makes.",
+   "cagr": -0.030257322541852982,
+   "dd": 0.316338655318552,
+   "sharpe": -0.5762637360859985,
+   "archived": true
   }
  ]
 }

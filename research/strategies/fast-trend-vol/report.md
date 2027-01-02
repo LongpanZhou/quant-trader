@@ -95,6 +95,8 @@ when all later data is removed.
 | 2022 | −28.80% | −79.39% | 81.10% | win; trend exit avoided the bear, but rallies hurt |
 | 2023 | +177.17% | +192.05% | 34.93% | slight lag |
 
+Each year runs from its first bar to its last close, so the gap over New Year is not counted and the years do not multiply to the total.
+
 The profile is crash avoidance, not consistent alpha: the strategy beats TQQQ
 in 4 of 8 years, but the 2020 win (+74.3 pp) and the 2022 win (+50.6 pp)
 dominate. The 2019 lag (−93.3 pp) is the largest single-year opportunity cost,

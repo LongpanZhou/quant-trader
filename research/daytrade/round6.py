@@ -8,7 +8,7 @@ Sharpe of the cells next to it is above QQQ's; the Fed rule comes from its paper
   semis   2 if SMH gained more than 0.2% in the first 15 minutes, else 0   (industries lead the market: Hong, Torous & Valkanov 2007)
   relvol  1; from 9:45, when QQQ's first 15 minutes traded more than their 14-day average, 2 if they rose and 0 if they fell
           (relative volume: Zarattini, Barbon & Aziz 2024)
-  fomc    1; 2 from 9:31 to 13:54 on days with a scheduled Fed decision    (Lucca & Moench 2015)
+  fomc    1; 2 from 9:31 to 13:55 on days with a scheduled Fed decision    (Lucca & Moench 2015)
 `semis` is close to the opening drive (correlation of the added returns 0.59), so it is a variation more than a new source of return.
 Same shape, costs and winning conditions as round 5, plus the order-fill model of fills.py at $100,000.
 """

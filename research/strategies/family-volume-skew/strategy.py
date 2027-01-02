@@ -290,7 +290,7 @@ def event_stats(ts, o, c, flags):
 def correlation_table(daily_ret: pd.Series, slugs) -> dict:
     out = {}
     for slug in slugs:
-        path = ROOT / "research" / "new" / "curves" / f"{slug}.json"
+        path = ROOT / "research" / "strategies" / "curves" / f"{slug}.json"
         if not path.exists():
             continue
         d = json.loads(path.read_text())

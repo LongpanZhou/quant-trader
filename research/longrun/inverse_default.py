@@ -74,7 +74,7 @@ def main() -> None:
     rows = []
     for path in sorted(RESULTS.glob("*.json")):
         slug = path.stem
-        if slug == "family-close-location" or slug not in meta:
+        if slug in ("family-close-location", "overnight-crash-filter", "intraday-momentum", "letf-rebalance-flow") or slug not in meta:
             continue
         original = json.loads(path.read_text(encoding="utf-8"))
         if not original.get("ok") or "values" not in original:

@@ -493,21 +493,6 @@
    "run_from": "1999-03-10"
   },
   {
-   "slug": "intraday-momentum",
-   "start": "1999-03-10",
-   "end": "2026-12-21",
-   "cagr": 0.13452444537865738,
-   "dd": 0.6112718336374146,
-   "sharpe": 0.6207466379504117,
-   "multiple": 33.337445790000004,
-   "ruin": null,
-   "grade": "rough",
-   "pre2016_invested": 0.4945803068462484,
-   "late_series": [],
-   "data_from": "1999-03-10",
-   "run_from": "1999-03-10"
-  },
-  {
    "slug": "intraday-seasonality",
    "start": "1999-03-10",
    "end": "2026-12-21",
@@ -518,21 +503,6 @@
    "ruin": null,
    "grade": "unreliable",
    "pre2016_invested": 0.0,
-   "late_series": [],
-   "data_from": "1999-03-10",
-   "run_from": "1999-03-10"
-  },
-  {
-   "slug": "letf-rebalance-flow",
-   "start": "1999-03-10",
-   "end": "2026-12-21",
-   "cagr": 0.020302942843661187,
-   "dd": 0.8976491827652608,
-   "sharpe": 0.2651034039391877,
-   "multiple": 1.74794544,
-   "ruin": null,
-   "grade": "close",
-   "pre2016_invested": 0.24276380625615943,
    "late_series": [],
    "data_from": "1999-03-10",
    "run_from": "1999-03-10"
@@ -593,21 +563,6 @@
    "ruin": null,
    "grade": "close",
    "pre2016_invested": 0.6597991264250344,
-   "late_series": [],
-   "data_from": "1999-03-10",
-   "run_from": "1999-03-10"
-  },
-  {
-   "slug": "overnight-crash-filter",
-   "start": "1999-03-10",
-   "end": "2026-12-21",
-   "cagr": 0.036038288436802235,
-   "dd": 0.28966137000000003,
-   "sharpe": 0.4326150976373157,
-   "multiple": 2.6742187200000003,
-   "ruin": null,
-   "grade": "unreliable",
-   "pre2016_invested": 0.3716221970775389,
    "late_series": [],
    "data_from": "1999-03-10",
    "run_from": "1999-03-10"

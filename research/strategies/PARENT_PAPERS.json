@@ -32,7 +32,7 @@
     },
     "cheng2009": {
       "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
-      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120",
       "confidence": "high"
     },
     "brunnermeier2014": {
@@ -66,7 +66,7 @@
       "confidence": "high"
     },
     "cliff2008": {
-      "source": "Cliff, Cooper & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
+      "source": "Cooper, Cliff & Gulen (2008), Return Differences between Trading and Non-Trading Hours: Like Night and Day",
       "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1004081",
       "confidence": "high"
     },
@@ -76,8 +76,8 @@
       "confidence": "high"
     },
     "zarattini_im2024": {
-      "source": "Zarattini, Barbon & Aziz (2024), Beat the Market: Intraday Momentum",
-      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4729284",
+      "source": "Zarattini, Aziz & Barbon (2024), Beat the Market: An Effective Intraday Momentum Strategy for S&P500 ETF (SPY)",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4824172",
       "confidence": "high"
     },
     "nagel2012": {
@@ -91,7 +91,7 @@
       "confidence": "high"
     },
     "barbon2022": {
-      "source": "Barbon, Beckmeyer, Buraschi & Moerke (2022), Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows",
+      "source": "Barbon, Beckmeyer, Buraschi & Moerke (2022), Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows: Evidence from End-of-Day Stock Prices",
       "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=3925725",
       "confidence": "high"
     },
@@ -99,11 +99,6 @@
       "source": "Shum, Hejazi, Haryanto & Rodier (2016), Intraday Share Price Volatility and Leveraged ETF Rebalancing",
       "url": "https://doi.org/10.1093/rof/rfv061",
       "confidence": "high"
-    },
-    "mathis2022": {
-      "source": "Mathis & Moerke (2022), Leveraged ETF Rebalancing and End-of-Day Flow",
-      "url": "https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf",
-      "confidence": "medium"
     },
     "lee2000": {
       "source": "Lee & Swaminathan (2000), Price Momentum and Trading Volume",
@@ -121,9 +116,44 @@
       "confidence": "high"
     },
     "garcia2025": {
-      "source": "Garcia-Ares et al. (2025), Option returns: a tale of the expiration rollover day",
+      "source": "Garcia-Ares & Muravyev (2025), Option returns: a tale of the expiration rollover day",
       "url": "https://www.fma.org/assets/docs/Derivatives2025/GarciaAres.pdf",
       "confidence": "medium"
+    },
+    "lo_mackinlay1988": {
+      "source": "Lo & MacKinlay (1988), Stock Market Prices Do Not Follow Random Walks: Evidence from a Simple Specification Test",
+      "url": "https://doi.org/10.1093/rfs/1.1.41",
+      "confidence": "high"
+    },
+    "hurst1951": {
+      "source": "Hurst (1951), Long-Term Storage Capacity of Reservoirs",
+      "url": "https://doi.org/10.1061/TACEAT.0006518",
+      "confidence": "high"
+    },
+    "page1954": {
+      "source": "Page (1954), Continuous Inspection Schemes",
+      "url": "https://doi.org/10.1093/biomet/41.1-2.100",
+      "confidence": "high"
+    },
+    "maillard2010": {
+      "source": "Maillard, Roncalli & Teïletche (2010), The Properties of Equally Weighted Risk Contribution Portfolios",
+      "url": "https://doi.org/10.3905/jpm.2010.36.4.060",
+      "confidence": "high"
+    },
+    "hoerl1970": {
+      "source": "Hoerl & Kennard (1970), Ridge Regression: Biased Estimation for Nonorthogonal Problems",
+      "url": "https://doi.org/10.1080/00401706.1970.10488634",
+      "confidence": "high"
+    },
+    "lloyd1982": {
+      "source": "Lloyd (1982), Least Squares Quantization in PCM",
+      "url": "https://doi.org/10.1109/TIT.1982.1056489",
+      "confidence": "high"
+    },
+    "cox1958": {
+      "source": "Cox (1958), The Regression Analysis of Binary Sequences",
+      "url": "https://doi.org/10.1111/j.2517-6161.1958.tb00292.x",
+      "confidence": "high"
     }
   },
   "strategies": {
@@ -297,9 +327,9 @@
       {
         "paper": "brunnermeier2014",
         "idea": "The volatility paradox: low measured risk can build leverage and make the system fragile.",
-        "role": "supports",
-        "role_detail": "Supports the froth/stress mechanism",
-        "evidence": "Motivates switching to the defensive sleeve when the market is calm but fragile; does not test this 150/25 switch."
+        "role": "caveat",
+        "role_detail": "Caveat on buying more in calm markets",
+        "evidence": "The paper warns that calm periods can be fragile. This rule takes its most aggressive position when the market is calm."
       },
       {
         "paper": "avellaneda2010",
@@ -319,8 +349,8 @@
         "paper": "moreira2017",
         "idea": "Volatility-managed exposure reduces risk in high-vol states.",
         "role": "supports",
-        "role_detail": "Supports the defensive sleeve logic",
-        "evidence": "The stress sleeve is a regime-based de-risking rule, not the paper's continuous vol target."
+        "role_detail": "Supports cutting risk when volatility is high",
+        "evidence": "The rule only switches at VIX 25; it is not the continuous volatility scaling tested in the paper."
       }
     ],
     "family-short-reversal": [
@@ -379,7 +409,7 @@
       },
       {
         "paper": "gao2018",
-        "idea": "The first half-hour return predicts later intraday returns.",
+        "idea": "The first half-hour return predicts the last half-hour return.",
         "role": "supports",
         "role_detail": "Supports the first-half-hour signal",
         "evidence": "Independent evidence for the opening-drive premise."
@@ -388,15 +418,15 @@
     "family-rebalance-flow": [
       {
         "paper": "ivanov2018",
-        "idea": "Leveraged-ETF rebalancing creates transitory late-day price pressure.",
-        "role": "inspired",
-        "role_detail": "Inspired the rebalance-flow mechanism",
-        "evidence": "Supports the claim that late-day LETF demand can reverse; the exact 30-minute signal is an own test."
+        "idea": "Money flowing in and out of leveraged ETFs offsets much of their rebalancing; the late-day effect is measurable but too small to matter economically.",
+        "role": "caveat",
+        "role_detail": "Evidence against the mechanism",
+        "evidence": "The paper finds no economically meaningful effect, so it argues against this rule."
       },
       {
         "paper": "barbon2022",
         "idea": "LETF and option rebalancing create measurable end-of-day flow.",
-        "role": "supports",
+        "role": "inspired",
         "role_detail": "Supports the end-of-day flow",
         "evidence": "Documents the flow channel; not the exact QQQ up-day + strong-close rule."
       },
@@ -406,13 +436,6 @@
         "role": "supports",
         "role_detail": "Supports the closing-window focus",
         "evidence": "Motivates the last-30-minute condition."
-      },
-      {
-        "paper": "mathis2022",
-        "idea": "End-of-day flow pressure is transitory.",
-        "role": "supports",
-        "role_detail": "Supports the reversal after the close",
-        "evidence": "Supports the BIL-after-the-close design; the holding period is an own test."
       }
     ],
     "family-sector-rotation": [
@@ -483,6 +506,13 @@
         "role": "validity",
         "role_detail": "Validation protocol, not signal evidence",
         "evidence": "Used for the walk-forward and holdout discipline, not as evidence that the model works."
+      },
+      {
+        "paper": "hoerl1970",
+        "idea": "Formula: b = (X'X + lambda I)^-1 X'y, with lambda = 30",
+        "role": "method",
+        "role_detail": "Source of the calculation, not of the trading idea.",
+        "evidence": "The paper covers the estimator, not its use on returns."
       }
     ],
     "fomc-opex-window": [
@@ -492,6 +522,58 @@
         "role": "supports",
         "role_detail": "Supports the OpEx sleeve, not the FOMC sleeve",
         "evidence": "Motivates the OpEx window; the FOMC window and the volatility throttle are own tests."
+      }
+    ],
+    "family-hurst-persistence": [
+      {
+        "paper": "lo_mackinlay1988",
+        "idea": "Formula: VR(5) = variance of 5-day returns / (5 x variance of 1-day returns); H = 0.5 + ln VR(5) / (2 ln 5)",
+        "role": "method",
+        "role_detail": "Source of the calculation, not of the trading idea.",
+        "evidence": "The variance ratio is theirs. Turning it into H assumes returns scale like a fractional random walk."
+      },
+      {
+        "paper": "hurst1951",
+        "idea": "The exponent H and its reading: above 0.5 trends persist, below 0.5 they reverse",
+        "role": "method",
+        "role_detail": "Source of the calculation, not of the trading idea.",
+        "evidence": "Hurst used a rescaled-range estimate on river levels, not a variance ratio on prices."
+      }
+    ],
+    "family-change-point": [
+      {
+        "paper": "page1954",
+        "idea": "Formula: S+ = max(0, S+ + x - k) and S- = max(0, S- - x - k); act when one passes 3",
+        "role": "method",
+        "role_detail": "Source of the calculation, not of the trading idea.",
+        "evidence": "The CUSUM test is theirs. Its use on up and down days, and the threshold of 3, are own choices."
+      }
+    ],
+    "risk-parity-hrp": [
+      {
+        "paper": "maillard2010",
+        "idea": "Formula: with two assets, equal risk contributions give weights proportional to 1 / volatility, whatever their correlation",
+        "role": "method",
+        "role_detail": "Source of the calculation, not of the trading idea.",
+        "evidence": "The limits of 10% and 50% for TQQQ are own choices."
+      }
+    ],
+    "ml-classifier": [
+      {
+        "paper": "lloyd1982",
+        "idea": "The k-means steps: assign each day to the nearest centre, move each centre to the mean of its days, repeat",
+        "role": "method",
+        "role_detail": "Source of the calculation, not of the trading idea.",
+        "evidence": "The paper covers the algorithm, not market states."
+      }
+    ],
+    "ml-crash-overlay-winner": [
+      {
+        "paper": "cox1958",
+        "idea": "Formula: P = 1 / (1 + e^-(a + b'x)), fitted with an L2 penalty",
+        "role": "method",
+        "role_detail": "Source of the calculation, not of the trading idea.",
+        "evidence": "The paper covers the model, not crashes. The penalty of 10 is an own choice."
       }
     ]
   }

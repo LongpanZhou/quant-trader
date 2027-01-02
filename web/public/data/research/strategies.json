@@ -37,8 +37,8 @@
      "url": "https://www.aeaweb.org/articles?id=10.1257/aer.104.2.379"
     },
     {
-     "label": "Cheng & Madhavan (2009) \u00b7 The Dynamics of Leveraged ETF Returns",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+     "label": "Cheng & Madhavan (2009) \u00b7 The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120"
     },
     {
      "label": "FinLab \u00b7 Leveraged ETF Decay",
@@ -525,7 +525,7 @@
     },
     {
      "label": "Cheng & Madhavan 2009",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120"
     },
     {
      "label": "Bondarenko, O., & Muravyev, D. (2021) / Market Return Around the Clock: A Puzzle (NY Fed S",
@@ -593,7 +593,7 @@
     {
      "idea": "A 3x daily-reset ETF inherits an overnight gap at roughly 3x and cannot be hedged intraday.",
      "source": "Cheng, M., & Madhavan, A. (2009) / The Dynamics of Leveraged and Inverse Exchange-Traded Funds (JOIM 7(4))",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120",
      "source_type": "paper",
      "role": "supports assumption",
      "evidence": "Explains daily re-leveraging, path dependence and end-of-day rebalancing flows in leveraged ETFs; motivates both the size of the overnight gap exposure and the need for an ex-ante filter rather than only an intraday stop.",
@@ -760,8 +760,8 @@
      "url": "https://doi.org/10.1016/j.jfineco.2019.03.011"
     },
     {
-     "label": "Cheng & Madhavan (2009) \u00b7 The Dynamics of Leveraged ETF Returns",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+     "label": "Cheng & Madhavan (2009) \u00b7 The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120"
     },
     {
      "label": "Haghani, Ragulin & Dewey \u00b7 Night Moves: Overnight Drift",
@@ -807,7 +807,7 @@
     {
      "idea": "Daily re-leveraging of 3x ETFs creates path dependence and end-of-day rebalancing flows.",
      "source": "Cheng & Madhavan (2009) / The Dynamics of Leveraged and Inverse Exchange-Traded Funds, JOIM",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120",
      "source_type": "paper",
      "role": "supports assumption",
      "evidence": "Explains the daily reset/path dependence of TQQQ and the mechanical end-of-day hedging flows. Used to motivate the leveraged-ETF channel and the caveat that TQQQ's realized path and future rebalancing flows may differ from a simple 3x overlay.",
@@ -907,8 +907,8 @@
      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=962461"
     },
     {
-     "label": "Cheng & Madhavan (2009) \u00b7 The Dynamics of Leveraged ETF Returns",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+     "label": "Cheng & Madhavan (2009) \u00b7 The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120"
     },
     {
      "label": "\u22122.5, \u22121.5), nothing at the extreme), and the intraday-VWAP\ndeviation is even tighter \u2014 th",
@@ -1794,11 +1794,11 @@
     },
     {
      "label": "Asness, Frazzini & Pedersen (2012) \u00b7 Leverage Aversion and Risk Parity",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2149341"
+     "url": "https://doi.org/10.2469/faj.v68.n1.1"
     },
     {
      "label": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120"
     },
     {
      "label": "Kaminski & Lo (2014), When Do Stop-Loss Rules Stop Losses?",
@@ -1818,7 +1818,7 @@
     {
      "idea": "Risk parity / equal risk contribution as the allocation principle across assets.",
      "source": "Asness, Frazzini & Pedersen (2012), Leverage Aversion and Risk Parity",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2149341",
+     "url": "https://doi.org/10.2469/faj.v68.n1.1",
      "source_type": "paper",
      "role": "tested only",
      "evidence": "Motivated the ERC/inverse-vol tests. On this asset set the literal rule gives 1.03% QQQ / 0.34% TQQQ / 98.63% BIL, so only the risk-budgeting idea survived into the vol target; the equal-risk portfolio itself was rejected.",
@@ -1827,7 +1827,7 @@
     {
      "idea": "A 3x daily-reset ETF is the same factor at 3x leverage, so QQQ/TQQQ is a leverage choice, not a diversifier; multi-day returns are path-dependent.",
      "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120",
      "source_type": "paper",
      "role": "supports assumption",
      "evidence": "Explains why the QQQ/TQQQ covariance matrix is near-singular. Verified empirically on this data: 10-year daily correlation 0.99951, average 60-day correlation 0.99986, annualised vols 22.6% (QQQ) and 67.4% (TQQQ).",
@@ -2315,8 +2315,8 @@
      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4710812"
     },
     {
-     "label": "Cheng & Madhavan (2009) \u00b7 The Dynamics of Leveraged ETF Returns",
-     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+     "label": "Cheng & Madhavan (2009) \u00b7 The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+     "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120"
     },
     {
      "label": "Barbon et al. (2022) / Liquidity Provision to Leveraged ETFs and Equity Options Rebalancin",

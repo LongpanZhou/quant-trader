@@ -44,6 +44,8 @@ Average target weights: QQQ 0.0%, TQQQ 48.4%, BIL 51.6%.
 | 2022 | -7.8% | -79.7% | -33.2% |
 | 2023 | 51.7% | 204.9% | 55.9% |
 
+Each year runs from the close of its first session to its last close, so the move into the first session of a year is not counted and the years do not multiply to the total.
+
 ## 4. Subperiods
 
 | period | strategy CAGR | strategy DD | Sharpe | TQQQ CAGR | TQQQ DD |

@@ -24,11 +24,11 @@ through time.**
 
 | Window | regime switch | ratio-froth |
 |---|---:|---:|
-| 2024 | **108.71%** | 89.73% |
-| 2025 | 20.49% | **83.35%** |
-| 2026 YTD | 0.79% | **29.83%** |
-| Trailing 1 year | 13.67% | **37.35%** |
-| Trailing 6 months | **−12.98%** | 23.42% |
+| 2024 | **108.01%** | 86.47% |
+| 2025 | 20.27% | **78.20%** |
+| 2026 to October 23 | 5.36% | **23.75%** |
+| Year to October 23, 2026 | 19.82% | **39.81%** |
+| Six months to October 23, 2026 | −1.70% | **12.99%** |
 | 2024-2026 holdout | 38.70% | **65.40%** |
 
 The overlay wins in 2024 and over the full window, but materially underperforms
@@ -54,8 +54,8 @@ Development-window CAGR (1 bp):
 | 200 | 57.18% | 70.41% | 68.03% |
 
 The 150/25 cell is the development-grid maximum. That is a selection-bias
-caveat. The full and holdout results are out-of-sample, but the recent table
-shows the edge is period-dependent.
+caveat. Only the 2024-2026 holdout is out-of-sample: the full window includes the
+years the cell was chosen on. The recent table shows the edge is period-dependent.
 
 ## Why this is an overlay
 

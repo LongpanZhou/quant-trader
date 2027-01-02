@@ -13,6 +13,15 @@
   "verdict": "overlay-only",
   "reason": "F1 t=1.35; unconditional every-night 35.0% vs conditional 19.7%. The filter destroys the overnight premium it claims to time."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward, 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": "research/strategies/time-of-day/report.md",
   "hypothesis": "research/strategies/time-of-day/HYPOTHESIS.md",

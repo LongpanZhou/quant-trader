@@ -20,6 +20,7 @@ PARENT_PAPERS = (
 )
 WEB = ROOT / "web"
 INDEX = WEB / "public" / "data" / "research" / "rebuild.json"
+SCREEN = json.loads((NEW / "SCREEN.json").read_text(encoding="utf-8"))["strategies"]
 AUDIT = ROOT / "research" / "archive" / "revisit" / "WHY_UNDERPERFORM.md"
 OUT = WEB / "public" / "data" / "research"
 META = {s["slug"]: s for s in json.loads((NEW / "META.json").read_text(encoding="utf-8"))["strategies"]}
@@ -30,32 +31,211 @@ LIBRARY_STATUS = {
 VERIFIED_OVERRIDES = {
     "ratio-froth": {
         "verdict": "Verified - trend/ratio overlay",
-        "reason": "Clean 2016-2026 rerun: dev 61.56% / 39.11% / 1.47; holdout "
-                  "65.40% / 26.50% / 1.40; full 62.21% / 36.65% / 1.43 at 1 bp. "
-                  "The frozen wrapper and holdout are verified.",
+        "reason": "2016-2023: 61.56% CAGR / 36.65% drawdown / 1.45 Sharpe; 2024-2026: "
+                  "65.40% / 26.50% / 1.40; 2016-2026: 62.21% / 36.65% / 1.43, at 1 bp.",
     },
     "family-regime-switch": {
         "verdict": "Verified - period-dependent overlay",
         "reason": "Full 2016-2026: 63.59% / 31.22% / 1.57 vs ratio-froth "
                   "62.21% / 36.65% / 1.43. The lead is not current: 2025 "
-                  "20.49% vs 83.35%, 2026 YTD 0.79% vs 29.83%, trailing 1y "
-                  "13.67% vs 37.35%. Manual two-strategy overlay; research "
-                  "record, not a live edge.",
+                  "20.27% vs 78.20%, 2026 to October 23 5.36% vs 23.75%, the "
+                  "year to October 23, 2026 19.82% vs 39.81%. A mix of two "
+                  "strategies made by hand; a research record, not a live edge.",
     },
     "vol-scaled-crash-stop": {
         "verdict": "Verified - vol crash stop",
-        "reason": "Shared-runner OHLC/ATR adapter: dev 57.84% / 39.29% / 1.42, "
-                  "holdout 34.89%, full 51.46% / 39.29% / 1.29. Own-main cut "
-                  "tests at 2020-03-12 and 2022-09-13 are exact.",
+        "reason": "2016-2023: 57.65% CAGR / 37.88% drawdown / 1.39 Sharpe; "
+                  "2024-2026: 34.89% CAGR; 2016-2026: 51.32% / 37.88% / 1.26, at 1 bp.",
     },
 }
 
 BRIEF_CAVEATS = {
-    "family-regime-switch": (
-        "Full-window lead is period-dependent: 2025 20.49% vs ratio-froth 83.35%; "
-        "2026 YTD 0.79% vs 29.83%; trailing 1 year 13.67% vs 37.35%; 2024-2026 "
-        "holdout 38.70% vs 65.40%. Treat it as a research overlay, not a current edge."
+    "ratio-froth": (
+        "Its settings were picked on data that includes 2024-2026: the 200-day average and the 0.18 limit are one of 35 pairs scored on "
+        "2017-2026 and 2021-2026, and the base rule came from the same years. No part of 2017-2026 is an independent test. Only sessions after "
+        "October 23, 2026 are."
     ),
+    "vol-scaled-crash-stop": (
+        "Its stop distance (0.7 of the average daily range, 2.5% to 4%) was picked from a sweep on 2017-2026, so its 2024-2026 result is not an "
+        "independent test. Only sessions after October 23, 2026 are."
+    ),
+    "nasdaq-leveraged-trend": (
+        "The 165-day average and the 40% volatility target were picked from a five-year sweep that ends in October 2026, so its 2024-2026 result "
+        "is not an independent test. Only sessions after October 23, 2026 are."
+    ),
+    "vol-term-structure": (
+        "It takes its 165-day trend length from a five-year sweep that ends in October 2026, so its 2024-2026 result is only partly independent."
+    ),
+    "family-intraday-microstructure-day": (
+        "It was kept because its full 2016-2026 result passed, and that depends on 2024-2026, so those years are not an independent test. It "
+        "trades often: at 5 bp per side it makes 17.2% a year instead of 41%."
+    ),
+    "family-regime-switch": (
+        "The lead over the full window depends on the period: 2025 20.27% vs ratio-froth 78.20%; "
+        "2026 to October 23 5.36% vs 23.75%; the year to October 23, 2026 19.82% vs 39.81%; "
+        "2024-2026 38.70% vs 65.40% a year. Treat it as a research overlay, not a current edge."
+    ),
+}
+
+# What the page says when the saved notes describe a plan, a placebo or an older
+# version instead of the rule in strategy.py. Checked against the code on 2027-01-01.
+BRIEF_OVERRIDES = {
+    "overnight-crash-filter": {
+        "origin": "The investment rule in Lou, Polk & Skouras's The Day Destroys the Night, Night Extends the Day. Trading QQQ and the position limits are our own choices.",
+        "mechanism": "Lou, Polk and Skouras find that years of high overnight returns are followed by low returns during the day. They read it as enthusiastic investors pushing prices up at the open and others selling into it later.",
+        "steps": [
+                "Each month, compound SPY's overnight returns (close to next open, dividends included).",
+                "Average them with a weight of 1/121 on the newest month, which halves a month's weight after about seven years.",
+                "On the first session of a quarter, compare the average with its own history: z is how many standard deviations it is above its mean so far.",
+                "Hold minus z times the account in QQQ from the next open: long if z is negative, short if positive. Limits: 3 times long (with TQQQ), 2 times short.",
+                "Keep the money not in QQQ or TQQQ in T-bills."
+        ],
+        "caveat": "The main finding reproduces on SPY for the paper's own years, but the rule was short most of the time from 2016 while QQQ rose 19.6% a year. The paper measures return beyond market risk, not total return. 5 bp per side barely changes the result; the borrow fee is charged at 0.5% a year.",
+    },
+    "intraday-momentum": {
+        "origin": "The timing strategy in Baltussen, Da, Lammers & Martens (2021), Hedging demand and market intraday momentum. Using QQQ instead of futures is our own choice.",
+        "mechanism": "Option dealers and leveraged funds hedge near the close in the direction of the day's move, which pushes the last half hour the same way.",
+        "steps": [
+                "At 15:30, measure QQQ's return since the previous session's close.",
+                "If it is positive, buy QQQ with the whole account; otherwise short the same amount.",
+                "Close the position at the 15:59 open. Hold cash the rest of the time.",
+                "Skip days with an early close."
+        ],
+        "caveat": "Before costs it made 5.8% a year to May 2020 and lost 0.2% a year after. It trades twice a day, so each basis point per side costs about 5 points a year: at 5 bp it loses 20.6% a year. It closes every day, so no borrow fee applies.",
+    },
+    "letf-rebalance-flow": {
+        "origin": "Adapted from the leveraged-ETF strategy in Barbon, Beckmeyer, Buraschi & Moerke. Ranking QQQ against its own past, instead of stocks against each other, is our own choice.",
+        "mechanism": "A leveraged fund must buy after a rise and sell after a fall to keep its leverage, and does so near the close. Large forced trades may push prices the same way for the last half hour.",
+        "steps": [
+                "At 15:30, work out the funds' required trade: leverage x (leverage - 1) x assets x QQQ's return since yesterday's close, added over QLD, TQQQ, PSQ, QID and SQQQ.",
+                "Divide it by QQQ's average dollar volume in the last half hour over the past 21 sessions.",
+                "Compare the result with the past 252 sessions (at least 60).",
+                "Top tenth: buy QQQ with the whole account. Bottom tenth: short the same amount. Otherwise stay in cash.",
+                "Close the position at the 15:59 open. Skip days with an early close."
+        ],
+        "caveat": "This is an application of the paper, not a copy. Even before costs the effect on QQQ is not statistically significant, and it has been negative since 2024. The paper's own version of this trade has a Sharpe ratio of 0.05 after costs.",
+    },
+    "dual-speed-regime": {
+        "steps": [
+            "Build 60-minute QQQ bars and two averages of their closes, EMA(10) and EMA(30).",
+            "Buy TQQQ when EMA(10) is above EMA(30): 100% when the gap is above 0.30%, otherwise 50%. The rest stays in cash.",
+            "Keep the position, nights included, while the trend is up. Sell when EMA(10) falls below EMA(30).",
+            "Also sell when TQQQ's 60-minute close is more than 2.5 x ATR(14) below its highest 60-minute close since entry, and do not buy again that day.",
+        ],
+        "caveat": (
+            "Holding overnight was chosen after seeing the 2016-2023 results, so those years are not an independent test: 41.2% a year then, "
+            "15.0% a year from 2024 to October 23, 2026. At 5 bp per side the full period falls from 33.9% to 27.3% a year. An earlier version "
+            "that sold every afternoon made 5.15% a year. The record was corrected on January 1, 2027: the code used to sell at 9:31 every "
+            "morning and buy back at 10:30, which was a mistake."
+        ),
+    },
+    "event-risk-overlay": {
+        "mechanism": (
+            "Hypothesis: the monthly option-expiry session is weak because dealers' hedges roll off and covered-call "
+            "writers trade the same settlement. The rule owns TQQQ around that session and steps aside for the session itself."
+        ),
+        "steps": [
+            "Find the monthly expiry session: the third Friday, or the session before it on an exchange holiday.",
+            "Hold TQQQ from four sessions before expiry to one session before, and from one to two sessions after, nights included.",
+            "Hold T-bills on the expiry session and on every other session.",
+            "Halve the TQQQ position when QQQ's 20-session volatility, measured at the prior close, is above 25% a year.",
+        ],
+    },
+    "family-breadth": {
+        "why": "Idea: a rally in which the average stock keeps up with the largest ones is safer to own with leverage than a narrow one.",
+        "caveat": (
+            "It missed its own development target by 1.1 points a year, and its worst drawdown, in the 2022 bear market, was 63.6%. "
+            "Narrow markets can also rise for a long time, and then the rule stays out."
+        ),
+    },
+    "family-crypto-risk-appetite": {
+        "why": "Idea: Bitcoin trades around the clock and reacts quickly to changes in risk appetite, so its recent trend may show when leverage is rewarded.",
+        "caveat": (
+            "2023 alone returned 276% and carries much of the record; 2022 lost 58%. Until 2027-01-01 this page showed 46.5% a year with a 52.0% "
+            "drawdown, because the Bitcoin prices were dated one day early and the signal saw the next day's price."
+        ),
+    },
+    "family-yen-carry": {
+        "caveat": (
+            "It returned less than half of TQQQ's 37.5% a year, and lost 65% in 2022. Until 2027-01-01 this page showed 18.2% a year with a 71.5% "
+            "drawdown, because the yen prices were dated one day early and the signal saw the next day's price."
+        ),
+    },
+    "family-sector-rotation": {
+        "why": "Idea: investors prefer technology to utilities when they want risk, so the XLK/XLU ratio shows their appetite.",
+    },
+    "family-rates-volatility": {
+        "caveat": (
+            "The rule was picked after looking at the same 2016-2023 data, so those years are not an independent test. "
+            "From 2024 to October 23, 2026 it returned 30.9% a year with a 41.9% drawdown."
+        ),
+    },
+    "relative-value-tqqq": {
+        "caveat": (
+            "The rule and its settings were chosen on 2016-2023 data. In the years after that it returned 32.1% a year with a 42.5% "
+            "drawdown, to October 23, 2026. Nearby settings give uneven results, and the filter lowers leverage but keeps QQQ, so it still "
+            "falls in a bear market."
+        ),
+    },
+    "intraday-seasonality": {
+        "steps": [
+            "At the 15:58 close, measure QQQ's return since its 09:30 open.",
+            "If QQQ is down 1% or more, buy TQQQ at the 15:59 open with the whole account.",
+            "Sell at 15:01 in the next session.",
+            "Hold T-bills at all other times. There is no stop.",
+        ],
+    },
+    "ml-crash-overlay-winner": {
+        "mechanism": (
+            "TQQQ falls behind three times QQQ's return when the path is choppy. A model estimates each day whether the next five "
+            "sessions will be among the worst quarter for that gap, and the rule picks TQQQ, QQQ or T-bills from the estimate."
+        ),
+        "steps": [
+            "Label: whether TQQQ's gap to three times QQQ over the next five sessions falls in the worst quarter.",
+            "Inputs: QQQ returns, volatility, skew, drawdown, range, volume and gaps, plus TQQQ's recent gap to three times QQQ.",
+            "Model: logistic regression with an L2 penalty of 10, trained on the last 750 sessions and refitted once a year. The last six training rows are dropped so no label reaches into the test year.",
+            "Rank today's probability against the past 252 sessions.",
+            "Rank below 15%: TQQQ. From 15% to 70%: QQQ. 70% or higher: T-bills.",
+            "Keep a position for at least five sessions, except that a move to T-bills happens at once.",
+        ],
+    },
+    "ml-classifier": {
+        "mechanism": (
+            "Groups past days into three market states without being told what they mean, then holds the asset that did best after "
+            "similar days. The groups are rebuilt each month from past data only."
+        ),
+    },
+    "risk-parity-hrp": {
+        "mechanism": (
+            "Splits a small risky sleeve between QQQ and TQQQ so both add the same risk, and makes the sleeve larger after a short "
+            "jump in volatility and smaller when volatility stays high."
+        ),
+        "steps": [
+            "Weight QQQ and TQQQ by the inverse of their 60-session volatility, with TQQQ between 10% and 50% of the sleeve (usually about 25%).",
+            "Put 35% of the account in the sleeve. Add or remove up to 20 points as QQQ's 20-session volatility moves above or below its 120-session volatility.",
+            "Cut that adjustment by up to 70% when the 120-session volatility is far above its three-year median.",
+            "Cap the sleeve so its forecast volatility is at most 18% a year, and keep it between 3% and 60% of the account.",
+            "Halve the sleeve when the strategy is 12% below its peak, and cut it to a fifth at 20% below. Restore it at 14% and 6% below.",
+            "Hold T-bills with the rest. Every input uses the prior close.",
+        ],
+    },
+    "vol-scaled-crash-stop": {
+        "mechanism": "Owns TQQQ every day, holds less when its daily range is wide, and sells for the day when it falls too far below its open.",
+        "steps": [
+            "Measure TQQQ's average true range over 14 sessions (ATR) as a share of its price, through the prior close.",
+            "Hold TQQQ at 4% divided by ATR, between 40% and 100% of the account. The rest is in T-bills.",
+            "Set a stop 0.7 x ATR below the session's open, never closer than 2.5% or wider than 4%.",
+            "If a one-minute close is below the stop, move to T-bills at the next minute for the rest of the session and the night.",
+            "Buy back at the next session's open.",
+        ],
+    },
+    "family-volume-skew": {
+        "caveat": (
+            "The record depends on 2020: without that year the development return falls from about 42% to 34% a year. "
+            "From 2024 to October 23, 2026 it returned 14.9% a year, with a 46% drawdown in 2024. It trades almost every signal day, so "
+            "costs matter: in development it earned 19.3% a year at 10 bp per side."
+        ),
+    },
 }
 
 URL_RE = re.compile(r"<?(https?://[^\s>)]+)>?")
@@ -168,7 +348,10 @@ def brief_paragraphs(markdown: str, limit: int = 2) -> str:
         if not block or block.startswith(("#", "|", ">")):
             continue
         if re.match(r"^(?:[-*]|\d+[.)])\s+", block):
-            out.extend(list_items(block, 3))
+            out.extend(
+                item if item.endswith((".", "!", "?", ":")) else item + "."
+                for item in list_items(block, 3)
+            )
             break
         text = clean(block)
         if text:
@@ -378,6 +561,12 @@ def build_brief(hypothesis_md: str, report_md: str, spec_md: str,
             "No paper tests this exact rule. The linked papers support the "
             "components listed in Provenance."
         )
+    method = source_labels(cards or [], papers, roles=("method",), include_papers=False)
+    if not origin and method:
+        origin = (
+            "No paper tests this trading rule; it is the project's own idea. "
+            "The calculation it uses is published: " + "; ".join(method) + "."
+        )
     if not origin and papers:
         origin = (
             "No paper tests this exact rule. The linked papers cover the "
@@ -428,7 +617,7 @@ def build_brief(hypothesis_md: str, report_md: str, spec_md: str,
         if summary_ok:
             mechanism = summary
 
-    steps = rules[:6]
+    steps = list(rules)
     if not steps:
         steps_section = section_first(
             hypothesis_md,
@@ -702,18 +891,12 @@ def parse_tables(markdown: str) -> list[dict]:
 
 
 def parse_rules(markdown: str) -> list[str]:
-    rules = []
-    for line in markdown.splitlines():
-        m = re.match(r"^\s*(?:\d+[.)]|[-*])\s+(.+)$", line)
-        if not m:
-            continue
-        text = clean(m.group(1))
-        if len(text) < 12:
-            continue
-        if text.lower().startswith(("claim", "role", "confidence", "why not")):
-            continue
-        rules.append(text)
-    return rules[:8]
+    """Top-level bullets of the rules section, each with its wrapped lines."""
+    return [
+        text for text in list_items(markdown, 50)
+        if len(text) >= 12
+        and not text.lower().startswith(("claim", "role", "confidence", "why not"))
+    ][:12]
 
 
 def parse_assessments() -> dict[str, dict[str, str]]:
@@ -875,6 +1058,8 @@ def main() -> None:
                             row.get("tagline", ""), row.get("summary", ""))
         if slug in BRIEF_CAVEATS:
             brief["caveat"] = BRIEF_CAVEATS[slug]
+        brief.update(BRIEF_OVERRIDES.get(slug, {}))
+        rules = BRIEF_OVERRIDES.get(slug, {}).get("steps", rules)
         detail = {
             "slug": slug,
             "name": row["name"],
@@ -887,6 +1072,7 @@ def main() -> None:
             },
             "status": LIBRARY_STATUS.get(slug, "verified-full"),
             "assessment": assessment,
+            "screen": SCREEN.get(slug),
             "paths": {
                 "report": rel(report_path),
                 "hypothesis": rel(hyp_path),

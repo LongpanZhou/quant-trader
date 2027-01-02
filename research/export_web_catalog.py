@@ -19,6 +19,7 @@ bot_meta = {
     s["slug"]: s
     for s in json.loads((WEB / "public" / "data" / "strategies.json").read_text(encoding="utf-8"))["strategies"]
 }
+SCREEN = json.loads((STRATEGIES / "SCREEN.json").read_text(encoding="utf-8"))["strategies"]
 library = json.loads((WEB / "public" / "data" / "research" / "rebuild.json").read_text(encoding="utf-8"))
 # 1999-2026 long-run approximations (research/longrun/export_web.py), when present.
 _long_path = WEB / "public" / "data" / "compare" / "long" / "index.json"
@@ -42,6 +43,7 @@ def entry(slug: str, name: str, tagline: str, summary: str) -> dict:
         "summary": summary,
         "href": f"/strategies/{slug}",
         "adjustable": can_adjust,
+        "archived": SCREEN.get(slug, {}).get("archived", False),
         "accent": bot.get("accent", "#9ae6a5"),
         "tags": bot.get("tags", []),
         **({"long": {k: long_run[slug][k] for k in ("start", "cagr", "dd", "sharpe", "grade")}}

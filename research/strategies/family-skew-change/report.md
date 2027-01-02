@@ -1,8 +1,12 @@
 # SKEW tail-risk impulse — report
 
-**Dev:** 43.88% CAGR / 54.33% DD / 1.08 Sharpe.  
-**Full:** 32.20% CAGR / 54.33% DD / 0.90 Sharpe; 577 full fills.  
-**2024-2026 holdout:** 4.00% CAGR / 42.79% DD / 0.29 Sharpe.
+> **Record replaced on 2027-01-01.** The first record gave 32.20% a year over 2016-2026. Its signals stopped on 2026-09-21 and the last value was
+> carried to 2026-10-23; its SKEW closes were also a session late on about 300 days. It now uses Cboe's own closes. With complete data: 29.33% a year, 54.66% drawdown, 0.85 Sharpe;
+> -3.90% a year from 2024.
+
+**Dev:** 43.61% CAGR / 54.66% DD / 1.09 Sharpe.  
+**Full:** 29.33% CAGR / 54.66% DD / 0.85 Sharpe; 607 full fills.  
+**2024-2026 holdout:** -3.90% CAGR / 40.28% DD / 0.07 Sharpe.
 
 ## Rules
 

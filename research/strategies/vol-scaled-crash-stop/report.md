@@ -202,8 +202,8 @@ multi-month bear, which is exactly the shared base it was supposed to replace.
 | Stops add value under momentum / negative conditional skew | Kaminski & Lo (2014), https://papers.ssrn.com/sol3/papers.cfm?abstract_id=968338 | supports assumption |
 | Volatility-scaled risk exposure | Moreira & Muir (2017), https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2659431 | supports assumption |
 | Volatility clustering makes fixed distances regime-dependent | Arrow Algo, https://arrowalgo.com/volatility-clustering | supports assumption |
-| Leveraged ETFs rebalance at the close; flows can amplify declines | Cheng & Madhavan (2009), https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995; Avellaneda & Zhang (2010), https://epubs.siam.org/doi/10.1137/090760805 | mechanism |
-| LETF/option rebalancing price effects are transitory and reverse the next day | Mathis & Moerke (2022), https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf | boundary condition (why the exit is overnight only) |
+| Leveraged ETFs rebalance at the close; flows can amplify declines | Cheng & Madhavan (2009), https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120; Avellaneda & Zhang (2010), https://epubs.siam.org/doi/10.1137/090760805 | mechanism |
+| LETF/option rebalancing price effects are transitory and reverse the next day | Barbon, Beckmeyer, Buraschi & Moerke (2022), https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf | boundary condition (why the exit is overnight only) |
 | Post-decline end-of-day flow and late-day volatility | Lenkey (2024), https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4710812; ETF.com, https://www.etf.com/sections/equity/one-bad-day-levered-qqq-etf-case-study | mechanism |
 | Trigger -> next-open mean -0.46%, median -0.32%, 204 events | Own test, round-2 event study (204 stop events) | primary evidence |
 | 4% cap, 2.5% floor, 0.70 multiplier, 0.040 sizing target | Own test / no external source (round-2 plateau; 4% inherited from the round-1 stop) | design |

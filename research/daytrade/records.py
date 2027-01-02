@@ -64,7 +64,7 @@ RECORDS = {
                   "year, then 79.7% against 40.9%, with worst drops of 73.3% and 48.9%."},
     "drive": {
         "name": "Opening drive", "tagline": "Own QQQ for the day only after a strong first 15 minutes",
-        "origin": "Opening-range papers buy a strong open. The main library's opening-drive strategy uses the same idea in TQQQ, flat overnight. "
+        "origin": "Opening-range papers buy a strong open. Opening-drive intraday, in the long-term library, uses the same idea in TQQQ and is flat overnight. "
                   "This version keeps QQQ overnight.",
         "rules": ["Hold QQQ at 1x every night; sell it at 9:31.", "At 9:45, if QQQ is more than 0.15% above its open: 2x for the rest of the session.",
                   "Otherwise hold nothing until the close.", "Back to 1x at the close."],
@@ -144,7 +144,7 @@ RECORDS = {
                     src(GAO, "supports", "Early returns predict the last half hour", "The 90-minute window is an own choice.")],
         "caveat": "Failed: 18.6% a year in 2024-2026 against QQQ's 21.4%."},
     "upvolume": {
-        "name": "After heavy selling volume", "tagline": "Buy the session after a day dominated by selling",
+        "name": "After little buying volume", "tagline": "Hold double after a day when rising minutes had less volume than usual",
         "origin": "Campbell, Grossman & Wang: price falls on heavy volume tend to reverse.",
         "rules": ["Hold QQQ at 1x every night.", "If yesterday's share of volume in rising minutes was below its 60-day median: 2x for the session. Otherwise nothing.",
                   "Back to 1x at the close."],
@@ -156,7 +156,7 @@ RECORDS = {
     "fomc": {
         "name": "Fed mornings", "tagline": "Hold double before scheduled Fed decisions",
         "origin": "Lucca & Moench found that much of the stock market's yearly gain came in the hours before Fed announcements.",
-        "rules": ["Hold QQQ at 1x.", "On days with a scheduled Fed decision: 2x from 9:31 until 13:54.", "Then back to 1x."],
+        "rules": ["Hold QQQ at 1x.", "On days with a scheduled Fed decision: 2x from 9:31 until 13:55.", "Then back to 1x."],
         "why": "Investors are paid for holding risk before a known, important event.",
         "falsify": ["A 2024-2026 result below QQQ. This happened."],
         "sources": [src(FED, "inspired", "The market rises before scheduled Fed decisions", "S&P 500 until 2011, over 24 hours; much of that gain is overnight.")],

@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { FormulaTable } from "@/components/formulas";
 import { ResearchLibrary } from "@/components/research-library";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
-import { researchStrategyCount } from "@/lib/research-count";
+import { archivedCount, researchStrategyCount } from "@/lib/research-count";
+import { pct } from "@/lib/format";
+import { provenanceCounts, recentReturns } from "@/lib/library-facts";
 import { defaultWindowText } from "@/lib/manifest";
 import { loadManifest } from "@/lib/manifest.server";
 
@@ -17,7 +20,10 @@ export const revalidate = 300;
 
 export default function StrategyLibraryPage() {
   const researchCount = researchStrategyCount();
+  const archived = archivedCount();
   const manifest = loadManifest();
+  const { linked, own } = provenanceCounts();
+  const periods = recentReturns(["family-regime-switch", "ratio-froth"], manifest.realMinutesStart);
   const devYears = `${manifest.realMinutesStart.slice(0, 4)}-${Number(manifest.holdout.start.slice(0, 4)) - 1}`;
   const holdoutYears = `${manifest.holdout.start.slice(0, 4)}-${manifest.holdout.end.slice(0, 4)}`;
   return (
@@ -29,7 +35,8 @@ export default function StrategyLibraryPage() {
           <div className="max-w-3xl">
             <div className="mb-4 flex flex-wrap gap-2">
               <Pill tone="green">Library</Pill>
-              <Pill>{researchCount} long-term systems</Pill>
+              <Pill>{researchCount - archived} under observation</Pill>
+              <Pill>{archived} archived</Pill>
               <Pill>Same rules</Pill>
             </div>
             <h1 className="display text-[2.7rem] font-semibold text-zinc-50 sm:text-[3.6rem]">
@@ -38,7 +45,7 @@ export default function StrategyLibraryPage() {
               <span className="text-emerald-200">Same standard.</span>
             </h1>
             <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-zinc-400">
-              {researchCount} verified systems with the same rules, costs and metrics.
+              {researchCount} systems with the same costs and metrics.
               Set any start and end date, and every card recomputes its CAGR, drawdown and
               Sharpe for that exact window.
             </p>
@@ -75,7 +82,11 @@ export default function StrategyLibraryPage() {
             />
             <MethodCard
               title="Validation split"
-              text={`${devYears} is the development window; ${holdoutYears} is the one-shot holdout for the original research. Parameters are not tuned on the holdout.`}
+              text={`${devYears} is the development window; ${holdoutYears} was meant as a one-time test. Most rules were set before it was run, but at least six were tuned or kept using those years, and the results were then used to pick which strategies to show. Only sessions after ${manifest.researchFreeze} are an independent test.`}
+            />
+            <MethodCard
+              title="What gets archived"
+              text="Each system is compared with holding QQQ, by Sharpe ratio after the T-bill return: in 2016-2023, from 2024, before 2016 where the rebuilt data is close enough, at 5 bp costs, and without its best year. One more check moves prices by half a basis point. Failing two or more archives it; two others were archived on review. Counting how many were tried, no system clearly beats QQQ."
             />
             <MethodCard
               title="Custom ranges"
@@ -87,22 +98,28 @@ export default function StrategyLibraryPage() {
             />
             <MethodCard
               title="Execution and costs"
-              text="Signals use data through the prior session. Targets fill at the next QQQ open with a 2% rebalance band. The headline is 1 bp; 5 bp and 10 bp are reported as cost stress."
+              text="A signal uses only prices known at that moment and fills at the next price: the next open for daily rules, the next minute for rules that act during the day. Small changes under 2% of the account are skipped. Costs are 1 bp per side. The three strategies that go short pay it on the sale and the cover, plus 0.5% a year in borrow fees for shorts held overnight, and dividends. Many reports also show 5 and 10 bp."
             />
             <MethodCard
               title="Provenance"
-              text="32 pages link external papers, all 46 have part-level source cards, and 31 explicitly mark at least one part as an own test. The parent-session mapping is in research/strategies/PARENT_PAPERS.md; pages without a paper say so, and citations are never inferred."
+              text={`${linked} of ${researchCount} pages link outside sources, and ${own} mark at least one part as our own test. Each page lists what every source supports and where it does not apply.`}
             />
           </div>
+          <h3 className="mb-3 mt-8 text-[14px] font-semibold text-zinc-200">Formulas and sources</h3>
+          <FormulaTable section="library" />
           <div className="mt-4 rounded-xl border border-amber-300/20 bg-amber-300/[0.05] p-4">
             <div className="text-[10px] uppercase tracking-[0.14em] text-amber-200/80">
               Current edge
             </div>
             <p className="mt-2 max-w-4xl text-[12.5px] leading-relaxed text-zinc-300">
-              Full-window CAGR is not a current-edge ranking. The regime-switch overlay leads over
-              2016-2026, but it lags ratio-froth in 2025 (20.49% vs 83.35%), 2026 YTD (0.79% vs
-              29.83%) and the trailing year (13.67% vs 37.35%). Treat it as a period-dependent
-              research overlay, not a live edge.
+              A high long-run return does not mean a rule works now. The regime switch returned{" "}
+              {periods.map(({ label, returns: [a, b] }, index) => (
+                <span key={label}>
+                  {index === 0 ? "" : index === periods.length - 1 ? " and " : ", "}
+                  {pct(a)} {label} (ratio froth {pct(b)})
+                </span>
+              ))}
+              .
             </p>
           </div>
         </section>

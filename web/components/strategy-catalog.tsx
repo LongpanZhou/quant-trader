@@ -23,6 +23,8 @@ type CatalogItem = {
   href: string;
   /** Has a bot.toml: the Rust bot trades it and the lab can rerun it with new settings. */
   adjustable: boolean;
+  /** Failed the screening (research/strategies/SCREEN.json); its page stays. */
+  archived?: boolean;
   accent: string;
   tags: string[];
   /** 1999-2026 approximation (research/longrun); grade says how far to trust it. */
@@ -35,7 +37,7 @@ const GRADE_LABEL: Record<string, string> = {
   unreliable: "approximation not reliable",
 };
 
-const FILTERS = ["All", "Adjustable"] as const;
+const FILTERS = ["Under observation", "Adjustable", "Archived", "All"] as const;
 type Filter = (typeof FILTERS)[number];
 
 const TONE: Record<string, "green" | "blue" | "amber" | "red" | "neutral"> = {
@@ -44,7 +46,7 @@ const TONE: Record<string, "green" | "blue" | "amber" | "red" | "neutral"> = {
 
 export function StrategyCatalog() {
   const [items, setItems] = useState<CatalogItem[] | null>(null);
-  const [filter, setFilter] = useState<Filter>("All");
+  const [filter, setFilter] = useState<Filter>("Under observation");
   const manifest = useManifest();
 
   useEffect(() => {
@@ -57,7 +59,8 @@ export function StrategyCatalog() {
   const filtered = useMemo(() => {
     if (!items) return [];
     if (filter === "All") return items;
-    return items.filter((item) => item.adjustable);
+    if (filter === "Adjustable") return items.filter((item) => item.adjustable);
+    return items.filter((item) => Boolean(item.archived) === (filter === "Archived"));
   }, [items, filter]);
 
   if (!items) {
@@ -65,6 +68,7 @@ export function StrategyCatalog() {
   }
 
   const adjustable = items.filter((item) => item.adjustable).length;
+  const archived = items.filter((item) => item.archived).length;
 
   return (
     <div>
@@ -85,7 +89,7 @@ export function StrategyCatalog() {
           ))}
         </div>
         <div className="text-[11px] text-zinc-500">
-          {items.length} systems · {adjustable} adjustable in the lab
+          {items.length - archived} under observation · {archived} archived · {adjustable} adjustable in the lab
         </div>
       </div>
 
@@ -98,7 +102,10 @@ export function StrategyCatalog() {
           >
             <div className="flex flex-1 flex-col p-5">
               <div className="flex items-center justify-between gap-2">
-                <Pill tone={TONE[item.status] ?? "neutral"}>{item.status === "Strategy" ? "Long-term" : item.status}</Pill>
+                <span className="flex gap-1.5">
+                  <Pill tone={TONE[item.status] ?? "neutral"}>{item.status === "Strategy" ? "Long-term" : item.status}</Pill>
+                  {item.archived ? <Pill>Archived</Pill> : null}
+                </span>
                 <span className="text-[10px] uppercase tracking-[0.12em] text-zinc-600">
                   {item.window === "2016-2026" ? "2016-2026" : "10y / 5y"}
                 </span>

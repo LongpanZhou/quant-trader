@@ -1,3 +1,8 @@
+> **Update (2027-01-01):** the published version now holds overnight, which was chosen on 2016-2023. Its code also
+> sold at 9:31 every morning and bought back at 10:30 by mistake; that is fixed. On the project engine at 1 bp the
+> fix moved 2016-01-04..2026-10-23 from 24.7% a year (44.8% drawdown) to 33.9% (48.1%), and 2024 onwards from 14.5%
+> (21.7%) to 15.0% (31.6%). The design below, flat every night, made 5.15% a year.
+
 > **Post-test note (2026-11-27):** this file is the pre-registration, not
 > the result. The frozen development result is in `../SUMMARY.md`; the
 > full 2016-2026 audit, the post-tune variants and the research-validity

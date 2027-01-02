@@ -56,6 +56,17 @@ in-sample (see [Holdout status](#holdout-status)).
 > 65.40% in the published record, both in-sample) and in 2026 to the research
 > freeze (0.79% vs 29.83%). Treat it as a research overlay, not a live edge.
 
+### Under observation and archived
+
+On 2027-01-01 every strategy was compared with holding QQQ by Sharpe ratio after the
+T-bill return: 2016-2023, from 2024, before 2016 (where the rebuilt data is close enough),
+at 5 bp costs, and without its best year, plus a small price-shift test. Failing two or
+more checks archives a strategy: 34 did, and `ratio-pairs` and `dual-speed-regime` were
+archived on review. **10 stay under observation, 36 are archived.** Counting how many
+strategies were tried, none clearly beats QQQ. Archived pages, code and daily curves stay.
+The result and the reason for each one are in `research/strategies/SCREEN.json`, which the
+exporters read.
+
 ### Holdout status
 
 2024-2026 was meant as a one-shot holdout, but the strategies' own reports show
@@ -72,7 +83,10 @@ results are **in-sample**, not out-of-sample evidence:
 | `family-intraday-microstructure-day` | kept as a winner because its full-window result passes, which its own report says depends on 2024-2026 |
 | `ml-classifier` | not tuned on it, but until 2026-12 its monthly refits stopped at 2023-12, so 2024-2026 used a frozen model; now refit monthly through the newest session |
 
-The other strategies' holdouts stand as documented. For every strategy, the
+The other strategies' settings were not chosen on 2024-2026 as far as their reports
+show, but the results of those years were used to pick family winners, to drop weak
+strategies and to build `family-regime-switch`. The best ones therefore look better
+than they should. For every strategy, the
 sessions after the 2026-10-23 research freeze are genuinely out-of-sample: no
 code or parameter was chosen with them.
 
@@ -112,12 +126,12 @@ A dark research portal built with Next.js and Recharts.
 
 | Page | Route | What it shows |
 |---|---|---|
-| Home | `/` | Library counts and 47 long-term system cards (46 research + the S&P 500 bot) |
+| Home | `/` | Library counts and 46 long-term system cards |
 | Long-term | `/compare` | One growth chart with all 48 curves, date pickers, log/linear toggle, family and above-TQQQ/QQQ filters, and market-event bands |
 | Library | `/strategies` | A card per long-term system with CAGR, max drawdown and Sharpe for the selected range, plus a [Methodology](#methodology) section |
 | System page | `/strategies/<slug>` | Research brief, provenance, metrics, a custom-range chart, the audit, the full report and the code. Old `/research/...` links redirect here. |
 | Backtest lab | `/lab` | Rerun any research strategy's Python code with your own dates and parameters |
-| Day trading | `/daytrade` | The same chart, map and table as the long-term page for ten day-trading systems, updated daily, with a page each; `/daytrade/method` for how they were tested and the rules that lost, `/daytrade/lab` to rerun them |
+| Day trading | `/daytrade` | The same chart, map and table as the long-term page for ten day-trading systems, updated daily, with a page each; `/daytrade/method` for both test periods, the sessions since, how they were tested and the rules that lost, `/daytrade/lab` to rerun them |
 | Inversion test | `/inverse` | Every strategy's signal flipped on the default window, to see which weak strategies improve and which strong ones lose their edge |
 
 Every chart opens on 2016-10-07 → the newest session (read from
@@ -176,7 +190,9 @@ docs/                   notes, methodology and screenshots
 ## Methodology
 
 - **Published record:** 2016-01-04 → 2026-10-23, daily-close equity,
-  long-only, with a 1 bp cost.
+  with a 1 bp cost per side. Three strategies also go short (`overnight-crash-filter`,
+  `intraday-momentum`, `letf-rebalance-flow`): a short pays slippage both ways, a 0.5%
+  yearly borrow fee when held overnight, and dividends, at most 2x the account. The rest are long-only.
 - **Default window:** 2016-10-07 → the newest session, the default for every
   chart on the site. Each curve is the strategy's own code run from 2016-01-04 on
   real minute data only (the research setup, extended to the newest session), so
@@ -210,8 +226,8 @@ docs/                   notes, methodology and screenshots
   the opposite direction lost money. Their development results are in-sample.
 - **Winner policy:** one verified above-TQQQ winner per strategy category. Ties
   go to the higher Sharpe, then the lower drawdown.
-- **Provenance:** 32 strategy pages link external papers. All 46 have source
-  cards for each part, and 31 mark at least one part as our own test. The
+- **Provenance:** 34 strategy pages link outside sources. All 46 have source
+  cards for each part, and 37 mark at least one part as our own test. The
   mapping is in `research/strategies/PARENT_PAPERS.md`. Citations are never
   inferred.
 

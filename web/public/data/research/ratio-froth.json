@@ -1,8 +1,8 @@
 {
  "slug": "ratio-froth",
  "name": "Ratio froth",
- "tagline": "The original 165-day shared-base leader, included as a system for the same-window comparison.",
- "summary": "No separate treatment; same 2016-2026 window and metrics.",
+ "tagline": "Holds TQQQ while QQQ is above its 165-day average, plain QQQ when the TQQQ/QQQ ratio is stretched, and T-bills below the average.",
+ "summary": "TQQQ while QQQ closed above its 165-day average, T-bills otherwise. When the TQQQ/QQQ price ratio is more than 0.18 (in logs) above its 200-day average, QQQ replaces TQQQ. If QQQ opens the day below 1.01 times its 20-day average, a 4% fall of TQQQ from its open moves everything to T-bills until the next day.",
  "metrics": {
   "cagr": 0.622138391674053,
   "dd": 0.3665052096417841,
@@ -11,7 +11,12 @@
  "status": "verified-full",
  "assessment": {
   "verdict": "Verified - trend/ratio overlay",
-  "reason": "Clean 2016-2026 rerun: dev 61.56% / 39.11% / 1.47; holdout 65.40% / 26.50% / 1.40; full 62.21% / 36.65% / 1.43 at 1 bp. The frozen wrapper and holdout are verified."
+  "reason": "2016-2023: 61.56% CAGR / 36.65% drawdown / 1.45 Sharpe; 2024-2026: 65.40% / 26.50% / 1.40; 2016-2026: 62.21% / 36.65% / 1.43, at 1 bp."
+ },
+ "screen": {
+  "archived": false,
+  "failed": [],
+  "reason": "It beat QQQ after risk in every check that could be run. Its settings were chosen on those same years, including 2024-2026, so it has never been tested on unseen data."
  },
  "paths": {
   "report": "research/strategies/ratio-froth/report.md",
@@ -30,7 +35,7 @@
  "rules": [
   "Base: QQQ close above its 165-day SMA -> TQQQ; otherwise BIL.",
   "4% intraday stop (TQQQ 4% below its open; armed only on days QQQ's first minute closes below 1.01x its prior 20-day average) on TQQQ.",
-  "Froth overlay: if the prior close's log(TQQQ/QQQ ratio / 200-day MA) is",
+  "Froth overlay: if the prior close's log(TQQQ/QQQ ratio / 200-day MA) is above 0.18, hold QQQ instead of TQQQ.",
   "Next-bar open fills, long only, 2% band, 1 bp headline."
  ],
  "papers": [
@@ -48,7 +53,7 @@
   },
   {
    "label": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
-   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995"
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120"
   }
  ],
  "brief": {
@@ -57,16 +62,16 @@
   "steps": [
    "Base: QQQ close above its 165-day SMA -> TQQQ; otherwise BIL.",
    "4% intraday stop (TQQQ 4% below its open; armed only on days QQQ's first minute closes below 1.01x its prior 20-day average) on TQQQ.",
-   "Froth overlay: if the prior close's log(TQQQ/QQQ ratio / 200-day MA) is",
+   "Froth overlay: if the prior close's log(TQQQ/QQQ ratio / 200-day MA) is above 0.18, hold QQQ instead of TQQQ.",
    "Next-bar open fills, long only, 2% band, 1 bp headline."
   ],
-  "why": "The TQQQ/QQQ ratio is a cumulative record of realised leverage. When the ratio is far above its own 200-day mean, a low-volatility melt-up has compounded without paying the usual drag and the next month is flat-to-negative. Holding unlevered QQQ during those froth days, while keeping the 165-day trend base and the 4% intraday stop (TQQQ 4% below its open; armed only on days QQQ's first minute closes below 1.01x its prior 20-day average), should cut drawdown without giving up the trend return.",
+  "why": "Holds TQQQ while QQQ is above its 165-day average, plain QQQ when the TQQQ/QQQ ratio is stretched, and T-bills below the average.",
   "falsifiers": [
    "A negative 2024-2026 holdout.",
    "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
    "The edge disappearing at 5-10 bp costs."
   ],
-  "caveat": "This is a legacy 165-day-base strategy, not a new independent family. It is the trend-vol family winner only because its verified full CAGR is higher than fast-trend-vol's."
+  "caveat": "Its settings were picked on data that includes 2024-2026: the 200-day average and the 0.18 limit are one of 35 pairs scored on 2017-2026 and 2021-2026, and the base rule came from the same years. No part of 2017-2026 is an independent test. Only sessions after October 23, 2026 are."
  },
  "provenance_cards": [
   {
@@ -102,7 +107,7 @@
   {
    "idea": "Daily re-leveraging and end-of-day rebalancing make LETF returns path-dependent.",
    "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
-   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1393995",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120",
    "source_type": "parent literature",
    "role": "supports",
    "role_detail": "Supports the LETF mechanics",

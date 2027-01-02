@@ -21,6 +21,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { withBase } from "@/lib/base-path";
 import { downsampleKeeping, formatSeriesDate, pct } from "@/lib/format";
 import { versioned } from "@/lib/manifest";
 import { useManifest } from "./manifest-provider";
@@ -42,13 +43,13 @@ type Metric = {
   benchmark: boolean;
   family?: string;
   family_winner?: boolean;
+  /** Failed the screening (research/strategies/SCREEN.json): off the chart until asked for. */
+  archived?: boolean;
   data_from?: string;
   run_from?: string;
   hasData?: boolean;
   ruin?: { date: string; last_positive: string } | null;
   toWipeout?: boolean;
-  /** Page of this system, linked from the table. */
-  href?: string;
 };
 
 export type ComparePayload = {
@@ -65,6 +66,8 @@ export type ComparePayload = {
 /** The words and limits that differ between the long-term and the day-trading page. */
 export type CompareCopy = {
   kind: string;
+  /** Folder of the systems' own pages, linked from the table. */
+  pages: string;
   title: string;
   costs: string;
   mapNote: string;
@@ -73,12 +76,11 @@ export type CompareCopy = {
   allGroups: string;
   /** Smallest span of the risk/return map, so that close results are not one dot. */
   frame: { dd: number; cagr: number };
-  /** Buttons that jump to a range. */
-  presets?: { label: string; start: string; title: string }[];
 };
 
 const LONG_TERM: CompareCopy = {
   kind: "Long-term systems",
+  pages: "/strategies",
   title: "Growth of $100  -  normalized  -  1 bp costs",
   costs: "1 bp costs",
   mapNote: "A system that starts later is measured from its own first day.",
@@ -105,7 +107,7 @@ const MARKET_EVENTS: MarketEvent[] = [
     start: "2000-03-10",
     end: "2002-10-09",
     color: "#f87171",
-    note: "Nasdaq-100 peaked in March 2000 and fell about 83% by October 2002; 3x TQQQ was effectively wiped out.",
+    note: "Nasdaq-100 peaked in March 2000 and fell about 83% by October 2002; a 3x daily fund would have lost over 99%. TQQQ itself started in 2010.",
   },
   {
     label: "9/11",
@@ -596,7 +598,7 @@ function ScatterPlot({
   );
 }
 
-// The 46-curve chart is the expensive part of this page: any prop change makes
+// The 48-curve chart is the expensive part of this page: any prop change makes
 // Recharts recompute axes and points for every series. It is memoized on the
 // data, the visible set and the scale only. Hover highlighting is done with CSS
 // (see hoverStyle below), so hovering a legend chip, table row or scatter dot
@@ -708,7 +710,8 @@ function hoverStyle(id: string | null) {
 
 /** One chart, risk/return map and table for a set of systems. Without a payload it loads the long-term comparison. */
 export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: ComparePayload; copy?: CompareCopy }) {
-  const [data, setData] = useState<ComparePayload | null>(null);
+  const [loadedData, setData] = useState<ComparePayload | null>(null);
+  const [showArchived, setShowArchived] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [scale, setScale] = useState<"linear" | "log">("log");
@@ -739,18 +742,30 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
   }, [manifest, payload]);
 
   useEffect(() => {
-    if (data) {
+    if (loadedData) {
       const fallbackStart =
-        data.start < defaultStart && data.end >= defaultStart ? defaultStart : data.start;
+        loadedData.start < defaultStart && loadedData.end >= defaultStart ? defaultStart : loadedData.start;
       const start =
-        queryStart && queryStart >= data.start && queryStart <= data.end
+        queryStart && queryStart >= loadedData.start && queryStart <= loadedData.end
           ? queryStart
           : fallbackStart;
-      const end = queryEnd && queryEnd >= data.start && queryEnd <= data.end ? queryEnd : data.end;
+      const end = queryEnd && queryEnd >= loadedData.start && queryEnd <= loadedData.end ? queryEnd : loadedData.end;
       setRangeStart(start);
       setRangeEnd(end);
     }
-  }, [data, queryStart, queryEnd, defaultStart]);
+  }, [loadedData, queryStart, queryEnd, defaultStart]);
+
+  const archivedCount = loadedData?.metrics.filter((metric) => metric.archived).length ?? 0;
+  const data = useMemo(() => {
+    if (!loadedData || showArchived) return loadedData;
+    const off = new Set(loadedData.metrics.filter((metric) => metric.archived).map((metric) => metric.id));
+    if (off.size === 0) return loadedData;
+    return {
+      ...loadedData,
+      series: loadedData.series.filter((curve) => !off.has(curve.id)),
+      metrics: loadedData.metrics.filter((metric) => !off.has(metric.id)),
+    };
+  }, [loadedData, showArchived]);
 
   const view = useMemo(() => {
     if (!data) return null;
@@ -1098,7 +1113,7 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
               {view.start} to {view.end} - {view.series.length} curves - {strategyCount} systems + {tqqqBench ? "TQQQ/QQQ" : "QQQ"}
             </p>
           </div>
-          <div className="flex flex-col items-start gap-2 sm:items-end">
+          <div className="flex flex-col items-start gap-2">
             <div className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-1.5 rounded-full border border-white/10 bg-black/20 px-2.5 py-1 text-[10px] text-zinc-500">
               <span className="uppercase tracking-[0.12em]">Start</span>
@@ -1124,6 +1139,23 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
                 aria-label="Compare end date"
               />
             </label>
+            {archivedCount > 0 ? (
+              <button
+                type="button"
+                aria-pressed={showArchived}
+                onClick={() => {
+                  setShowArchived((on) => !on);
+                  showAll();
+                }}
+                className={`rounded-full border px-2.5 py-1 text-[10px] transition ${
+                  showArchived
+                    ? "border-emerald-300/30 bg-emerald-300/[0.08] text-emerald-100"
+                    : "border-white/10 text-zinc-400 hover:border-white/20 hover:text-zinc-100"
+                }`}
+              >
+                {showArchived ? "Hide archived" : `Show ${archivedCount} archived`}
+              </button>
+            ) : null}
             <div className="flex rounded-lg border border-white/10 bg-black/20 p-0.5">
               {(["linear", "log"] as const).map((option) => (
                 <button
@@ -1157,23 +1189,6 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
             </label>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-            {(copy.presets ?? []).map((preset) => (
-              <button
-                key={preset.label}
-                title={preset.title}
-                onClick={() => {
-                  setRangeStart(preset.start);
-                  setRangeEnd(data.end);
-                }}
-                className={`rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.14em] transition ${
-                  view.start === preset.start && view.end === data.end
-                    ? "border-emerald-300/30 bg-emerald-300/[0.08] text-emerald-100"
-                    : "border-white/10 text-zinc-400 hover:border-white/20 hover:text-zinc-100"
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
             {tqqqBench ? (
             <button
               onClick={() => filterAbove("tqqq")}
@@ -1335,7 +1350,7 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
               {family === "all" ? copy.kind : `${copy.kind}: ${family}`}
             </h2>
             <p className="mt-1 text-[11px] text-zinc-500">
-              {copy.tableNote} Hover a row to highlight its line.
+              {copy.tableNote} Click a name for its page. Hover a row to highlight its line.
             </p>
           </div>
           <div className="max-h-[600px] overflow-auto">
@@ -1365,8 +1380,8 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
                           style={{ background: colorById[metric.id] ?? "#71717a" }}
                         />
                         <span>
-                          {metric.href ? (
-                            <a href={metric.href} className="block hover:text-emerald-200">
+                          {!metric.benchmark ? (
+                            <a href={withBase(`${copy.pages}/${metric.id}/`)} className="block hover:text-emerald-200">
                               {metric.name}
                             </a>
                           ) : (

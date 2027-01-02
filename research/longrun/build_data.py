@@ -153,6 +153,7 @@ def extend_external(frozen_path: Path, live_path: Path, symbol: str, refresh: bo
         "date": fetch_external.bar_dates(symbol, r),  # FX/crypto: the bar's own calendar day
         "open": q["open"], "high": q["high"], "low": q["low"], "close": q["close"], "adjclose": adj,
         "volume": q["volume"]}).dropna(subset=["close"]).drop_duplicates("date", keep="last")
+    y = fetch_external.official(symbol, y)
     first = base_dates.iloc[0]
     ov = y.merge(pd.DataFrame({"date": base_dates, "adj_b": base["adjclose"].to_numpy()}), on="date").head(20)
     scale = float((ov["adj_b"] / ov["adjclose"]).mean()) if len(ov) else 1.0

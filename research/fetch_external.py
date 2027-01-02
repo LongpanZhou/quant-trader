@@ -19,10 +19,16 @@ crypto bar (BTC-USD, any "-USD") or an FX bar ("=X") is dated by the calendar
 day in its own exchange timezone (Yahoo's meta.exchangeTimezoneName: UTC for
 crypto, Europe/London for FX). Converting those to New York first, as older
 downloads did, labelled every bar one day early.
+
+Cboe's own closes replace Yahoo's for ^SKEW and ^VIX (`official`). Yahoo's SKEW
+history repeats the previous session's value on about 300 days, most of them in
+2019-2021, and its VIX close of 2026-02-06 is 20.37 where Cboe published 17.76.
 """
 from __future__ import annotations
 
 import argparse
+import functools
+import io
 import json
 import time
 import urllib.parse
@@ -45,6 +51,7 @@ SYMBOLS = [
 ]
 P1 = 1420070400  # 2015-01-01; the end is "now" at fetch time
 OVERLAP_DAYS = 14  # calendar days re-downloaded before a file's last date (~9 sessions)
+CBOE = {"^SKEW": "SKEW", "^VIX": "VIX"}  # closes taken from the exchange, both read by published strategies
 SPLIT_TOL = 0.005  # largest relative raw-close difference accepted on the overlap
 
 
@@ -69,6 +76,52 @@ def bar_dates(symbol: str, result: dict) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(ts.tz_convert(tz).tz_localize(None).normalize())
 
 
+@functools.lru_cache(maxsize=None)
+def _cboe_close(name: str) -> pd.Series:
+    """Cboe's published daily closes by date. Raises after four tries: a caller then
+    keeps its stored file, which is better than going back to Yahoo's values."""
+    url = f"https://cdn.cboe.com/api/global/us_indices/daily_prices/{name}_History.csv"
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                df = pd.read_csv(io.BytesIO(r.read()))
+            break
+        except Exception:  # noqa: BLE001 - retry timeouts and rate limits
+            if attempt == 3:
+                raise
+            time.sleep(3 * (attempt + 1))
+    df.columns = [c.strip().lower() for c in df.columns]
+    s = pd.Series(df["close" if "close" in df else name.lower()].to_numpy(float), index=pd.to_datetime(df["date"]))
+    return s[~s.index.duplicated(keep="last")].sort_index()
+
+
+def official(symbol: str, df: pd.DataFrame) -> pd.DataFrame:
+    """`df` with Cboe's close on every date Cboe has published, plus the sessions Yahoo
+    left out. Other symbols come back unchanged. The newest session can still be Yahoo's
+    until Cboe posts it; the next download replaces it."""
+    if symbol not in CBOE or df.empty:
+        return df
+    close = _cboe_close(CBOE[symbol])
+    dates = pd.to_datetime(df["date"])
+    kind = df["date"].dtype
+    out = df.copy()
+    got = close.reindex(dates).to_numpy()
+    fix = ~pd.isna(got)
+    for col in ("close", "adjclose"):
+        out[col] = out[col].astype(float).where(~fix, got)
+    gaps = close[(close.index > dates.min()) & (close.index < dates.max())]
+    gaps = gaps[~gaps.index.isin(dates)]
+    if len(gaps):
+        add = pd.DataFrame({"date": gaps.index.date if kind == object else gaps.index.astype(kind),
+                            **{c: gaps.to_numpy() for c in ("open", "high", "low", "close", "adjclose")}, "volume": 0})
+        out = pd.concat([out, add[list(out.columns)]], ignore_index=True)
+        out = out.iloc[pd.to_datetime(out["date"]).argsort(kind="stable")].reset_index(drop=True)
+    out["high"] = out[["high", "close"]].max(axis=1)
+    out["low"] = out[["low", "close"]].min(axis=1)
+    return out
+
+
 def fetch(symbol: str, period2: int | None = None, period1: int = P1) -> pd.DataFrame:
     q = urllib.parse.quote(symbol)
     p2 = period2 or int(time.time()) + 86400
@@ -85,7 +138,7 @@ def fetch(symbol: str, period2: int | None = None, period1: int = P1) -> pd.Data
         "open": q["open"], "high": q["high"], "low": q["low"],
         "close": q["close"], "adjclose": adj, "volume": q["volume"],
     }).dropna(subset=["close"]).drop_duplicates("date").sort_values("date")
-    return df
+    return official(symbol, df)
 
 
 def since(last) -> int:
@@ -126,6 +179,25 @@ def append_new(old: pd.DataFrame, new: pd.DataFrame, symbol: str) -> pd.DataFram
     return pd.concat([old[(od < last).to_numpy()], fresh], ignore_index=True)
 
 
+LETF = {"QLD": 2, "TQQQ": 3, "PSQ": -1, "QID": -2, "SQQQ": -3}  # ProShares' Nasdaq-100 funds and their leverage
+
+
+def fetch_letf() -> pd.DataFrame:
+    """Dollars the Nasdaq-100 leveraged funds must trade per 100% move of the index, by day:
+    the sum of L(L-1) x assets, from the issuer's own daily history."""
+    total = None
+    for ticker, lev in LETF.items():
+        url = f"https://accounts.profunds.com/etfdata/ByFund/{ticker}-historical_nav.csv"
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            df = pd.read_csv(io.BytesIO(r.read()))
+        s = pd.to_numeric(df["Assets Under Management"], errors="coerce")
+        s.index = pd.to_datetime(df["Date"])
+        s = s.dropna().sort_index() * lev * (lev - 1)
+        total = s if total is None else total.add(s, fill_value=0)
+    return total.round().astype("int64").rename("demand").rename_axis("date").reset_index()
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--refresh", action="store_true",
@@ -143,7 +215,7 @@ def main() -> None:
             how = "full"
             df = None
             if path.exists() and args.update:
-                old = pd.read_parquet(path)
+                old = official(symbol, pd.read_parquet(path))
                 df = append_new(old, fetch(symbol, period1=since(pd.to_datetime(old["date"]).max())), symbol)
                 how = "appended" if df is not None else "full (the overlap disagreed with the stored file)"
             if df is None:
@@ -156,6 +228,14 @@ def main() -> None:
         except Exception as exc:
             print(f"{symbol}: FAILED {exc}")
         time.sleep(0.5)
+    path = OUT / "NDX_LETF.csv"  # not a price series, so not a .parquet like the others
+    if args.refresh or args.update or not path.exists():
+        try:
+            df = fetch_letf()
+            df.to_csv(path, index=False, lineterminator="\n")
+            print(f"NDX_LETF: full, {len(df)} rows {df.date.min().date()}..{df.date.max().date()}")
+        except Exception as exc:
+            print(f"NDX_LETF: FAILED {exc}")
 
 
 if __name__ == "__main__":

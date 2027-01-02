@@ -3,8 +3,8 @@
     python research/daytrade/round5.py          # 2017-2023 gate
     python research/daytrade/round5.py final    # the one run on 2024-2026, only for rules that passed
 
-Why this shape: in 2016-2023 TQQQ lost money between open and close and earned everything overnight, so a rule that is flat
-every night starts far behind. Settings were chosen on 2016-2023 (families.py, families_switch.py: 85 cells, each tried alone
+Why this shape: in 2016-2023 TQQQ made 11.7% a year between open and close before costs (2.7% after them) against 35.6% held
+day and night, so a rule that is flat every night starts far behind. Settings were chosen on 2016-2023 (families.py, families_switch.py: 85 cells, each tried alone
 and in two shapes around QQQ) as the middle of a good area, not the best cell, and are fixed here before the final run.
 
 Session exposure to QQQ (1 = just holding it; every night is 1):

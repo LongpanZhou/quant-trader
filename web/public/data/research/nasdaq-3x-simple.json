@@ -13,6 +13,16 @@
   "verdict": "Verified - trend (Rust bot rule)",
   "reason": "Same rule as bot.toml in this folder; the Python curve matches the Rust engine's curve on the same window. A deeper drawdown than the volatility-targeted version."
  },
+ "screen": {
+  "archived": true,
+  "failed": [
+   "B",
+   "C",
+   "D",
+   "E"
+  ],
+  "reason": "It did not beat QQQ after risk in 2024 onward, the years before 2016 (rebuilt data), 2016-2026 with 5 bp costs and 2016-2026 without its best year."
+ },
  "paths": {
   "report": null,
   "hypothesis": "research/strategies/nasdaq-3x-simple/HYPOTHESIS.md",

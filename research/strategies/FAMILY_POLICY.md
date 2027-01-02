@@ -18,7 +18,7 @@ records and do not affect the one-winner count.
 | `rebalance-flow` | `family-rebalance-flow` | 45.55% | 50.92% | 1.06 |
 | `intraday-microstructure` | `family-intraday-microstructure-day` | 40.97% | 47.42% | 1.05 |
 | `ml-microstructure` | `family-ml-microstructure` | 41.03% | 44.51% | 1.02 |
-| `crypto-risk-appetite` | `family-crypto-risk-appetite` | 46.50% | 52.33% | 1.19 |
+| `crypto-risk-appetite` | `family-crypto-risk-appetite` | 39.89% | 61.21% | 1.07 |
 | `change-point` | `family-change-point` | 45.29% | 54.10% | 1.13 |
 | `hurst-persistence` | `family-hurst-persistence` | 43.00% | 56.25% | 1.04 |
 | `rates-volatility` | `family-rates-volatility` | 38.80% | 43.01% | 1.05 |

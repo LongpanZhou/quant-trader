@@ -39,7 +39,7 @@ WINNERS = [
     "family-intraday-microstructure-day",
     "family-ml-microstructure",
 ]
-CURVES = ROOT / "research" / "new" / "curves"
+CURVES = ROOT / "research" / "strategies" / "curves"
 
 TQQQ_BAR = {
     "cagr": 0.3672,
@@ -111,13 +111,15 @@ def daily_equity(ts, res) -> pd.Series:
 
 
 def yearly(eq: pd.Series) -> dict:
-    out = {}
+    """Calendar-year returns, from the last close of the year before."""
+    out, last = {}, None
     for year in range(2016, 2024):
         m = eq.index.year == year
         if int(np.sum(m)) < 2:
             continue
         e = eq[m].values
-        out[str(year)] = float(e[-1] / e[0] - 1.0)
+        out[str(year)] = float(e[-1] / (e[0] if last is None else last) - 1.0)
+        last = e[-1]
     return out
 
 

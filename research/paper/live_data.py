@@ -224,7 +224,7 @@ def _daily(symbol: str, date_kind: str, period1: int = 1420070400) -> pd.DataFra
         "open": q["open"], "high": q["high"], "low": q["low"],
         "close": q["close"], "adjclose": adj, "volume": q["volume"],
     }).dropna(subset=["close"]).drop_duplicates("date", keep="last").sort_values("date")
-    return df.reset_index(drop=True)
+    return fetch_external.official(symbol, df.reset_index(drop=True))
 
 
 def _daily_targets() -> list[tuple[Path, str]]:
@@ -292,7 +292,7 @@ def refresh_daily() -> dict[str, str]:
         kind = "date" if old["date"].dtype == object else "timestamp"
         try:
             if out.exists():
-                cur = pd.read_parquet(out)
+                cur = fetch_external.official(symbol, pd.read_parquet(out))  # also repairs rows stored before
                 if list(cur.columns) == list(old.columns) and \
                         pd.to_datetime(cur["date"]).max() >= pd.to_datetime(old["date"]).max():
                     last = pd.to_datetime(cur["date"]).max()
