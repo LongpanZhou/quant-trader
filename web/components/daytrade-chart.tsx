@@ -1,4 +1,5 @@
 import type { SwitchIndex } from "@/lib/daytrade";
+import { dayArchived } from "@/lib/daytrade-screen";
 import { AllStrategiesChart, type CompareCopy, type ComparePayload } from "./all-strategies-chart";
 
 const COLORS = ["#6ee7b7", "#93c5fd", "#fbbf24", "#c4b5fd", "#f87171", "#fb923c", "#22d3ee", "#f472b6", "#a3e635", "#fda4af"];
@@ -30,6 +31,7 @@ export function DaytradeChart({ index }: { index: SwitchIndex }) {
         name: row.name,
         ...empty,
         benchmark: false,
+        archived: dayArchived(row.slug),
         family: row.beats ? BEATS : MISSES,
       })),
       { id: "qqq", name: "QQQ buy & hold", ...empty, benchmark: true },

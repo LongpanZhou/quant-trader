@@ -1,0 +1,50 @@
+{
+ "drive": {
+  "archived": true,
+  "reason": "It did not beat holding QQQ in 2017-2023: a higher return and Sharpe ratio with no deeper drawdown are all needed."
+ },
+ "semis": {
+  "archived": true,
+  "reason": "It did not beat holding QQQ in 2017-2023: a higher return and Sharpe ratio with no deeper drawdown are all needed."
+ },
+ "fomc": {
+  "archived": true,
+  "reason": "It did not beat holding QQQ in 2024-2026: a higher return and Sharpe ratio with no deeper drawdown are all needed."
+ },
+ "late": {
+  "archived": true,
+  "reason": "It did not beat holding QQQ in 2024-2026: a higher return and Sharpe ratio with no deeper drawdown are all needed."
+ },
+ "upvolume": {
+  "archived": true,
+  "reason": "It did not beat holding QQQ in 2024-2026: a higher return and Sharpe ratio with no deeper drawdown are all needed."
+ },
+ "vwap": {
+  "archived": true,
+  "reason": "It did not beat holding QQQ in 2017-2023 or 2024-2026: a higher return and Sharpe ratio with no deeper drawdown are all needed."
+ },
+ "blend": {
+  "archived": true,
+  "reason": "It beat QQQ in both periods, but its lead in 2024-2026 is what luck gives 93% of the time, and it disappears at a flat 2 bp per side."
+ },
+ "noise": {
+  "archived": false,
+  "reason": "Under observation, not proven: it beat QQQ in both periods, but luck would give its 2024-2026 lead 28% of the time."
+ },
+ "pair": {
+  "archived": false,
+  "reason": "Under observation, not proven: it beat QQQ in both periods and in every stress test, but its two halves were already known to do well before they were combined."
+ },
+ "relvol": {
+  "archived": false,
+  "reason": "Under observation, not proven: it beat QQQ in both periods, but most of its lead comes from 2024-2026, and it met the 2017-2023 drawdown condition by a hair."
+ },
+ "noise-area-tqqq": {
+  "archived": true,
+  "reason": "It did not beat holding QQQ in 2024-2026, the years it was not built on."
+ },
+ "expiry-morning-reversal": {
+  "archived": true,
+  "reason": "It did not beat holding QQQ in either period."
+ }
+}

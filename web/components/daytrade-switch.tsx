@@ -1,5 +1,6 @@
 import { DataTable, RowHead, Section, signTone, Td, Th } from "@/components/daytrade-ui";
 import { withBase } from "@/lib/base-path";
+import { dayArchived } from "@/lib/daytrade-screen";
 import { num, pct } from "@/lib/format";
 import { longDate } from "@/lib/manifest";
 import type { SwitchIndex } from "@/lib/daytrade";
@@ -24,6 +25,7 @@ export function DaytradeResults({ index }: { index: SwitchIndex }) {
           <tr>
             <Th left> </Th>
             <Th>Beats QQQ</Th>
+            <Th>Status</Th>
             {periods.map((p) => [
               <Th key={`${p}c`}>{p} CAGR</Th>,
               <Th key={`${p}s`}>Sharpe</Th>,
@@ -35,6 +37,7 @@ export function DaytradeResults({ index }: { index: SwitchIndex }) {
         <tbody>
           <tr className="border-t border-white/[0.06]">
             <RowHead>Holding QQQ</RowHead>
+            <Td> </Td>
             <Td> </Td>
             {periods.map((p) => [
               <Td key={`${p}c`}>{pct(held[p].qqq.cagr)}</Td>,
@@ -51,6 +54,7 @@ export function DaytradeResults({ index }: { index: SwitchIndex }) {
                 </a>
               </RowHead>
               <Td className={row.beats ? "text-emerald-200" : "text-zinc-400"}>{row.beats ? "yes" : "no"}</Td>
+              <Td className="text-zinc-400">{dayArchived(row.slug) ? "archived" : "observing"}</Td>
               {periods.map((p) => [
                 <Td key={`${p}c`} className={signTone(row.periods[p].main.cagr)}>
                   {pct(row.periods[p].main.cagr)}

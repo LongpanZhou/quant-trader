@@ -4,6 +4,7 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { Pill } from "@/components/ui";
 import { withBase } from "@/lib/base-path";
 import { loadSwitchIndex } from "@/lib/daytrade.server";
+import { dayArchived } from "@/lib/daytrade-screen";
 import { num } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export const dynamic = "force-dynamic";
 export default function DaytradePage() {
   const index = loadSwitchIndex();
   const { rows } = index;
+  const archived = rows.filter((row) => dayArchived(row.slug)).length;
   const winners = rows.filter((row) => row.beats).length;
   return (
     <div className="min-h-screen">
@@ -37,7 +39,8 @@ export default function DaytradePage() {
             <p className="mt-5 max-w-2xl text-[14px] leading-relaxed text-zinc-400">
               {rows.length} day-trading systems on one shared window, with the same rules, costs and
               metrics. Set any start and end date, then compare every system on that exact
-              period. QQQ is shown for reference.
+              period. The chart opens with the {rows.length - archived} under observation; one button adds the {archived} archived.
+              QQQ is shown for reference.
             </p>
           </div>
         </section>

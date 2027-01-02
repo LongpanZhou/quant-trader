@@ -5,6 +5,10 @@ position during the session, four beat it in both 2017-2023 and 2024-2026 under 
 (round 7) holds up best under stress, with hindsight in its choice. 606 variants were tried, nothing has traded, and only sessions after
 2026-10-23 are a clean test. The rounds below are in the order they were done; later ones correct earlier ones.
 
+**Archived on 2027-01-01.** `relvol`, `pair` and `noise` stay under observation. The six rules that did not beat QQQ in both periods are
+archived, and so is `blend`: luck gives its 2024-2026 lead 93% of the time and a flat 2 bp per side removes it. Archived pages stay.
+The reasons are in `web/lib/daytrade-screen.json`.
+
 ## Round 1 (paused, not on the site)
 
 Ten intraday rules: eight on the stocks that were in the Nasdaq-100 on each day, two on QQQ. Development 2016-2023; one holdout run on

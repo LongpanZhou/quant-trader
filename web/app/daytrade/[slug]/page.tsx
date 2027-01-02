@@ -10,6 +10,7 @@ import { Pill, StatCard } from "@/components/ui";
 import { YearlyChart } from "@/components/yearly-chart";
 import { withBase } from "@/lib/base-path";
 import { paramLabel, PERIOD_IDS, PERIOD_LABEL, type DayDetail, type Slice } from "@/lib/daytrade";
+import { dayArchived } from "@/lib/daytrade-screen";
 import { loadDayDetail, loadDayIndex } from "@/lib/daytrade.server";
 import { num, pct } from "@/lib/format";
 import type { YearRow } from "@/lib/types";
@@ -116,6 +117,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
           </a>
           <div className="mt-4 flex flex-wrap gap-2">
             <VerdictPill verdict={detail.verdict} />
+            {dayArchived(detail.slug) ? <Pill>Archived</Pill> : null}
             <Pill>{meta.family}</Pill>
           </div>
           <h1 className="display mt-4 max-w-4xl text-[2.2rem] font-semibold text-zinc-50 sm:text-[3rem]">{meta.name}</h1>
