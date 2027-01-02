@@ -1,8 +1,8 @@
-# Strategies removed because their basis does not hold
+# First versions of three strategies, replaced because their basis did not hold
 
-Removed on 2027-01-01. A strategy goes here only if both are true: the cited research does not make the claim
+Replaced on 2027-01-01 by rules that follow the papers (`research/strategies/<slug>/`). A rule was replaced only if both were true: the cited research does not make the claim
 the rule is built on, and the rule fails the test its own authors wrote down before running it, recomputed on
-the development years 2016-01-04 to 2023-12-29. Returns play no part. The code, reports and last curve are kept.
+the development years 2016-01-04 to 2023-12-29. Returns play no part. The code, reports and last curve of each first version are here.
 
 | Strategy | What the rule needs | What its sources say | Its own test, recomputed |
 |---|---|---|---|

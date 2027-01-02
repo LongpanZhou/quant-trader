@@ -596,7 +596,7 @@ function ScatterPlot({
   );
 }
 
-// The 45-curve chart is the expensive part of this page: any prop change makes
+// The 48-curve chart is the expensive part of this page: any prop change makes
 // Recharts recompute axes and points for every series. It is memoized on the
 // data, the visible set and the scale only. Hover highlighting is done with CSS
 // (see hoverStyle below), so hovering a legend chip, table row or scatter dot
@@ -879,7 +879,7 @@ export function AllStrategiesChart({ payload, copy = LONG_TERM }: { payload?: Co
     return out;
   }, [view, shortRange]);
 
-  // The chart draws 45 curves; on 27 years of daily rows that is ~330k points,
+  // The chart draws 48 curves; on 27 years of daily rows that is ~330k points,
   // which makes every redraw slow. Draw ~1000 rows instead (tick dates and each
   // curve's last value kept); metrics, table and scatter still use every day.
   const drawnRows = useMemo(() => {

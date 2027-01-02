@@ -909,7 +909,16 @@
   "ml-crash-overlay-winner": {
    "fields": []
   },
+  "intraday-momentum": {
+   "fields": []
+  },
   "intraday-mean-reversion": {
+   "fields": []
+  },
+  "overnight-crash-filter": {
+   "fields": []
+  },
+  "letf-rebalance-flow": {
    "fields": []
   },
   "risk-parity-hrp": {

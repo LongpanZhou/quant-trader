@@ -96,7 +96,7 @@ export default function InversionPage() {
           </h1>
           <p className="mt-5 max-w-3xl text-[15px] leading-relaxed text-zinc-400">
             The test now uses the site&apos;s default window, <strong>{data.window}</strong>. We
-            compare every system with its long-only signal complement: when the original holds
+            compare every system that never goes short with its long-only signal complement: when the original holds
             QQQ/TQQQ, the inverse holds BIL; when the original is all cash/BIL, the inverse holds
             TQQQ. The question is whether flipping the losers creates a credible TQQQ beater.
           </p>

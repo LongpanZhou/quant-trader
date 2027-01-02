@@ -1,0 +1,101 @@
+{
+ "slug": "intraday-momentum",
+ "name": "Last half hour follows the day",
+ "tagline": "At 15:30, goes long QQQ if it is up on the day and short if it is down, until the close.",
+ "summary": "The rule in Baltussen, Da, Lammers and Martens (2021): the return since yesterday's close sets the side of a trade for the last 30 minutes. It reproduces on QQQ before costs until May 2020, where the paper ends, and earns nothing after that. Trading every day then costs more than it makes.",
+ "metrics": {
+  "cagr": -0.030257322541852982,
+  "dd": 0.316338655318552,
+  "sharpe": -0.5762637360859985
+ },
+ "status": "verified-full",
+ "assessment": {
+  "verdict": "Failed - does not pay after costs",
+  "reason": "Full 2016-2026: -3.03% CAGR / 31.63% DD / -0.58 Sharpe; 5436 fills at 1 bp. From 2024: -9.32% CAGR / 24.71% DD / -2.33 Sharpe. QQQ made 19.64% a year."
+ },
+ "paths": {
+  "report": "research/strategies/intraday-momentum/report.md",
+  "hypothesis": "research/strategies/intraday-momentum/HYPOTHESIS.md",
+  "spec": null,
+  "provenance": "research/strategies/intraday-momentum/PROVENANCE.md",
+  "code": "research/strategies/intraday-momentum/strategy.py",
+  "code_public": "/data/research/code/intraday-momentum.py"
+ },
+ "extracted": {
+  "hypothesis": false,
+  "spec": true,
+  "provenance": false
+ },
+ "decision": "The rule in Baltussen, Da, Lammers and Martens (2021): the return since yesterday's close sets the side of a trade for the last 30 minutes. It reproduces on QQQ before costs until May 2020, where the paper ends, and earns nothing after that. Trading every day then costs more than it makes.",
+ "rules": [
+  "At 15:30, measure QQQ's return since the previous session's close.",
+  "If it is positive, buy QQQ with the whole account; otherwise short the same amount.",
+  "Close the position at the 15:59 open. Hold cash the rest of the time.",
+  "Skip days with an early close."
+ ],
+ "papers": [
+  {
+   "label": "Baltussen, Da, Lammers & Martens (2021), Hedging demand and market intraday momentum",
+   "url": "https://doi.org/10.1016/j.jfineco.2021.04.029"
+  },
+  {
+   "label": "Gao, Han, Li & Zhou (2018), Market intraday momentum",
+   "url": "https://doi.org/10.1016/j.jfineco.2018.05.009"
+  }
+ ],
+ "brief": {
+  "origin": "The timing strategy in Baltussen, Da, Lammers & Martens (2021), Hedging demand and market intraday momentum. Using QQQ instead of futures is our own choice.",
+  "mechanism": "Option dealers and leveraged funds hedge near the close in the direction of the day's move, which pushes the last half hour the same way.",
+  "steps": [
+   "At 15:30, measure QQQ's return since the previous session's close.",
+   "If it is positive, buy QQQ with the whole account; otherwise short the same amount.",
+   "Close the position at the 15:59 open. Hold cash the rest of the time.",
+   "Skip days with an early close."
+  ],
+  "why": "At 15:30, goes long QQQ if it is up on the day and short if it is down, until the close.",
+  "falsifiers": [
+   "A negative 2024-2026 holdout.",
+   "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
+   "The edge disappearing at 5-10 bp costs."
+  ],
+  "caveat": "Before costs it made 5.8% a year to May 2020 and lost 0.2% a year after. It trades twice a day, so each basis point per side costs about 5 points a year: at 5 bp it loses 20.6% a year. It closes every day, so no borrow fee applies."
+ },
+ "provenance_cards": [
+  {
+   "idea": "The return to 15:30 sets the side for the last 30 minutes",
+   "source": "Baltussen, Da, Lammers & Martens (2021), Hedging demand and market intraday momentum",
+   "url": "https://doi.org/10.1016/j.jfineco.2021.04.029",
+   "source_type": "provenance table",
+   "role": "inspired",
+   "role_detail": "inspired rule",
+   "evidence": "Equation 12 and Table 6: 6.86% a year before costs on 16 equity index futures, 1974-2020",
+   "confidence": "high"
+  },
+  {
+   "idea": "The first half hour predicts the last",
+   "source": "Gao, Han, Li & Zhou (2018), Market intraday momentum",
+   "url": "https://doi.org/10.1016/j.jfineco.2018.05.009",
+   "source_type": "provenance table",
+   "role": "supports",
+   "role_detail": "supports",
+   "evidence": "The earlier form of the same effect; not used here",
+   "confidence": "high"
+  },
+  {
+   "idea": "QQQ instead of futures, out at 15:59, no early closes",
+   "source": "Own choice / no external source",
+   "url": null,
+   "source_type": "provenance table",
+   "role": "source",
+   "role_detail": "adaptation",
+   "evidence": "The engine has no closing auction",
+   "confidence": "medium"
+  }
+ ],
+ "rejected_sources": [],
+ "report_md": "# Last half hour follows the day: report\n\n> **Rule replaced on 2027-01-01.** The first version did not do what its papers describe. This one follows its main paper,\n> shorts included. It was fixed in a commit before its first run and run once. The first version is in `research/archive/replaced/intraday-momentum/`.\n\n**Result: it fails.** 2016-2026: -3.03% CAGR / 31.63% DD / -0.58 Sharpe; 5436 fills. 2016-2023: -0.65% CAGR / 11.52% DD / -0.09 Sharpe. From 2024: -9.32% CAGR / 24.71% DD / -2.33 Sharpe. QQQ over 2016-2026: 19.64% CAGR.\n\n## Rules\n\n1. At 15:30, measure QQQ's return since the previous session's close.\n2. If it is positive, buy QQQ with the whole account; otherwise short the same amount.\n3. Close the position at the 15:59 open. Hold cash the rest of the time.\n4. Skip days with an early close.\n\n## Does the paper reproduce?\n\nQQQ, before costs, 15:30 to the close:\n| | Slope x 100 | Long/short a year | Sharpe |\n|---|---:|---:|---:|\n| Paper, 16 equity index futures, 1974 to 2020-05 | 4.18 (t 7.29) | 6.86% | 1.73 |\n| Here, 2016 to 2020-05 | 5.50 (t 1.62) | 5.84% | 0.90 |\n| Here, after the paper, 2020-05 to 2026-10 | 0.10 (t 0.13) | -0.22% | -0.04 |\n\nIt reproduces inside the paper's period and is gone after it. At 1 bp a side, a round trip every day costs about 5% a year,\nso the run with costs is expected to lose money.\n\n## Costs\n\n| A year, 2016-2026 | No cost | 1 bp per side (published) | 5 bp per side |\n|---|---:|---:|---:|\n| CAGR | 1.94% | -3.03% | -20.59% |\n\n- Slippage is charged on the short sale and again on the cover.\n- A short held overnight pays 0.5% a year on 102% of its value, by calendar day over 360. QQQ usually costs about 0.25%.\n- Prices include dividends, so a short pays them. Short-sale proceeds earn no interest.\n\nCAGRs in this table use every minute mark; those above use daily closes and can differ by a few hundredths.\n\n## Caveats\n\nBefore costs it made 5.8% a year to May 2020 and lost 0.2% a year after. It trades twice a day, so each basis point per side costs about 5 points a year: at 5 bp it loses 20.6% a year. It closes every day, so no borrow fee applies.\n",
+ "hypothesis_md": "# Last half hour follows the day: fixed on 2027-01-01, before this rule's first run with costs\n\n**Why it was replaced.** The first version forecast the next week from overnight and first-hour returns. Its sources are about\nsingle stocks or the last half hour of the same day, and its own test came out with the opposite sign. The first version is in\n`research/archive/replaced/intraday-momentum/`.\n\n**Rule.** Equation 12 of Baltussen, Da, Lammers & Martens (2021), [Hedging demand and market intraday momentum](https://doi.org/10.1016/j.jfineco.2021.04.029):\nif the return from the previous close to 15:30 is positive, long for the last 30 minutes; otherwise short.\n\n**What differs.** QQQ instead of index futures; out at the 15:59 open because the engine has no closing auction; early closes\nskipped; costs are charged. The paper reports its results before costs and says they may not survive them for many investors.\n\n**Does the paper reproduce?** QQQ, before costs, 15:30 to the close:\n\n| | Slope x 100 | Long/short a year | Sharpe |\n|---|---:|---:|---:|\n| Paper, 16 equity index futures, 1974 to 2020-05 | 4.18 (t 7.29) | 6.86% | 1.73 |\n| Here, 2016 to 2020-05 | 5.50 (t 1.62) | 5.84% | 0.90 |\n| Here, after the paper, 2020-05 to 2026-10 | 0.10 (t 0.13) | -0.22% | -0.04 |\n\nIt reproduces inside the paper's period and is gone after it. At 1 bp a side, a round trip every day costs about 5% a year,\nso the run with costs is expected to lose money.\n\n**One version, one run.** No other value will be tried. The result is published whichever way it comes out.\n",
+ "spec_md": "## Rules\n\n1. At 15:30, measure QQQ's return since the previous session's close.\n2. If it is positive, buy QQQ with the whole account; otherwise short the same amount.\n3. Close the position at the 15:59 open. Hold cash the rest of the time.\n4. Skip days with an early close.",
+ "provenance_md": "# Provenance\n\n| Rule / claim | Source | URL | Role | Evidence | Confidence |\n|---|---|---|---|---|---|\n| The return to 15:30 sets the side for the last 30 minutes | Baltussen, Da, Lammers & Martens (2021), Hedging demand and market intraday momentum | https://doi.org/10.1016/j.jfineco.2021.04.029 | inspired rule | Equation 12 and Table 6: 6.86% a year before costs on 16 equity index futures, 1974-2020 | high |\n| The first half hour predicts the last | Gao, Han, Li & Zhou (2018), Market intraday momentum | https://doi.org/10.1016/j.jfineco.2018.05.009 | supports | The earlier form of the same effect; not used here | high |\n| QQQ instead of futures, out at 15:59, no early closes | Own choice / no external source | null | adaptation | The engine has no closing auction | medium |\n",
+ "code": "\"\"\"Last half hour follows the day.\n\nFollows Baltussen, Da, Lammers & Martens (2021), \"Hedging demand and market intraday momentum\",\nJournal of Financial Economics 142(1): the return from the previous close to 30 minutes before the\nclose predicts the last 30 minutes with the same sign.\n\nThe rule is the paper's equation 12: if QQQ's 15:29 bar closes above the previous session's close, buy\nQQQ at 15:30, otherwise short it, with the whole account. Out at the 15:59 open, because the engine has no\nclosing auction. Cash the rest of the day. Early-close days are skipped. The paper uses futures.\n\"\"\"\nfrom __future__ import annotations\n\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\nimport pandas as pd\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[2]))\nimport bt  # noqa: E402\n\nDECIDE, EXIT = 15 * 60 + 29, 15 * 60 + 58  # the bars whose close sends the order\n\n\ndef rest_of_day(ts, closes):\n    \"\"\"Per session: bar index at 15:29 and at 15:58 (-1 if missing) and the return so far.\"\"\"\n    _, first, last = bt.day_bounds(ts)\n    t = pd.DatetimeIndex(ts).tz_convert(\"America/New_York\")\n    minute = np.asarray(t.hour * 60 + t.minute)\n    at, out, r = (np.full(len(first), v) for v in (-1, -1, np.nan))\n    for k, (a, b) in enumerate(zip(first, last)):\n        day = minute[a:b + 1]\n        i, j = np.searchsorted(day, (DECIDE, EXIT))\n        if i < len(day) and day[i] == DECIDE:\n            at[k] = a + i\n            if k:\n                r[k] = closes[a + i, 0] / closes[last[k - 1], 0] - 1\n        if j < len(day) and day[j] == EXIT:\n            out[k] = a + j\n    return at, out, r\n\n\ndef build_weights(ts, opens, closes):\n    \"\"\"(n, 3) target weights for QQQ, TQQQ, BIL; a negative weight is a short.\"\"\"\n    at, out, r = rest_of_day(ts, closes)\n    _, _, last = bt.day_bounds(ts)\n    w = np.zeros((len(ts), 3))\n    for k in np.flatnonzero(np.isfinite(r)):\n        w[at[k]:(out[k] if out[k] >= 0 else last[k]), 0] = 1.0 if r[k] > 0 else -1.0\n    return w, {\"r\": r, \"at\": at, \"out\": out}\n"
+}

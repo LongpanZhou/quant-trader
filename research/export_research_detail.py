@@ -79,6 +79,41 @@ BRIEF_CAVEATS = {
 # What the page says when the saved notes describe a plan, a placebo or an older
 # version instead of the rule in strategy.py. Checked against the code on 2027-01-01.
 BRIEF_OVERRIDES = {
+    "overnight-crash-filter": {
+        "origin": "The investment rule in Lou, Polk & Skouras's The Day Destroys the Night, Night Extends the Day. Trading QQQ and the position limits are our own choices.",
+        "mechanism": "Lou, Polk and Skouras find that years of high overnight returns are followed by low returns during the day. They read it as enthusiastic investors pushing prices up at the open and others selling into it later.",
+        "steps": [
+                "Each month, compound SPY's overnight returns (close to next open, dividends included).",
+                "Average them with a weight of 1/121 on the newest month, which halves a month's weight after about seven years.",
+                "On the first session of a quarter, compare the average with its own history: z is how many standard deviations it is above its mean so far.",
+                "Hold minus z times the account in QQQ from the next open: long if z is negative, short if positive. Limits: 3 times long (with TQQQ), 2 times short.",
+                "Keep the money not in QQQ or TQQQ in T-bills."
+        ],
+        "caveat": "The main finding reproduces on SPY for the paper's own years, but the rule was short most of the time from 2016 while QQQ rose 19.6% a year. The paper measures return beyond market risk, not total return. 5 bp per side barely changes the result; the borrow fee is charged at 0.5% a year.",
+    },
+    "intraday-momentum": {
+        "origin": "The timing strategy in Baltussen, Da, Lammers & Martens (2021), Hedging demand and market intraday momentum. Using QQQ instead of futures is our own choice.",
+        "mechanism": "Option dealers and leveraged funds hedge near the close in the direction of the day's move, which pushes the last half hour the same way.",
+        "steps": [
+                "At 15:30, measure QQQ's return since the previous session's close.",
+                "If it is positive, buy QQQ with the whole account; otherwise short the same amount.",
+                "Close the position at the 15:59 open. Hold cash the rest of the time.",
+                "Skip days with an early close."
+        ],
+        "caveat": "Before costs it made 5.8% a year to May 2020 and lost 0.2% a year after. It trades twice a day, so each basis point per side costs about 5 points a year: at 5 bp it loses 20.6% a year. It closes every day, so no borrow fee applies.",
+    },
+    "letf-rebalance-flow": {
+        "origin": "Adapted from the leveraged-ETF strategy in Barbon, Beckmeyer, Buraschi & Moerke. Ranking QQQ against its own past, instead of stocks against each other, is our own choice.",
+        "mechanism": "A leveraged fund must buy after a rise and sell after a fall to keep its leverage, and does so near the close. Large forced trades may push prices the same way for the last half hour.",
+        "steps": [
+                "At 15:30, work out the funds' required trade: leverage x (leverage - 1) x assets x QQQ's return since yesterday's close, added over QLD, TQQQ, PSQ, QID and SQQQ.",
+                "Divide it by QQQ's average dollar volume in the last half hour over the past 21 sessions.",
+                "Compare the result with the past 252 sessions (at least 60).",
+                "Top tenth: buy QQQ with the whole account. Bottom tenth: short the same amount. Otherwise stay in cash.",
+                "Close the position at the 15:59 open. Skip days with an early close."
+        ],
+        "caveat": "This is an application of the paper, not a copy. Even before costs the effect on QQQ is not statistically significant, and it has been negative since 2024. The paper's own version of this trade has a Sharpe ratio of 0.05 after costs.",
+    },
     "dual-speed-regime": {
         "steps": [
             "Build 60-minute QQQ bars and two averages of their closes, EMA(10) and EMA(30).",

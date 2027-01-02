@@ -388,6 +388,33 @@
    "cagr": 0.06493151446145395,
    "dd": 0.1789000564137989,
    "sharpe": 0.6922421795500426
+  },
+  {
+   "slug": "overnight-crash-filter",
+   "name": "Slow overnight average",
+   "tagline": "Long QQQ after years of low overnight returns, short after years of high ones; reset once a quarter.",
+   "summary": "Averages SPY's monthly overnight returns with a half-life of about seven years and holds minus the standardised value: long when it is low, short when it is high. This is the rule in Lou, Polk and Skouras's paper, traded in QQQ. It was short for most of 2016-2026 while QQQ rose.",
+   "cagr": 0.0013007175982313601,
+   "dd": 0.3192084034964835,
+   "sharpe": 0.07449956562070625
+  },
+  {
+   "slug": "letf-rebalance-flow",
+   "name": "Leveraged-fund rebalancing",
+   "tagline": "Trades the last half hour in the direction leveraged Nasdaq funds must rebalance, on the days they must trade most.",
+   "summary": "Works out how much ProShares' five leveraged Nasdaq-100 funds must buy or sell before the close, from their real assets and the day's move. Long QQQ for the last half hour in the top tenth, short in the bottom tenth. It applies the rule of Barbon and co-authors to one index; the paper ranks about 1,000 stocks with data we do not have.",
+   "cagr": -0.0015994248592594573,
+   "dd": 0.12634597899613587,
+   "sharpe": -0.031327154871526985
+  },
+  {
+   "slug": "intraday-momentum",
+   "name": "Last half hour follows the day",
+   "tagline": "At 15:30, goes long QQQ if it is up on the day and short if it is down, until the close.",
+   "summary": "The rule in Baltussen, Da, Lammers and Martens (2021): the return since yesterday's close sets the side of a trade for the last 30 minutes. It reproduces on QQQ before costs until May 2020, where the paper ends, and earns nothing after that. Trading every day then costs more than it makes.",
+   "cagr": -0.030257322541852982,
+   "dd": 0.316338655318552,
+   "sharpe": -0.5762637360859985
   }
  ]
 }

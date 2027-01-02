@@ -1257,6 +1257,72 @@
     "cagr5": 0.06493151446145395,
     "dd5": 0.1789000564137989
    }
+  },
+  {
+   "id": "overnight-crash-filter",
+   "slug": "overnight-crash-filter",
+   "name": "Slow overnight average",
+   "status": "Strategy",
+   "tagline": "Long QQQ after years of low overnight returns, short after years of high ones; reset once a quarter.",
+   "summary": "Averages SPY's monthly overnight returns with a half-life of about seven years and holds minus the standardised value: long when it is low, short when it is high. This is the rule in Lou, Polk and Skouras's paper, traded in QQQ. It was short for most of 2016-2026 while QQQ rose.",
+   "href": "/strategies/overnight-crash-filter",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "window": "2016-2026",
+   "cagr": 0.0013007175982313601,
+   "dd": 0.3192084034964835,
+   "sharpe": 0.07449956562070625,
+   "metrics": {
+    "cagr10": 0.0013007175982313601,
+    "dd10": 0.3192084034964835,
+    "cagr5": 0.0013007175982313601,
+    "dd5": 0.3192084034964835
+   }
+  },
+  {
+   "id": "letf-rebalance-flow",
+   "slug": "letf-rebalance-flow",
+   "name": "Leveraged-fund rebalancing",
+   "status": "Strategy",
+   "tagline": "Trades the last half hour in the direction leveraged Nasdaq funds must rebalance, on the days they must trade most.",
+   "summary": "Works out how much ProShares' five leveraged Nasdaq-100 funds must buy or sell before the close, from their real assets and the day's move. Long QQQ for the last half hour in the top tenth, short in the bottom tenth. It applies the rule of Barbon and co-authors to one index; the paper ranks about 1,000 stocks with data we do not have.",
+   "href": "/strategies/letf-rebalance-flow",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "window": "2016-2026",
+   "cagr": -0.0015994248592594573,
+   "dd": 0.12634597899613587,
+   "sharpe": -0.031327154871526985,
+   "metrics": {
+    "cagr10": -0.0015994248592594573,
+    "dd10": 0.12634597899613587,
+    "cagr5": -0.0015994248592594573,
+    "dd5": 0.12634597899613587
+   }
+  },
+  {
+   "id": "intraday-momentum",
+   "slug": "intraday-momentum",
+   "name": "Last half hour follows the day",
+   "status": "Strategy",
+   "tagline": "At 15:30, goes long QQQ if it is up on the day and short if it is down, until the close.",
+   "summary": "The rule in Baltussen, Da, Lammers and Martens (2021): the return since yesterday's close sets the side of a trade for the last 30 minutes. It reproduces on QQQ before costs until May 2020, where the paper ends, and earns nothing after that. Trading every day then costs more than it makes.",
+   "href": "/strategies/intraday-momentum",
+   "adjustable": false,
+   "accent": "#9ae6a5",
+   "tags": [],
+   "window": "2016-2026",
+   "cagr": -0.030257322541852982,
+   "dd": 0.316338655318552,
+   "sharpe": -0.5762637360859985,
+   "metrics": {
+    "cagr10": -0.030257322541852982,
+    "dd10": 0.316338655318552,
+    "cagr5": -0.030257322541852982,
+    "dd5": 0.316338655318552
+   }
   }
  ]
 }

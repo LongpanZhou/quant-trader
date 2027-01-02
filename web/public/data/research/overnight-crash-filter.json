@@ -1,0 +1,89 @@
+{
+ "slug": "overnight-crash-filter",
+ "name": "Slow overnight average",
+ "tagline": "Long QQQ after years of low overnight returns, short after years of high ones; reset once a quarter.",
+ "summary": "Averages SPY's monthly overnight returns with a half-life of about seven years and holds minus the standardised value: long when it is low, short when it is high. This is the rule in Lou, Polk and Skouras's paper, traded in QQQ. It was short for most of 2016-2026 while QQQ rose.",
+ "metrics": {
+  "cagr": 0.0013007175982313601,
+  "dd": 0.3192084034964835,
+  "sharpe": 0.07449956562070625
+ },
+ "status": "verified-full",
+ "assessment": {
+  "verdict": "Failed - does not pay after costs",
+  "reason": "Full 2016-2026: 0.13% CAGR / 31.92% DD / 0.07 Sharpe; 1384 fills at 1 bp. From 2024: -5.23% CAGR / 25.61% DD / -0.39 Sharpe. QQQ made 19.64% a year."
+ },
+ "paths": {
+  "report": "research/strategies/overnight-crash-filter/report.md",
+  "hypothesis": "research/strategies/overnight-crash-filter/HYPOTHESIS.md",
+  "spec": null,
+  "provenance": "research/strategies/overnight-crash-filter/PROVENANCE.md",
+  "code": "research/strategies/overnight-crash-filter/strategy.py",
+  "code_public": "/data/research/code/overnight-crash-filter.py"
+ },
+ "extracted": {
+  "hypothesis": false,
+  "spec": true,
+  "provenance": false
+ },
+ "decision": "Averages SPY's monthly overnight returns with a half-life of about seven years and holds minus the standardised value: long when it is low, short when it is high. This is the rule in Lou, Polk and Skouras's paper, traded in QQQ. It was short for most of 2016-2026 while QQQ rose.",
+ "rules": [
+  "Each month, compound SPY's overnight returns (close to next open, dividends included).",
+  "Average them with a weight of 1/121 on the newest month, which halves a month's weight after about seven years.",
+  "On the first session of a quarter, compare the average with its own history: z is how many standard deviations it is above its mean so far.",
+  "Hold minus z times the account in QQQ from the next open: long if z is negative, short if positive. Limits: 3 times long (with TQQQ), 2 times short.",
+  "Keep the money not in QQQ or TQQQ in T-bills."
+ ],
+ "papers": [
+  {
+   "label": "Lou, Polk & Skouras, The Day Destroys the Night, Night Extends the Day",
+   "url": "https://www.carloalberto.org/wp-content/uploads/2023/01/Day-Destroys-The-Night-Night-Extends-The-Day.pdf"
+  }
+ ],
+ "brief": {
+  "origin": "The investment rule in Lou, Polk & Skouras's The Day Destroys the Night, Night Extends the Day. Trading QQQ and the position limits are our own choices.",
+  "mechanism": "Lou, Polk and Skouras find that years of high overnight returns are followed by low returns during the day. They read it as enthusiastic investors pushing prices up at the open and others selling into it later.",
+  "steps": [
+   "Each month, compound SPY's overnight returns (close to next open, dividends included).",
+   "Average them with a weight of 1/121 on the newest month, which halves a month's weight after about seven years.",
+   "On the first session of a quarter, compare the average with its own history: z is how many standard deviations it is above its mean so far.",
+   "Hold minus z times the account in QQQ from the next open: long if z is negative, short if positive. Limits: 3 times long (with TQQQ), 2 times short.",
+   "Keep the money not in QQQ or TQQQ in T-bills."
+  ],
+  "why": "Long QQQ after years of low overnight returns, short after years of high ones; reset once a quarter.",
+  "falsifiers": [
+   "A negative 2024-2026 holdout.",
+   "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
+   "The edge disappearing at 5-10 bp costs."
+  ],
+  "caveat": "The main finding reproduces on SPY for the paper's own years, but the rule was short most of the time from 2016 while QQQ rose 19.6% a year. The paper measures return beyond market risk, not total return. 5 bp per side barely changes the result; the borrow fee is charged at 0.5% a year."
+ },
+ "provenance_cards": [
+  {
+   "idea": "Exposure is minus the standardised slow average of overnight returns",
+   "source": "Lou, Polk & Skouras, The Day Destroys the Night, Night Extends the Day",
+   "url": "https://www.carloalberto.org/wp-content/uploads/2023/01/Day-Destroys-The-Night-Night-Extends-The-Day.pdf",
+   "source_type": "provenance table",
+   "role": "inspired",
+   "role_detail": "inspired rule",
+   "evidence": "Section 5.2 and Table V, Panel B: alpha 1.6% a quarter, 1997-2019, all US stocks",
+   "confidence": "high"
+  },
+  {
+   "idea": "Limits of 3 long and 2 short, trading QQQ, 1/121 average starting at zero",
+   "source": "Own choice / no external source",
+   "url": null,
+   "source_type": "provenance table",
+   "role": "source",
+   "role_detail": "adaptation",
+   "evidence": "The paper gives no limits and does not say where its average starts",
+   "confidence": "medium"
+  }
+ ],
+ "rejected_sources": [],
+ "report_md": "# Slow overnight average: report\n\n> **Rule replaced on 2027-01-01.** The first version did not do what its papers describe. This one follows its main paper,\n> shorts included. It was fixed in a commit before its first run and run once. The first version is in `research/archive/replaced/overnight-crash-filter/`.\n\n**Result: it fails.** 2016-2026: 0.13% CAGR / 31.92% DD / 0.07 Sharpe; 1384 fills. 2016-2023: 2.07% CAGR / 31.92% DD / 0.22 Sharpe. From 2024: -5.23% CAGR / 25.61% DD / -0.39 Sharpe. QQQ over 2016-2026: 19.64% CAGR.\n\n## Rules\n\n1. Each month, compound SPY's overnight returns (close to next open, dividends included).\n2. Average them with a weight of 1/121 on the newest month, which halves a month's weight after about seven years.\n3. On the first session of a quarter, compare the average with its own history: z is how many standard deviations it is above its mean so far.\n4. Hold minus z times the account in QQQ from the next open: long if z is negative, short if positive. Limits: 3 times long (with TQQQ), 2 times short.\n5. Keep the money not in QQQ or TQQQ in T-bills.\n\n## Does the paper reproduce?\n\nIts own period (1997Q3 to 2019Q4), SPY opens and Ken French's market return, before costs:\n| | Paper | Here |\n|---|---:|---:|\n| Next quarter's market return per standard deviation of the average | -3.2% (t -5.53) | -2.9% (t -4.90) |\n| Same, intraday part | -2.2% (t -5.67) | -1.9% (t -3.51) |\n| Alpha a quarter of the rule, past data only (Table V, Panel B) | 1.6% (t 2.68) | 1.0% (t 1.50) |\n\nThe main finding reproduces; the rule's alpha has the right sign but is weaker. It was also 1.6% (t 1.53) in the 27 quarters after the paper.\nAlpha is not return: the rule is short on average, so it can have alpha and still lose money while the market rises.\n\n## Costs\n\n| A year, 2016-2026 | No cost | 1 bp per side (published) | 5 bp per side |\n|---|---:|---:|---:|\n| CAGR | 0.17% | 0.13% | -0.01% |\n\n- Slippage is charged on the short sale and again on the cover.\n- A short held overnight pays 0.5% a year on 102% of its value, by calendar day over 360. QQQ usually costs about 0.25%.\n- Prices include dividends, so a short pays them. Short-sale proceeds earn no interest.\n\nCAGRs in this table use every minute mark; those above use daily closes and can differ by a few hundredths.\n\n## Caveats\n\nThe main finding reproduces on SPY for the paper's own years, but the rule was short most of the time from 2016 while QQQ rose 19.6% a year. The paper measures return beyond market risk, not total return. 5 bp per side barely changes the result; the borrow fee is charged at 0.5% a year.\n",
+ "hypothesis_md": "# Slow overnight average: fixed on 2027-01-01, before this rule's first run\n\n**Why it was replaced.** The first version traded on yesterday's sign. Its main source uses a 7-year average of\nmonthly overnight returns. The first version is in `research/archive/replaced/overnight-crash-filter/`.\n\n**Rule.** The investment rule of Lou, Polk & Skouras, [The Day Destroys the Night](https://www.carloalberto.org/wp-content/uploads/2023/01/Day-Destroys-The-Night-Night-Extends-The-Day.pdf),\nsection 5.2 and Table V, Panel B: exposure is minus the standardised average; lambda 1/121, past data only, four-year\nburn-in, quarterly, signal from SPY. A positive exposure is long, a negative one short.\n\n**What differs.** It trades QQQ, not the whole US market. At most 3 long and 2 short. Costs are charged. The paper does not say\nwhere its average starts; zero comes closest to its Table I. Yahoo's first SPY opens repeat the last close on 33\ndays in 1993 and 24 in 1994; the paper used TAQ prices.\n\n**Does the paper reproduce?** Its own period (1997Q3 to 2019Q4), SPY opens and Ken French's market return, before costs:\n\n| | Paper | Here |\n|---|---:|---:|\n| Next quarter's market return per standard deviation of the average | -3.2% (t -5.53) | -2.9% (t -4.90) |\n| Same, intraday part | -2.2% (t -5.67) | -1.9% (t -3.51) |\n| Alpha a quarter of the rule, past data only (Table V, Panel B) | 1.6% (t 2.68) | 1.0% (t 1.50) |\n\nThe main finding reproduces; the rule's alpha has the right sign but is weaker. It was also 1.6% (t 1.53) in the 27 quarters after the paper.\nAlpha is not return: the rule is short on average, so it can have alpha and still lose money while the market rises.\n\n**One version, one run.** No other value will be tried. The result is published whichever way it comes out.\n",
+ "spec_md": "## Rules\n\n1. Each month, compound SPY's overnight returns (close to next open, dividends included).\n2. Average them with a weight of 1/121 on the newest month, which halves a month's weight after about seven years.\n3. On the first session of a quarter, compare the average with its own history: z is how many standard deviations it is above its mean so far.\n4. Hold minus z times the account in QQQ from the next open: long if z is negative, short if positive. Limits: 3 times long (with TQQQ), 2 times short.\n5. Keep the money not in QQQ or TQQQ in T-bills.",
+ "provenance_md": "# Provenance\n\n| Rule / claim | Source | URL | Role | Evidence | Confidence |\n|---|---|---|---|---|---|\n| Exposure is minus the standardised slow average of overnight returns | Lou, Polk & Skouras, The Day Destroys the Night, Night Extends the Day | https://www.carloalberto.org/wp-content/uploads/2023/01/Day-Destroys-The-Night-Night-Extends-The-Day.pdf | inspired rule | Section 5.2 and Table V, Panel B: alpha 1.6% a quarter, 1997-2019, all US stocks | high |\n| Limits of 3 long and 2 short, trading QQQ, 1/121 average starting at zero | Own choice / no external source | null | adaptation | The paper gives no limits and does not say where its average starts | medium |\n",
+ "code": "\"\"\"Slow overnight average: long the market after years of low overnight returns, short after high ones.\n\nFollows Lou, Polk & Skouras, \"The Day Destroys the Night, Night Extends the Day\", section 5.2 and\nTable V, Panel B. Their investment in the market is minus the standardised, exponentially weighted\naverage of monthly overnight returns (lambda = 1/121, a half-life of about 7 years), standardised\nwith past data only and after a four-year burn-in.\n\nThe exposure is the paper's -z. Only the account's limits change it: at most 3 long (TQQQ) and\n2 short (50% margin). It trades QQQ; the paper's market is all US stocks. Equity not in QQQ or TQQQ\nsits in T-bills.\n\nOn the first session of each quarter, after the close, use the months up to the end of the last\nquarter; the order fills at the next open. SPY gives the signal, as in the paper.\n\"\"\"\nfrom __future__ import annotations\n\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\nimport pandas as pd\n\nHERE = Path(__file__).resolve().parent\nsys.path.insert(0, str(HERE.parents[1]))\nimport external  # noqa: E402\n\nLAMBDA = 1 / 121      # the paper's value\nBURN_IN = 48          # months, the paper's four years\nMAX_LONG, MAX_SHORT = 3.0, 2.0\nEARLY = HERE / \"spy_overnight_1993_2015.csv\"  # before data/external/SPY.parquet begins\n\n\ndef monthly_overnight(end=None) -> pd.Series:\n    \"\"\"SPY's compounded overnight return per month; dividends count as overnight, as in the paper.\"\"\"\n    early = pd.read_csv(EARLY)\n    early = pd.Series(early[\"overnight\"].to_numpy(), index=pd.PeriodIndex(early[\"month\"], freq=\"M\"))\n    o, c, a = (external.load(\"SPY\", k, end=end) for k in (\"open\", \"close\", \"adjclose\"))\n    night = ((a / a.shift()) / (c / o) - 1).dropna()\n    late = (1 + night).groupby(night.index.to_period(\"M\")).prod() - 1\n    return pd.concat([early, late[late.index > early.index[-1]]])\n\n\ndef z_score(monthly: pd.Series) -> pd.Series:\n    \"\"\"Standardised average after each month, from that month and earlier ones only.\"\"\"\n    avg = np.empty(len(monthly))\n    prev = 0.0\n    for i, r in enumerate(monthly.to_numpy()):\n        prev = avg[i] = LAMBDA * r + (1 - LAMBDA) * prev\n    avg = pd.Series(avg, index=monthly.index)\n    past = avg.expanding(min_periods=BURN_IN)\n    return (avg - past.mean()) / past.std()\n\n\ndef build_weights(ts, opens, closes, end=None):\n    \"\"\"(n, 3) target weights for QQQ, TQQQ, BIL; a negative weight is a short.\"\"\"\n    days = external.session_index(ts)\n    z = z_score(monthly_overnight(end))\n    quarter = days.to_period(\"Q\")\n    targets = np.zeros((len(days), 3))\n    exposure = np.empty(len(days))\n    e = np.nan\n    for k in range(len(days)):\n        if k == 0 or quarter[k] != quarter[k - 1]:\n            known = z[z.index <= (quarter[k] - 1).asfreq(\"M\", \"end\")]\n            if len(known) and known.index[-1] != (quarter[k] - 1).asfreq(\"M\", \"end\"):\n                raise ValueError(f\"SPY months stop at {known.index[-1]}, needed for {quarter[k]}\")\n            e = float(np.clip(-known.iloc[-1], -MAX_SHORT, MAX_LONG)) if len(known) and np.isfinite(known.iloc[-1]) else 0.0\n        exposure[k] = e\n        targets[k] = (e, 0, 1 - max(e, 0)) if e <= 1 else ((3 - e) / 2, (e - 1) / 2, 0)\n    return external.daily_targets_to_weights(ts, targets), {\"exposure\": exposure, \"days\": days}\n"
+}

@@ -92,7 +92,7 @@ export default function StrategyLibraryPage() {
             />
             <MethodCard
               title="Execution and costs"
-              text="A signal uses only prices known at that moment and fills at the next price: the next open for daily rules, the next minute for rules that act during the day. Small changes under 2% of the account are skipped. Costs are 1 bp per side; many reports also show 5 and 10 bp."
+              text="A signal uses only prices known at that moment and fills at the next price: the next open for daily rules, the next minute for rules that act during the day. Small changes under 2% of the account are skipped. Costs are 1 bp per side. The three strategies that go short pay it on the sale and the cover, plus 0.5% a year in borrow fees for shorts held overnight, and dividends. Many reports also show 5 and 10 bp."
             />
             <MethodCard
               title="Provenance"

@@ -27,9 +27,8 @@ for provenance; `LIBRARY.json` is authoritative for current status, metrics and
 repair fields.  `dev` there is the frozen 2016-2023 result (1 bp headline);
 `full` is the 2016-2026 daily-close result.
 
-> **2027-01-01:** `overnight-crash-filter`, `intraday-momentum` and `letf-rebalance-flow` were removed because
-> their sources do not support their rules and they fail their own tests; see
-> `research/archive/removed/README.md`. They still appear in the older tables below. `LIBRARY.json` now has 65 records.
+> **2027-01-01:** `overnight-crash-filter`, `intraday-momentum` and `letf-rebalance-flow` got new rules that follow
+> their papers, with shorts; the first versions are in `research/archive/replaced/`. `LIBRARY.json` has 68 records.
 > Nine cross-asset records were recomputed the same day (`NEW_FAMILIES.md` lists them).
 
 ## trend-vol (8)
@@ -108,8 +107,8 @@ _The overnight vs intraday session block is the unit; the clock, not the price t
 |---|---|---|---|:--:|---|:--:|
 | Overnight drift filter | `overnight-drift-filter` | 44.29% / 59.71% / 1.12 | 37.07% / 58.35% / 0.97 | no | failed |  |
 | Closing-pressure overnight carry | `time-of-day` | 19.70% / 31.81% / 0.97 | 17.21% / 31.78% / 0.89 | no | failed |  |
-| Time-of-day leverage ladder | `intraday-momentum` | 13.51% / 63.98% / 0.57 | 14.65% / 63.55% / 0.61 | no | failed |  |
-| Night continuation / day reversal | `overnight-crash-filter` | 10.37% / 27.62% / 0.76 | 11.34% / 26.98% / 0.81 | no | failed |  |
+| Last half hour follows the day | `intraday-momentum` | -0.65% / 11.52% / -0.09 | -3.03% / 31.63% / -0.58 | no | failed |  |
+| Slow overnight average | `overnight-crash-filter` | 2.07% / 31.92% / 0.22 | 0.13% / 31.92% / 0.07 | no | failed |  |
 | Overnight + intraday trend | `overnight-intraday-trend` | 64.63% / 35.66% / 1.42 | — | no (dev yes) | dev-only |  |
 
 ## short-reversal (3)
@@ -141,7 +140,7 @@ _Mechanical leveraged-ETF / closing-flow pressure creates a temporary overshoot 
 | Strategy | slug | Dev CAGR / DD / Sharpe | Full CAGR / DD / Sharpe | Above TQQQ | Status | Winner |
 |---|---|---|---|:--:|---|:--:|
 | Close-flow exhaustion | `intraday-seasonality` | 21.84% / 43.75% / 0.75 | 26.41% / 39.24% / 0.96 | no | verified-full |  |
-| Relative Nasdaq flow dip | `letf-rebalance-flow` | 13.20% / 41.80% / 0.52 | 7.80% / 42.98% / 0.40 | no | failed |  |
+| Leveraged-fund rebalancing | `letf-rebalance-flow` | 0.62% / 10.68% / 0.19 | -0.16% / 12.63% / -0.03 | no | failed |  |
 | LETF overshoot recovery | `stop-reentry-recovery` | 1.26% / 1.81% / 0.80 | 2.05% / 1.25% / 5.09 | no | failed |  |
 
 ## ml-microstructure (2)
@@ -238,8 +237,8 @@ Rule: one above-TQQQ keeper per family, chosen by highest full CAGR, then Sharpe
 | event-recovery | `gap-capitulation-reversal` Quiet capitulation | 8.30% / 10.26% / 0.88 | 4.64% / 10.63% / 0.82 | verified-full |
 | event-recovery | `vol-kelly-overlay` Vol-spike reflation | 1.81% / 19.22% / 0.25 | 1.03% / 16.50% / 0.17 | failed |
 | calendar | `event-risk-overlay` OpEx cycle | 26.94% / 39.04% / 1.08 | 22.20% / 36.97% / 0.96 | failed |
-| session-timing | `intraday-momentum` Time-of-day leverage ladder | 13.51% / 63.98% / 0.57 | 14.65% / 63.55% / 0.61 | failed |
-| session-timing | `overnight-crash-filter` Night continuation / day reversal | 10.37% / 27.62% / 0.76 | 11.34% / 26.98% / 0.81 | failed |
+| session-timing | `intraday-momentum` Last half hour follows the day | -0.65% / 11.52% / -0.09 | -3.03% / 31.63% / -0.58 | failed |
+| session-timing | `overnight-crash-filter` Slow overnight average | 2.07% / 31.92% / 0.22 | 0.13% / 31.92% / 0.07 | failed |
 | session-timing | `time-of-day` Closing-pressure overnight carry | 19.70% / 31.81% / 0.97 | 17.21% / 31.78% / 0.89 | failed |
 | short-reversal | `drawdown-stop-overlay` Failed-breakdown spring | -9.25% / 63.09% / -0.27 | -2.37% / 55.33% / 0.06 | failed |
 | short-reversal | `gap-fill-fade` Failed gap-up fade | 1.43% / 0.48% / 0.94 | 2.21% / 0.38% / 6.53 | failed |
@@ -249,7 +248,7 @@ Rule: one above-TQQQ keeper per family, chosen by highest full CAGR, then Sharpe
 | intraday-microstructure | `opening-range-breakout` Opening-range failed-breakdown reclaim | -2.10% / 17.22% / -0.53 | -1.32% / 19.99% / -0.33 | failed |
 | intraday-microstructure | `volume-orderflow` Participation exhaustion | 0.87% / 16.66% / 0.15 | 2.49% / 13.11% / 0.36 | failed |
 | rebalance-flow | `intraday-seasonality` Close-flow exhaustion | 21.84% / 43.75% / 0.75 | 26.41% / 39.24% / 0.96 | verified-full |
-| rebalance-flow | `letf-rebalance-flow` Relative Nasdaq flow dip | 13.20% / 41.80% / 0.52 | 7.80% / 42.98% / 0.40 | failed |
+| rebalance-flow | `letf-rebalance-flow` Leveraged-fund rebalancing | 0.62% / 10.68% / 0.19 | -0.16% / 12.63% / -0.03 | failed |
 | rebalance-flow | `stop-reentry-recovery` LETF overshoot recovery | 1.26% / 1.81% / 0.80 | 2.05% / 1.25% / 5.09 | failed |
 | ml-microstructure | `ml-classifier` Unsupervised regime allocator | 20.69% / 36.04% / 0.81 | 16.15% / 36.60% / 0.67 | failed |
 | ml-microstructure | `ml-crash-overlay-winner` Leverage-decay timing | 15.80% / 22.42% / 0.81 | 15.07% / 23.33% / 0.76 | failed |

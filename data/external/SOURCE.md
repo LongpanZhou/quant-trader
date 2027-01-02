@@ -70,3 +70,9 @@ session d-1 more than with session d (lag correlation +0.13 vs -0.02), so the
 London-dated value is about one session staler than it could be. Strategies use it
 one session late; they never see it early. Re-dating it earlier would depend on
 Yahoo's exact bar cut-off and could introduce look-ahead, so it is left as is.
+
+## NDX_LETF.csv
+
+Dollars that ProShares' Nasdaq-100 leveraged funds (QLD, TQQQ, PSQ, QID, SQQQ) must trade per 100% move of the
+index: the sum of L(L-1) x assets. Assets are the issuer's daily history
+(`https://accounts.profunds.com/etfdata/ByFund/<ticker>-historical_nav.csv`), fetched by `research/fetch_external.py`.

@@ -1,0 +1,117 @@
+{
+ "slug": "letf-rebalance-flow",
+ "name": "Leveraged-fund rebalancing",
+ "tagline": "Trades the last half hour in the direction leveraged Nasdaq funds must rebalance, on the days they must trade most.",
+ "summary": "Works out how much ProShares' five leveraged Nasdaq-100 funds must buy or sell before the close, from their real assets and the day's move. Long QQQ for the last half hour in the top tenth, short in the bottom tenth. It applies the rule of Barbon and co-authors to one index; the paper ranks about 1,000 stocks with data we do not have.",
+ "metrics": {
+  "cagr": -0.0015994248592594573,
+  "dd": 0.12634597899613587,
+  "sharpe": -0.031327154871526985
+ },
+ "status": "verified-full",
+ "assessment": {
+  "verdict": "Failed - does not pay after costs",
+  "reason": "Full 2016-2026: -0.16% CAGR / 12.63% DD / -0.03 Sharpe; 1197 fills at 1 bp. From 2024: -2.18% CAGR / 6.40% DD / -0.99 Sharpe. QQQ made 19.64% a year."
+ },
+ "paths": {
+  "report": "research/strategies/letf-rebalance-flow/report.md",
+  "hypothesis": "research/strategies/letf-rebalance-flow/HYPOTHESIS.md",
+  "spec": null,
+  "provenance": "research/strategies/letf-rebalance-flow/PROVENANCE.md",
+  "code": "research/strategies/letf-rebalance-flow/strategy.py",
+  "code_public": "/data/research/code/letf-rebalance-flow.py"
+ },
+ "extracted": {
+  "hypothesis": false,
+  "spec": true,
+  "provenance": false
+ },
+ "decision": "Works out how much ProShares' five leveraged Nasdaq-100 funds must buy or sell before the close, from their real assets and the day's move. Long QQQ for the last half hour in the top tenth, short in the bottom tenth. It applies the rule of Barbon and co-authors to one index; the paper ranks about 1,000 stocks with data we do not have.",
+ "rules": [
+  "At 15:30, work out the funds' required trade: leverage x (leverage - 1) x assets x QQQ's return since yesterday's close, added over QLD, TQQQ, PSQ, QID and SQQQ.",
+  "Divide it by QQQ's average dollar volume in the last half hour over the past 21 sessions.",
+  "Compare the result with the past 252 sessions (at least 60).",
+  "Top tenth: buy QQQ with the whole account. Bottom tenth: short the same amount. Otherwise stay in cash.",
+  "Close the position at the 15:59 open. Skip days with an early close."
+ ],
+ "papers": [
+  {
+   "label": "Barbon, Beckmeyer, Buraschi & Moerke, Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows",
+   "url": "https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf"
+  },
+  {
+   "label": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120"
+  },
+  {
+   "label": "Ivanov & Lenkey (2018), Do leveraged ETFs really amplify late-day returns and volatility?",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2504012"
+  }
+ ],
+ "brief": {
+  "origin": "Adapted from the leveraged-ETF strategy in Barbon, Beckmeyer, Buraschi & Moerke. Ranking QQQ against its own past, instead of stocks against each other, is our own choice.",
+  "mechanism": "A leveraged fund must buy after a rise and sell after a fall to keep its leverage, and does so near the close. Large forced trades may push prices the same way for the last half hour.",
+  "steps": [
+   "At 15:30, work out the funds' required trade: leverage x (leverage - 1) x assets x QQQ's return since yesterday's close, added over QLD, TQQQ, PSQ, QID and SQQQ.",
+   "Divide it by QQQ's average dollar volume in the last half hour over the past 21 sessions.",
+   "Compare the result with the past 252 sessions (at least 60).",
+   "Top tenth: buy QQQ with the whole account. Bottom tenth: short the same amount. Otherwise stay in cash.",
+   "Close the position at the 15:59 open. Skip days with an early close."
+  ],
+  "why": "Trades the last half hour in the direction leveraged Nasdaq funds must rebalance, on the days they must trade most.",
+  "falsifiers": [
+   "A negative 2024-2026 holdout.",
+   "Full-window CAGR at or below TQQQ's, or a drawdown at or above TQQQ's.",
+   "The edge disappearing at 5-10 bp costs."
+  ],
+  "caveat": "This is an application of the paper, not a copy. Even before costs the effect on QQQ is not statistically significant, and it has been negative since 2024. The paper's own version of this trade has a Sharpe ratio of 0.05 after costs."
+ },
+ "provenance_cards": [
+  {
+   "idea": "Required rebalancing and long the top tenth, short the bottom tenth in the last 30 minutes",
+   "source": "Barbon, Beckmeyer, Buraschi & Moerke, Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows",
+   "url": "https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf",
+   "source_type": "provenance table",
+   "role": "inspired",
+   "role_detail": "inspired rule",
+   "evidence": "Equation 6 and Table 6, for single stocks, 2012-2019",
+   "confidence": "high"
+  },
+  {
+   "idea": "The funds must trade in the direction of the day",
+   "source": "Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120",
+   "source_type": "provenance table",
+   "role": "supports",
+   "role_detail": "supports",
+   "evidence": "Derives L(L-1) x assets x return",
+   "confidence": "high"
+  },
+  {
+   "idea": "The effect may be too small to matter",
+   "source": "Ivanov & Lenkey (2018), Do leveraged ETFs really amplify late-day returns and volatility?",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2504012",
+   "source_type": "provenance table",
+   "role": "source",
+   "role_detail": "caveat",
+   "evidence": "Fund flows offset the rebalancing; economically small",
+   "confidence": "high"
+  },
+  {
+   "idea": "Ranking QQQ against its own past 252 sessions",
+   "source": "Own choice / no external source",
+   "url": null,
+   "source_type": "provenance table",
+   "role": "source",
+   "role_detail": "adaptation",
+   "evidence": "Index weights and assets of every fund are not freely available",
+   "confidence": "medium"
+  }
+ ],
+ "rejected_sources": [],
+ "report_md": "# Leveraged-fund rebalancing: report\n\n> **Rule replaced on 2027-01-01.** The first version did not do what its papers describe. This one follows its main paper,\n> shorts included. It was fixed in a commit before its first run and run once. The first version is in `research/archive/replaced/letf-rebalance-flow/`.\n\n**Result: it fails.** 2016-2026: -0.16% CAGR / 12.63% DD / -0.03 Sharpe; 1197 fills. 2016-2023: 0.62% CAGR / 10.68% DD / 0.19 Sharpe. From 2024: -2.18% CAGR / 6.40% DD / -0.99 Sharpe. QQQ over 2016-2026: 19.64% CAGR.\n\n## Rules\n\n1. At 15:30, work out the funds' required trade: leverage x (leverage - 1) x assets x QQQ's return since yesterday's close, added over QLD, TQQQ, PSQ, QID and SQQQ.\n2. Divide it by QQQ's average dollar volume in the last half hour over the past 21 sessions.\n3. Compare the result with the past 252 sessions (at least 60).\n4. Top tenth: buy QQQ with the whole account. Bottom tenth: short the same amount. Otherwise stay in cash.\n5. Close the position at the 15:59 open. Skip days with an early close.\n\n## Does the paper reproduce?\n\nBefore costs, 15:30 to the close:\n| | Long/short a year | Sharpe |\n|---|---:|---:|\n| Paper, single stocks, 2012 to 2019 | 5.78% | 2.51 (0.05 after costs) |\n| Here, QQQ, 2016 to 2019 | 1.12% (t 0.88) | 0.45 |\n| Here, 2020 to 2026-10 | 1.63% (t 0.94) | 0.36 |\n| Here, 2024 to 2026-10 | -1.01% (t -0.74) | -0.45 |\n\nSame sign as the paper to 2023, never significant, negative since 2024. Ivanov & Lenkey (2018) find the effect economically\nsmall because fund flows offset it.\n\n## Costs\n\n| A year, 2016-2026 | No cost | 1 bp per side (published) | 5 bp per side |\n|---|---:|---:|---:|\n| CAGR | 0.93% | -0.16% | -4.40% |\n\n- Slippage is charged on the short sale and again on the cover.\n- A short held overnight pays 0.5% a year on 102% of its value, by calendar day over 360. QQQ usually costs about 0.25%.\n- Prices include dividends, so a short pays them. Short-sale proceeds earn no interest.\n\nCAGRs in this table use every minute mark; those above use daily closes and can differ by a few hundredths.\n\n## Caveats\n\nThis is an application of the paper, not a copy. Even before costs the effect on QQQ is not statistically significant, and it has been negative since 2024. The paper's own version of this trade has a Sharpe ratio of 0.05 after costs.\n",
+ "hypothesis_md": "# Leveraged-fund rebalancing: fixed on 2027-01-01, before this rule's first run with costs\n\n**Why it was replaced.** The first version bought TQQQ for three sessions after QQQ fell behind SPY. Its main source finds\npressure in the last 30 minutes that is gone by the next morning. The first version is in\n`research/archive/replaced/letf-rebalance-flow/`.\n\n**Rule.** Equation 6 and the HmL-Omega strategy (Table 6) of Barbon, Beckmeyer, Buraschi & Moerke, [Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows](https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf):\nlong the top tenth of the funds' required trading from 15:30 to the close, short the bottom tenth. The funds' daily assets are\nProShares' own published history.\n\n**What differs, and it matters.** The paper ranks about 1,000 stocks against each other each day, with every US leveraged index fund and\neach index's weights. Those data are sold, not free. This ranks QQQ's day against its own last 252 sessions, for the five\nProShares Nasdaq-100 funds. It is an application of the paper, not a copy of it.\n\n**Does the paper reproduce?** Before costs, 15:30 to the close:\n\n| | Long/short a year | Sharpe |\n|---|---:|---:|\n| Paper, single stocks, 2012 to 2019 | 5.78% | 2.51 (0.05 after costs) |\n| Here, QQQ, 2016 to 2019 | 1.12% (t 0.88) | 0.45 |\n| Here, 2020 to 2026-10 | 1.63% (t 0.94) | 0.36 |\n| Here, 2024 to 2026-10 | -1.01% (t -0.74) | -0.45 |\n\nSame sign as the paper to 2023, never significant, negative since 2024. Ivanov & Lenkey (2018) find the effect economically\nsmall because fund flows offset it.\n\n**One version, one run.** No other value will be tried. The result is published whichever way it comes out.\n",
+ "spec_md": "## Rules\n\n1. At 15:30, work out the funds' required trade: leverage x (leverage - 1) x assets x QQQ's return since yesterday's close, added over QLD, TQQQ, PSQ, QID and SQQQ.\n2. Divide it by QQQ's average dollar volume in the last half hour over the past 21 sessions.\n3. Compare the result with the past 252 sessions (at least 60).\n4. Top tenth: buy QQQ with the whole account. Bottom tenth: short the same amount. Otherwise stay in cash.\n5. Close the position at the 15:59 open. Skip days with an early close.",
+ "provenance_md": "# Provenance\n\n| Rule / claim | Source | URL | Role | Evidence | Confidence |\n|---|---|---|---|---|---|\n| Required rebalancing and long the top tenth, short the bottom tenth in the last 30 minutes | Barbon, Beckmeyer, Buraschi & Moerke, Liquidity Provision to Leveraged ETFs and Equity Options Rebalancing Flows | https://wp.lancs.ac.uk/fofi2022/files/2022/08/FoFI-2022-027-Mathis-Moerke.pdf | inspired rule | Equation 6 and Table 6, for single stocks, 2012-2019 | high |\n| The funds must trade in the direction of the day | Cheng & Madhavan (2009), The Dynamics of Leveraged and Inverse Exchange-Traded Funds | https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1539120 | supports | Derives L(L-1) x assets x return | high |\n| The effect may be too small to matter | Ivanov & Lenkey (2018), Do leveraged ETFs really amplify late-day returns and volatility? | https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2504012 | caveat | Fund flows offset the rebalancing; economically small | high |\n| Ranking QQQ against its own past 252 sessions | Own choice / no external source | null | adaptation | Index weights and assets of every fund are not freely available | medium |\n",
+ "code": "\"\"\"Leveraged-fund rebalancing: trade with it into the close.\n\nFollows Barbon, Beckmeyer, Buraschi & Moerke, \"Liquidity Provision to Leveraged ETFs and Equity\nOptions Rebalancing Flows\", equation 6 and the HmL-Omega strategy of Table 6. A fund with leverage L\nand assets A must trade L(L-1) x A x (the index's return to 15:30) before the close. Divide the sum over\nfunds by the average dollar volume of the last half hour. Long the top tenth from 15:30 to the close,\nshort the bottom tenth.\n\nDifferences from the paper: it ranks some 1,000 stocks against each other each day, using index weights we\ndo not have; this ranks QQQ's day against its own last 252 sessions (at least 60). Funds are ProShares' five\nNasdaq-100 funds. Out at the 15:59 open, because the engine has no closing auction. Early closes are skipped.\n\"\"\"\nfrom __future__ import annotations\n\nimport sys\nfrom pathlib import Path\n\nimport numpy as np\nimport pandas as pd\n\nsys.path.insert(0, str(Path(__file__).resolve().parents[2]))\nimport bt  # noqa: E402\nimport external  # noqa: E402\n\nDECIDE, EXIT = 15 * 60 + 29, 15 * 60 + 58  # the bars whose close sends the order\nWINDOW, MIN_DAYS, TAIL = 252, 60, 0.10\nVOLUME_DAYS = 21  # the paper's last month\n\n\ndef fund_demand(days: pd.DatetimeIndex) -> np.ndarray:\n    \"\"\"Sum of L(L-1) x assets known before each session (the previous session's assets), in dollars.\"\"\"\n    df = pd.read_csv(external.EXT / \"NDX_LETF.csv\", parse_dates=[\"date\"])\n    s = df.set_index(\"date\")[\"demand\"].astype(float)\n    return external.fill_to_sessions(s[s.index <= days[-1]], days, \"NDX_LETF\").shift().to_numpy()\n\n\ndef late_volume(days: pd.DatetimeIndex) -> np.ndarray:\n    \"\"\"QQQ's average dollar volume from 15:30 to the close over the month before each session.\"\"\"\n    q = bt.load_1m(\"QQQ\")\n    t = q[\"ts\"].dt\n    q = q[(t.hour * 60 + t.minute).to_numpy() > DECIDE]\n    dollars = (q[\"close\"] * q[\"volume\"]).groupby(pd.to_datetime(q[\"date\"]).to_numpy()).sum()\n    return dollars.rolling(VOLUME_DAYS).mean().shift().reindex(days).ffill().to_numpy()\n\n\ndef build_weights(ts, opens, closes):\n    \"\"\"(n, 3) target weights for QQQ, TQQQ, BIL; a negative weight is a short.\"\"\"\n    _, first, last = bt.day_bounds(ts)\n    t = pd.DatetimeIndex(ts).tz_convert(\"America/New_York\")\n    minute = np.asarray(t.hour * 60 + t.minute)\n    days = external.session_index(ts)\n    at, out, r = (np.full(len(first), v) for v in (-1, -1, np.nan))\n    for k, (a, b) in enumerate(zip(first, last)):\n        day = minute[a:b + 1]\n        i, j = np.searchsorted(day, (DECIDE, EXIT))\n        if i < len(day) and day[i] == DECIDE:\n            at[k] = a + i\n            if k:\n                r[k] = closes[a + i, 0] / closes[last[k - 1], 0] - 1\n        if j < len(day) and day[j] == EXIT:\n            out[k] = a + j\n    omega = fund_demand(days) * r / late_volume(days)\n    past = pd.Series(omega).shift().rolling(WINDOW, min_periods=MIN_DAYS)\n    side = np.where(omega > past.quantile(1 - TAIL), 1, np.where(omega < past.quantile(TAIL), -1, 0))\n    w = np.zeros((len(ts), 3))\n    for k in np.flatnonzero(side):\n        w[at[k]:(out[k] if out[k] >= 0 else last[k]), 0] = side[k]\n    return w, {\"omega\": omega, \"side\": side, \"r\": r}\n"
+}
