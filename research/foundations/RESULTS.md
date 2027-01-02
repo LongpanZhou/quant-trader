@@ -22,7 +22,7 @@ GTAA, risk parity and time-series momentum failed.
 | Growth a year | 6.5% | 8.1% |
 | Worst drawdown | 16% | 80% |
 
-It passed all five conditions. Return that QQQ does not explain: 3.6% a year (t 3.0, 0.005 after Holm). In place of US stocks, 8 of 10 foreign
+It passed all five conditions set for 2000-2026. Return that QQQ does not explain: 3.6% a year (t 3.0, 0.005 after Holm). In place of US stocks, 8 of 10 foreign
 indexes did better inside it than alone.
 
 ## What weakens that
@@ -40,10 +40,23 @@ Checked after seeing the result (stress_permanent.py):
 
 What does not break it: the reset month, monthly resets, 20 bp costs.
 
+## The same portfolio in 1972-2000: not stable
+
+A later check (stress_early.py) held it to the "stable" bar below on the years before the book. 1972-1986 had not been looked at.
+
+| After cash | 1972-2000 | 2000-2026 |
+|---|---|---|
+| Sharpe ratio | 0.41 (US stocks 0.48) | 0.73 (QQQ 0.39) |
+| Five-year windows above zero | 86% | 100% |
+| Worst drawdown | 16% | 16% |
+| Worst ten-year Sharpe ratio | -0.17 | 0.46 |
+
+The bar asks for 0.5 and 95%. So its steady return after cash belongs to the years since 2000. What held in both periods is the small drawdown.
+
 ## Verdict
 
-The permanent portfolio is a dependable way to hold money with a small drawdown: 65 of 65 ten-year windows had a positive Sharpe ratio (lowest 0.46;
-QQQ's lowest was below zero). It is not a way to earn more than QQQ.
+The permanent portfolio has kept losses small for 54 years. Its return above T-bills is not dependable: it was near zero or below for a whole
+decade before 2000. It is not a way to earn more than QQQ.
 
 ## Mixing it with QQQ: failed on unseen data
 
@@ -61,9 +74,60 @@ had not been looked at. It met two of its five conditions, so it is not called r
 The split is by period, not by market. Gold and long Treasuries helped after 2000 (and in 1972-1986), and did not in 1987-2000. All 14 wins share the same gold and bond
 returns, so they are close to one observation. The mix always lowered the drawdown; a higher Sharpe ratio is not dependable.
 
+## Twelve more published rules, one batch: none passed
+
+PLAN4.md set two bars, "beats QQQ" and "stable", with every p-value corrected for all 24 rules tried. Scored after publication only.
+
+- **Beats QQQ:** none. The closest gaps are industry momentum (+0.21), the 200-day average (+0.10) and big past winners (+0.06); all three were behind in their later half. The best
+  corrected p-value is 1.0.
+- **Stable:** none of the twelve. The 200-day average on the unlevered Nasdaq came closest: Sharpe 0.65 since 1993, 96% of five-year windows above zero, drawdown 37%
+  against 81%. It misses one point by a hair (94.5% of windows at twice the cost, 95% needed), and its Sharpe ratio has been behind the Nasdaq's in the later half.
+- Five rules show a Sharpe ratio of 0.77 to 0.97. That is mostly the Nasdaq's own good run: it had 0.81 to 0.92 over the same months.
+- The tests could only have detected gaps of 0.16 to 0.69, so a small real edge may have been missed.
+
+The foreign step was not run: no rule reached it.
+
 ## Where the search stands
 
-Three rounds, twelve rules, every bar set beforehand. **No rule is shown to beat QQQ after risk on data it was not chosen on.**
-Trying more rules on the same history would sooner or later produce a pass by luck, so the search stops here. What can
-still add evidence is time: days after 2026-10-23 for the six rules under observation. A Sharpe gap as small as the mix's (0.05 to 0.1) would take
-decades to confirm.
+Four rounds, 24 rules, every bar set beforehand. **No rule is shown to beat QQQ after risk, or to be stable in every period, on data it was not
+chosen on.** The batch was declared the last one on this history: with more tries a pass by luck becomes likely. What can still add evidence is
+time: days after 2026-10-23.
+
+## More validation (PLAN5.md)
+
+**A. Overfitting in the library.** Picking the best of the 46 curves on half of 2016-2026 and holding it on the other half: its Sharpe ratio fell by 0.42 at the median, and it did worse than QQQ in 21% of
+12,870 splits. The probability of backtest overfitting is 23%. This is a floor: the settings were tuned on all of these years. The curve picked most often (56%),
+family-regime-switch, is one that failed abroad.
+
+**B. The 200-day rule on 24 foreign indexes: missed both bars.**
+
+| Since 1993 or first usable year | 200-day rule | Index |
+|---|---|---|
+| Average Sharpe ratio | 0.37 | 0.34 |
+| Higher in | 14 of 24 (16 needed) | |
+| "Stable" in | 3 of 24 (16 needed) | |
+| Average worst drawdown | 32% | 57% |
+
+The drawdown was smaller in **24 of 24**. That is the one effect here that showed up everywhere: the rule cuts large losses. It does not raise the Sharpe ratio reliably (p 0.35).
+
+**C. Forward test, running from the first session of 2027.** `forward.py` scores seven frozen rules after each daily update; the result is in the summary of the daily job. In simulation the chance of any
+false pass in ten years is 0.5%. The price is time: a true Sharpe gap of 0.8 takes between 3 and more than 10 years to show, one of 0.3 usually more than ten.
+
+## The 200-day rule on 100 years of history (PLAN6.md): five of six points, so the claim is not called proven
+
+The claim: the rule avoids large losses through timing, not only by holding cash 27% of the time. Shuffled markets keep the real returns and volatility but have no long swings.
+
+| | Rule | Index | |
+|---|---|---|---|
+| US market 1927-2026, worst drawdown | 41% | 84% | larger cut than in 99.8% of shuffled markets: met |
+| 1927-1959 / 1960-1992 / 1993-2026 | 41 / 30 / 24% | 84 / 48 / 55% | met |
+| 49 US industries, average | 60% | 87% | smaller in 48, and in 47 than with random timing: met |
+| 24 foreign indexes, average | 37% | 61% | larger cut than in 94.0% of shuffles of the 22 with data since 1999, 99.8% needed: **missed** |
+| Growth a year, US / abroad | 10.0 / 8.0% | 10.2 / 8.7% | within 2 points: met |
+| 100, 150, 250 and 300 days | 36 to 53% | 84% | met |
+
+- Out of the market as often but at random times, the US drawdown would have been about 76%. Timing did most of the work.
+- **What it costs has gone up.** From 1993 it grew 8.7% a year against 10.9%, from 2010 9.3% against 14.1%. The Sharpe ratio was 0.55 against 0.52 and 0.67 against 0.75. The equal growth over the century comes from
+  before 1960.
+- It was behind the index in 54 of 100 years. It pays in a few: 1931, 1974, 2008. It trades about six times a year. Taxes are not counted.
+- The paper used the Dow to 1986, so the US result before 1987 is not independent evidence.

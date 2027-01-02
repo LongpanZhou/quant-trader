@@ -1,0 +1,115 @@
+{
+ "family_false_pass_10y": 0.005,
+ "false_drop_10y_per_rule": 0.011357142857142857,
+ "gap 0.3": {
+  "vol-scaled-crash-stop": {
+   "found_in_5y": 0.023,
+   "found_in_10y": 0.053,
+   "median_years": null
+  },
+  "fomc-opex-window": {
+   "found_in_5y": 0.002,
+   "found_in_10y": 0.0095,
+   "median_years": null
+  },
+  "family-crypto-risk-appetite": {
+   "found_in_5y": 0.0035,
+   "found_in_10y": 0.009,
+   "median_years": null
+  },
+  "family-rebalance-flow": {
+   "found_in_5y": 0.027,
+   "found_in_10y": 0.0995,
+   "median_years": null
+  },
+  "fast-trend-vol": {
+   "found_in_5y": 0.002,
+   "found_in_10y": 0.0055,
+   "median_years": null
+  },
+  "relative-value-tqqq": {
+   "found_in_5y": 0.047,
+   "found_in_10y": 0.137,
+   "median_years": null
+  },
+  "200-day average on QQQ": {
+   "found_in_5y": 0.014,
+   "found_in_10y": 0.04,
+   "median_years": null
+  }
+ },
+ "gap 0.5": {
+  "vol-scaled-crash-stop": {
+   "found_in_5y": 0.0855,
+   "found_in_10y": 0.266,
+   "median_years": null
+  },
+  "fomc-opex-window": {
+   "found_in_5y": 0.021,
+   "found_in_10y": 0.0755,
+   "median_years": null
+  },
+  "family-crypto-risk-appetite": {
+   "found_in_5y": 0.017,
+   "found_in_10y": 0.0625,
+   "median_years": null
+  },
+  "family-rebalance-flow": {
+   "found_in_5y": 0.195,
+   "found_in_10y": 0.5255,
+   "median_years": 9.6
+  },
+  "fast-trend-vol": {
+   "found_in_5y": 0.0135,
+   "found_in_10y": 0.072,
+   "median_years": null
+  },
+  "relative-value-tqqq": {
+   "found_in_5y": 0.2475,
+   "found_in_10y": 0.6215,
+   "median_years": 8.2
+  },
+  "200-day average on QQQ": {
+   "found_in_5y": 0.078,
+   "found_in_10y": 0.213,
+   "median_years": null
+  }
+ },
+ "gap 0.8": {
+  "vol-scaled-crash-stop": {
+   "found_in_5y": 0.3755,
+   "found_in_10y": 0.7785,
+   "median_years": 6.1
+  },
+  "fomc-opex-window": {
+   "found_in_5y": 0.132,
+   "found_in_10y": 0.462,
+   "median_years": null
+  },
+  "family-crypto-risk-appetite": {
+   "found_in_5y": 0.102,
+   "found_in_10y": 0.365,
+   "median_years": null
+  },
+  "family-rebalance-flow": {
+   "found_in_5y": 0.706,
+   "found_in_10y": 0.9765,
+   "median_years": 3.7
+  },
+  "fast-trend-vol": {
+   "found_in_5y": 0.1445,
+   "found_in_10y": 0.4845,
+   "median_years": null
+  },
+  "relative-value-tqqq": {
+   "found_in_5y": 0.7845,
+   "found_in_10y": 0.991,
+   "median_years": 3.3
+  },
+  "200-day average on QQQ": {
+   "found_in_5y": 0.357,
+   "found_in_10y": 0.723,
+   "median_years": 6.8
+  }
+ }
+}

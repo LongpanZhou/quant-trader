@@ -15,6 +15,7 @@ failure (exit code 1), so CI never deploys a half-built or suspicious dataset.
   daytrade      new sessions for the day-trade strategies: SMH minutes, research/daytrade/live.py.
                 A failure here is a warning: the page keeps the frozen research record
   gates         final_check.py, check_all_holdouts.py and the publish gate below
+  forward       score the frozen rules on sessions from 2027 on (report only, never fails the run)
   r2_upload     (--r2-sync) push changed archive files, and web/public/data as
                 snapshots/<asOf>/ (kept 30 days by an R2 lifecycle rule) and results/latest/
 
@@ -548,6 +549,17 @@ def step_gates(ctx: Ctx) -> None:
     publish_gate(ctx)
 
 
+def step_forward(ctx: Ctx) -> None:
+    """Score the frozen rules on sessions after the freeze. It only reports, so a problem is a warning."""
+    try:
+        lines = run(ctx, py("research/foundations/forward.py"))
+        if lines and os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                f.write("```\n" + "\n".join(line.rstrip() for line in lines) + "\n```\n")
+    except (StepError, OSError) as exc:
+        ctx.warn(f"forward test not scored: {exc}")
+
+
 def step_r2_upload(ctx: Ctx) -> None:
     files = [(p, p.relative_to(DATA).as_posix()) for p in archive_files()]
     if not files and not ctx.dry_run:
@@ -624,6 +636,7 @@ STEPS: list[tuple[str, str, Callable[[Ctx], None]]] = [
     ("website", "Export the website data and manifest", step_website),
     ("daytrade", "Add new sessions to the day-trade strategies", step_daytrade),
     ("gates", "Run the consistency and publish gates", step_gates),
+    ("forward", "Score the frozen rules on new sessions", step_forward),
     ("r2_upload", "Upload the archive and results to R2", step_r2_upload),
     ("r2_latest", "Use R2 results/latest as web/public/data if newer", step_r2_latest),
 ]

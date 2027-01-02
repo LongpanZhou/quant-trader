@@ -1,0 +1,19 @@
+{
+ "strategies": 46,
+ "splits": 12870,
+ "pbo": 0.22773892773892773,
+ "winner_worse_than_qqq": 0.20955710955710954,
+ "median_gap_to_qqq": 0.3754212648510307,
+ "median_fall_of_winner": 0.41565421196209296,
+ "picked": {
+  "family-regime-switch": 7150,
+  "ratio-froth": 1798,
+  "fomc-opex-window": 938,
+  "family-hurst-persistence": 607,
+  "family-volume-skew": 553
+ },
+ "qqq_sharpe": 0.8230675305310258,
+ "best_sharpe": 1.5123853519932031,
+ "median_sharpe": 0.8689368285477532,
+ "best_by_luck_above_average": 0.9814095521106564
+}
