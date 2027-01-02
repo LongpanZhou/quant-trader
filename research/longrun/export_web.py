@@ -18,6 +18,7 @@ reconstruction exists, so the grade says how far to trust the long-run curve:
 """
 from __future__ import annotations
 
+import functools
 import json
 import sys
 from datetime import date
@@ -50,12 +51,19 @@ def stats(dates: list[str], values: list[float]) -> dict:
             "multiple": float(v[-1] / v[0]) if v[0] > 0 else 0.0}
 
 
+@functools.cache
+def _published() -> tuple[list[str], dict]:
+    # all.json, not curves/<slug>.json: those are made by the site build and do not exist in the daily job,
+    # where every grade was silently empty.
+    base = json.loads((WEB / "all.json").read_text(encoding="utf-8"))
+    return base["dates"], {s["id"]: s["values"] for s in base["series"]}
+
+
 def published(slug: str) -> tuple[list[str], list[float]] | None:
-    p = WEB / "curves" / f"{slug}.json"
-    if not p.exists():
+    dates, curves = _published()
+    if slug not in curves:
         return None
-    c = json.loads(p.read_text(encoding="utf-8"))
-    pairs = [(d, x) for d, x in zip(c["dates"], c["values"]) if x is not None]
+    pairs = [(d, x) for d, x in zip(dates, curves[slug]) if x is not None]
     return [d for d, _ in pairs], [x for _, x in pairs]
 
 
@@ -216,6 +224,8 @@ def main() -> None:
             + (f"{c['real']['cagr']:.1%} | {c['approx']['cagr']:.1%} | {c['daily_corr']:.2f} | {c['grade']} |"
                if c else "- | - | - | no reference |"))
     grades = pd.Series([r[2]["grade"] for r in rows if r[2]]).value_counts().to_dict()
+    if not grades and any(r[1] for r in rows):
+        raise SystemExit("no strategy could be graded: compare/all.json or the pseudo runs are missing")
     lines += ["", f"Grades: {grades}"]
     (ROOT / "research" / "longrun" / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
