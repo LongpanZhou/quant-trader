@@ -131,3 +131,30 @@ The claim: the rule avoids large losses through timing, not only by holding cash
   before 1960.
 - It was behind the index in 54 of 100 years. It pays in a few: 1931, 1974, 2008. It trades about six times a year. Taxes are not counted.
 - The paper used the Dow to 1986, so the US result before 1987 is not independent evidence.
+
+## Day-trading rules on securities they have never seen (PLAN7.md): none works
+
+`relvol`, `noise` and `pair` beat holding QQQ on QQQ itself, where they were chosen. Run unchanged on other funds and on large NYSE companies, 2017-01 to 2026-10, after costs:
+
+| Rule | Stock funds: Sharpe, rule / holding | Better in | NYSE companies: rule / holding | Better in |
+|---|---|---|---|---|
+| `relvol` | 0.34 / 0.50 | 7 of 28 | 0.24 / 0.43 | 1 of 29 |
+| `noise` | -0.17 / 0.48 | 2 of 22 | 0.08 / 0.43 | 0 of 29 |
+| `pair` | 0.09 / 0.48 | 1 of 22 | 0.17 / 0.43 | 0 of 29 |
+
+All four points failed for every rule in both groups, in both halves. Their lead on QQQ is best read as luck in choosing. Ten securities (XLY PG HD MRK MMM LLY ABT UPS AXP BRK.B) were
+dropped by the data check before any rule was run on them. Costs matter on cheap shares, where one cent is several basis points: part of the loss is cost, not direction.
+
+## Ranking many stocks by four famous traits (PLAN8.md): not accepted
+
+Cheap, strong, profitable and slow to expand, in equal parts, large companies. Sharpe ratios after cash, 1999-04 to 2026-10; QQQ has 0.46.
+
+| Form | Sharpe | Gap | p | 1999-2012 | 2013-2026 |
+|---|---|---|---|---|---|
+| pick, US | 0.58 | +0.12 | 0.25 | +0.11 | -0.07 |
+| pick, world | 0.50 | +0.04 | 0.41 | +0.24 | -0.34 |
+| hedge, US | 0.51 | +0.04 | 0.45 | +0.26 | -0.39 |
+| hedge, world | 0.63 | +0.17 | 0.27 | +0.46 | -0.33 |
+
+Each one is ahead over the whole period and behind since 2013: the lead comes from the Nasdaq's 81% fall after 2000. Abroad, where the traits were not found, both forms were ahead of the local
+market in all three regions (pick +0.04 to +0.08, p 0.004; hedge +0.10 to +0.23, p 0.09), short of the corrected bar of 0.0016.
